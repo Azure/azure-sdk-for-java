@@ -250,7 +250,8 @@ class FeatureFlagLoader {
                     FeatureFlagFilter clientFilter = new FeatureFlagFilter(filter.getName());
                     if (filter.getParameters() != null) {
                         Map<String, Object> parameters = new LinkedHashMap<>();
-                        parameters.putAll(filter.getParameters());
+                        filter.getParameters().forEach((name, value) ->
+                            parameters.put(name, parseFilterParameter(value)));
                         clientFilter.setParameters(parameters);
                     }
                     clientFilters.add(clientFilter);
@@ -285,6 +286,21 @@ class FeatureFlagLoader {
             metadata.put("AllocationId", generateResourceAllocationId(feature.getAllocation(), variants));
         }
         return feature;
+    }
+
+    private static Object parseFilterParameter(String value) {
+        if (StringUtils.hasText(value)) {
+            String trimmedValue = value.trim();
+            if (trimmedValue.startsWith("{") || trimmedValue.startsWith("[")) {
+                try {
+                    JsonNode node = CASE_INSENSITIVE_MAPPER.readTree(value);
+                    return CASE_INSENSITIVE_MAPPER.convertValue(node, Object.class);
+                } catch (JacksonException e) {
+                    return value;
+                }
+            }
+        }
+        return value;
     }
 
     private static List<Variant> createVariants(List<FeatureFlagVariantDefinition> definitions) {

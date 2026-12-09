@@ -24,6 +24,7 @@ import static org.mockito.Mockito.when;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,6 +55,9 @@ import com.azure.spring.cloud.appconfiguration.config.implementation.feature.ent
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Variant;
 import com.azure.spring.cloud.appconfiguration.config.implementation.http.policy.FeatureFlagTracing;
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.FeatureFlagKeyValueSelector;
+import com.azure.spring.cloud.feature.management.filters.TargetingFilter;
+import com.azure.spring.cloud.feature.management.models.FeatureFilterEvaluationContext;
+import com.azure.spring.cloud.feature.management.targeting.TargetingFilterContext;
 
 public class FeatureFlagLoaderTest {
 
@@ -247,6 +251,58 @@ public class FeatureFlagLoaderTest {
         assertEquals("Beta*", watchSelectors.get(0).getNameFilter());
         assertEquals("\0", watchSelectors.get(0).getLabelFilter());
         assertEquals(List.of("tier=preview"), watchSelectors.get(0).getTagsFilter());
+    }
+
+    @Test
+    public void enhancedFeatureFlagTargetingAudienceCanBeEvaluated() {
+        FeatureFlag resourceFlag = new FeatureFlag("TargetingTest", true)
+            .setConditions(new FeatureFlagConditions().setFilters(List.of(new FeatureFilter("Microsoft.Targeting")
+                .setParameters(Map.of("Audience",
+                    "{\"Users\":[\"Alice\"],\"Groups\":[],\"DefaultRolloutPercentage\":0,"
+                        + "\"Exclusion\":{\"Users\":[],\"Groups\":[]}}")))));
+        when(clientMock.listFeatureFlagsByPage(Mockito.any(), Mockito.any())).thenReturn(List.of(resourceFlag));
+
+        featureFlagLoader.loadEnhancedFeatureFlags(clientMock, new FeatureFlagKeyValueSelector(),
+            emptyLabelList, null, context);
+
+        FeatureFlagFilter filter = featureFlagLoader.getFeatureFlags().get(0).getConditions().getClientFilters().get(0);
+        FeatureFilterEvaluationContext evaluationContext = new FeatureFilterEvaluationContext()
+            .setFeatureName("TargetingTest").setName(filter.getName()).setParameters(filter.getParameters());
+        TargetingFilter targetingFilter = new TargetingFilter(null);
+        TargetingFilterContext targetingContext = new TargetingFilterContext();
+        targetingContext.setUserId("Alice");
+        assertTrue(targetingFilter.evaluate(evaluationContext, targetingContext));
+
+        targetingContext.setUserId("Bob");
+        assertFalse(targetingFilter.evaluate(evaluationContext, targetingContext));
+    }
+
+    @Test
+    public void enhancedFeatureFlagParametersDecodeCollectionsAndPreserveStrings() {
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("Users", " [\"Alice\",\"Bob\"] ");
+        parameters.put("Value", "50");
+        parameters.put("BooleanText", "true");
+        parameters.put("NullText", "null");
+        parameters.put("QuotedText", "\"blue\"");
+        parameters.put("Text", " sample ");
+        parameters.put("InvalidObject", "{not json}");
+        parameters.put("InvalidArray", "[not json]");
+        parameters.put("Empty", "");
+        parameters.put("Missing", null);
+        FeatureFlag resourceFlag = new FeatureFlag("CustomFilterTest", true)
+            .setConditions(new FeatureFlagConditions()
+                .setFilters(List.of(new FeatureFilter("CustomFilter").setParameters(parameters))));
+        when(clientMock.listFeatureFlagsByPage(Mockito.any(), Mockito.any())).thenReturn(List.of(resourceFlag));
+
+        featureFlagLoader.loadEnhancedFeatureFlags(clientMock, new FeatureFlagKeyValueSelector(),
+            emptyLabelList, null, context);
+
+        Map<String, Object> converted = featureFlagLoader.getFeatureFlags().get(0)
+            .getConditions().getClientFilters().get(0).getParameters();
+        Map<String, Object> expected = new LinkedHashMap<>(parameters);
+        expected.put("Users", List.of("Alice", "Bob"));
+        assertEquals(expected, converted);
     }
 
     @Test

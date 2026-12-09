@@ -26,6 +26,7 @@ import com.azure.core.http.policy.RetryStrategy;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.data.appconfiguration.ConfigurationClientBuilder;
+import com.azure.data.appconfiguration.FeatureFlagClient;
 import com.azure.data.appconfiguration.FeatureFlagClientBuilder;
 import com.azure.identity.DefaultAzureCredential;
 import com.azure.identity.DefaultAzureCredentialBuilder;
@@ -39,6 +40,7 @@ import com.azure.spring.cloud.core.provider.connectionstring.ServiceConnectionSt
 import com.azure.spring.cloud.core.service.AzureServiceType;
 import com.azure.spring.cloud.core.service.AzureServiceType.AppConfiguration;
 import com.azure.spring.cloud.service.implementation.appconfiguration.ConfigurationClientBuilderFactory;
+import com.azure.spring.cloud.service.implementation.appconfiguration.FeatureFlagClientBuilderFactory;
 
 public class AppConfigurationReplicaClientsBuilder {
 
@@ -205,18 +207,28 @@ public class AppConfigurationReplicaClientsBuilder {
         String originEndpoint, boolean featureFlagsEnabled) {
         List<AppConfigurationReplicaClient> clients = new ArrayList<>();
         for (String connectionString : connectionStrings) {
-            clientFactory.setConnectionStringProvider(new ConnectionStringConnector(connectionString));
-            if (featureFlagsEnabled && featureFlagClientFactory != null) {
-                featureFlagClientFactory.setConnectionStringProvider(new ConnectionStringConnector(connectionString));
-            }
-            String endpoint = getEndpointFromConnectionString(connectionString);
-            LOGGER.debug("Connecting to {} using Connection String.", endpoint);
-            ConfigurationClientBuilder builder = createBuilderInstance().connectionString(connectionString);
-            clients.add(
-                modifyAndBuildClient(builder, endpoint, originEndpoint, connectionStrings.size() - 1,
-                    featureFlagsEnabled));
+            clients.add(buildClientFromConnectionString(connectionString, originEndpoint, connectionStrings.size() - 1,
+                featureFlagsEnabled));
         }
         return clients;
+    }
+
+    private AppConfigurationReplicaClient buildClientFromConnectionString(String connectionString,
+        String originEndpoint, int replicaCount, boolean featureFlagsEnabled) {
+        clientFactory.setConnectionStringProvider(new ConnectionStringConnector(connectionString));
+        if (featureFlagsEnabled && featureFlagClientFactory != null) {
+            featureFlagClientFactory.setConnectionStringProvider(new ConnectionStringConnector(connectionString));
+        }
+        String endpoint = getEndpointFromConnectionString(connectionString);
+        LOGGER.debug("Connecting to {} using Connection String.", endpoint);
+        ConfigurationClientBuilder builder = createBuilderInstance().connectionString(connectionString);
+        builder.endpoint(endpoint);
+        FeatureFlagClientBuilder featureFlagBuilder = createFeatureFlagBuilderInstance(featureFlagsEnabled);
+        if (featureFlagBuilder != null) {
+            featureFlagBuilder.connectionString(connectionString);
+            featureFlagBuilder.endpoint(endpoint);
+        }
+        return modifyAndBuildClient(builder, featureFlagBuilder, endpoint, originEndpoint, replicaCount);
     }
 
     private List<AppConfigurationReplicaClient> buildClientsFromEndpoints(List<String> endpoints, String originEndpoint,
@@ -238,15 +250,23 @@ public class AppConfigurationReplicaClientsBuilder {
     private AppConfigurationReplicaClient buildClientFromEndpoint(String endpoint, String originEndpoint,
         DefaultAzureCredential sharedCredential, int replicaCount, boolean featureFlagsEnabled) {
         ConfigurationClientBuilder builder = createBuilderInstance();
+        FeatureFlagClientBuilder featureFlagBuilder = createFeatureFlagBuilderInstance(featureFlagsEnabled);
         // When credentialConfigured is false, no credential was provided via Spring Cloud Azure
         // auto-config, so we fall back to DefaultAzureCredential. Prefer the shared instance
         // when available; create a new one only for single-endpoint failover calls (null passed in).
         if (!credentialConfigured) {
-            builder.credential(sharedCredential != null ? sharedCredential
-                : new DefaultAzureCredentialBuilder().build());
+            DefaultAzureCredential credential = sharedCredential != null ? sharedCredential
+                : new DefaultAzureCredentialBuilder().build();
+            builder.credential(credential);
+            if (featureFlagBuilder != null) {
+                featureFlagBuilder.credential(credential);
+            }
         }
         builder.endpoint(endpoint);
-        return modifyAndBuildClient(builder, endpoint, originEndpoint, replicaCount, featureFlagsEnabled);
+        if (featureFlagBuilder != null) {
+            featureFlagBuilder.endpoint(endpoint);
+        }
+        return modifyAndBuildClient(builder, featureFlagBuilder, endpoint, originEndpoint, replicaCount);
     }
 
     /**
@@ -257,20 +277,15 @@ public class AppConfigurationReplicaClientsBuilder {
         String failoverEndpoint, String originEndpoint, boolean featureFlagsEnabled) {
         ConnectionString connStr = new ConnectionString(connectionString);
         connStr.setUri(failoverEndpoint);
-        if (featureFlagsEnabled && featureFlagClientFactory != null) {
-            featureFlagClientFactory.setConnectionStringProvider(new ConnectionStringConnector(connStr.toFullString()));
-        }
-        ConfigurationClientBuilder builder = createBuilderInstance().connectionString(connStr.toFullString());
-        return modifyAndBuildClient(builder, failoverEndpoint, originEndpoint, 0, featureFlagsEnabled);
+        return buildClientFromConnectionString(connStr.toFullString(), originEndpoint, 0, featureFlagsEnabled);
     }
 
     /**
      * Final assembly: adds the tracing/telemetry HTTP policy, applies any user-provided customizer,
-     * then builds the ConfigurationClient and wraps it in a replica-aware client.
+     * then builds the configuration and optional feature flag clients for a replica.
      */
-    private AppConfigurationReplicaClient modifyAndBuildClient(ConfigurationClientBuilder builder, String endpoint,
-        String originEndpoint,
-        Integer replicaCount, boolean featureFlagsEnabled) {
+    private AppConfigurationReplicaClient modifyAndBuildClient(ConfigurationClientBuilder builder,
+        FeatureFlagClientBuilder featureFlagBuilder, String endpoint, String originEndpoint, Integer replicaCount) {
         TracingInfo tracingInfo = new TracingInfo(isKeyVaultConfigured, replicaCount,
             Configuration.getGlobalConfiguration());
         builder.addPolicy(new BaseAppConfigurationPolicy(tracingInfo));
@@ -278,11 +293,9 @@ public class AppConfigurationReplicaClientsBuilder {
         if (clientCustomizer != null) {
             clientCustomizer.customize(builder, endpoint);
         }
-        com.azure.data.appconfiguration.FeatureFlagClient featureFlagClient = null;
-        if (featureFlagsEnabled && featureFlagClientFactory != null) {
-            FeatureFlagClientBuilder featureFlagBuilder = createFeatureFlagBuilderInstance()
-                .addPolicy(new BaseAppConfigurationPolicy(tracingInfo));
-            featureFlagBuilder.endpoint(endpoint);
+        FeatureFlagClient featureFlagClient = null;
+        if (featureFlagBuilder != null) {
+            featureFlagBuilder.addPolicy(new BaseAppConfigurationPolicy(tracingInfo));
             if (clientCustomizer != null) {
                 clientCustomizer.customize(featureFlagBuilder, endpoint);
             }
@@ -303,7 +316,10 @@ public class AppConfigurationReplicaClientsBuilder {
         return retryPolicy == null ? builder : builder.retryPolicy(retryPolicy);
     }
 
-    private FeatureFlagClientBuilder createFeatureFlagBuilderInstance() {
+    private FeatureFlagClientBuilder createFeatureFlagBuilderInstance(boolean featureFlagsEnabled) {
+        if (!featureFlagsEnabled || featureFlagClientFactory == null) {
+            return null;
+        }
         RetryPolicy retryPolicy = createSystemRetryPolicy();
         FeatureFlagClientBuilder builder = featureFlagClientFactory.build();
         return retryPolicy == null ? builder : builder.retryPolicy(retryPolicy);

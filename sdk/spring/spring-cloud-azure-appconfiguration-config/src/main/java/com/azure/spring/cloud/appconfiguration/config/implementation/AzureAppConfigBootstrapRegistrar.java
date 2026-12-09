@@ -24,6 +24,7 @@ import com.azure.spring.cloud.autoconfigure.implementation.properties.utils.Azur
 import com.azure.spring.cloud.core.customizer.AzureServiceClientBuilderCustomizer;
 import com.azure.spring.cloud.core.implementation.util.AzureSpringIdentifier;
 import com.azure.spring.cloud.service.implementation.appconfiguration.ConfigurationClientBuilderFactory;
+import com.azure.spring.cloud.service.implementation.appconfiguration.FeatureFlagClientBuilderFactory;
 import com.azure.spring.cloud.service.implementation.keyvault.secrets.SecretClientBuilderFactory;
 
 class AzureAppConfigurationBootstrapRegistrar {

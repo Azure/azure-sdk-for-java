@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- Added support for building dedicated App Configuration feature flag clients.
+
 ### Breaking Changes
 
 ### Bugs Fixed
