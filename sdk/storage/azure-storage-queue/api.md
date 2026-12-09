@@ -1,15 +1,15 @@
 ```java
 maven {
     parent : com.azure:azure-client-sdk-parent:1.7.0
-    properties : com.azure:azure-storage-queue:12.33.0-beta.1
+    properties : com.azure:azure-storage-queue:12.33.0-beta.2
     name : Microsoft Azure client library for Queue Storage
     description : This module contains client library for Microsoft Azure Queue Storage.
     dependencies {
         // compile scope
         com.azure:azure-xml 1.2.1
-        com.azure:azure-core 1.61.0
-        com.azure:azure-core-http-netty 1.17.0
-        com.azure:azure-storage-common 12.37.0-beta.1
+        com.azure:azure-core 1.62.0
+        com.azure:azure-core-http-netty 1.18.0
+        com.azure:azure-storage-common 12.37.0-beta.2
     }
 }
 module com.azure.storage.queue {
@@ -115,6 +115,7 @@ package com.azure.storage.queue {
         public String getQueueName()
         public String getQueueUrl()
         public QueueServiceVersion getServiceVersion()
+        public void updateMetadata(Map<String, String> metadata)
     }
     @ServiceClientBuilder(serviceClients = { QueueClient, QueueAsyncClient })
     public final class QueueClientBuilder implements TokenCredentialTrait<QueueClientBuilder> , ConnectionStringTrait<QueueClientBuilder> , AzureNamedKeyCredentialTrait<QueueClientBuilder> , AzureSasCredentialTrait<QueueClientBuilder> , HttpTrait<QueueClientBuilder> , ConfigurationTrait<QueueClientBuilder> , EndpointTrait<QueueClientBuilder> {
@@ -268,6 +269,7 @@ package com.azure.storage.queue {
         V2026_04_06("2026-04-06"),
         V2026_06_06("2026-06-06"),
         V2026_10_06("2026-10-06"),
+        V2026_12_06("2026-12-06"),
         V2027_03_07("2027-03-07");
         public static QueueServiceVersion getLatest() // returns V2027_03_07
         @Override public String getVersion()
