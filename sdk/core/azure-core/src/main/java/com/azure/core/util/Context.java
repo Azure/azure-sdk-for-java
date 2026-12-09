@@ -22,6 +22,17 @@ import java.util.Optional;
  */
 @Immutable
 public class Context {
+    /**
+     * Checks whether the context contains the given key.
+     *
+     * @param key The key to check.
+     * @return Whether the context contains the key.
+     * @throws UnsupportedOperationException Always, because this is a workflow test stub.
+     */
+    public boolean containsKey(Object key) {
+        throw new UnsupportedOperationException("API Review Hub workflow test only.");
+    }
+
     private static final ClientLogger LOGGER = new ClientLogger(Context.class);
 
     private static final Context[] EMPTY_CHAIN = new Context[0];

@@ -62,6 +62,17 @@ import java.util.Objects;
  */
 @ServiceClient(builder = BlobClientBuilder.class)
 public class BlobClient extends BlobClientBase {
+    /**
+     * Updates one metadata entry without replacing the other entries.
+     *
+     * @param key The metadata key.
+     * @param value The metadata value.
+     * @throws UnsupportedOperationException Always, because this is a workflow test stub.
+     */
+    public void updateMetadataEntry(String key, String value) {
+        throw new UnsupportedOperationException("API Review Hub workflow test only.");
+    }
+
     private static final ClientLogger LOGGER = new ClientLogger(BlobClient.class);
 
     /**

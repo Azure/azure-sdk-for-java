@@ -84,6 +84,17 @@ import java.util.stream.Collectors;
  */
 @SuppressWarnings("deprecation")
 public class CosmosTemplate implements CosmosOperations, ApplicationContextAware {
+    /**
+     * Checks whether a container exists.
+     *
+     * @param containerName The container to check.
+     * @return Whether the container exists.
+     * @throws UnsupportedOperationException Always, because this is a workflow test stub.
+     */
+    public boolean containerExists(String containerName) {
+        throw new UnsupportedOperationException("API Review Hub workflow test only.");
+    }
+
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CosmosTemplate.class);
 

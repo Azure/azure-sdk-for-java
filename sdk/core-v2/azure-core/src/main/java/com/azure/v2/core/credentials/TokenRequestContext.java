@@ -49,6 +49,17 @@ import java.util.Objects;
  */
 @Metadata(properties = MetadataProperties.FLUENT)
 public class TokenRequestContext {
+    /**
+     * Checks whether a scope is present in this request.
+     *
+     * @param scope The scope to check.
+     * @return Whether the request contains the scope.
+     * @throws UnsupportedOperationException Always, because this is a workflow test stub.
+     */
+    public boolean hasScope(String scope) {
+        throw new UnsupportedOperationException("API Review Hub workflow test only.");
+    }
+
     private static final ClientLogger LOGGER = new ClientLogger(TokenRequestContext.class);
     private final List<String> scopes;
     private String claims;
