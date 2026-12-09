@@ -38,13 +38,13 @@ final class MockedChangefeedResources {
     static BlobChangefeedEvent getMockBlobChangefeedEvent(int index) {
         return new InternalBlobChangefeedEvent("topic", "subject", BlobChangefeedEventType.BLOB_CREATED,
             OffsetDateTime.of(2020, 4, 5, 6, 30, 0, 0, ZoneOffset.UTC), "id" + index, /* Just to verify later. */
-            getMockBlobChangefeedEventData(), 0L, "metadataVersion");
+            getMockBlobChangefeedEventData(), 0L, "metadataVersion", 1L);
     }
 
     static BlobChangefeedEventData getMockBlobChangefeedEventData() {
         return new InternalBlobChangefeedEventData("PutBlob", "clientRequestId", "requestId", "etag",
             "application/octet-stream", 100L, BlobType.BLOCK_BLOB, 0L, "destinationUrl", "sourceUrl", "", false,
-            "sequencer");
+            "sequencer", null, null, null, null, null, null, null, null, null, null, null);
     }
 
     private MockedChangefeedResources() {
