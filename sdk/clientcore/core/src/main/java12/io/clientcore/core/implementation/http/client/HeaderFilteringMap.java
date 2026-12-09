@@ -25,6 +25,7 @@ final class HeaderFilteringMap extends AbstractMap<String, List<String>> {
     private final HttpHeaders headers;
     private final Set<String> restrictedHeaders;
     private final ClientLogger logger;
+    private final long bodyLength;
 
     /**
      * Creates a new HeaderFilteringMap.
@@ -32,11 +33,13 @@ final class HeaderFilteringMap extends AbstractMap<String, List<String>> {
      * @param headers The headers.
      * @param restrictedHeaders The header filter.
      * @param logger The logger to log any errors.
+     * @param bodyLength The content length of the request body publisher.
      */
-    HeaderFilteringMap(HttpHeaders headers, Set<String> restrictedHeaders, ClientLogger logger) {
+    HeaderFilteringMap(HttpHeaders headers, Set<String> restrictedHeaders, ClientLogger logger, long bodyLength) {
         this.headers = headers;
         this.restrictedHeaders = restrictedHeaders;
         this.logger = logger;
+        this.bodyLength = bodyLength;
     }
 
     @Override
@@ -47,15 +50,37 @@ final class HeaderFilteringMap extends AbstractMap<String, List<String>> {
     @Override
     public void forEach(BiConsumer<? super String, ? super List<String>> action) {
         headers.stream().forEach(header -> {
-            if (restrictedHeaders.contains(header.getName().getCaseInsensitiveName())) {
+            String headerName = header.getName().getCaseInsensitiveName();
+            if (!restrictedHeaders.contains(headerName)) {
+                action.accept(header.getName().getValue(), header.getValues());
+            } else if (isContentLengthApplied(headerName, header.getValue(), bodyLength)) {
+                logger.atVerbose()
+                    .addKeyValue("headerName", header.getName())
+                    .log("The header is restricted by 'java.net.http.HttpClient' and won't be set directly. Its value "
+                        + "is applied through the request configuration instead.");
+            } else {
                 logger.atWarning()
                     .addKeyValue("headerName", header.getName())
                     .log("The header is restricted by 'java.net.http.HttpClient' and will be ignored. To allow this "
                         + "header to be set on the request, configure 'jdk.httpclient.allowRestrictedHeaders' with the "
                         + "header added in the comma-separated list.");
-            } else {
-                action.accept(header.getName().getValue(), header.getValues());
             }
         });
+    }
+
+    /*
+     * Content-Length sizes the request body publisher, so when it matches the body that is sent, filtering the header
+     * loses nothing.
+     */
+    private static boolean isContentLengthApplied(String headerName, String headerValue, long bodyLength) {
+        if (!"content-length".equals(headerName) || headerValue == null) {
+            return false;
+        }
+
+        try {
+            return Long.parseLong(headerValue.trim()) == bodyLength;
+        } catch (NumberFormatException ignored) {
+            return false;
+        }
     }
 }
