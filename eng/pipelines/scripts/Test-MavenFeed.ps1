@@ -6,11 +6,26 @@ param(
   [string] $Pool,
   [Parameter(Mandatory)]
   [string] $Image,
-  [string] $ResolverOptions
+  [string] $ResolverOptions,
+  [string] $ExtraArtifacts = 'none'
 )
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
+$artifacts = @(
+  'com.azure:azure-identity:1.19.0:pom'
+  'com.azure:azure-identity:1.19.0:jar'
+  'com.github.luben:zstd-jni:1.5.6-3:pom'
+  'com.github.luben:zstd-jni:1.5.6-3:jar'
+)
+if ($ExtraArtifacts -and $ExtraArtifacts -ne 'none') {
+  $extra = @($ExtraArtifacts.Split(',').Trim())
+  if ($extra.Count -gt 12 -or @($extra -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*:[A-Za-z0-9_][A-Za-z0-9_.-]*:[A-Za-z0-9_][A-Za-z0-9_.+-]*:(pom|jar)$').Count) {
+    throw 'Specify up to 12 extra artifacts as comma-separated group:artifact:version:pom or group:artifact:version:jar coordinates.'
+  }
+  $artifacts = @($artifacts + $extra | Select-Object -Unique)
+}
+
 $goal = 'org.apache.maven.plugins:maven-dependency-plugin:3.11.0'
 $work = (New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) "maven-feed-$([guid]::NewGuid())")).FullName
 
@@ -56,13 +71,10 @@ try {
   }
 
   $failed = $false
-  foreach ($coordinate in 'com.azure:azure-identity:1.19.0', 'com.github.luben:zstd-jni:1.5.6-3') {
-    foreach ($type in 'pom', 'jar') {
-      $artifact = "${coordinate}:$type"
-      $probeOptions = $options + @("-Dartifact=$artifact", '-Dtransitive=false')
-      if (!(Invoke-Probe -Phase 'download' -Artifact $artifact -Goal "${goal}:get" -Options $probeOptions)) {
-        $failed = $true
-      }
+  foreach ($artifact in $artifacts) {
+    $probeOptions = $options + @("-Dartifact=$artifact", '-Dtransitive=false')
+    if (!(Invoke-Probe -Phase 'download' -Artifact $artifact -Goal "${goal}:get" -Options $probeOptions)) {
+      $failed = $true
     }
   }
   if ($failed) { throw 'One or more Maven feed download probes failed.' }

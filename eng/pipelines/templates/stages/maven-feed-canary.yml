@@ -1,3 +1,8 @@
+parameters:
+  - name: ExtraArtifacts
+    type: string
+    default: 'none'
+
 extends:
   template: /eng/pipelines/templates/stages/1es-redirect.yml
   parameters:
@@ -26,5 +31,8 @@ extends:
                   jdkArchitectureOption: x64
                   jdkSourceOption: PreInstalled
               - pwsh: |
-                  ./eng/pipelines/scripts/Test-MavenFeed.ps1 -Pool $(LINUXPOOL) -Image $(LINUXVMIMAGE) -ResolverOptions '$(ResolverOptions)'
+                  ./eng/pipelines/scripts/Test-MavenFeed.ps1 -Pool $(LINUXPOOL) -Image $(LINUXVMIMAGE) -ResolverOptions '$(ResolverOptions)' -ExtraArtifacts $env:MAVEN_FEED_CANARY_EXTRA_ARTIFACTS
                 displayName: 'Probe Maven downloads with an empty cache'
+                env:
+                  # Prevent pipeline macro expansion before the script validates coordinates.
+                  MAVEN_FEED_CANARY_EXTRA_ARTIFACTS: ${{ replace(parameters.ExtraArtifacts, '$', '!') }}

@@ -30,6 +30,10 @@ parameters:
   displayName: 'Run only the Maven feed download canary'
   type: boolean
   default: false
+- name: MavenFeedCanaryExtraArtifacts
+  displayName: 'Extra Maven feed probes (comma-separated group:artifact:version:packaging, or none)'
+  type: string
+  default: 'none'
 - name: release_azureresourcemanagerappplatform
   displayName: 'azure-resourcemanager-appplatform'
   type: boolean
@@ -41,7 +45,9 @@ extends:
   ${{ else }}:
     template: ../../eng/pipelines/templates/stages/archetype-sdk-client.yml
   parameters:
-    ${{ if not(parameters.RunMavenFeedCanary) }}:
+    ${{ if parameters.RunMavenFeedCanary }}:
+      ExtraArtifacts: ${{ parameters.MavenFeedCanaryExtraArtifacts }}
+    ${{ else }}:
       ServiceDirectory: appplatform
       Artifacts:
         - name: azure-resourcemanager-appplatform
