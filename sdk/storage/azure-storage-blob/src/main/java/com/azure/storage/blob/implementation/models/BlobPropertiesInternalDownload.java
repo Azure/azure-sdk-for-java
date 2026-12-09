@@ -63,7 +63,9 @@ public final class BlobPropertiesInternalDownload implements BlobPropertiesInter
 
     @Override
     public byte[] getContentMd5() {
-        return headers.getContentMd5();
+        // A ranged download's Content-MD5 is absent or covers only the range; the blob's MD5 is in
+        // x-ms-blob-content-md5.
+        return headers.getContentRange() == null ? headers.getContentMd5() : headers.getBlobContentMD5();
     }
 
     @Override

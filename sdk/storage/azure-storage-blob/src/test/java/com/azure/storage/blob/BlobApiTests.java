@@ -678,6 +678,16 @@ public class BlobApiTests extends BlobTestBase {
         }
     }
 
+    @Test
+    public void downloadDerivedPropertiesContentMd5MatchesGetProperties() throws IOException {
+        byte[] expectedMd5 = bc.getProperties().getContentMd5();
+        assertNotNull(expectedMd5);
+
+        for (BlobProperties properties : getDownloadDerivedProperties()) {
+            assertArrayEquals(expectedMd5, properties.getContentMd5());
+        }
+    }
+
     /*
      * Gets the BlobProperties built from download response headers by downloadToFile, openInputStream, and
      * openSeekableByteChannelRead.

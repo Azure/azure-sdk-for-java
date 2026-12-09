@@ -125,6 +125,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -531,6 +532,25 @@ public class BlobAsyncApiTests extends BlobTestBase {
                     assertNull(properties.isAccessTierInferred());
                     assertNull(properties.getSmartAccessTier());
                     assertNotNull(properties.getAccessTierChangeTime());
+                })
+                .verifyComplete();
+        } finally {
+            Files.deleteIfExists(testFile.toPath());
+        }
+    }
+
+    @Test
+    public void downloadToFilePropertiesContentMd5MatchesGetProperties() throws IOException {
+        File testFile = new File(generateResourceName(entityNo) + ".txt");
+        Files.deleteIfExists(testFile.toPath());
+
+        try {
+            StepVerifier
+                .create(Mono.zip(bc.getProperties(),
+                    bc.downloadToFileWithResponse(new BlobDownloadToFileOptions(testFile.getPath()))))
+                .assertNext(tuple -> {
+                    assertNotNull(tuple.getT1().getContentMd5());
+                    assertArrayEquals(tuple.getT1().getContentMd5(), tuple.getT2().getValue().getContentMd5());
                 })
                 .verifyComplete();
         } finally {
