@@ -5,6 +5,9 @@
 ### Features Added
 - Session-based authentication now also applies to Blob GET requests that use structured message content validation
   (`ContentValidationAlgorithm.CRC64` or `AUTO`). Previously, these requests always used bearer token authentication.
+- Added support for the Turbo access tier for service version `2027-05-07`: added `AccessTier.TURBO`, and the new
+  `TurboStatus` and `TierManagedBy` types. Added `getTurboStatus()` and `getTierManagedBy()` to `BlobProperties`,
+  `BlobItemProperties`, and `BlobDownloadHeaders`.
 
 ### Breaking Changes
 
