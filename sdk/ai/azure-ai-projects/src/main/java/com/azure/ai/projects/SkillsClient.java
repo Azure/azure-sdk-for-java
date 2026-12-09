@@ -817,6 +817,7 @@ public final class SkillsClient {
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @return the HTTP response without the deletion receipt.
      */
+    @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteSkillWithResponse(String name, RequestOptions requestOptions) {
         Response<BinaryData> response = internalDeleteSkillWithResponse(name, requestOptions);
         return new ResponseBase<>(response.getRequest(), response.getStatusCode(), response.getHeaders(), null, null);
@@ -833,6 +834,7 @@ public final class SkillsClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      */
+    @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteSkill(String name) {
         deleteSkillWithResponse(name, new RequestOptions());
     }
@@ -851,6 +853,7 @@ public final class SkillsClient {
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @return the HTTP response without the deletion receipt.
      */
+    @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteSkillVersionWithResponse(String name, String version, RequestOptions requestOptions) {
         Response<BinaryData> response = internalDeleteSkillVersionWithResponse(name, version, requestOptions);
         return new ResponseBase<>(response.getRequest(), response.getStatusCode(), response.getHeaders(), null, null);
@@ -868,6 +871,7 @@ public final class SkillsClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      */
+    @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteSkillVersion(String name, String version) {
         deleteSkillVersionWithResponse(name, version, new RequestOptions());
     }

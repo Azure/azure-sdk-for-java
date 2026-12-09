@@ -898,6 +898,7 @@ public final class SkillsAsyncClient {
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @return the HTTP response without the deletion receipt on successful completion of {@link Mono}.
      */
+    @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteSkillWithResponse(String name, RequestOptions requestOptions) {
         return internalDeleteSkillWithResponse(name, requestOptions)
             .map(response -> new ResponseBase<>(response.getRequest(), response.getStatusCode(), response.getHeaders(),
@@ -916,6 +917,7 @@ public final class SkillsAsyncClient {
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @return a completion signal on successful completion of {@link Mono}.
      */
+    @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteSkill(String name) {
         return deleteSkillWithResponse(name, new RequestOptions()).then();
     }
@@ -934,6 +936,7 @@ public final class SkillsAsyncClient {
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @return the HTTP response without the deletion receipt on successful completion of {@link Mono}.
      */
+    @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteSkillVersionWithResponse(String name, String version,
         RequestOptions requestOptions) {
         return internalDeleteSkillVersionWithResponse(name, version, requestOptions)
@@ -954,6 +957,7 @@ public final class SkillsAsyncClient {
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @return a completion signal on successful completion of {@link Mono}.
      */
+    @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteSkillVersion(String name, String version) {
         return deleteSkillVersionWithResponse(name, version, new RequestOptions()).then();
     }
