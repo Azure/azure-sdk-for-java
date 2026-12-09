@@ -44,6 +44,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -97,6 +98,22 @@ class ServiceBusJmsAutoConfigurationTests {
                     }
                 });
         }
+    }
+
+    @Test
+    void appliesDeserializationEntriesAddedProgrammatically() {
+        AzureServiceBusJmsProperties properties = new AzureServiceBusJmsProperties();
+        properties.setConnectionString(CONNECTION_STRING);
+        properties.getDeserialization().getAllowList().add(UUID.class.getName());
+        properties.getDeserialization().getAllowList().add(Date.class.getName());
+        properties.getDeserialization().getDenyList().add(Date.class.getName());
+
+        ServiceBusJmsConnectionFactory factory = new ServiceBusJmsConnectionFactoryProvider(properties, List.of())
+            .createDefaultServiceBusJmsConnectionFactory();
+
+        JmsDeserializationPolicy policy = deserializationPolicy(factory);
+        assertThat(policy.isTrustedType(null, UUID.class)).isTrue();
+        assertThat(policy.isTrustedType(null, Date.class)).isFalse();
     }
 
     @Test

@@ -14,6 +14,7 @@ import org.springframework.jms.support.QosSettings;
 import org.springframework.util.StringUtils;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -226,8 +227,8 @@ public class AzureServiceBusJmsProperties implements InitializingBean, Passwordl
      */
     public static class Deserialization {
 
-        private List<String> allowList = List.of();
-        private List<String> denyList = List.of();
+        private List<String> allowList = new ArrayList<>();
+        private List<String> denyList = new ArrayList<>();
 
         /**
          * Gets the allowed Java class and package names. An empty list trusts no policy-checked types.
