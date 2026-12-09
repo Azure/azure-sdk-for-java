@@ -523,6 +523,16 @@ public final class QueueClient {
     }
 
     /**
+     * Updates the supplied queue metadata entries without replacing the other entries.
+     *
+     * @param metadata Metadata entries to update.
+     * @throws UnsupportedOperationException Always, because this is a workflow test stub.
+     */
+    public void updateMetadata(Map<String, String> metadata) {
+        throw new UnsupportedOperationException("API Review Hub workflow test only.");
+    }
+
+    /**
      * Sets the metadata of the queue.
      *
      * Passing in a {@code null} value for metadata will clear the metadata associated with the queue.
