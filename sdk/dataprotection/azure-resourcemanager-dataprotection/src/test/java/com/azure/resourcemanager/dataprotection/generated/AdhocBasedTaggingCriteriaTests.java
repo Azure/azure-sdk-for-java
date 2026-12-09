@@ -12,17 +12,17 @@ import org.junit.jupiter.api.Assertions;
 public final class AdhocBasedTaggingCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AdhocBasedTaggingCriteria model
-            = BinaryData.fromString("{\"tagInfo\":{\"eTag\":\"q\",\"id\":\"rgz\",\"tagName\":\"frl\"}}")
-                .toObject(AdhocBasedTaggingCriteria.class);
-        Assertions.assertEquals("frl", model.tagInfo().tagName());
+        AdhocBasedTaggingCriteria model = BinaryData
+            .fromString("{\"tagInfo\":{\"eTag\":\"fffwafqroudaspav\",\"id\":\"hrv\",\"tagName\":\"bunzozudh\"}}")
+            .toObject(AdhocBasedTaggingCriteria.class);
+        Assertions.assertEquals("bunzozudh", model.tagInfo().tagName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AdhocBasedTaggingCriteria model
-            = new AdhocBasedTaggingCriteria().withTagInfo(new RetentionTag().withTagName("frl"));
+            = new AdhocBasedTaggingCriteria().withTagInfo(new RetentionTag().withTagName("bunzozudh"));
         model = BinaryData.fromObject(model).toObject(AdhocBasedTaggingCriteria.class);
-        Assertions.assertEquals("frl", model.tagInfo().tagName());
+        Assertions.assertEquals("bunzozudh", model.tagInfo().tagName());
     }
 }

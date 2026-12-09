@@ -12,23 +12,24 @@ import org.junit.jupiter.api.Assertions;
 public final class AzureBackupFindRestorableTimeRangesRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AzureBackupFindRestorableTimeRangesRequest model = BinaryData.fromString(
-            "{\"sourceDataStoreType\":\"OperationalStore\",\"startTime\":\"gzlvdnkfxu\",\"endTime\":\"mdwzrmuhapfcqdps\"}")
+        AzureBackupFindRestorableTimeRangesRequest model = BinaryData
+            .fromString(
+                "{\"sourceDataStoreType\":\"VaultStore\",\"startTime\":\"rgguf\",\"endTime\":\"aomtbghhavgrvkff\"}")
             .toObject(AzureBackupFindRestorableTimeRangesRequest.class);
-        Assertions.assertEquals(RestoreSourceDataStoreType.OPERATIONAL_STORE, model.sourceDataStoreType());
-        Assertions.assertEquals("gzlvdnkfxu", model.startTime());
-        Assertions.assertEquals("mdwzrmuhapfcqdps", model.endTime());
+        Assertions.assertEquals(RestoreSourceDataStoreType.VAULT_STORE, model.sourceDataStoreType());
+        Assertions.assertEquals("rgguf", model.startTime());
+        Assertions.assertEquals("aomtbghhavgrvkff", model.endTime());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AzureBackupFindRestorableTimeRangesRequest model = new AzureBackupFindRestorableTimeRangesRequest()
-            .withSourceDataStoreType(RestoreSourceDataStoreType.OPERATIONAL_STORE)
-            .withStartTime("gzlvdnkfxu")
-            .withEndTime("mdwzrmuhapfcqdps");
+            .withSourceDataStoreType(RestoreSourceDataStoreType.VAULT_STORE)
+            .withStartTime("rgguf")
+            .withEndTime("aomtbghhavgrvkff");
         model = BinaryData.fromObject(model).toObject(AzureBackupFindRestorableTimeRangesRequest.class);
-        Assertions.assertEquals(RestoreSourceDataStoreType.OPERATIONAL_STORE, model.sourceDataStoreType());
-        Assertions.assertEquals("gzlvdnkfxu", model.startTime());
-        Assertions.assertEquals("mdwzrmuhapfcqdps", model.endTime());
+        Assertions.assertEquals(RestoreSourceDataStoreType.VAULT_STORE, model.sourceDataStoreType());
+        Assertions.assertEquals("rgguf", model.startTime());
+        Assertions.assertEquals("aomtbghhavgrvkff", model.endTime());
     }
 }

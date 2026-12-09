@@ -14,31 +14,29 @@ public final class ResourceGuardProxyBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceGuardProxyBase model = BinaryData.fromString(
-            "{\"resourceGuardResourceId\":\"rxgibbd\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"nfo\",\"defaultResourceRequest\":\"uors\"},{\"vaultCriticalOperation\":\"okwbqplh\",\"defaultResourceRequest\":\"nuuepzlrp\"},{\"vaultCriticalOperation\":\"zsoldwey\",\"defaultResourceRequest\":\"dunvmnnrwrbiorkt\"}],\"lastUpdatedTime\":\"ywjhhgdnhx\",\"description\":\"ivfomiloxgg\"}")
+            "{\"resourceGuardResourceId\":\"cf\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"gkn\",\"defaultResourceRequest\":\"vyi\"},{\"vaultCriticalOperation\":\"qodfvp\",\"defaultResourceRequest\":\"hoxgsgbpf\"}],\"lastUpdatedTime\":\"djtxvzflbq\",\"description\":\"aqvlgafcqusr\"}")
             .toObject(ResourceGuardProxyBase.class);
-        Assertions.assertEquals("rxgibbd", model.resourceGuardResourceId());
-        Assertions.assertEquals("nfo", model.resourceGuardOperationDetails().get(0).vaultCriticalOperation());
-        Assertions.assertEquals("uors", model.resourceGuardOperationDetails().get(0).defaultResourceRequest());
-        Assertions.assertEquals("ywjhhgdnhx", model.lastUpdatedTime());
-        Assertions.assertEquals("ivfomiloxgg", model.description());
+        Assertions.assertEquals("cf", model.resourceGuardResourceId());
+        Assertions.assertEquals("gkn", model.resourceGuardOperationDetails().get(0).vaultCriticalOperation());
+        Assertions.assertEquals("vyi", model.resourceGuardOperationDetails().get(0).defaultResourceRequest());
+        Assertions.assertEquals("djtxvzflbq", model.lastUpdatedTime());
+        Assertions.assertEquals("aqvlgafcqusr", model.description());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceGuardProxyBase model = new ResourceGuardProxyBase().withResourceGuardResourceId("rxgibbd")
+        ResourceGuardProxyBase model = new ResourceGuardProxyBase().withResourceGuardResourceId("cf")
             .withResourceGuardOperationDetails(Arrays.asList(
-                new ResourceGuardOperationDetail().withVaultCriticalOperation("nfo").withDefaultResourceRequest("uors"),
-                new ResourceGuardOperationDetail().withVaultCriticalOperation("okwbqplh")
-                    .withDefaultResourceRequest("nuuepzlrp"),
-                new ResourceGuardOperationDetail().withVaultCriticalOperation("zsoldwey")
-                    .withDefaultResourceRequest("dunvmnnrwrbiorkt")))
-            .withLastUpdatedTime("ywjhhgdnhx")
-            .withDescription("ivfomiloxgg");
+                new ResourceGuardOperationDetail().withVaultCriticalOperation("gkn").withDefaultResourceRequest("vyi"),
+                new ResourceGuardOperationDetail().withVaultCriticalOperation("qodfvp")
+                    .withDefaultResourceRequest("hoxgsgbpf")))
+            .withLastUpdatedTime("djtxvzflbq")
+            .withDescription("aqvlgafcqusr");
         model = BinaryData.fromObject(model).toObject(ResourceGuardProxyBase.class);
-        Assertions.assertEquals("rxgibbd", model.resourceGuardResourceId());
-        Assertions.assertEquals("nfo", model.resourceGuardOperationDetails().get(0).vaultCriticalOperation());
-        Assertions.assertEquals("uors", model.resourceGuardOperationDetails().get(0).defaultResourceRequest());
-        Assertions.assertEquals("ywjhhgdnhx", model.lastUpdatedTime());
-        Assertions.assertEquals("ivfomiloxgg", model.description());
+        Assertions.assertEquals("cf", model.resourceGuardResourceId());
+        Assertions.assertEquals("gkn", model.resourceGuardOperationDetails().get(0).vaultCriticalOperation());
+        Assertions.assertEquals("vyi", model.resourceGuardOperationDetails().get(0).defaultResourceRequest());
+        Assertions.assertEquals("djtxvzflbq", model.lastUpdatedTime());
+        Assertions.assertEquals("aqvlgafcqusr", model.description());
     }
 }

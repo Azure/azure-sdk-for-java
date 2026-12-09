@@ -26,7 +26,7 @@ import reactor.core.publisher.Mono;
 public final class BackupInstancesTriggerRestoreMockTests {
     @Test
     public void testTriggerRestore() throws Exception {
-        String responseStr = "{\"objectType\":\"OperationJobExtendedInfo\",\"jobId\":\"fzmpjwyivq\"}";
+        String responseStr = "{\"objectType\":\"OperationJobExtendedInfo\",\"jobId\":\"jdfqwmkyoqufdvr\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,16 +37,17 @@ public final class BackupInstancesTriggerRestoreMockTests {
 
         OperationJobExtendedInfo response
             = manager.backupInstances()
-                .triggerRestore("fnzjvusfzldm", "zuxylfsbtkadpyso", "nbtgkbugrjqctoj", new AzureBackupRestoreRequest()
+                .triggerRestore("ttexoqqpwcyyufmh", "uncuw", "qspkcdqzhlctd", new AzureBackupRestoreRequest()
                     .withRestoreTargetInfo(new RestoreTargetInfoBase().withRecoveryOption(RecoveryOption.FAIL_IF_EXISTS)
-                        .withRestoreLocation("sofieypefojyqd"))
-                    .withSourceDataStoreType(SourceDataStoreType.VAULT_STORE)
-                    .withSourceResourceId("plcplcwkhi")
-                    .withResourceGuardOperationRequests(Arrays.asList("lhzdsqtzb", "rgnowcjhfgm", "ecactx", "wotey"))
-                    .withIdentityDetails(new IdentityDetails().withUseSystemAssignedIdentity(true)
-                        .withUserAssignedIdentityArmUrl("qovekqvgqou")),
+                        .withRestoreLocation("qn"))
+                    .withSourceDataStoreType(SourceDataStoreType.ARCHIVE_STORE)
+                    .withSourceResourceId("pchrqbn")
+                    .withResourceGuardOperationRequests(
+                        Arrays.asList("cgegydcwbo", "jumvqqolihrraio", "aubrjtloq", "fuojrngif"))
+                    .withIdentityDetails(new IdentityDetails().withUseSystemAssignedIdentity(false)
+                        .withUserAssignedIdentityArmUrl("sccbiuimzd")),
                     com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("fzmpjwyivq", response.jobId());
+        Assertions.assertEquals("jdfqwmkyoqufdvr", response.jobId());
     }
 }

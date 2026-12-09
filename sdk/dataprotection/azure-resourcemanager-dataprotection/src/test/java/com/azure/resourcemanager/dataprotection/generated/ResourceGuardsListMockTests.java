@@ -22,7 +22,7 @@ public final class ResourceGuardsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Provisioning\",\"allowAutoApprovals\":true,\"resourceGuardOperations\":[{\"vaultCriticalOperation\":\"bwjl\",\"requestResourceType\":\"zbfhfovvac\"},{\"vaultCriticalOperation\":\"btuodxeszabbel\",\"requestResourceType\":\"umuaslzkwrrwoycq\"},{\"vaultCriticalOperation\":\"wyh\",\"requestResourceType\":\"nomdrkywuhpsv\"},{\"vaultCriticalOperation\":\"urut\",\"requestResourceType\":\"exxwlalniexzsrz\"}],\"vaultCriticalOperationExclusionList\":[\"pqtybb\",\"wpgdak\"],\"description\":\"zyvli\"},\"eTag\":\"nrkcxkj\",\"location\":\"nxm\",\"tags\":{\"qrntv\":\"xs\",\"yufmhruncuwmq\":\"wijpsttexoqqpwc\",\"dunqnd\":\"pkcdqzhlct\"},\"id\":\"fpch\",\"name\":\"qbnj\",\"type\":\"rcgegydcwboxjum\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Unknown\",\"allowAutoApprovals\":false,\"resourceGuardOperations\":[{\"vaultCriticalOperation\":\"xlyyzglgou\",\"requestResourceType\":\"lmjjyuo\"},{\"vaultCriticalOperation\":\"tob\",\"requestResourceType\":\"kjeytunl\"},{\"vaultCriticalOperation\":\"jkwrusnkq\",\"requestResourceType\":\"syrq\"},{\"vaultCriticalOperation\":\"jqhden\",\"requestResourceType\":\"ulkpakd\"}],\"vaultCriticalOperationExclusionList\":[\"mjnnawtq\",\"bpxuckpggqoweyi\",\"dhlisngwflqqmpi\"],\"description\":\"uwnpqxpxiwfcng\"},\"eTag\":\"aas\",\"location\":\"xtmkzjvkviir\",\"tags\":{\"ra\":\"grwsdp\",\"ctctbrxkjz\":\"zvzbglbyv\",\"bkgozxwopdbydpi\":\"rgxffmshkw\",\"nugj\":\"qaclnapxbiy\"},\"id\":\"nfsm\",\"name\":\"cttuxuu\",\"type\":\"i\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,10 +33,10 @@ public final class ResourceGuardsListMockTests {
 
         PagedIterable<ResourceGuardResource> response = manager.resourceGuards().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("nxm", response.iterator().next().location());
-        Assertions.assertEquals("xs", response.iterator().next().tags().get("qrntv"));
-        Assertions.assertEquals("pqtybb",
+        Assertions.assertEquals("xtmkzjvkviir", response.iterator().next().location());
+        Assertions.assertEquals("grwsdp", response.iterator().next().tags().get("ra"));
+        Assertions.assertEquals("mjnnawtq",
             response.iterator().next().properties().vaultCriticalOperationExclusionList().get(0));
-        Assertions.assertEquals("nrkcxkj", response.iterator().next().etag());
+        Assertions.assertEquals("aas", response.iterator().next().etag());
     }
 }

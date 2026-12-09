@@ -12,8 +12,8 @@ public final class AzureBackupRecoveryPointResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupRecoveryPointResourceList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"vyvdcs\",\"name\":\"tynnaamdectehfi\",\"type\":\"scjeypv\"},{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"rkgqhcjrefo\",\"name\":\"gm\",\"type\":\"qsl\"},{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"vxyqjpkcattpngjc\",\"name\":\"cczsq\",\"type\":\"jh\"},{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"ajvnysounqe\",\"name\":\"a\",\"type\":\"oaeupfhyhltrpmo\"}],\"nextLink\":\"mcmatuokthfuiu\"}")
+            "{\"value\":[{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"hltrpmopjmcmatuo\",\"name\":\"thfuiuaodsfcpkvx\",\"type\":\"dpuozmyz\"},{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"gf\",\"name\":\"axbezyiuo\",\"type\":\"ktwh\"},{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"wz\",\"name\":\"wqsmbsur\",\"type\":\"xim\"},{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"ocfs\",\"name\":\"ksymd\",\"type\":\"ys\"}],\"nextLink\":\"i\"}")
             .toObject(AzureBackupRecoveryPointResourceList.class);
-        Assertions.assertEquals("mcmatuokthfuiu", model.nextLink());
+        Assertions.assertEquals("i", model.nextLink());
     }
 }

@@ -13,21 +13,21 @@ public final class AzureBackupRehydrationRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupRehydrationRequest model = BinaryData.fromString(
-            "{\"recoveryPointId\":\"fpl\",\"rehydrationPriority\":\"Standard\",\"rehydrationRetentionDuration\":\"sxnkjzkdeslpvlo\"}")
+            "{\"recoveryPointId\":\"j\",\"rehydrationPriority\":\"Invalid\",\"rehydrationRetentionDuration\":\"wyzmhtxon\"}")
             .toObject(AzureBackupRehydrationRequest.class);
-        Assertions.assertEquals("fpl", model.recoveryPointId());
-        Assertions.assertEquals(RehydrationPriority.STANDARD, model.rehydrationPriority());
-        Assertions.assertEquals("sxnkjzkdeslpvlo", model.rehydrationRetentionDuration());
+        Assertions.assertEquals("j", model.recoveryPointId());
+        Assertions.assertEquals(RehydrationPriority.INVALID, model.rehydrationPriority());
+        Assertions.assertEquals("wyzmhtxon", model.rehydrationRetentionDuration());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AzureBackupRehydrationRequest model = new AzureBackupRehydrationRequest().withRecoveryPointId("fpl")
-            .withRehydrationPriority(RehydrationPriority.STANDARD)
-            .withRehydrationRetentionDuration("sxnkjzkdeslpvlo");
+        AzureBackupRehydrationRequest model = new AzureBackupRehydrationRequest().withRecoveryPointId("j")
+            .withRehydrationPriority(RehydrationPriority.INVALID)
+            .withRehydrationRetentionDuration("wyzmhtxon");
         model = BinaryData.fromObject(model).toObject(AzureBackupRehydrationRequest.class);
-        Assertions.assertEquals("fpl", model.recoveryPointId());
-        Assertions.assertEquals(RehydrationPriority.STANDARD, model.rehydrationPriority());
-        Assertions.assertEquals("sxnkjzkdeslpvlo", model.rehydrationRetentionDuration());
+        Assertions.assertEquals("j", model.recoveryPointId());
+        Assertions.assertEquals(RehydrationPriority.INVALID, model.rehydrationPriority());
+        Assertions.assertEquals("wyzmhtxon", model.rehydrationRetentionDuration());
     }
 }

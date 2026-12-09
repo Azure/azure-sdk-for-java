@@ -16,23 +16,24 @@ public final class GenericRestoreDatasourceCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GenericRestoreDatasourceCriteria model = BinaryData.fromString(
-            "{\"objectType\":\"GenericRestoreDatasourceCriteria\",\"resourceSelectors\":{\"objectType\":\"vu\",\"resourceIdentifiers\":[\"hzovawjvzunlut\",\"nnprn\",\"i\",\"eilpjzuaejxdu\"],\"resourceNameOverrides\":{\"umveekgpwozuhkf\":\"kzbbtd\",\"uusdttouwa\":\"bsjyofdx\"}}}")
+            "{\"objectType\":\"GenericRestoreDatasourceCriteria\",\"resourceSelectors\":{\"objectType\":\"fiwjmygtdssls\",\"resourceIdentifiers\":[\"mweriofzpy\",\"semwabnet\",\"hhszh\"],\"resourceNameOverrides\":{\"nkww\":\"lvwiwubmwmbesl\",\"flcxoga\":\"pp\",\"mkqzeqqkdltfzxmh\":\"konzmnsik\",\"gureodkwobdag\":\"v\"}}}")
             .toObject(GenericRestoreDatasourceCriteria.class);
-        Assertions.assertEquals("vu", model.resourceSelectors().objectType());
-        Assertions.assertEquals("hzovawjvzunlut", model.resourceSelectors().resourceIdentifiers().get(0));
-        Assertions.assertEquals("kzbbtd", model.resourceSelectors().resourceNameOverrides().get("umveekgpwozuhkf"));
+        Assertions.assertEquals("fiwjmygtdssls", model.resourceSelectors().objectType());
+        Assertions.assertEquals("mweriofzpy", model.resourceSelectors().resourceIdentifiers().get(0));
+        Assertions.assertEquals("lvwiwubmwmbesl", model.resourceSelectors().resourceNameOverrides().get("nkww"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         GenericRestoreDatasourceCriteria model = new GenericRestoreDatasourceCriteria()
-            .withResourceSelectors(new ResourceListSelectionCriteria().withObjectType("vu")
-                .withResourceIdentifiers(Arrays.asList("hzovawjvzunlut", "nnprn", "i", "eilpjzuaejxdu"))
-                .withResourceNameOverrides(mapOf("umveekgpwozuhkf", "kzbbtd", "uusdttouwa", "bsjyofdx")));
+            .withResourceSelectors(new ResourceListSelectionCriteria().withObjectType("fiwjmygtdssls")
+                .withResourceIdentifiers(Arrays.asList("mweriofzpy", "semwabnet", "hhszh"))
+                .withResourceNameOverrides(mapOf("nkww", "lvwiwubmwmbesl", "flcxoga", "pp", "mkqzeqqkdltfzxmh",
+                    "konzmnsik", "gureodkwobdag", "v")));
         model = BinaryData.fromObject(model).toObject(GenericRestoreDatasourceCriteria.class);
-        Assertions.assertEquals("vu", model.resourceSelectors().objectType());
-        Assertions.assertEquals("hzovawjvzunlut", model.resourceSelectors().resourceIdentifiers().get(0));
-        Assertions.assertEquals("kzbbtd", model.resourceSelectors().resourceNameOverrides().get("umveekgpwozuhkf"));
+        Assertions.assertEquals("fiwjmygtdssls", model.resourceSelectors().objectType());
+        Assertions.assertEquals("mweriofzpy", model.resourceSelectors().resourceIdentifiers().get(0));
+        Assertions.assertEquals("lvwiwubmwmbesl", model.resourceSelectors().resourceNameOverrides().get("nkww"));
     }
 
     // Use "Map.of" if available

@@ -13,24 +13,24 @@ public final class ItemPathBasedRestoreCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ItemPathBasedRestoreCriteria model = BinaryData.fromString(
-            "{\"objectType\":\"ItemPathBasedRestoreCriteria\",\"itemPath\":\"wxqpsrknftguvri\",\"isPathRelativeToBackupItem\":false,\"subItemPathPrefix\":[\"wmdyvxqtay\",\"iwwroyqbexrmc\",\"ibycno\"],\"renameTo\":\"knme\"}")
+            "{\"objectType\":\"ItemPathBasedRestoreCriteria\",\"itemPath\":\"qlfmmdnbb\",\"isPathRelativeToBackupItem\":true,\"subItemPathPrefix\":[\"swiydmcwyhzdx\",\"sadbz\",\"nvdfznuda\"],\"renameTo\":\"vxzbncb\"}")
             .toObject(ItemPathBasedRestoreCriteria.class);
-        Assertions.assertEquals("wxqpsrknftguvri", model.itemPath());
-        Assertions.assertFalse(model.isPathRelativeToBackupItem());
-        Assertions.assertEquals("wmdyvxqtay", model.subItemPathPrefix().get(0));
-        Assertions.assertEquals("knme", model.renameTo());
+        Assertions.assertEquals("qlfmmdnbb", model.itemPath());
+        Assertions.assertTrue(model.isPathRelativeToBackupItem());
+        Assertions.assertEquals("swiydmcwyhzdx", model.subItemPathPrefix().get(0));
+        Assertions.assertEquals("vxzbncb", model.renameTo());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ItemPathBasedRestoreCriteria model = new ItemPathBasedRestoreCriteria().withItemPath("wxqpsrknftguvri")
-            .withIsPathRelativeToBackupItem(false)
-            .withSubItemPathPrefix(Arrays.asList("wmdyvxqtay", "iwwroyqbexrmc", "ibycno"))
-            .withRenameTo("knme");
+        ItemPathBasedRestoreCriteria model = new ItemPathBasedRestoreCriteria().withItemPath("qlfmmdnbb")
+            .withIsPathRelativeToBackupItem(true)
+            .withSubItemPathPrefix(Arrays.asList("swiydmcwyhzdx", "sadbz", "nvdfznuda"))
+            .withRenameTo("vxzbncb");
         model = BinaryData.fromObject(model).toObject(ItemPathBasedRestoreCriteria.class);
-        Assertions.assertEquals("wxqpsrknftguvri", model.itemPath());
-        Assertions.assertFalse(model.isPathRelativeToBackupItem());
-        Assertions.assertEquals("wmdyvxqtay", model.subItemPathPrefix().get(0));
-        Assertions.assertEquals("knme", model.renameTo());
+        Assertions.assertEquals("qlfmmdnbb", model.itemPath());
+        Assertions.assertTrue(model.isPathRelativeToBackupItem());
+        Assertions.assertEquals("swiydmcwyhzdx", model.subItemPathPrefix().get(0));
+        Assertions.assertEquals("vxzbncb", model.renameTo());
     }
 }
