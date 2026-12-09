@@ -12,23 +12,23 @@ import org.junit.jupiter.api.Assertions;
 public final class BackupRestoreFilesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BackupRestoreFiles model = BinaryData.fromString(
-            "{\"fileList\":[\"ggmuwdcho\",\"fnkf\",\"xlvxnoakiz\",\"oaiknaqlnuwig\"],\"restoreFilePath\":\"xly\",\"destinationVolumeId\":\"wphvxz\"}")
+        BackupRestoreFiles model = BinaryData
+            .fromString(
+                "{\"fileList\":[\"rcgegydcwboxjum\"],\"restoreFilePath\":\"qoli\",\"destinationVolumeId\":\"r\"}")
             .toObject(BackupRestoreFiles.class);
-        Assertions.assertEquals("ggmuwdcho", model.fileList().get(0));
-        Assertions.assertEquals("xly", model.restoreFilePath());
-        Assertions.assertEquals("wphvxz", model.destinationVolumeId());
+        Assertions.assertEquals("rcgegydcwboxjum", model.fileList().get(0));
+        Assertions.assertEquals("qoli", model.restoreFilePath());
+        Assertions.assertEquals("r", model.destinationVolumeId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupRestoreFiles model
-            = new BackupRestoreFiles().withFileList(Arrays.asList("ggmuwdcho", "fnkf", "xlvxnoakiz", "oaiknaqlnuwig"))
-                .withRestoreFilePath("xly")
-                .withDestinationVolumeId("wphvxz");
+        BackupRestoreFiles model = new BackupRestoreFiles().withFileList(Arrays.asList("rcgegydcwboxjum"))
+            .withRestoreFilePath("qoli")
+            .withDestinationVolumeId("r");
         model = BinaryData.fromObject(model).toObject(BackupRestoreFiles.class);
-        Assertions.assertEquals("ggmuwdcho", model.fileList().get(0));
-        Assertions.assertEquals("xly", model.restoreFilePath());
-        Assertions.assertEquals("wphvxz", model.destinationVolumeId());
+        Assertions.assertEquals("rcgegydcwboxjum", model.fileList().get(0));
+        Assertions.assertEquals("qoli", model.restoreFilePath());
+        Assertions.assertEquals("r", model.destinationVolumeId());
     }
 }

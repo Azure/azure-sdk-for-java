@@ -14,19 +14,19 @@ public final class BackupVaultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupVaultInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"kasdvlm\"},\"location\":\"dgzxulucvpamrsr\",\"tags\":{\"zgxmr\":\"vxurisjnhnytxifq\",\"upauut\":\"ublwpcesutrg\",\"qg\":\"woqhihe\"},\"id\":\"zpnfqntcypsxj\",\"name\":\"foimwkslircizjxv\",\"type\":\"dfcea\"}")
+            "{\"properties\":{\"provisioningState\":\"vyvnqqyb\"},\"location\":\"yeua\",\"tags\":{\"ernntiewdjcvbquw\":\"qabqgzslesjcb\"},\"id\":\"behwagohb\",\"name\":\"f\",\"type\":\"kmr\"}")
             .toObject(BackupVaultInner.class);
-        Assertions.assertEquals("dgzxulucvpamrsr", model.location());
-        Assertions.assertEquals("vxurisjnhnytxifq", model.tags().get("zgxmr"));
+        Assertions.assertEquals("yeua", model.location());
+        Assertions.assertEquals("qabqgzslesjcb", model.tags().get("ernntiewdjcvbquw"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupVaultInner model = new BackupVaultInner().withLocation("dgzxulucvpamrsr")
-            .withTags(mapOf("zgxmr", "vxurisjnhnytxifq", "upauut", "ublwpcesutrg", "qg", "woqhihe"));
+        BackupVaultInner model
+            = new BackupVaultInner().withLocation("yeua").withTags(mapOf("ernntiewdjcvbquw", "qabqgzslesjcb"));
         model = BinaryData.fromObject(model).toObject(BackupVaultInner.class);
-        Assertions.assertEquals("dgzxulucvpamrsr", model.location());
-        Assertions.assertEquals("vxurisjnhnytxifq", model.tags().get("zgxmr"));
+        Assertions.assertEquals("yeua", model.location());
+        Assertions.assertEquals("qabqgzslesjcb", model.tags().get("ernntiewdjcvbquw"));
     }
 
     // Use "Map.of" if available

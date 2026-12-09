@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class NicInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        NicInfo model = BinaryData
-            .fromString("{\"ipAddress\":\"tvbczsulm\",\"volumeResourceIds\":[\"lmepjpf\",\"eykgsangpszngaf\"]}")
-            .toObject(NicInfo.class);
-        Assertions.assertEquals("lmepjpf", model.volumeResourceIds().get(0));
+        NicInfo model
+            = BinaryData.fromString("{\"ipAddress\":\"mgixhcmavmqfou\",\"volumeResourceIds\":[\"hcgyyprotwyp\"]}")
+                .toObject(NicInfo.class);
+        Assertions.assertEquals("hcgyyprotwyp", model.volumeResourceIds().get(0));
     }
 }

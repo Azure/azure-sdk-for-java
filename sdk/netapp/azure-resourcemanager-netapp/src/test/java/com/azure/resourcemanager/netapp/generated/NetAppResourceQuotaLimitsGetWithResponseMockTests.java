@@ -20,7 +20,7 @@ public final class NetAppResourceQuotaLimitsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"current\":1557889407,\"default\":590733227,\"usage\":45364466},\"id\":\"daelqpv\",\"name\":\"kmkwjfbo\",\"type\":\"loggdusxursu\"}";
+            = "{\"properties\":{\"current\":1935171064,\"default\":1377319728,\"usage\":2023692780},\"id\":\"egthortudawl\",\"name\":\"jfel\",\"type\":\"erppt\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class NetAppResourceQuotaLimitsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SubscriptionQuotaItem response = manager.netAppResourceQuotaLimits()
-            .getWithResponse("sxxhdodp", "wyblv", com.azure.core.util.Context.NONE)
+            .getWithResponse("csjml", "e", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

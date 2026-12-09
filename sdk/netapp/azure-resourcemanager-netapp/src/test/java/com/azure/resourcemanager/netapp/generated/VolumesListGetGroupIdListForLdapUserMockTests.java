@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
 public final class VolumesListGetGroupIdListForLdapUserMockTests {
     @Test
     public void testListGetGroupIdListForLdapUser() throws Exception {
-        String responseStr = "{\"groupIdsForLdapUser\":[\"dpkxyqvg\",\"i\",\"od\"]}";
+        String responseStr = "{\"groupIdsForLdapUser\":[\"mnxhkxjqirwrweo\",\"xffi\",\"hx\"]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,9 @@ public final class VolumesListGetGroupIdListForLdapUserMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         GetGroupIdListForLdapUserResponse response = manager.volumes()
-            .listGetGroupIdListForLdapUser("bvntnrgmqsorhce", "xgnlykmx", "pwzvmdoksqdti", "lwxlboncqbazq",
-                new GetGroupIdListForLdapUserRequest().withUsername("cqchygtvxbyjane"),
-                com.azure.core.util.Context.NONE);
+            .listGetGroupIdListForLdapUser("ujqlafcbahh", "zpofoiyjwpfilk", "kkholvdndvia", "ogphuartvtiu",
+                new GetGroupIdListForLdapUserRequest().withUsername("yefchnm"), com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("dpkxyqvg", response.groupIdsForLdapUser().get(0));
+        Assertions.assertEquals("mnxhkxjqirwrweo", response.groupIdsForLdapUser().get(0));
     }
 }
