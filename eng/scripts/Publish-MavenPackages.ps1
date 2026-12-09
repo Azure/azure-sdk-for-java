@@ -7,10 +7,29 @@ param(
   [Parameter(Mandatory=$false)][switch]$StageOnly,
   [Parameter(Mandatory=$false)][switch]$ShouldPublish,
   [Parameter(Mandatory=$false)][AllowEmptyString()][string]$GroupIDFilter,
-  [Parameter(Mandatory=$false)][AllowEmptyString()][string]$ArtifactIDFilter
+  [Parameter(Mandatory=$false)][AllowEmptyString()][string]$ArtifactIDFilter,
+  [Parameter(Mandatory=$false)][string]$ArtifactsJson = $env:MAVEN_PUBLISH_ARTIFACTS,
+  [Parameter(Mandatory=$false)][ValidateRange(1, 16)][int]$ThrottleLimit = 1
 )
 
 $ErrorActionPreference = "Stop"
+
+if ($ArtifactsJson) {
+  if ($GroupIDFilter -or $ArtifactIDFilter) {
+    throw "ArtifactsJson cannot be combined with GroupIDFilter or ArtifactIDFilter."
+  }
+  $artifacts = @($ArtifactsJson | ConvertFrom-Json -ErrorAction Stop)
+  $eligibleArtifacts = @($artifacts | Where-Object { $_.skipPublishDevFeed -ne 'true' })
+  if ($eligibleArtifacts.Count -eq 0) {
+    Write-Host "No artifacts are eligible for dev feed publishing."
+    return
+  }
+  foreach ($artifact in $eligibleArtifacts) {
+    if (-not $artifact.groupId -or -not $artifact.name) {
+      throw "Each artifact must specify groupId and name."
+    }
+  }
+}
 
 . "${PSScriptRoot}/../common/scripts/common.ps1"
 . $PSScriptRoot\MavenPackaging.ps1
@@ -44,6 +63,19 @@ Write-Information "Should Publish is: $ShouldPublish"
 Write-Information "Getting filtered package details."
 $packageDetails = Get-FilteredMavenPackageDetails -ArtifactDirectory $ArtifactDirectory -GroupIDFilter $GroupIDFilter -ArtifactIDFilter $ArtifactIDFilter
 
+if ($ArtifactsJson) {
+  $packageDetails = @(
+    foreach ($artifact in $eligibleArtifacts) {
+      $matchingPackages = @($packageDetails | Where-Object { $_.GroupID -eq $artifact.groupId -and $_.ArtifactID -eq $artifact.name })
+      if ($matchingPackages.Count -eq 0) {
+        throw "No packages found for $($artifact.groupId):$($artifact.name)."
+      }
+      $matchingPackages
+    }
+  ) | Sort-Object FullyQualifiedName -Unique
+}
+$packageDetails = @($packageDetails)
+
 Write-Host "Found $($packageDetails.Length) packages to publish:"
 $packageDetails | ForEach-Object { Write-Host $_.FullyQualifiedName }
 
@@ -62,7 +94,9 @@ if ($StageOnly)
 
 Write-Host "Starting GPG signing and publishing"
 
-foreach ($packageDetail in $packageDetails) {
+$gpgPlugin = "org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
+$settingsOption = "--global-settings=$PSScriptRoot\..\maven.publish.settings.xml"
+$publishRequests = @(foreach ($packageDetail in $packageDetails) {
   Write-Host "GPG signing and publishing package: $($packageDetail.FullyQualifiedName)"
 
   $pomAssociatedArtifact = $packageDetail.AssociatedArtifacts | Where-Object { ($_.Classifier -eq $null) -and ($_.Type -eq "pom") }
@@ -100,6 +134,9 @@ foreach ($packageDetail in $packageDetails) {
     Write-Information "Sources Option is: $sourcesOption"
   }
 
+  $filesOption = ""
+  $classifiersOption = ""
+  $typesOption = ""
   [AssociatedArtifact[]]$additionalAssociatedArtifacts = @()
   foreach ($additionalAssociatedArtifact in $packageDetail.AssociatedArtifacts) {
     if (($additionalAssociatedArtifact -ne $pomAssociatedArtifact) -and
@@ -155,7 +192,7 @@ foreach ($packageDetail in $packageDetails) {
   # in /eng/versions/external_dependencies.txt. This will prevent an issue with new scripts that remove unused
   # dependencies (which this usage wouldn't be considered one) and from an errant update to the version breaking this
   # release. Effectively, the usage is unique enough here to be handled separately from our normal dependency management.
-  $gpgSignAndDeployWithVer = "org.apache.maven.plugins:maven-gpg-plugin:3.2.8:sign-and-deploy-file"
+  $gpgSignAndDeployWithVer = "${gpgPlugin}:sign-and-deploy-file"
 
   if ($requiresLocalGpg) {
     $localRepositoryDirectory = Get-RandomRepositoryDirectory
@@ -166,34 +203,84 @@ foreach ($packageDetail in $packageDetails) {
     Write-Information "URL Option is: $urlOption"
 
     Write-Information "Signing and deploying package to $localRepositoryDirectoryUri"
-    Write-Information "mvn $gpgSignAndDeployWithVer `"--batch-mode`" `"$pomOption`" `"$fileOption`" `"$javadocOption`" `"$sourcesOption`" `"$filesOption`" $classifiersOption `"$typesOption`" `"$urlOption`" `"$gpgexeOption`" `"-DrepositoryId=target-repo`" `"--global-settings=$PSScriptRoot\..\maven.publish.settings.xml`""
-    mvn $gpgSignAndDeployWithVer "--batch-mode" "$pomOption" "$fileOption" "$javadocOption" "$sourcesOption" "$filesOption" $classifiersOption "$typesOption" "$urlOption" "$gpgexeOption" "-DrepositoryId=target-repo" "--global-settings=$PSScriptRoot\..\maven.publish.settings.xml"
-    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+  } else {
+    $urlOption = "-Durl=$packageReposityUrl"
   }
 
-  if(!$shouldPublishPackage)
-  {
-    Write-Information "Skipping deployment because Should Publish Package == false."
-    continue
+  $mavenArguments = @(
+    $gpgSignAndDeployWithVer, "--batch-mode", $pomOption, $fileOption,
+    $javadocOption, $sourcesOption, $filesOption, $classifiersOption, $typesOption,
+    $urlOption, $gpgexeOption, "-DrepositoryId=target-repo", $settingsOption
+  ) | Where-Object { $_ -ne "" }
+  if ($shouldPublishPackage) {
+    $mavenArguments += "-Drepo.password=$RepositoryPassword"
   }
 
-  Write-Information "GPG Signing and deploying package in one step to devops feed: $packageReposityUrl"
-  Write-Information "mvn $gpgSignAndDeployWithVer `"--batch-mode`" `"$pomOption`" `"$fileOption`" `"$javadocOption`" `"$sourcesOption`" `"$filesOption`" $classifiersOption `"$typesOption`" `"-Durl=$packageReposityUrl`" `"$gpgexeOption`" `"-DrepositoryId=target-repo`" `"-Drepo.password=[redacted]`" `"--global-settings=$PSScriptRoot\..\maven.publish.settings.xml`""
-  mvn $gpgSignAndDeployWithVer "--batch-mode" "$pomOption" "$fileOption" "$javadocOption" "$sourcesOption" "$filesOption" $classifiersOption "$typesOption" "-Durl=$packageReposityUrl" "$gpgexeOption" "-DrepositoryId=target-repo" "-Drepo.password=$RepositoryPassword" "--global-settings=$PSScriptRoot\..\maven.publish.settings.xml"
+  [PSCustomObject]@{
+    PackageDetail = $packageDetail
+    Arguments = $mavenArguments
+    ShouldPublish = $shouldPublishPackage
+  }
+})
 
-  if ($LASTEXITCODE -eq 0) {
-    Write-Information "Package $($packageDetail.FullyQualifiedName) deployed"
-    continue
+# Resolve the plugin and its dependencies once before workers share the Maven local repository.
+if ($publishRequests.Count -gt 1 -and $ThrottleLimit -gt 1) {
+  mvn "${gpgPlugin}:help" "--batch-mode" $settingsOption
+  if ($LASTEXITCODE) { throw "Maven GPG plugin initialization failed with exit code $LASTEXITCODE." }
+}
+
+$publishBatch = {
+  $ErrorActionPreference = "Stop"
+  foreach ($request in $_.Group) {
+    $mavenArguments = $request.Arguments
+    Write-Host "Signing and deploying $($request.PackageDetail.FullyQualifiedName)"
+    mvn @mavenArguments | Out-Host
+    [PSCustomObject]@{
+      PackageDetail = $request.PackageDetail
+      ShouldPublish = $request.ShouldPublish
+      ExitCode = $LASTEXITCODE
+    }
+  }
+}
+
+function Confirm-PublishedPackage($result) {
+  $packageDetail = $result.PackageDetail
+  if ($result.ExitCode -eq 0) {
+    Write-Host "Package $($packageDetail.FullyQualifiedName) signed and deployed."
+    return
+  }
+  if (-not $result.ShouldPublish) {
+    throw "Local signing of $($packageDetail.FullyQualifiedName) failed with exit code $($result.ExitCode)."
   }
 
-  Write-Information "Release attempt $attemt exited with code $LASTEXITCODE"
+  Write-Information "Release of $($packageDetail.FullyQualifiedName) exited with code $($result.ExitCode)"
   Write-Information "Checking Azure DevOps to see if release was successful"
-  if (Test-ReleasedPackage -RepositoryUrl $packageReposityUrl -PackageDetail $packageDetail -BearerToken $RepositoryPassword) {
+  if (Test-ReleasedPackage -RepositoryUrl $RepositoryUrl -PackageDetail $packageDetail -BearerToken $RepositoryPassword) {
     Write-Information "Package $($packageDetail.FullyQualifiedName) deployed despite non-zero exit code."
-    continue
+    return
   }
 
-  exit $LASTEXITCODE
+  throw "Publishing $($packageDetail.FullyQualifiedName) failed with exit code $($result.ExitCode)."
+}
+
+$completedCount = 0
+if ($ThrottleLimit -eq 1) {
+  foreach ($request in $publishRequests) {
+    [PSCustomObject]@{ Group = @($request) } | ForEach-Object -Process $publishBatch | ForEach-Object {
+      Confirm-PublishedPackage $_
+      $completedCount++
+    }
+  }
+} else {
+  # Different versions of a coordinate share remote Maven metadata and must deploy serially.
+  $publishRequests | Group-Object { "$($_.PackageDetail.GroupID):$($_.PackageDetail.ArtifactID)" } |
+    ForEach-Object -Parallel $publishBatch -ThrottleLimit $ThrottleLimit | ForEach-Object {
+      Confirm-PublishedPackage $_
+      $completedCount++
+    }
+}
+if ($completedCount -ne $publishRequests.Count) {
+  throw "One or more Maven publishing workers failed to return a result."
 }
 
 exit 0
