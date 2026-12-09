@@ -14,11 +14,11 @@ public final class FeatureValidationResponseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeatureValidationResponse model = BinaryData.fromString(
-            "{\"objectType\":\"FeatureValidationResponse\",\"featureType\":\"Invalid\",\"features\":[{\"featureName\":\"enxpmyyefr\",\"supportStatus\":\"Invalid\",\"exposureControlledFeatures\":[\"qqs\"]},{\"featureName\":\"waoqvmmb\",\"supportStatus\":\"NotSupported\",\"exposureControlledFeatures\":[\"tqlkz\"]}]}")
+            "{\"objectType\":\"FeatureValidationResponse\",\"featureType\":\"Invalid\",\"features\":[{\"featureName\":\"vfgmblrrilby\",\"supportStatus\":\"NotSupported\",\"exposureControlledFeatures\":[\"icc\",\"rwfscjfnynszquj\",\"zdvoqytibyowbb\",\"gyavu\"]}]}")
             .toObject(FeatureValidationResponse.class);
         Assertions.assertEquals(FeatureType.INVALID, model.featureType());
-        Assertions.assertEquals("enxpmyyefr", model.features().get(0).featureName());
-        Assertions.assertEquals(FeatureSupportStatus.INVALID, model.features().get(0).supportStatus());
-        Assertions.assertEquals("qqs", model.features().get(0).exposureControlledFeatures().get(0));
+        Assertions.assertEquals("vfgmblrrilby", model.features().get(0).featureName());
+        Assertions.assertEquals(FeatureSupportStatus.NOT_SUPPORTED, model.features().get(0).supportStatus());
+        Assertions.assertEquals("icc", model.features().get(0).exposureControlledFeatures().get(0));
     }
 }

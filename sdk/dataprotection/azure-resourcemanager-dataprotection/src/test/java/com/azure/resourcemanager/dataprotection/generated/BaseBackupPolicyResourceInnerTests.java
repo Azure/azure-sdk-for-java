@@ -14,16 +14,16 @@ public final class BaseBackupPolicyResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BaseBackupPolicyResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"objectType\":\"BaseBackupPolicy\",\"datasourceTypes\":[\"aehvbbxuri\",\"ltfnhtbaxkgx\",\"wrck\"]},\"id\":\"kl\",\"name\":\"hpluodpvruudlg\",\"type\":\"ibthostgktstvd\"}")
+            "{\"properties\":{\"objectType\":\"BaseBackupPolicy\",\"datasourceTypes\":[\"huexmk\",\"tlstvlzywem\"]},\"id\":\"rncsdtclu\",\"name\":\"iypbsfgytgusl\",\"type\":\"eadcygqukyhejhz\"}")
             .toObject(BaseBackupPolicyResourceInner.class);
-        Assertions.assertEquals("aehvbbxuri", model.properties().datasourceTypes().get(0));
+        Assertions.assertEquals("huexmk", model.properties().datasourceTypes().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BaseBackupPolicyResourceInner model = new BaseBackupPolicyResourceInner().withProperties(
-            new BaseBackupPolicy().withDatasourceTypes(Arrays.asList("aehvbbxuri", "ltfnhtbaxkgx", "wrck")));
+        BaseBackupPolicyResourceInner model = new BaseBackupPolicyResourceInner()
+            .withProperties(new BaseBackupPolicy().withDatasourceTypes(Arrays.asList("huexmk", "tlstvlzywem")));
         model = BinaryData.fromObject(model).toObject(BaseBackupPolicyResourceInner.class);
-        Assertions.assertEquals("aehvbbxuri", model.properties().datasourceTypes().get(0));
+        Assertions.assertEquals("huexmk", model.properties().datasourceTypes().get(0));
     }
 }

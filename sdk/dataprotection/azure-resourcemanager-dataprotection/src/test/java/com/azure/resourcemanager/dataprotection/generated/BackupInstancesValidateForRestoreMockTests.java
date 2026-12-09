@@ -27,7 +27,7 @@ import reactor.core.publisher.Mono;
 public final class BackupInstancesValidateForRestoreMockTests {
     @Test
     public void testValidateForRestore() throws Exception {
-        String responseStr = "{\"objectType\":\"OperationJobExtendedInfo\",\"jobId\":\"cdzsu\"}";
+        String responseStr = "{\"objectType\":\"OperationJobExtendedInfo\",\"jobId\":\"wlyxgncxyk\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,17 +37,17 @@ public final class BackupInstancesValidateForRestoreMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         OperationJobExtendedInfo response = manager.backupInstances()
-            .validateForRestore("wy", "undmbx", "ugcmjkavlgorb",
+            .validateForRestore("ltlwtjjguktalhs", "vkcdmxzr", "oaimlnw",
                 new ValidateRestoreRequestObject().withRestoreRequestObject(new AzureBackupRestoreRequest()
                     .withRestoreTargetInfo(new RestoreTargetInfoBase().withRecoveryOption(RecoveryOption.FAIL_IF_EXISTS)
-                        .withRestoreLocation("pmdtz"))
-                    .withSourceDataStoreType(SourceDataStoreType.VAULT_STORE)
-                    .withSourceResourceId("tfvnz")
-                    .withResourceGuardOperationRequests(Arrays.asList("t", "tpvopvpbdb", "qgqqihedsvqwthmk"))
+                        .withRestoreLocation("omylwea"))
+                    .withSourceDataStoreType(SourceDataStoreType.OPERATIONAL_STORE)
+                    .withSourceResourceId("cse")
+                    .withResourceGuardOperationRequests(Arrays.asList("wnpjhlfzswpchwa", "fb"))
                     .withIdentityDetails(new IdentityDetails().withUseSystemAssignedIdentity(false)
-                        .withUserAssignedIdentityArmUrl("sihsgqcwdhohsd"))),
+                        .withUserAssignedIdentityArmUrl("epgfew"))),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("cdzsu", response.jobId());
+        Assertions.assertEquals("wlyxgncxyk", response.jobId());
     }
 }

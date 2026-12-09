@@ -30,9 +30,8 @@ public final class BackupInstancesStopProtectionMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.backupInstances()
-            .stopProtection("yhsgz", "czbgomfgbeg", "qgleohibetnluank",
-                new StopProtectionRequest().withResourceGuardOperationRequests(
-                    Arrays.asList("xeeebtijvacvbmqz", "qqxlajr", "wxacevehj", "uyxoaf")),
+            .stopProtection("lqxihhrmooiz", "seypxiutcxapz", "y",
+                new StopProtectionRequest().withResourceGuardOperationRequests(Arrays.asList("togebjoxsl", "vnh")),
                 com.azure.core.util.Context.NONE);
 
     }

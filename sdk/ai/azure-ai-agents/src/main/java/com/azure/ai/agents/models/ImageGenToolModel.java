@@ -97,4 +97,22 @@ public final class ImageGenToolModel extends ExpandableStringEnum<ImageGenToolMo
     public static Collection<ImageGenToolModel> values() {
         return values(ImageGenToolModel.class);
     }
+
+    /**
+     * Static value gpt-image-2.6-sunburst for ImageGenToolModel.
+     */
+    @Generated
+    public static final ImageGenToolModel GPT_IMAGE_2_6_SUNBURST = fromString("gpt-image-2.6-sunburst");
+
+    /**
+     * Static value gpt-image-2.6-flare for ImageGenToolModel.
+     */
+    @Generated
+    public static final ImageGenToolModel GPT_IMAGE_2_6_FLARE = fromString("gpt-image-2.6-flare");
+
+    /**
+     * Static value chatgpt-image-latest for ImageGenToolModel.
+     */
+    @Generated
+    public static final ImageGenToolModel CHATGPT_IMAGE_LATEST = fromString("chatgpt-image-latest");
 }

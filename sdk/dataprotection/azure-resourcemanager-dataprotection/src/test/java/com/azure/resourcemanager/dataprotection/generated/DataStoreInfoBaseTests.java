@@ -13,18 +13,18 @@ public final class DataStoreInfoBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataStoreInfoBase model
-            = BinaryData.fromString("{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"gzslesjcbhernnti\"}")
+            = BinaryData.fromString("{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"dgmfpgvmpipasl\"}")
                 .toObject(DataStoreInfoBase.class);
         Assertions.assertEquals(DataStoreTypes.ARCHIVE_STORE, model.dataStoreType());
-        Assertions.assertEquals("gzslesjcbhernnti", model.objectType());
+        Assertions.assertEquals("dgmfpgvmpipasl", model.objectType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataStoreInfoBase model = new DataStoreInfoBase().withDataStoreType(DataStoreTypes.ARCHIVE_STORE)
-            .withObjectType("gzslesjcbhernnti");
+        DataStoreInfoBase model
+            = new DataStoreInfoBase().withDataStoreType(DataStoreTypes.ARCHIVE_STORE).withObjectType("dgmfpgvmpipasl");
         model = BinaryData.fromObject(model).toObject(DataStoreInfoBase.class);
         Assertions.assertEquals(DataStoreTypes.ARCHIVE_STORE, model.dataStoreType());
-        Assertions.assertEquals("gzslesjcbhernnti", model.objectType());
+        Assertions.assertEquals("dgmfpgvmpipasl", model.objectType());
     }
 }

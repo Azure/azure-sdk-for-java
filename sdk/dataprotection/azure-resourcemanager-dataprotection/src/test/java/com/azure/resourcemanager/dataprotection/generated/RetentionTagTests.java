@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class RetentionTagTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RetentionTag model = BinaryData.fromString("{\"eTag\":\"vewzcj\",\"id\":\"m\",\"tagName\":\"cpmguaadraufact\"}")
+        RetentionTag model = BinaryData.fromString("{\"eTag\":\"szrnwo\",\"id\":\"ndfpwpj\",\"tagName\":\"lwbtlhf\"}")
             .toObject(RetentionTag.class);
-        Assertions.assertEquals("cpmguaadraufact", model.tagName());
+        Assertions.assertEquals("lwbtlhf", model.tagName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RetentionTag model = new RetentionTag().withTagName("cpmguaadraufact");
+        RetentionTag model = new RetentionTag().withTagName("lwbtlhf");
         model = BinaryData.fromObject(model).toObject(RetentionTag.class);
-        Assertions.assertEquals("cpmguaadraufact", model.tagName());
+        Assertions.assertEquals("lwbtlhf", model.tagName());
     }
 }

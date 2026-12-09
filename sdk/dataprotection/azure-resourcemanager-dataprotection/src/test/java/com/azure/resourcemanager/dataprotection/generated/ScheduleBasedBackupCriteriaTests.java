@@ -19,37 +19,36 @@ public final class ScheduleBasedBackupCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScheduleBasedBackupCriteria model = BinaryData.fromString(
-            "{\"objectType\":\"ScheduleBasedBackupCriteria\",\"absoluteCriteria\":[\"FirstOfWeek\",\"FirstOfDay\",\"FirstOfWeek\",\"AllBackup\"],\"daysOfMonth\":[{\"date\":2094171015,\"isLast\":true},{\"date\":1999414611,\"isLast\":true},{\"date\":1581877796,\"isLast\":false},{\"date\":1937456044,\"isLast\":false}],\"daysOfTheWeek\":[\"Wednesday\",\"Saturday\",\"Monday\",\"Wednesday\"],\"monthsOfYear\":[\"August\"],\"scheduleTimes\":[\"2021-02-16T13:24:10Z\"],\"weeksOfTheMonth\":[\"Third\"]}")
+            "{\"objectType\":\"ScheduleBasedBackupCriteria\",\"absoluteCriteria\":[\"FirstOfWeek\",\"FirstOfWeek\",\"FirstOfWeek\"],\"daysOfMonth\":[{\"date\":2038816187,\"isLast\":true},{\"date\":665016103,\"isLast\":false},{\"date\":1227202155,\"isLast\":false}],\"daysOfTheWeek\":[\"Saturday\"],\"monthsOfYear\":[\"June\",\"September\",\"November\"],\"scheduleTimes\":[\"2021-06-03T19:27:08Z\",\"2021-02-07T08:06:06Z\",\"2021-09-02T09:16:09Z\"],\"weeksOfTheMonth\":[\"First\",\"Second\",\"Last\",\"Third\"]}")
             .toObject(ScheduleBasedBackupCriteria.class);
         Assertions.assertEquals(AbsoluteMarker.FIRST_OF_WEEK, model.absoluteCriteria().get(0));
-        Assertions.assertEquals(2094171015, model.daysOfMonth().get(0).date());
+        Assertions.assertEquals(2038816187, model.daysOfMonth().get(0).date());
         Assertions.assertTrue(model.daysOfMonth().get(0).isLast());
-        Assertions.assertEquals(DayOfWeek.WEDNESDAY, model.daysOfTheWeek().get(0));
-        Assertions.assertEquals(Month.AUGUST, model.monthsOfYear().get(0));
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-16T13:24:10Z"), model.scheduleTimes().get(0));
-        Assertions.assertEquals(WeekNumber.THIRD, model.weeksOfTheMonth().get(0));
+        Assertions.assertEquals(DayOfWeek.SATURDAY, model.daysOfTheWeek().get(0));
+        Assertions.assertEquals(Month.JUNE, model.monthsOfYear().get(0));
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-03T19:27:08Z"), model.scheduleTimes().get(0));
+        Assertions.assertEquals(WeekNumber.FIRST, model.weeksOfTheMonth().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ScheduleBasedBackupCriteria model = new ScheduleBasedBackupCriteria()
-            .withAbsoluteCriteria(Arrays.asList(AbsoluteMarker.FIRST_OF_WEEK, AbsoluteMarker.FIRST_OF_DAY,
-                AbsoluteMarker.FIRST_OF_WEEK, AbsoluteMarker.ALL_BACKUP))
-            .withDaysOfMonth(Arrays.asList(new Day().withDate(2094171015).withIsLast(true),
-                new Day().withDate(1999414611).withIsLast(true), new Day().withDate(1581877796).withIsLast(false),
-                new Day().withDate(1937456044).withIsLast(false)))
-            .withDaysOfTheWeek(
-                Arrays.asList(DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY, DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY))
-            .withMonthsOfYear(Arrays.asList(Month.AUGUST))
-            .withScheduleTimes(Arrays.asList(OffsetDateTime.parse("2021-02-16T13:24:10Z")))
-            .withWeeksOfTheMonth(Arrays.asList(WeekNumber.THIRD));
+            .withAbsoluteCriteria(
+                Arrays.asList(AbsoluteMarker.FIRST_OF_WEEK, AbsoluteMarker.FIRST_OF_WEEK, AbsoluteMarker.FIRST_OF_WEEK))
+            .withDaysOfMonth(Arrays.asList(new Day().withDate(2038816187).withIsLast(true),
+                new Day().withDate(665016103).withIsLast(false), new Day().withDate(1227202155).withIsLast(false)))
+            .withDaysOfTheWeek(Arrays.asList(DayOfWeek.SATURDAY))
+            .withMonthsOfYear(Arrays.asList(Month.JUNE, Month.SEPTEMBER, Month.NOVEMBER))
+            .withScheduleTimes(Arrays.asList(OffsetDateTime.parse("2021-06-03T19:27:08Z"),
+                OffsetDateTime.parse("2021-02-07T08:06:06Z"), OffsetDateTime.parse("2021-09-02T09:16:09Z")))
+            .withWeeksOfTheMonth(Arrays.asList(WeekNumber.FIRST, WeekNumber.SECOND, WeekNumber.LAST, WeekNumber.THIRD));
         model = BinaryData.fromObject(model).toObject(ScheduleBasedBackupCriteria.class);
         Assertions.assertEquals(AbsoluteMarker.FIRST_OF_WEEK, model.absoluteCriteria().get(0));
-        Assertions.assertEquals(2094171015, model.daysOfMonth().get(0).date());
+        Assertions.assertEquals(2038816187, model.daysOfMonth().get(0).date());
         Assertions.assertTrue(model.daysOfMonth().get(0).isLast());
-        Assertions.assertEquals(DayOfWeek.WEDNESDAY, model.daysOfTheWeek().get(0));
-        Assertions.assertEquals(Month.AUGUST, model.monthsOfYear().get(0));
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-16T13:24:10Z"), model.scheduleTimes().get(0));
-        Assertions.assertEquals(WeekNumber.THIRD, model.weeksOfTheMonth().get(0));
+        Assertions.assertEquals(DayOfWeek.SATURDAY, model.daysOfTheWeek().get(0));
+        Assertions.assertEquals(Month.JUNE, model.monthsOfYear().get(0));
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-03T19:27:08Z"), model.scheduleTimes().get(0));
+        Assertions.assertEquals(WeekNumber.FIRST, model.weeksOfTheMonth().get(0));
     }
 }

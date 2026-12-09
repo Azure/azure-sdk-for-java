@@ -13,9 +13,9 @@ public final class RecoveryPointImmutabilityPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryPointImmutabilityProperties model
-            = BinaryData.fromString("{\"isImmutable\":true,\"expiryTime\":\"2021-01-08T05:14:28Z\"}")
+            = BinaryData.fromString("{\"isImmutable\":true,\"expiryTime\":\"2021-08-12T15:42:37Z\"}")
                 .toObject(RecoveryPointImmutabilityProperties.class);
         Assertions.assertTrue(model.isImmutable());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-08T05:14:28Z"), model.expiryTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-12T15:42:37Z"), model.expiryTime());
     }
 }

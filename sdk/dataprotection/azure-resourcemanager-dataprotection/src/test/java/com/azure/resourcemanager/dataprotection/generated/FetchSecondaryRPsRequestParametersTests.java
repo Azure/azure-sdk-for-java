@@ -12,18 +12,19 @@ public final class FetchSecondaryRPsRequestParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FetchSecondaryRPsRequestParameters model
-            = BinaryData.fromString("{\"sourceRegion\":\"mf\",\"sourceBackupInstanceId\":\"uwasqvd\"}")
+            = BinaryData.fromString("{\"sourceRegion\":\"ljxkcgxxlx\",\"sourceBackupInstanceId\":\"fgcviz\"}")
                 .toObject(FetchSecondaryRPsRequestParameters.class);
-        Assertions.assertEquals("mf", model.sourceRegion());
-        Assertions.assertEquals("uwasqvd", model.sourceBackupInstanceId());
+        Assertions.assertEquals("ljxkcgxxlx", model.sourceRegion());
+        Assertions.assertEquals("fgcviz", model.sourceBackupInstanceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FetchSecondaryRPsRequestParameters model
-            = new FetchSecondaryRPsRequestParameters().withSourceRegion("mf").withSourceBackupInstanceId("uwasqvd");
+            = new FetchSecondaryRPsRequestParameters().withSourceRegion("ljxkcgxxlx")
+                .withSourceBackupInstanceId("fgcviz");
         model = BinaryData.fromObject(model).toObject(FetchSecondaryRPsRequestParameters.class);
-        Assertions.assertEquals("mf", model.sourceRegion());
-        Assertions.assertEquals("uwasqvd", model.sourceBackupInstanceId());
+        Assertions.assertEquals("ljxkcgxxlx", model.sourceRegion());
+        Assertions.assertEquals("fgcviz", model.sourceBackupInstanceId());
     }
 }

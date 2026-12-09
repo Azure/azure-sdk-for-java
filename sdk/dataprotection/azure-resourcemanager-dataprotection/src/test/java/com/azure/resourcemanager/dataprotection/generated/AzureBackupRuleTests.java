@@ -16,23 +16,22 @@ public final class AzureBackupRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupRule model = BinaryData.fromString(
-            "{\"objectType\":\"AzureBackupRule\",\"backupParameters\":{\"objectType\":\"BackupParameters\"},\"dataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"avyvnqqyba\"},\"trigger\":{\"objectType\":\"TriggerContext\"},\"name\":\"yeua\"}")
+            "{\"objectType\":\"AzureBackupRule\",\"backupParameters\":{\"objectType\":\"BackupParameters\"},\"dataStore\":{\"dataStoreType\":\"VaultStore\",\"objectType\":\"l\"},\"trigger\":{\"objectType\":\"TriggerContext\"},\"name\":\"h\"}")
             .toObject(AzureBackupRule.class);
-        Assertions.assertEquals("yeua", model.name());
-        Assertions.assertEquals(DataStoreTypes.OPERATIONAL_STORE, model.dataStore().dataStoreType());
-        Assertions.assertEquals("avyvnqqyba", model.dataStore().objectType());
+        Assertions.assertEquals("h", model.name());
+        Assertions.assertEquals(DataStoreTypes.VAULT_STORE, model.dataStore().dataStoreType());
+        Assertions.assertEquals("l", model.dataStore().objectType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AzureBackupRule model = new AzureBackupRule().withName("yeua")
+        AzureBackupRule model = new AzureBackupRule().withName("h")
             .withBackupParameters(new BackupParameters())
-            .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.OPERATIONAL_STORE)
-                .withObjectType("avyvnqqyba"))
+            .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.VAULT_STORE).withObjectType("l"))
             .withTrigger(new TriggerContext());
         model = BinaryData.fromObject(model).toObject(AzureBackupRule.class);
-        Assertions.assertEquals("yeua", model.name());
-        Assertions.assertEquals(DataStoreTypes.OPERATIONAL_STORE, model.dataStore().dataStoreType());
-        Assertions.assertEquals("avyvnqqyba", model.dataStore().objectType());
+        Assertions.assertEquals("h", model.name());
+        Assertions.assertEquals(DataStoreTypes.VAULT_STORE, model.dataStore().dataStoreType());
+        Assertions.assertEquals("l", model.dataStore().objectType());
     }
 }

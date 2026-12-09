@@ -23,7 +23,6 @@ public final class RuntimeLinksCreateOrUpdateSamples {
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.runtimeLinks()
             .define("default")
-            .withRegion("eastus2")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new RuntimeLinkProperties().withOrchestratorBindingResourceId(
                 "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-workload/providers/Microsoft.Compute/workloadSpaces/managed-agents-prod/runtimeBindings/kubernetes-default")
@@ -34,21 +33,22 @@ public final class RuntimeLinksCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-01-preview/RuntimeLinks_CreateOrUpdate_AksOnly.json
+     * x-ms-original-file: 2026-11-01-preview/RuntimeLinks_CreateOrUpdate_WithoutCapacity.json
      */
     /**
-     * Sample code: Create a Kubernetes-only runtime link.
+     * Sample code: Create a runtime link without capacity intent.
      * 
      * @param manager Entry point to ComputeWorkloadManagerManager.
      */
-    public static void createAKubernetesOnlyRuntimeLink(
+    public static void createARuntimeLinkWithoutCapacityIntent(
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.runtimeLinks()
-            .define("kubernetes-only")
-            .withRegion("eastus2")
+            .define("without-capacity")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new RuntimeLinkProperties().withOrchestratorBindingResourceId(
-                "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-workload/providers/Microsoft.Compute/workloadSpaces/managed-agents-prod/runtimeBindings/customer-aks"))
+                "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-workload/providers/Microsoft.Compute/workloadSpaces/managed-agents-prod/runtimeBindings/kubernetes-default")
+                .withExecutionBindingResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-workload/providers/Microsoft.Compute/workloadSpaces/managed-agents-prod/runtimeBindings/serverless-default"))
             .create();
     }
 }

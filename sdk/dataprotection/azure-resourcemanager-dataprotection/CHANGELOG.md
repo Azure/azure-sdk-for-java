@@ -1,86 +1,40 @@
 # Release History
 
-## 1.7.0-beta.2 (2026-11-03)
-
-- Azure Resource Manager Data Protection client library for Java. This package contains Microsoft Azure SDK for Data Protection Management SDK. Open API 2.0 Specs for Azure Data Protection service. Package api-version 2026-08-31-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
+## 1.8.0-beta.1 (Unreleased)
 
 ### Features Added
 
-* `models.RecoveryPointFromDppCrossTenantVaults` was added
+### Breaking Changes
 
-* `models.CrossTenantVaultMappingStatusResponse` was added
+### Bugs Fixed
 
-* `models.CrossTenantBackupInstance` was added
+### Other Changes
 
-* `models.CrossTenantVaultMapping$Definition` was added
+## 1.7.0 (2026-12-15)
 
-* `models.DppCrossTenantVaultMappingStatus` was added
+### Features Added
 
-* `models.CrossTenantBackupInstanceResource` was added
+* Stable release for API version `2026-07-01`.
 
-* `models.CrossTenantVaultMappingRemoveRequest` was added
+* `models.ImmutabilityConfiguration` was added
 
-* `models.CrossTenantSecretStoreBasedAuthCredentials` was added
+* `models.PostgreSqlFlexibleServerBackupDatasourceParameters` was added
 
-* `models.BackupInstanceOperationResultFromDppCrossTenantVaultsGetHeaders` was added
+* `models.ImmutabilityType` was added
 
-* `models.CrossTenantVaultMapping` was added
+* `models.BackupSolutionType` was added
 
-* `models.BackupInstanceOperationResultFromDppCrossTenantVaultsGetResponse` was added
+* `models.RecoveryPointImmutabilityProperties` was added
 
-* `models.RestoresFromDppCrossTenantVaults` was added
+#### `models.ImmutabilitySettings` was modified
 
-* `models.CrossTenantAuthCredentials` was added
+* `configuration()` was added
+* `withConfiguration(models.ImmutabilityConfiguration)` was added
 
-* `models.CrossTenantVaultMappingRemoveRequestProperties` was added
+#### `models.AzureBackupDiscreteRecoveryPoint` was modified
 
-* `models.DppCrossTenantVaultMappings` was added
+* `immutabilityProperties()` was added
 
-* `models.BackupInstanceOperationStatusFromDppCrossTenantVaults` was added
-
-* `models.BackupInstancesFromDppCrossTenantVaults` was added
-
-* `models.VaultMappingState` was added
-
-* `models.CrossTenantVaultMapping$UpdateStages` was added
-
-* `models.BackupInstanceOperationResultFromDppCrossTenantVaults` was added
-
-* `models.ValidateRestoreFromDppCrossTenantVaults` was added
-
-* `models.RecoveryPointsFromDppCrossTenantVaults` was added
-
-* `models.CrossTenantVaultMappingProperties` was added
-
-* `models.CrossTenantSecretStoreResource` was added
-
-* `models.JobFromDppCrossTenantVaults` was added
-
-* `models.RestorableTimeRangesFromDppCrossTenantVaults` was added
-
-* `models.CrossTenantVaultMapping$DefinitionStages` was added
-
-* `models.BackupInstanceFromDppCrossTenantVaults` was added
-
-* `models.CrossTenantVaultMapping$Update` was added
-
-* `models.BackupJobsFromDppCrossTenantVaults` was added
-
-#### `DataProtectionManager` was modified
-
-* `backupInstanceFromDppCrossTenantVaults()` was added
-* `backupInstanceOperationStatusFromDppCrossTenantVaults()` was added
-* `recoveryPointFromDppCrossTenantVaults()` was added
-* `backupJobsFromDppCrossTenantVaults()` was added
-* `restoresFromDppCrossTenantVaults()` was added
-* `validateRestoreFromDppCrossTenantVaults()` was added
-* `recoveryPointsFromDppCrossTenantVaults()` was added
-* `backupInstancesFromDppCrossTenantVaults()` was added
-* `dppCrossTenantVaultMappingStatus()` was added
-* `backupInstanceOperationResultFromDppCrossTenantVaults()` was added
-* `dppCrossTenantVaultMappings()` was added
-* `restorableTimeRangesFromDppCrossTenantVaults()` was added
-* `jobFromDppCrossTenantVaults()` was added
 
 ## 1.7.0-beta.1 (2026-09-28)
 
@@ -2321,4 +2275,3 @@
 ## 1.0.0-beta.1 (2021-11-10)
 
 - Azure Resource Manager DataProtection client library for Java. This package contains Microsoft Azure SDK for DataProtection Management SDK. Open API 2.0 Specs for Azure Data Protection service. Package tag package-2021-07. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
-

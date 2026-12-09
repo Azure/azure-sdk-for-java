@@ -13,10 +13,10 @@ public final class SupportedFeatureTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SupportedFeature model = BinaryData.fromString(
-            "{\"featureName\":\"gnitgvkxlzyq\",\"supportStatus\":\"PrivatePreview\",\"exposureControlledFeatures\":[\"cealzxwh\",\"ansym\",\"yqhlwigdivbkbx\"]}")
+            "{\"featureName\":\"thjoxoism\",\"supportStatus\":\"PublicPreview\",\"exposureControlledFeatures\":[\"iml\"]}")
             .toObject(SupportedFeature.class);
-        Assertions.assertEquals("gnitgvkxlzyq", model.featureName());
-        Assertions.assertEquals(FeatureSupportStatus.PRIVATE_PREVIEW, model.supportStatus());
-        Assertions.assertEquals("cealzxwh", model.exposureControlledFeatures().get(0));
+        Assertions.assertEquals("thjoxoism", model.featureName());
+        Assertions.assertEquals(FeatureSupportStatus.PUBLIC_PREVIEW, model.supportStatus());
+        Assertions.assertEquals("iml", model.exposureControlledFeatures().get(0));
     }
 }

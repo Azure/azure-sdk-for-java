@@ -12,11 +12,11 @@ public final class JobSubTaskTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         JobSubTask model = BinaryData.fromString(
-            "{\"additionalDetails\":{\"eoxorggufhyao\":\"ydxtqm\",\"ovjzhpjbibgjmfx\":\"tbghhavgrvkf\"},\"taskId\":504672156,\"taskName\":\"vfcluyovwxnbkfe\",\"taskProgress\":\"xscyhwzdgirujbz\",\"taskStatus\":\"omvzzbtd\"}")
+            "{\"additionalDetails\":{\"huwrykqgaifm\":\"hchqnrnrpx\"},\"taskId\":393398479,\"taskName\":\"klbydv\",\"taskProgress\":\"bejdznxcv\",\"taskStatus\":\"srhnjivo\"}")
             .toObject(JobSubTask.class);
-        Assertions.assertEquals("ydxtqm", model.additionalDetails().get("eoxorggufhyao"));
-        Assertions.assertEquals(504672156, model.taskId());
-        Assertions.assertEquals("vfcluyovwxnbkfe", model.taskName());
-        Assertions.assertEquals("omvzzbtd", model.taskStatus());
+        Assertions.assertEquals("hchqnrnrpx", model.additionalDetails().get("huwrykqgaifm"));
+        Assertions.assertEquals(393398479, model.taskId());
+        Assertions.assertEquals("klbydv", model.taskName());
+        Assertions.assertEquals("srhnjivo", model.taskStatus());
     }
 }

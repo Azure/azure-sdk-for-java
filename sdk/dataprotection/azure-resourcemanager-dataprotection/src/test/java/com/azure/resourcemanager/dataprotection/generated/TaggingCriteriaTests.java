@@ -15,22 +15,22 @@ public final class TaggingCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TaggingCriteria model = BinaryData.fromString(
-            "{\"criteria\":[{\"objectType\":\"BackupCriteria\"}],\"isDefault\":false,\"taggingPriority\":8892495531853240884,\"tagInfo\":{\"eTag\":\"pevf\",\"id\":\"b\",\"tagName\":\"rrilbywdxsmic\"}}")
+            "{\"criteria\":[{\"objectType\":\"BackupCriteria\"}],\"isDefault\":false,\"taggingPriority\":8325086939855725582,\"tagInfo\":{\"eTag\":\"riiiojnalghfkv\",\"id\":\"sexso\",\"tagName\":\"ueluqhhahhxvrhmz\"}}")
             .toObject(TaggingCriteria.class);
         Assertions.assertFalse(model.isDefault());
-        Assertions.assertEquals(8892495531853240884L, model.taggingPriority());
-        Assertions.assertEquals("rrilbywdxsmic", model.tagInfo().tagName());
+        Assertions.assertEquals(8325086939855725582L, model.taggingPriority());
+        Assertions.assertEquals("ueluqhhahhxvrhmz", model.tagInfo().tagName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         TaggingCriteria model = new TaggingCriteria().withCriteria(Arrays.asList(new BackupCriteria()))
             .withIsDefault(false)
-            .withTaggingPriority(8892495531853240884L)
-            .withTagInfo(new RetentionTag().withTagName("rrilbywdxsmic"));
+            .withTaggingPriority(8325086939855725582L)
+            .withTagInfo(new RetentionTag().withTagName("ueluqhhahhxvrhmz"));
         model = BinaryData.fromObject(model).toObject(TaggingCriteria.class);
         Assertions.assertFalse(model.isDefault());
-        Assertions.assertEquals(8892495531853240884L, model.taggingPriority());
-        Assertions.assertEquals("rrilbywdxsmic", model.tagInfo().tagName());
+        Assertions.assertEquals(8325086939855725582L, model.taggingPriority());
+        Assertions.assertEquals("ueluqhhahhxvrhmz", model.tagInfo().tagName());
     }
 }

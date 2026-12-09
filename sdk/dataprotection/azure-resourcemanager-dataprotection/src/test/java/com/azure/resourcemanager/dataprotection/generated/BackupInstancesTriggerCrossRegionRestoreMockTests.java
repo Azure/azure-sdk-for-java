@@ -28,7 +28,7 @@ import reactor.core.publisher.Mono;
 public final class BackupInstancesTriggerCrossRegionRestoreMockTests {
     @Test
     public void testTriggerCrossRegionRestore() throws Exception {
-        String responseStr = "{\"objectType\":\"OperationJobExtendedInfo\",\"jobId\":\"pqhe\"}";
+        String responseStr = "{\"objectType\":\"OperationJobExtendedInfo\",\"jobId\":\"qvlgafcqusrdvetn\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -38,19 +38,19 @@ public final class BackupInstancesTriggerCrossRegionRestoreMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         OperationJobExtendedInfo response = manager.backupInstances()
-            .triggerCrossRegionRestore("cohdx", "zlmcmuapcvhdb", new CrossRegionRestoreRequestObject()
+            .triggerCrossRegionRestore("hdjhlimmbcx", "h", new CrossRegionRestoreRequestObject()
                 .withRestoreRequestObject(new AzureBackupRestoreRequest()
                     .withRestoreTargetInfo(new RestoreTargetInfoBase().withRecoveryOption(RecoveryOption.FAIL_IF_EXISTS)
-                        .withRestoreLocation("qqxeyskon"))
-                    .withSourceDataStoreType(SourceDataStoreType.VAULT_STORE)
-                    .withSourceResourceId("nkfkbgbzb")
-                    .withResourceGuardOperationRequests(Arrays.asList("eqocljmygvk", "qkjjeokbz"))
-                    .withIdentityDetails(new IdentityDetails().withUseSystemAssignedIdentity(true)
-                        .withUserAssignedIdentityArmUrl("xcczurtl")))
-                .withCrossRegionRestoreDetails(new CrossRegionRestoreDetails().withSourceRegion("ipqxbkwvzgnzv")
-                    .withSourceBackupInstanceId("fbzdixzmqpnoda")),
+                        .withRestoreLocation("orxvxcjzhqiz"))
+                    .withSourceDataStoreType(SourceDataStoreType.SNAPSHOT_STORE)
+                    .withSourceResourceId("xtgqscjavftjuh")
+                    .withResourceGuardOperationRequests(Arrays.asList("zkmtgguwpijrajci", "m", "ghfcfiwrxgkneuvy"))
+                    .withIdentityDetails(new IdentityDetails().withUseSystemAssignedIdentity(false)
+                        .withUserAssignedIdentityArmUrl("dfvpg")))
+                .withCrossRegionRestoreDetails(new CrossRegionRestoreDetails().withSourceRegion("hoxgsgbpf")
+                    .withSourceBackupInstanceId("zdjtxvzflbqv")),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("pqhe", response.jobId());
+        Assertions.assertEquals("qvlgafcqusrdvetn", response.jobId());
     }
 }

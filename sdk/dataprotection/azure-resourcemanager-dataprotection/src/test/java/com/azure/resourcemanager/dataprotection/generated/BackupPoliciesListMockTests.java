@@ -22,7 +22,7 @@ public final class BackupPoliciesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"objectType\":\"BaseBackupPolicy\",\"datasourceTypes\":[\"phdrw\",\"jkhvyomacluzvxnq\",\"hrpq\",\"df\"]},\"id\":\"kois\",\"name\":\"css\",\"type\":\"fxuifmcsypobk\"}]}";
+            = "{\"value\":[{\"properties\":{\"objectType\":\"BaseBackupPolicy\",\"datasourceTypes\":[\"pbswvefloccsrm\"]},\"id\":\"ihmipgawtxxpk\",\"name\":\"jcxcjxgrytfmpcyc\",\"type\":\"lrmcaykg\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,8 +32,8 @@ public final class BackupPoliciesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<BaseBackupPolicyResource> response
-            = manager.backupPolicies().list("ypnyghshxc", "lhkgmnsghp", com.azure.core.util.Context.NONE);
+            = manager.backupPolicies().list("ltsxoatf", "g", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("phdrw", response.iterator().next().properties().datasourceTypes().get(0));
+        Assertions.assertEquals("pbswvefloccsrm", response.iterator().next().properties().datasourceTypes().get(0));
     }
 }

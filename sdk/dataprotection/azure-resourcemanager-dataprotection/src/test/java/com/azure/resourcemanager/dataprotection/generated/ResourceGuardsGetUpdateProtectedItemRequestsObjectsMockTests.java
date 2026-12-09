@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 public final class ResourceGuardsGetUpdateProtectedItemRequestsObjectsMockTests {
     @Test
     public void testGetUpdateProtectedItemRequestsObjects() throws Exception {
-        String responseStr = "{\"value\":[{\"id\":\"vbgkcvkhpzv\",\"name\":\"qdf\",\"type\":\"voniypfp\"}]}";
+        String responseStr = "{\"value\":[{\"id\":\"q\",\"name\":\"lajrnwxacevehj\",\"type\":\"uyxoaf\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class ResourceGuardsGetUpdateProtectedItemRequestsObjectsMockTests 
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<DppBaseResource> response = manager.resourceGuards()
-            .getUpdateProtectedItemRequestsObjects("unjdx", "glnkvxlxpagl", com.azure.core.util.Context.NONE);
+            .getUpdateProtectedItemRequestsObjects("rfxeeebtij", "acvbmqz", com.azure.core.util.Context.NONE);
 
     }
 }

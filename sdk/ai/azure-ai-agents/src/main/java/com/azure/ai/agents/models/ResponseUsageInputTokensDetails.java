@@ -26,6 +26,7 @@ public final class ResponseUsageInputTokensDetails implements JsonSerializable<R
         jsonWriter.writeStartObject();
         jsonWriter.writeLongField("cached_tokens", this.cachedTokensCount);
         jsonWriter.writeLongField("cache_write_tokens", this.cacheWriteTokens);
+        jsonWriter.writeJsonField("cache_write_tokens_details", this.cacheWriteTokensDetails);
         return jsonWriter.writeEndObject();
     }
 
@@ -43,6 +44,7 @@ public final class ResponseUsageInputTokensDetails implements JsonSerializable<R
         return jsonReader.readObject(reader -> {
             long cachedTokensCount = 0L;
             long cacheWriteTokens = 0L;
+            CacheWriteTokensDetails cacheWriteTokensDetails = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -50,11 +52,16 @@ public final class ResponseUsageInputTokensDetails implements JsonSerializable<R
                     cachedTokensCount = reader.getLong();
                 } else if ("cache_write_tokens".equals(fieldName)) {
                     cacheWriteTokens = reader.getLong();
+                } else if ("cache_write_tokens_details".equals(fieldName)) {
+                    cacheWriteTokensDetails = CacheWriteTokensDetails.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
             }
-            return new ResponseUsageInputTokensDetails(cachedTokensCount, cacheWriteTokens);
+            ResponseUsageInputTokensDetails deserializedResponseUsageInputTokensDetails
+                = new ResponseUsageInputTokensDetails(cachedTokensCount, cacheWriteTokens);
+            deserializedResponseUsageInputTokensDetails.cacheWriteTokensDetails = cacheWriteTokensDetails;
+            return deserializedResponseUsageInputTokensDetails;
         });
     }
 
@@ -100,5 +107,21 @@ public final class ResponseUsageInputTokensDetails implements JsonSerializable<R
     @Generated
     public long getCacheWriteTokens() {
         return this.cacheWriteTokens;
+    }
+
+    /*
+     * The cache_write_tokens_details property.
+     */
+    @Generated
+    private CacheWriteTokensDetails cacheWriteTokensDetails;
+
+    /**
+     * Get the cacheWriteTokensDetails property: The cache_write_tokens_details property.
+     *
+     * @return the cacheWriteTokensDetails value.
+     */
+    @Generated
+    public CacheWriteTokensDetails getCacheWriteTokensDetails() {
+        return this.cacheWriteTokensDetails;
     }
 }

@@ -12,11 +12,11 @@ public final class AzureBackupFindRestorableTimeRangesResponseResourceInnerTests
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupFindRestorableTimeRangesResponseResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"restorableTimeRanges\":[{\"startTime\":\"aehtwd\",\"endTime\":\"r\",\"objectType\":\"swibyr\"},{\"startTime\":\"dl\",\"endTime\":\"h\",\"objectType\":\"fwpracstwi\"},{\"startTime\":\"ykhevxccedcpnmdy\",\"endTime\":\"dnwzxltjcvnhltiu\",\"objectType\":\"xnavvwxq\"}],\"objectType\":\"y\"},\"id\":\"nyowxwlmdjrkvfg\",\"name\":\"fvpdbo\",\"type\":\"cizsjqlhkrribdei\"}")
+            "{\"properties\":{\"restorableTimeRanges\":[{\"startTime\":\"psvuoymgc\",\"endTime\":\"elvezrypq\",\"objectType\":\"feo\"},{\"startTime\":\"erqwkyhkobopg\",\"endTime\":\"edkowepbqpcrfk\",\"objectType\":\"ccsnjvcdwxlpq\"},{\"startTime\":\"kftnkhtjsyin\",\"endTime\":\"wfqatmtd\",\"objectType\":\"mdvy\"}],\"objectType\":\"ikdgszywkbir\"},\"id\":\"uzhlhkjoqrv\",\"name\":\"aatjinrvgoupmfi\",\"type\":\"fggjioolvr\"}")
             .toObject(AzureBackupFindRestorableTimeRangesResponseResourceInner.class);
-        Assertions.assertEquals("aehtwd", model.properties().restorableTimeRanges().get(0).startTime());
-        Assertions.assertEquals("r", model.properties().restorableTimeRanges().get(0).endTime());
-        Assertions.assertEquals("swibyr", model.properties().restorableTimeRanges().get(0).objectType());
-        Assertions.assertEquals("y", model.properties().objectType());
+        Assertions.assertEquals("psvuoymgc", model.properties().restorableTimeRanges().get(0).startTime());
+        Assertions.assertEquals("elvezrypq", model.properties().restorableTimeRanges().get(0).endTime());
+        Assertions.assertEquals("feo", model.properties().restorableTimeRanges().get(0).objectType());
+        Assertions.assertEquals("ikdgszywkbir", model.properties().objectType());
     }
 }

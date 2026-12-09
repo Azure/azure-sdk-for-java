@@ -11,15 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class CustomCopyOptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CustomCopyOption model = BinaryData.fromString("{\"objectType\":\"CustomCopyOption\",\"duration\":\"gsj\"}")
-            .toObject(CustomCopyOption.class);
-        Assertions.assertEquals("gsj", model.duration());
+        CustomCopyOption model
+            = BinaryData.fromString("{\"objectType\":\"CustomCopyOption\",\"duration\":\"cyajguqf\"}")
+                .toObject(CustomCopyOption.class);
+        Assertions.assertEquals("cyajguqf", model.duration());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomCopyOption model = new CustomCopyOption().withDuration("gsj");
+        CustomCopyOption model = new CustomCopyOption().withDuration("cyajguqf");
         model = BinaryData.fromObject(model).toObject(CustomCopyOption.class);
-        Assertions.assertEquals("gsj", model.duration());
+        Assertions.assertEquals("cyajguqf", model.duration());
     }
 }
