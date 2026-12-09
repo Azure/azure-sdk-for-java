@@ -559,6 +559,27 @@ public class BlobAsyncApiTests extends BlobTestBase {
     }
 
     @Test
+    public void downloadToFileChunkedWithRangeMd5PropertiesContentMd5MatchesGetProperties() throws IOException {
+        // The blob spans several chunks and range MD5 is requested, so the first response's Content-MD5 is the MD5 of
+        // the first chunk only, not of the blob.
+        File testFile = new File(generateResourceName(entityNo) + ".txt");
+        Files.deleteIfExists(testFile.toPath());
+        BlobDownloadToFileOptions options = new BlobDownloadToFileOptions(testFile.getPath())
+            .setParallelTransferOptions(new com.azure.storage.common.ParallelTransferOptions().setBlockSizeLong(256L))
+            .setRetrieveContentRangeMd5(true);
+
+        try {
+            StepVerifier.create(bc.upload(BinaryData.fromBytes(getRandomByteArray(Constants.KB)), true)
+                .then(Mono.zip(bc.getProperties(), bc.downloadToFileWithResponse(options)))).assertNext(tuple -> {
+                    assertNotNull(tuple.getT1().getContentMd5());
+                    assertArrayEquals(tuple.getT1().getContentMd5(), tuple.getT2().getValue().getContentMd5());
+                }).verifyComplete();
+        } finally {
+            Files.deleteIfExists(testFile.toPath());
+        }
+    }
+
+    @Test
     public void downloadEmptyFile() {
         AppendBlobAsyncClient bc = ccAsync.getBlobAsyncClient("emptyAppendBlob").getAppendBlobAsyncClient();
         StepVerifier.create(bc.create().then(FluxUtil.collectBytesInByteBufferStream(bc.downloadStream())))

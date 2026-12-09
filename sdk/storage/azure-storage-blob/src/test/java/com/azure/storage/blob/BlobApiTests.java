@@ -688,6 +688,29 @@ public class BlobApiTests extends BlobTestBase {
         }
     }
 
+    @Test
+    public void downloadToFileChunkedWithRangeMd5PropertiesContentMd5MatchesGetProperties() throws IOException {
+        // The blob spans several chunks and range MD5 is requested, so the first response's Content-MD5 is the MD5 of
+        // the first chunk only, not of the blob.
+        bc.upload(BinaryData.fromBytes(getRandomByteArray(Constants.KB)), true);
+        byte[] expectedMd5 = bc.getProperties().getContentMd5();
+        assertNotNull(expectedMd5);
+
+        File testFile = new File(generateResourceName(entityNo) + ".txt");
+        Files.deleteIfExists(testFile.toPath());
+        try {
+            BlobDownloadToFileOptions options = new BlobDownloadToFileOptions(testFile.getPath())
+                .setParallelTransferOptions(
+                    new com.azure.storage.common.ParallelTransferOptions().setBlockSizeLong(256L))
+                .setRetrieveContentRangeMd5(true);
+
+            assertArrayEquals(expectedMd5,
+                bc.downloadToFileWithResponse(options, null, null).getValue().getContentMd5());
+        } finally {
+            Files.deleteIfExists(testFile.toPath());
+        }
+    }
+
     /*
      * Gets the BlobProperties built from download response headers by downloadToFile, openInputStream, and
      * openSeekableByteChannelRead.
