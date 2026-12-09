@@ -296,7 +296,6 @@ class;com.azure.ai.agents.models.VoiceAgentServerEventTypeExtension;Preview API.
 class;com.azure.ai.agents.models.VoiceAgentSessionHandoffAbortedEvent;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.VoiceAgentSessionHandoffCompletedEvent;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.VoiceAgentSessionHandoffStartedEvent;Preview API. VoiceAgents=V1Preview;
-class;com.azure.ai.agents.models.VoiceAgentSubagentConfiguration;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.VoiceAgentSubagentType;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.VoiceAgentSubProtocol;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.VoiceAgentTransferDestinationType;Preview API. VoiceAgents=V1Preview;

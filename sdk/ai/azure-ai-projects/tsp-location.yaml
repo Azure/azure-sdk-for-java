@@ -1,5 +1,5 @@
 directory: specification/ai-foundry/data-plane/Foundry/src/sdk-java-azure-ai-projects
-commit: bc110eee9935ac668503bcddbfd03f233bb7b2aa
+commit: 2620888713752061160ae9576d87d7b12275810d
 repo: Azure/azure-rest-api-specs
 additionalDirectories:
 - specification/ai-foundry/data-plane/Foundry/src/sdk-common
