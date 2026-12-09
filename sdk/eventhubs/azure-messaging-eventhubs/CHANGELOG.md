@@ -1,10 +1,6 @@
 # Release History
 
-## 5.23.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
+## 5.23.0-beta.1 (2026-12-09)
 
 ### Bugs Fixed
 
