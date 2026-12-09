@@ -128,7 +128,7 @@ exit 1
         }
     }
 
-    It 'builds only the selected package reactor when sources are not supplied' {
+    It 'builds the selected package reactor with test compilation but without running tests' {
         Mock mvn {
             $target = Join-Path $package 'target'
             New-Item -ItemType Directory -Path $target -Force | Out-Null
@@ -140,7 +140,9 @@ exit 1
             -OutputDirectory $script:Output
 
         Should -Invoke mvn -Times 1 -ParameterFilter {
-            $args -contains '-pl' -and $args -contains 'sdk/test/azure-example' -and $args -contains '-am'
+            $args -contains '-pl' -and $args -contains 'sdk/test/azure-example' -and $args -contains '-am' -and
+            $args -contains '-DskipTests=true' -and
+            $args -notcontains '-Dmaven.test.skip=true' -and $args -notcontains '-DskipTestCompile=true'
         }
     }
 
