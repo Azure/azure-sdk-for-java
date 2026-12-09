@@ -6,6 +6,8 @@ extends:
         variables:
           - template: /eng/pipelines/templates/variables/globals.yml
           - template: /eng/pipelines/templates/variables/image.yml
+          - name: CanaryJdkVersion
+            value: $[replace(variables['JavaTestVersion'], '1.', '')]
         jobs:
           - job: ProbeMavenFeed
             timeoutInMinutes: 15
@@ -20,7 +22,7 @@ extends:
               - template: /eng/pipelines/templates/steps/maven-authenticate.yml
               - task: JavaToolInstaller@0
                 inputs:
-                  versionSpec: ${{ replace(variables.JavaTestVersion, '1.', '') }}
+                  versionSpec: $(CanaryJdkVersion)
                   jdkArchitectureOption: x64
                   jdkSourceOption: PreInstalled
               - pwsh: |
