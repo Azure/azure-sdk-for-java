@@ -8,6 +8,9 @@
 ### Breaking Changes
 
 ### Bugs Fixed
+- Fixed `getContentMd5()` on the `PathProperties` returned by `readToFile`, `readToFileWithResponse`, and
+  `openInputStream`. These reads use ranged requests, so it reported `null`, or the MD5 of the first downloaded range
+  when range MD5 was requested, instead of the file's MD5. It now matches `getProperties()`.
 - Fixed `DataLakeFileSystemAsyncClient.createIfNotExists` and `createIfNotExistsWithResponse` to return `false` when the file system already exists.
   `deleteIfExists` and `deleteIfExistsWithResponse` now return `false` when the file system does not exist.
 - Fixed `createIfNotExists` and `createIfNotExistsWithResponse` on `DataLakeFileSystemClient` and `DataLakeFileSystemAsyncClient` treating every 409 as "already exists". They now return `false` only for `ContainerAlreadyExists`; a 409 `ContainerBeingDeleted` (the file system was just deleted and the service has not finished) throws `DataLakeStorageException`.
