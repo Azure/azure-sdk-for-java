@@ -1,5 +1,15 @@
 # Release History
 
+## 12.37.0-beta.2 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
 ## 12.36.3 (2026-12-08)
 
 ### Bugs Fixed
