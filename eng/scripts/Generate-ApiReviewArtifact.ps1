@@ -89,10 +89,11 @@ foreach ($name in @('api.md', 'api.metadata.yml')) {
 $temporary = Join-Path ([IO.Path]::GetTempPath()) "java-api-review-$([guid]::NewGuid().ToString('N'))"
 try {
     if (-not $SourcesJar) {
+        # Some reactor modules package shared test classes for downstream modules.
         $arguments = @(
             '--batch-mode', '--no-transfer-progress',
             'clean', 'package', '-f', (Join-Path $root 'pom.xml'), '-pl', $relativePath, '-am',
-            '-Dmaven.javadoc.skip=true', '-Dgpg.skip=true', '-Dmaven.test.skip=true', '-DskipTestCompile=true',
+            '-Dmaven.javadoc.skip=true', '-Dgpg.skip=true', '-DskipTests=true',
             '-Djacoco.skip=true', '-Drevapi.skip=true', '-Dcheckstyle.skip=true', '-Dspotbugs.skip=true',
             '-Dspotless.skip=true', '-Dcodesnippet.skip=true', '-Danimal.sniffer.skip=true'
         )
