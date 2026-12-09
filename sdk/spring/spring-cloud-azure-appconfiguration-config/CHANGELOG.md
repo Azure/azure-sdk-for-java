@@ -8,8 +8,6 @@
 
 ### Bugs Fixed
 
-- Fix configuration loading for feature flags with variant definitions and telemetry enabled by converting JSON nodes to Java values before generating the allocation ID.
-
 ### Other Changes
 
 ## 7.5.0 (2026-11-24)

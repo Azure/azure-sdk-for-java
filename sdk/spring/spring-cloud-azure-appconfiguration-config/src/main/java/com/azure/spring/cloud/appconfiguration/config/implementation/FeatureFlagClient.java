@@ -24,7 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -48,6 +47,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -318,10 +318,9 @@ class FeatureFlagClient {
             for (Map<String, Object> variant : sortedVariants) {
                 allocationId.append(Base64.getEncoder().encodeToString(((String) variant.get("name")).getBytes(StandardCharsets.UTF_8))).append(",");
                 Object configValue = variant.get("configuration_value");
-                if (configValue instanceof Map) {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> configMap = (Map<String, Object>) configValue;
-                    allocationId.append(new TreeMap<>(configMap).toString());
+                if (configValue != null) {
+                    allocationId.append(CASE_INSENSITIVE_MAPPER.writer()
+                        .with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writeValueAsString(configValue));
                 }
                 allocationId.append(";");
             }
