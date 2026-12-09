@@ -24,6 +24,8 @@ import com.azure.storage.blob.models.LeaseDurationType;
 import com.azure.storage.blob.models.LeaseStateType;
 import com.azure.storage.blob.models.LeaseStatusType;
 import com.azure.storage.blob.models.RehydratePriority;
+import com.azure.storage.blob.models.TierManagedBy;
+import com.azure.storage.blob.models.TurboStatus;
 
 import java.io.InputStream;
 import java.time.Instant;
@@ -49,16 +51,16 @@ public final class ArrowBlobListDeserializer {
      * asserts they stay in sync. Any column present in the response schema but absent from this set means the service
      * has emitted a field this SDK version does not understand, which {@link #validateKnownColumns(Batch)} rejects.
      */
-    private static final Set<String> KNOWN_COLUMNS = Collections.unmodifiableSet(new HashSet<>(
-        Arrays.asList("Name", "ResourceType", "Deleted", "Snapshot", "VersionId", "IsCurrentVersion", "HasVersionsOnly",
-            "Metadata", "OrMetadata", "Tags", "Creation-Time", "Last-Modified", "Etag", "Content-Length",
-            "Content-Type", "Content-Encoding", "Content-Language", "Content-Disposition", "Cache-Control",
-            "Content-MD5", "BlobType", "AccessTier", "AccessTierInferred", "AccessTierChangeTime", "SmartAccessTier",
-            "LeaseStatus", "LeaseState", "LeaseDuration", "ServerEncrypted", "CustomerProvidedKeySha256",
-            "EncryptionScope", "IncrementalCopy", "CopyId", "CopyStatus", "CopySource", "CopyProgress",
-            "CopyCompletionTime", "CopyStatusDescription", "CopyDestinationSnapshot", "x-ms-blob-sequence-number",
-            "Sealed", "LegalHold", "DeletedTime", "LastAccessTime", "ImmutabilityPolicyUntilDate",
-            "ImmutabilityPolicyMode", "ArchiveStatus", "RehydratePriority", "TagCount", "RemainingRetentionDays")));
+    private static final Set<String> KNOWN_COLUMNS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList("Name",
+        "ResourceType", "Deleted", "Snapshot", "VersionId", "IsCurrentVersion", "HasVersionsOnly", "Metadata",
+        "OrMetadata", "Tags", "Creation-Time", "Last-Modified", "Etag", "Content-Length", "Content-Type",
+        "Content-Encoding", "Content-Language", "Content-Disposition", "Cache-Control", "Content-MD5", "BlobType",
+        "AccessTier", "AccessTierInferred", "AccessTierChangeTime", "SmartAccessTier", "LeaseStatus", "LeaseState",
+        "LeaseDuration", "ServerEncrypted", "CustomerProvidedKeySha256", "EncryptionScope", "IncrementalCopy", "CopyId",
+        "CopyStatus", "CopySource", "CopyProgress", "CopyCompletionTime", "CopyStatusDescription",
+        "CopyDestinationSnapshot", "x-ms-blob-sequence-number", "Sealed", "LegalHold", "DeletedTime", "LastAccessTime",
+        "ImmutabilityPolicyUntilDate", "ImmutabilityPolicyMode", "ArchiveStatus", "RehydratePriority", "TagCount",
+        "RemainingRetentionDays", "TurboStatus", "TierManagedBy")));
 
     private ArrowBlobListDeserializer() {
     }
@@ -216,6 +218,16 @@ public final class ArrowBlobListDeserializer {
         String smartAccessTier = getVarChar(batch, "SmartAccessTier", index);
         if (smartAccessTier != null) {
             properties.setSmartAccessTier(AccessTier.fromString(smartAccessTier));
+        }
+
+        String turboStatus = getVarChar(batch, "TurboStatus", index);
+        if (turboStatus != null) {
+            properties.setTurboStatus(TurboStatus.fromString(turboStatus));
+        }
+
+        String tierManagedBy = getVarChar(batch, "TierManagedBy", index);
+        if (tierManagedBy != null) {
+            properties.setTierManagedBy(TierManagedBy.fromString(tierManagedBy));
         }
 
         String leaseStatus = getVarChar(batch, "LeaseStatus", index);
