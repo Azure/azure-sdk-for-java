@@ -1,10 +1,6 @@
 # Release History
 
-## 1.23.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
+## 1.23.0-beta.1 (2026-12-09)
 
 ### Bugs Fixed
 
@@ -13,8 +9,6 @@
   the `offset` blob metadata for callers that still build `Checkpoint` instances using the legacy long offset, fixing
   a regression introduced in 1.21.0 that broke partition switch-over and consumer-group lag monitoring.
   ([#46752](https://github.com/Azure/azure-sdk-for-java/issues/46752))
-
-### Other Changes
 
 ## 1.22.1 (2026-11-02)
 
