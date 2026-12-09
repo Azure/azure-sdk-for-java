@@ -707,26 +707,22 @@ public final class BlobProperties {
     }
 
     /**
-     * Gets the status of the blob's migration to Turbo storage.
-     * <p>
-     * This value is {@link TurboStatus#PENDING} while the blob is in the {@link AccessTier#TURBO} access tier and its
-     * migration to Turbo storage has not yet completed. It is {@code null} once migration completes or if the blob is
-     * not in the {@link AccessTier#TURBO} access tier.
+     * Gets whether migration to Turbo storage is pending. Only returned if the blob is in the {@link AccessTier#TURBO}
+     * access tier and its migration to Turbo storage has not completed.
      *
-     * @return the status of the blob's migration to Turbo storage, or {@code null} if no migration is pending.
+     * @return {@link TurboStatus#PENDING} if migration to Turbo storage is pending, otherwise {@code null}.
      */
     public TurboStatus getTurboStatus() {
         return internalProperties.getTurboStatus();
     }
 
     /**
-     * Gets whether the blob's {@link AccessTier#TURBO} access tier was implicitly assigned by the service on ingestion
-     * ({@link TierManagedBy#SYSTEM}) or explicitly selected by the user ({@link TierManagedBy#USER}).
-     * <p>
-     * This value is independent of whether migration to Turbo storage has completed (see {@link #getTurboStatus()}).
+     * Gets whether the blob's tier was implicitly set to Turbo on ingestion ({@link TierManagedBy#SYSTEM}) or explicitly
+     * set to Turbo by the user ({@link TierManagedBy#USER}). Only returned if the blob is in the
+     * {@link AccessTier#TURBO} access tier.
      *
-     * @return who manages the blob's {@link AccessTier#TURBO} access tier, or {@code null} if the service did not
-     * return it.
+     * @return whether the blob's Turbo tier was set by the system or the user, or {@code null} if the blob is not in
+     * the {@link AccessTier#TURBO} access tier.
      */
     public TierManagedBy getTierManagedBy() {
         return internalProperties.getTierManagedBy();
