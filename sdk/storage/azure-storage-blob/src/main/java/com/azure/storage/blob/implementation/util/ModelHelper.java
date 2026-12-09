@@ -726,6 +726,17 @@ public final class ModelHelper {
             : ChunkedDownloadUtils.extractTotalBlobLength(headers.getContentRange());
     }
 
+    /**
+     * Gets the MD5 of the whole blob from download headers. A ranged response's Content-MD5 is absent, or covers only
+     * the range when range MD5 is requested, so the blob's MD5 comes from x-ms-blob-content-md5 instead.
+     *
+     * @param headers The download headers.
+     * @return The MD5 of the whole blob, or null if the blob has none.
+     */
+    public static byte[] getBlobContentMd5(BlobDownloadHeaders headers) {
+        return headers.getContentRange() == null ? headers.getContentMd5() : headers.getBlobContentMD5();
+    }
+
     public static String tagsToString(Map<String, String> tags) {
         if (tags == null || tags.isEmpty()) {
             return null;
