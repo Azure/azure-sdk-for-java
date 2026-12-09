@@ -358,7 +358,7 @@ Describe 'Native sparse checkout settings' -Tag 'UnitTest' {
         @{ File = 'pipelines/templates/jobs/ci.yml'; Count = 2; TagJobs = @('Build', 'Analyze') }
         @{ File = 'pipelines/templates/jobs/build-validate-pom.yml'; Count = 1; TagJobs = @() }
         @{ File = 'pipelines/templates/stages/archetype-sdk-client-patch.yml'; Count = 2; TagJobs = @('Build', 'AnalyzeAndVerify') }
-        @{ File = 'pipelines/templates/stages/archetype-java-release-batch.yml'; Count = 8; TagJobs = @('SignPackage', 'VerifyReleaseVersion') }
+        @{ File = 'pipelines/templates/stages/archetype-java-release-batch.yml'; Count = 9; TagJobs = @('SignPackage', 'VerifyReleaseVersion') }
         @{ File = 'pipelines/templates/stages/archetype-java-auto-release-batch.yml'; Count = 6; TagJobs = @('VerifyReleaseVersion') }
         @{ File = 'pipelines/templates/stages/archetype-java-release-patch.yml'; Count = 5; TagJobs = @() }
         @{ File = 'pipelines/templates/stages/archetype-java-release-pom-only.yml'; Count = 2; TagJobs = @() }
