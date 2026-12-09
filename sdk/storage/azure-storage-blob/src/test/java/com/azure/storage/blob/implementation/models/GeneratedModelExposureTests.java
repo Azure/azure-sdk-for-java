@@ -99,8 +99,9 @@ public class GeneratedModelExposureTests {
         downloadProperties.put("getXMsStructuredContentLength",
             "Consumed internally by structured message content validation.");
         downloadProperties.put("getXMsBlobContentMd5",
-            "Known gap: the whole-blob MD5 of a ranged download isn't surfaced as BlobProperties.getContentMd5(), "
-                + "which returns the response Content-MD5 instead. Remove this entry once that's fixed.");
+            "Known gap, fixed in #51600: BlobProperties.getContentMd5() should use this on ranged downloads. Even "
+                + "then, this entry stays: it's only read when Content-Range is present, and this test sets one "
+                + "property at a time.");
         INTENTIONALLY_UNEXPOSED.put("BlobsDownloadHeaders -> BlobProperties", downloadProperties);
 
         ADAPTERS.put(BlobPropertiesInternal.class,
