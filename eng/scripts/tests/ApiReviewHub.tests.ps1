@@ -152,6 +152,17 @@ exit 1
         } | Should -Throw '*found 0*'
     }
 
+    It 'rejects a case mismatch between an unqualified name and the POM artifact ID' {
+        Set-Content -LiteralPath (Join-Path $package 'pom.xml') -Value (
+            '<project><artifactId>Azure-Example</artifactId><version>1.0.0</version></project>'
+        )
+
+        {
+            & $script:GenerateScript -RepositoryRoot $root -PackageName azure-example -ToolJar $tool `
+                -SourcesJar $sources -OutputDirectory $script:Output
+        } | Should -Throw '*expected artifact ID*'
+    }
+
     It 'builds only the selected package reactor when sources are not supplied' {
         Mock mvn {
             $target = Join-Path $package 'target'
