@@ -53,8 +53,12 @@ public final class ImageGenTool extends Tool {
     private ImageGenToolSize size;
 
     /*
-     * The output format of the generated image. One of `png`, `webp`, or
-     * `jpeg`. Default: `png`.
+     * The output format of the generated image. One of `png`, `webp`, `jpeg`,
+     * `gif`, or `svg`. Default: `png`. GIF and SVG output require a model
+     * that supports the selected format. GIF output does not support
+     * partial image streaming (`partial_images` greater than `0`),
+     * `input_image_mask`, or custom `output_compression`.
+     * Responses lifecycle events can still be streamed for GIF output.
      */
     @Generated
     private ImageGenToolOutputFormat outputFormat;
@@ -231,8 +235,12 @@ public final class ImageGenTool extends Tool {
     }
 
     /**
-     * Get the outputFormat property: The output format of the generated image. One of `png`, `webp`, or
-     * `jpeg`. Default: `png`.
+     * Get the outputFormat property: The output format of the generated image. One of `png`, `webp`, `jpeg`,
+     * `gif`, or `svg`. Default: `png`. GIF and SVG output require a model
+     * that supports the selected format. GIF output does not support
+     * partial image streaming (`partial_images` greater than `0`),
+     * `input_image_mask`, or custom `output_compression`.
+     * Responses lifecycle events can still be streamed for GIF output.
      *
      * @return the outputFormat value.
      */
@@ -242,8 +250,12 @@ public final class ImageGenTool extends Tool {
     }
 
     /**
-     * Set the outputFormat property: The output format of the generated image. One of `png`, `webp`, or
-     * `jpeg`. Default: `png`.
+     * Set the outputFormat property: The output format of the generated image. One of `png`, `webp`, `jpeg`,
+     * `gif`, or `svg`. Default: `png`. GIF and SVG output require a model
+     * that supports the selected format. GIF output does not support
+     * partial image streaming (`partial_images` greater than `0`),
+     * `input_image_mask`, or custom `output_compression`.
+     * Responses lifecycle events can still be streamed for GIF output.
      *
      * @param outputFormat the outputFormat value to set.
      * @return the ImageGenTool object itself.
@@ -499,9 +511,13 @@ public final class ImageGenTool extends Tool {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("type", this.type == null ? null : this.type.toString());
         jsonWriter.writeStringField("model", this.model == null ? null : this.model.toString());
+        jsonWriter.writeStringField("complexity", this.complexity == null ? null : this.complexity.toString());
         jsonWriter.writeStringField("quality", this.quality == null ? null : this.quality.toString());
         jsonWriter.writeStringField("size", this.size == null ? null : this.size.toString());
         jsonWriter.writeStringField("output_format", this.outputFormat == null ? null : this.outputFormat.toString());
+        jsonWriter.writeNumberField("frame_count", this.frameCount);
+        jsonWriter.writeNumberField("frame_duration_ms", this.frameDurationMs);
+        jsonWriter.writeJsonField("svg", this.svg);
         jsonWriter.writeNumberField("output_compression", this.outputCompression);
         jsonWriter.writeStringField("moderation", this.moderation == null ? null : this.moderation.toString());
         jsonWriter.writeStringField("background", this.background == null ? null : this.background.toString());
@@ -535,12 +551,20 @@ public final class ImageGenTool extends Tool {
                     deserializedImageGenTool.type = ToolType.fromString(reader.getString());
                 } else if ("model".equals(fieldName)) {
                     deserializedImageGenTool.model = ImageGenToolModel.fromString(reader.getString());
+                } else if ("complexity".equals(fieldName)) {
+                    deserializedImageGenTool.complexity = ToolImageGenToolComplexity.fromString(reader.getString());
                 } else if ("quality".equals(fieldName)) {
                     deserializedImageGenTool.quality = ImageGenToolQuality.fromString(reader.getString());
                 } else if ("size".equals(fieldName)) {
                     deserializedImageGenTool.size = ImageGenToolSize.fromString(reader.getString());
                 } else if ("output_format".equals(fieldName)) {
                     deserializedImageGenTool.outputFormat = ImageGenToolOutputFormat.fromString(reader.getString());
+                } else if ("frame_count".equals(fieldName)) {
+                    deserializedImageGenTool.frameCount = reader.getNullable(JsonReader::getLong);
+                } else if ("frame_duration_ms".equals(fieldName)) {
+                    deserializedImageGenTool.frameDurationMs = reader.getNullable(JsonReader::getLong);
+                } else if ("svg".equals(fieldName)) {
+                    deserializedImageGenTool.svg = SvgParam.fromJson(reader);
                 } else if ("output_compression".equals(fieldName)) {
                     deserializedImageGenTool.outputCompression = reader.getNullable(JsonReader::getLong);
                 } else if ("moderation".equals(fieldName)) {
@@ -568,5 +592,144 @@ public final class ImageGenTool extends Tool {
             }
             return deserializedImageGenTool;
         });
+    }
+
+    /*
+     * Computation spent planning the image, independently of rendering quality.
+     * Overrides the outer response's `reasoning.effort` for image generation.
+     * When omitted, inherits a supported outer reasoning effort or uses the
+     * image model's configured default.
+     * For SVG output, controls the reference image, not the SVG author's
+     * reasoning.
+     */
+    @Generated
+    private ToolImageGenToolComplexity complexity;
+
+    /*
+     * Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+     */
+    @Generated
+    private Long frameCount;
+
+    /*
+     * Duration of each GIF frame in milliseconds, rounded to 10 ms.
+     * Requires `output_format` to be `gif`. Default: 200.
+     */
+    @Generated
+    private Long frameDurationMs;
+
+    /*
+     * SVG author model settings. Requires `output_format` to be `svg`.
+     * When SVG model selection is enabled, omitting this object uses the
+     * outer response model. Otherwise, the default SVG author is used and
+     * explicit model overrides are unavailable.
+     */
+    @Generated
+    private SvgParam svg;
+
+    /**
+     * Get the complexity property: Computation spent planning the image, independently of rendering quality.
+     * Overrides the outer response's `reasoning.effort` for image generation.
+     * When omitted, inherits a supported outer reasoning effort or uses the
+     * image model's configured default.
+     * For SVG output, controls the reference image, not the SVG author's
+     * reasoning.
+     *
+     * @return the complexity value.
+     */
+    @Generated
+    public ToolImageGenToolComplexity getComplexity() {
+        return this.complexity;
+    }
+
+    /**
+     * Set the complexity property: Computation spent planning the image, independently of rendering quality.
+     * Overrides the outer response's `reasoning.effort` for image generation.
+     * When omitted, inherits a supported outer reasoning effort or uses the
+     * image model's configured default.
+     * For SVG output, controls the reference image, not the SVG author's
+     * reasoning.
+     *
+     * @param complexity the complexity value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setComplexity(ToolImageGenToolComplexity complexity) {
+        this.complexity = complexity;
+        return this;
+    }
+
+    /**
+     * Get the frameCount property: Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+     *
+     * @return the frameCount value.
+     */
+    @Generated
+    public Long getFrameCount() {
+        return this.frameCount;
+    }
+
+    /**
+     * Set the frameCount property: Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+     *
+     * @param frameCount the frameCount value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setFrameCount(Long frameCount) {
+        this.frameCount = frameCount;
+        return this;
+    }
+
+    /**
+     * Get the frameDurationMs property: Duration of each GIF frame in milliseconds, rounded to 10 ms.
+     * Requires `output_format` to be `gif`. Default: 200.
+     *
+     * @return the frameDurationMs value.
+     */
+    @Generated
+    public Long getFrameDurationMs() {
+        return this.frameDurationMs;
+    }
+
+    /**
+     * Set the frameDurationMs property: Duration of each GIF frame in milliseconds, rounded to 10 ms.
+     * Requires `output_format` to be `gif`. Default: 200.
+     *
+     * @param frameDurationMs the frameDurationMs value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setFrameDurationMs(Long frameDurationMs) {
+        this.frameDurationMs = frameDurationMs;
+        return this;
+    }
+
+    /**
+     * Get the svg property: SVG author model settings. Requires `output_format` to be `svg`.
+     * When SVG model selection is enabled, omitting this object uses the
+     * outer response model. Otherwise, the default SVG author is used and
+     * explicit model overrides are unavailable.
+     *
+     * @return the svg value.
+     */
+    @Generated
+    public SvgParam getSvg() {
+        return this.svg;
+    }
+
+    /**
+     * Set the svg property: SVG author model settings. Requires `output_format` to be `svg`.
+     * When SVG model selection is enabled, omitting this object uses the
+     * outer response model. Otherwise, the default SVG author is used and
+     * explicit model overrides are unavailable.
+     *
+     * @param svg the svg value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setSvg(SvgParam svg) {
+        this.svg = svg;
+        return this;
     }
 }
