@@ -918,6 +918,55 @@ public final class BlobDownloadHeaders {
     }
 
     /**
+     * Gets the status of the blob's migration to Turbo storage.
+     * <p>
+     * This value is {@link TurboStatus#PENDING} while the blob is in the {@link AccessTier#TURBO} access tier and its
+     * migration to Turbo storage has not yet completed. It is {@code null} once migration completes or if the blob is
+     * not in the {@link AccessTier#TURBO} access tier.
+     *
+     * @return the status of the blob's migration to Turbo storage, or {@code null} if no migration is pending.
+     */
+    public TurboStatus getTurboStatus() {
+        return internalHeaders.getXMsTurboStatus();
+    }
+
+    /**
+     * Sets the status of the blob's migration to Turbo storage.
+     *
+     * @param turboStatus the status of the blob's migration to Turbo storage.
+     * @return the BlobDownloadHeaders object itself.
+     */
+    public BlobDownloadHeaders setTurboStatus(TurboStatus turboStatus) {
+        internalHeaders.setXMsTurboStatus(turboStatus);
+        return this;
+    }
+
+    /**
+     * Gets whether the blob's {@link AccessTier#TURBO} access tier was implicitly assigned by the service on ingestion
+     * ({@link TierManagedBy#SYSTEM}) or explicitly selected by the user ({@link TierManagedBy#USER}).
+     * <p>
+     * This value is independent of whether migration to Turbo storage has completed (see {@link #getTurboStatus()}).
+     *
+     * @return who manages the blob's {@link AccessTier#TURBO} access tier, or {@code null} if the service did not
+     * return it.
+     */
+    public TierManagedBy getTierManagedBy() {
+        return internalHeaders.getXMsTierManagedBy();
+    }
+
+    /**
+     * Sets whether the blob's {@link AccessTier#TURBO} access tier was implicitly assigned by the service on ingestion
+     * or explicitly selected by the user.
+     *
+     * @param tierManagedBy who manages the blob's {@link AccessTier#TURBO} access tier.
+     * @return the BlobDownloadHeaders object itself.
+     */
+    public BlobDownloadHeaders setTierManagedBy(TierManagedBy tierManagedBy) {
+        internalHeaders.setXMsTierManagedBy(tierManagedBy);
+        return this;
+    }
+
+    /**
      * Get the blobContentMD5 property: If the blob has a MD5 hash, and if request contains range header (Range or
      * x-ms-range), this response header is returned with the value of the whole blob's MD5 value. This value may or may
      * not be equal to the value returned in Content-MD5 header, with the latter calculated from the requested range.

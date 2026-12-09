@@ -629,6 +629,55 @@ public final class BlobItemProperties {
     }
 
     /**
+     * Gets the status of the blob's migration to Turbo storage.
+     * <p>
+     * This value is {@link TurboStatus#PENDING} while the blob is in the {@link AccessTier#TURBO} access tier and its
+     * migration to Turbo storage has not yet completed. It is {@code null} once migration completes or if the blob is
+     * not in the {@link AccessTier#TURBO} access tier.
+     *
+     * @return the status of the blob's migration to Turbo storage, or {@code null} if no migration is pending.
+     */
+    public TurboStatus getTurboStatus() {
+        return internalProperties.getTurboStatus();
+    }
+
+    /**
+     * Sets the status of the blob's migration to Turbo storage.
+     *
+     * @param turboStatus the status of the blob's migration to Turbo storage.
+     * @return the BlobItemProperties object itself.
+     */
+    public BlobItemProperties setTurboStatus(TurboStatus turboStatus) {
+        internalProperties.setTurboStatus(turboStatus);
+        return this;
+    }
+
+    /**
+     * Gets whether the blob's {@link AccessTier#TURBO} access tier was implicitly assigned by the service on ingestion
+     * ({@link TierManagedBy#SYSTEM}) or explicitly selected by the user ({@link TierManagedBy#USER}).
+     * <p>
+     * This value is independent of whether migration to Turbo storage has completed (see {@link #getTurboStatus()}).
+     *
+     * @return who manages the blob's {@link AccessTier#TURBO} access tier, or {@code null} if the service did not
+     * return it.
+     */
+    public TierManagedBy getTierManagedBy() {
+        return internalProperties.getTierManagedBy();
+    }
+
+    /**
+     * Sets whether the blob's {@link AccessTier#TURBO} access tier was implicitly assigned by the service on ingestion
+     * or explicitly selected by the user.
+     *
+     * @param tierManagedBy who manages the blob's {@link AccessTier#TURBO} access tier.
+     * @return the BlobItemProperties object itself.
+     */
+    public BlobItemProperties setTierManagedBy(TierManagedBy tierManagedBy) {
+        internalProperties.setTierManagedBy(tierManagedBy);
+        return this;
+    }
+
+    /**
      * Get the archiveStatus property: Possible values include: 'rehydrate-pending-to-hot',
      * 'rehydrate-pending-to-cool'.
      *
