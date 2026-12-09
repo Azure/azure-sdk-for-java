@@ -51,9 +51,9 @@ public class CosmosMultiHashTest extends TestSuiteBase {
 
     private static final JsonNodeFactory JSON_NODE_FACTORY_INSTANCE = JsonNodeFactory.withExactBigDecimals(true);
 
-    private String preExistingDatabaseId = CosmosDatabaseForTest.generateId();
     private CosmosClient client;
     private CosmosDatabase createdDatabase;
+    private boolean createdOwnDatabase;
     private CosmosContainer createdMultiHashContainer;
     private CosmosContainer createdNestedPathContainer;
     // Reflects the active @BeforeClass lifecycle: true under the thinclient group, false under emulator.
@@ -86,7 +86,13 @@ public class CosmosMultiHashTest extends TestSuiteBase {
     }
 
     private void initDatabaseAndContainers() {
-        createdDatabase = createSyncDatabase(client, preExistingDatabaseId);
+        if (SHARED_DATABASE != null) {
+            createdDatabase = client.getDatabase(SHARED_DATABASE.getId());
+            createdOwnDatabase = false;
+        } else {
+            createdDatabase = createTestSyncDatabase(client, "multiHash");
+            createdOwnDatabase = true;
+        }
         String collectionName = UUID.randomUUID().toString();
 
         PartitionKeyDefinition partitionKeyDefinition = new PartitionKeyDefinition();
@@ -101,7 +107,8 @@ public class CosmosMultiHashTest extends TestSuiteBase {
         CosmosContainerProperties containerProperties = getCollectionDefinition(collectionName, partitionKeyDefinition);
 
         //MultiHash collection create
-        createdDatabase.createContainer(containerProperties);
+        executeControlPlaneWithRetry(() -> createdDatabase.createContainerIfNotExists(containerProperties));
+        CosmosTestResourceRegistry.registerContainer(createdDatabase.getId(), collectionName);
 
         //MultiHash collection read
         createdMultiHashContainer = createdDatabase.getContainer(collectionName);
@@ -116,22 +123,34 @@ public class CosmosMultiHashTest extends TestSuiteBase {
             nestedPathCollectionName,
             nestedPartitionKeyDefinition);
 
-        createdDatabase.createContainer(nestedPathContainerProperties);
+        executeControlPlaneWithRetry(() -> createdDatabase.createContainerIfNotExists(nestedPathContainerProperties));
+        CosmosTestResourceRegistry.registerContainer(createdDatabase.getId(), nestedPathCollectionName);
         createdNestedPathContainer = createdDatabase.getContainer(nestedPathCollectionName);
+    }
+
+    private void cleanupResources() {
+        try {
+            if (createdOwnDatabase) {
+                safeDeleteSyncDatabase(createdDatabase);
+            } else {
+                safeDeleteSyncCollection(createdMultiHashContainer);
+                safeDeleteSyncCollection(createdNestedPathContainer);
+            }
+        } finally {
+            safeCloseSyncClient(client);
+        }
     }
 
     @AfterClass(groups = {"emulator"}, timeOut = SHUTDOWN_TIMEOUT, alwaysRun = true)
     public void afterClass() {
         logger.info("starting cleanup....");
-        safeDeleteSyncDatabase(createdDatabase);
-        safeCloseSyncClient(client);
+        cleanupResources();
     }
 
     @AfterClass(groups = {"thinclient"}, timeOut = SHUTDOWN_TIMEOUT, alwaysRun = true)
     public void afterClass_thinClient() {
         logger.info("starting cleanup (thin client)....");
-        safeDeleteSyncDatabase(createdDatabase);
-        safeCloseSyncClient(client);
+        cleanupResources();
     }
 
     // Mode-aware endpoint routing assertion. Under the thinclient group every non-QueryPlan (data) request

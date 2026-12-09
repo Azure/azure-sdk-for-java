@@ -3,12 +3,14 @@
 ### 4.84.0-beta.1 (Unreleased)
 
 #### Features Added
+* Added the `cosmos.client.ppcb.failed_over_partitions` client gauge, reporting the count of physical partition ranges with at least one region marked unavailable by the per-partition circuit breaker per client and container when PPCB and client metrics are enabled. - See [PR 51321](https://github.com/Azure/azure-sdk-for-java/pull/51321)
 * Added `CosmosContainerProperties.setChangeFeedPreviousImageRetentionMode` to configure previous image capture for replace, patch, updating upsert, and delete operations in the all versions and deletes change feed on supported accounts.
 * Added the opt-in `ServiceEndpoint` metric tag to Gateway request metrics, identifying the HTTPS destination hostname and port without resource paths or query strings. - See [PR 50888](https://github.com/Azure/azure-sdk-for-java/pull/50888), [PR 50991](https://github.com/Azure/azure-sdk-for-java/pull/50991)
 
 #### Breaking Changes
 
 #### Bugs Fixed
+* Fixed missing partition key range IDs in request diagnostics and client metrics for gateway failures, including fault-injected errors. - See [PR 51321](https://github.com/Azure/azure-sdk-for-java/pull/51321)
 * Fixed bulk and transactional batch create and upsert operations bypassing the existing opt-in invalid item ID validation. Invalid bulk items now fail individually without preventing valid items from being processed.
 * Fixed compound session token handling for requests routed to GatewayV2. - See [PR 51102](https://github.com/Azure/azure-sdk-for-java/pull/51102)
 * Fixed concurrent response parsing throwing decoder state exceptions when fallback UTF-8 decoding is enabled. - See [Issue 51084](https://github.com/Azure/azure-sdk-for-java/issues/51084) and [PR 51151](https://github.com/Azure/azure-sdk-for-java/pull/51151)
