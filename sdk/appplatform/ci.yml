@@ -26,17 +26,25 @@ pr:
       - sdk/appplatform/pom.xml
 
 parameters:
+- name: RunMavenFeedCanary
+  displayName: 'Run only the Maven feed download canary'
+  type: boolean
+  default: false
 - name: release_azureresourcemanagerappplatform
   displayName: 'azure-resourcemanager-appplatform'
   type: boolean
   default: false
 
 extends:
-  template: ../../eng/pipelines/templates/stages/archetype-sdk-client.yml
+  ${{ if parameters.RunMavenFeedCanary }}:
+    template: /eng/pipelines/templates/stages/maven-feed-canary.yml
+  ${{ else }}:
+    template: ../../eng/pipelines/templates/stages/archetype-sdk-client.yml
   parameters:
-    ServiceDirectory: appplatform
-    Artifacts:
-      - name: azure-resourcemanager-appplatform
-        groupId: com.azure.resourcemanager
-        safeName: azureresourcemanagerappplatform
-        releaseInBatch: ${{ parameters.release_azureresourcemanagerappplatform }}
+    ${{ if not(parameters.RunMavenFeedCanary) }}:
+      ServiceDirectory: appplatform
+      Artifacts:
+        - name: azure-resourcemanager-appplatform
+          groupId: com.azure.resourcemanager
+          safeName: azureresourcemanagerappplatform
+          releaseInBatch: ${{ parameters.release_azureresourcemanagerappplatform }}

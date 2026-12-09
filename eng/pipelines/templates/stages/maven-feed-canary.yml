@@ -1,0 +1,28 @@
+extends:
+  template: /eng/pipelines/templates/stages/1es-redirect.yml
+  parameters:
+    stages:
+      - stage: MavenFeedCanary
+        variables:
+          - template: /eng/pipelines/templates/variables/globals.yml
+          - template: /eng/pipelines/templates/variables/image.yml
+        jobs:
+          - job: ProbeMavenFeed
+            timeoutInMinutes: 15
+            pool:
+              name: $(LINUXPOOL)
+              image: $(LINUXVMIMAGE)
+              os: linux
+            steps:
+              - checkout: self
+                fetchDepth: 1
+                sparseCheckoutDirectories: eng
+              - template: /eng/pipelines/templates/steps/maven-authenticate.yml
+              - task: JavaToolInstaller@0
+                inputs:
+                  versionSpec: ${{ replace(variables.JavaTestVersion, '1.', '') }}
+                  jdkArchitectureOption: x64
+                  jdkSourceOption: PreInstalled
+              - pwsh: |
+                  ./eng/pipelines/scripts/Test-MavenFeed.ps1 -Pool $(LINUXPOOL) -Image $(LINUXVMIMAGE) -ResolverOptions '$(ResolverOptions)'
+                displayName: 'Probe Maven downloads with an empty cache'
