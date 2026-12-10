@@ -36,14 +36,19 @@ Describe 'Spring Cosmos emulator coverage' -Tag 'UnitTest' {
     It 'reuses classic emulator startup and certificate trust in both callers' {
         $script:Generator.AdditionalParameters.PreSteps.Count | Should -Be 1
         $script:Generator.AdditionalParameters.PreSteps[0].template | Should -BeExactly $script:SetupTemplate
+        $script:Generator.AdditionalParameters.PreSteps[0].parameters.PartitionCount | Should -Be 100
         $script:CosmosGenerator.AdditionalParameters.PreSteps[1].template | Should -BeExactly $script:SetupTemplate
+        $script:CosmosGenerator.AdditionalParameters.PreSteps[1].Contains('parameters') | Should -BeFalse
         $setup = Get-Content (
             Join-Path $script:RepoRoot $script:SetupTemplate.TrimStart('/')
         ) -Raw | ConvertFrom-Yaml -Ordered
         $setup.steps.Count | Should -Be 3
         $setup.steps[0].template |
             Should -BeExactly '/eng/common/pipelines/templates/steps/cosmos-emulator.yml'
-        $setup.steps[0].parameters.StartParameters | Should -Match '/partitioncount=50 /consistency=Strong'
+        ($setup.parameters | Where-Object { $_.name -eq 'PartitionCount' }).default | Should -Be 50
+        $setup.steps[0].parameters.StartParameters | Should -Match (
+            [regex]::Escape('/partitioncount=${{ parameters.PartitionCount }} /consistency=Strong')
+        )
         $setup.steps[1].displayName | Should -BeExactly 'Export Cosmos DB Emulator Certificate'
         $setup.steps[2].displayName | Should -BeExactly 'Create Java TrustStore'
         $setup.steps[2].powershell | Should -Match '\$\(JavaTestVersion\)'
@@ -81,7 +86,7 @@ Describe 'Spring Cosmos emulator coverage' -Tag 'UnitTest' {
         $matrix = ($json -join "`n") | ConvertFrom-Json -AsHashtable
         $matrix.Count | Should -Be 2
         @($matrix.Values.JavaTestVersion) | Should -Contain '1.17'
-        @($matrix.Values.JavaTestVersion) | Should -Contain '1.21'
+        @($matrix.Values.JavaTestVersion) | Should -Contain '1.25'
         foreach ($job in $matrix.Values) {
             $job.ProjectListOverride | Should -BeExactly 'com.azure:azure-spring-data-cosmos'
             $job.ProfileFlag | Should -BeExactly '-Pintegration-test-emulator'
@@ -116,6 +121,11 @@ Describe 'Spring Cosmos emulator coverage' -Tag 'UnitTest' {
             Where-Object { $_.artifactId -eq 'maven-failsafe-plugin' }).configuration.excludes.exclude
         $excludes | Should -Contain '**/PageablePersonRepositoryIT.java'
         $excludes | Should -Contain '**/PersonCrossPartitionIT.java'
+        $emulatorFailsafe = $profile.build.plugins.plugin |
+            Where-Object { $_.artifactId -eq 'maven-failsafe-plugin' }
+        $emulatorFailsafe.configuration.systemPropertyVariables.'test.on.emulator' |
+            Should -BeExactly '${test.on.emulator}'
+        $failsafe.configuration.systemPropertyVariables.'test.on.emulator' | Should -BeNullOrEmpty
     }
 
     It 'uses the Spring matrix override as the Maven project list' {

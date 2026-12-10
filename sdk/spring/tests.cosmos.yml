@@ -63,3 +63,5 @@ extends:
                 TestOptions: '$(ProfileFlag) $(AdditionalArgs)'
                 PreSteps:
                   - template: /eng/pipelines/templates/steps/cosmos-emulator-setup.yml
+                    parameters:
+                      PartitionCount: 100
