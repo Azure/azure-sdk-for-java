@@ -446,7 +446,7 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
      * @return the BlobContainerItemProperties object itself.
      */
     @Generated
-    public BlobContainerItemProperties setIsBlobAccessPointContainer(Boolean isBlobAccessPointContainer) {
+    public BlobContainerItemProperties setBlobAccessPointContainer(Boolean isBlobAccessPointContainer) {
         this.isBlobAccessPointContainer = isBlobAccessPointContainer;
         return this;
     }
