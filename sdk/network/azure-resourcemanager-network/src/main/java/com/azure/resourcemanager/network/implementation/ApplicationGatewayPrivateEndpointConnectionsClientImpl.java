@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.ApplicationGatewayPrivateEndpointConnectionsClient;
@@ -124,46 +126,42 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified private endpoint connection on application gateway along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ApplicationGatewayPrivateEndpointConnectionInner>>
         getWithResponseAsync(String resourceGroupName, String applicationGatewayName, String connectionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(applicationGatewayName, "applicationGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (applicationGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter applicationGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, applicationGatewayName, connectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, connectionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -182,44 +180,26 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationGatewayPrivateEndpointConnectionInner>> getWithResponseAsync(
         String resourceGroupName, String applicationGatewayName, String connectionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(applicationGatewayName, "applicationGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (applicationGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter applicationGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            applicationGatewayName, connectionName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, connectionName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified private endpoint connection on application gateway on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ApplicationGatewayPrivateEndpointConnectionInner> getAsync(String resourceGroupName,
         String applicationGatewayName, String connectionName) {
@@ -227,90 +207,46 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified private endpoint connection on application gateway along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationGatewayPrivateEndpointConnectionInner> getWithResponse(String resourceGroupName,
         String applicationGatewayName, String connectionName, Context context) {
         return getWithResponseAsync(resourceGroupName, applicationGatewayName, connectionName, context).block();
     }
 
-    /**
-     * Gets the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified private endpoint connection on application gateway.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationGatewayPrivateEndpointConnectionInner get(String resourceGroupName, String applicationGatewayName,
         String connectionName) {
         return getWithResponse(resourceGroupName, applicationGatewayName, connectionName, Context.NONE).getValue();
     }
 
-    /**
-     * Updates the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @param parameters Parameters supplied to update application gateway private endpoint connection operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return private Endpoint connection on an application gateway along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String applicationGatewayName, String connectionName,
         ApplicationGatewayPrivateEndpointConnectionInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(applicationGatewayName, "applicationGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (applicationGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter applicationGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, connectionName, contentType,
-                accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, connectionName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -331,50 +267,31 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String applicationGatewayName, String connectionName,
         ApplicationGatewayPrivateEndpointConnectionInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(applicationGatewayName, "applicationGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (applicationGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter applicationGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            applicationGatewayName, connectionName, contentType, accept, parameters, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, connectionName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Updates the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @param parameters Parameters supplied to update application gateway private endpoint connection operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of private Endpoint connection on an application gateway.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         PollerFlux<PollResult<ApplicationGatewayPrivateEndpointConnectionInner>, ApplicationGatewayPrivateEndpointConnectionInner>
@@ -415,18 +332,7 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
                 ApplicationGatewayPrivateEndpointConnectionInner.class, context);
     }
 
-    /**
-     * Updates the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @param parameters Parameters supplied to update application gateway private endpoint connection operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of private Endpoint connection on an application gateway.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<ApplicationGatewayPrivateEndpointConnectionInner>, ApplicationGatewayPrivateEndpointConnectionInner>
@@ -436,19 +342,7 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
             .getSyncPoller();
     }
 
-    /**
-     * Updates the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @param parameters Parameters supplied to update application gateway private endpoint connection operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of private Endpoint connection on an application gateway.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<ApplicationGatewayPrivateEndpointConnectionInner>, ApplicationGatewayPrivateEndpointConnectionInner>
@@ -458,18 +352,7 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
             .getSyncPoller();
     }
 
-    /**
-     * Updates the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @param parameters Parameters supplied to update application gateway private endpoint connection operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return private Endpoint connection on an application gateway on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ApplicationGatewayPrivateEndpointConnectionInner> updateAsync(String resourceGroupName,
         String applicationGatewayName, String connectionName,
@@ -499,18 +382,7 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @param parameters Parameters supplied to update application gateway private endpoint connection operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return private Endpoint connection on an application gateway.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationGatewayPrivateEndpointConnectionInner update(String resourceGroupName,
         String applicationGatewayName, String connectionName,
@@ -518,19 +390,7 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
         return updateAsync(resourceGroupName, applicationGatewayName, connectionName, parameters).block();
     }
 
-    /**
-     * Updates the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @param parameters Parameters supplied to update application gateway private endpoint connection operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return private Endpoint connection on an application gateway.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationGatewayPrivateEndpointConnectionInner update(String resourceGroupName,
         String applicationGatewayName, String connectionName,
@@ -538,44 +398,27 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
         return updateAsync(resourceGroupName, applicationGatewayName, connectionName, parameters, context).block();
     }
 
-    /**
-     * Deletes the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String applicationGatewayName, String connectionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(applicationGatewayName, "applicationGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (applicationGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter applicationGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, connectionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, connectionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -593,42 +436,25 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String applicationGatewayName, String connectionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(applicationGatewayName, "applicationGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (applicationGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter applicationGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            applicationGatewayName, connectionName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, applicationGatewayName, connectionName, context);
     }
 
-    /**
-     * Deletes the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String applicationGatewayName,
         String connectionName) {
@@ -660,35 +486,14 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
             context);
     }
 
-    /**
-     * Deletes the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String applicationGatewayName,
         String connectionName) {
         return this.beginDeleteAsync(resourceGroupName, applicationGatewayName, connectionName).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String applicationGatewayName,
         String connectionName, Context context) {
@@ -696,17 +501,7 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
             .getSyncPoller();
     }
 
-    /**
-     * Deletes the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String applicationGatewayName, String connectionName) {
         return beginDeleteAsync(resourceGroupName, applicationGatewayName, connectionName).last()
@@ -732,32 +527,13 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String applicationGatewayName, String connectionName) {
         deleteAsync(resourceGroupName, applicationGatewayName, connectionName).block();
     }
 
-    /**
-     * Deletes the specified private endpoint connection on application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param connectionName Name of the private endpoint connection on an application gateway.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String applicationGatewayName, String connectionName,
         Context context) {
@@ -778,31 +554,22 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplicationGatewayPrivateEndpointConnectionInner>>
         listSinglePageAsync(String resourceGroupName, String applicationGatewayName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(applicationGatewayName, "applicationGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (applicationGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter applicationGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, applicationGatewayName, accept, context))
-            .<PagedResponse<ApplicationGatewayPrivateEndpointConnectionInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, applicationGatewayName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -820,43 +587,24 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplicationGatewayPrivateEndpointConnectionInner>>
         listSinglePageAsync(String resourceGroupName, String applicationGatewayName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(applicationGatewayName, "applicationGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (applicationGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter applicationGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                applicationGatewayName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, applicationGatewayName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all private endpoint connections on an application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ApplicationGatewayPrivateEndpointConnection list operation as paginated response with
-     * {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ApplicationGatewayPrivateEndpointConnectionInner> listAsync(String resourceGroupName,
         String applicationGatewayName) {
@@ -883,35 +631,14 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all private endpoint connections on an application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ApplicationGatewayPrivateEndpointConnection list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ApplicationGatewayPrivateEndpointConnectionInner> list(String resourceGroupName,
         String applicationGatewayName) {
         return new PagedIterable<>(listAsync(resourceGroupName, applicationGatewayName));
     }
 
-    /**
-     * Lists all private endpoint connections on an application gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGatewayName The name of the application gateway.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ApplicationGatewayPrivateEndpointConnection list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ApplicationGatewayPrivateEndpointConnectionInner> list(String resourceGroupName,
         String applicationGatewayName, Context context) {
@@ -931,19 +658,17 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplicationGatewayPrivateEndpointConnectionInner>>
         listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ApplicationGatewayPrivateEndpointConnectionInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -960,17 +685,15 @@ public final class ApplicationGatewayPrivateEndpointConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplicationGatewayPrivateEndpointConnectionInner>>
         listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

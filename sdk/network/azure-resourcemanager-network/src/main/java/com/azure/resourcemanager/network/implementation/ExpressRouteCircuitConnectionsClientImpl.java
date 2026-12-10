@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.ExpressRouteCircuitConnectionsClient;
@@ -119,49 +121,45 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Express Route Circuit Connection from the specified express route circuit along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ExpressRouteCircuitConnectionInner>> getWithResponseAsync(String resourceGroupName,
         String circuitName, String peeringName, String connectionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(circuitName, "circuitName")) != null) {
+            return Mono.error(validationError);
         }
-        if (circuitName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter circuitName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringName, "peeringName")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter peeringName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, circuitName, peeringName, connectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, circuitName, peeringName, connectionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -181,47 +179,29 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExpressRouteCircuitConnectionInner>> getWithResponseAsync(String resourceGroupName,
         String circuitName, String peeringName, String connectionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(circuitName, "circuitName")) != null) {
+            return Mono.error(validationError);
         }
-        if (circuitName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter circuitName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringName, "peeringName")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter peeringName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            circuitName, peeringName, connectionName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, circuitName, peeringName, connectionName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Express Route Circuit Connection from the specified express route circuit on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ExpressRouteCircuitConnectionInner> getAsync(String resourceGroupName, String circuitName,
         String peeringName, String connectionName) {
@@ -229,98 +209,53 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Express Route Circuit Connection from the specified express route circuit along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExpressRouteCircuitConnectionInner> getWithResponse(String resourceGroupName, String circuitName,
         String peeringName, String connectionName, Context context) {
         return getWithResponseAsync(resourceGroupName, circuitName, peeringName, connectionName, context).block();
     }
 
-    /**
-     * Gets the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Express Route Circuit Connection from the specified express route circuit.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExpressRouteCircuitConnectionInner get(String resourceGroupName, String circuitName, String peeringName,
         String connectionName) {
         return getWithResponse(resourceGroupName, circuitName, peeringName, connectionName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates or updates a Express Route Circuit Connection in the specified express route circuits.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @param expressRouteCircuitConnectionParameters Parameters supplied to the create or update express route circuit
-     * connection operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return express Route Circuit Connection in an ExpressRouteCircuitPeering resource along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String circuitName, String peeringName, String connectionName,
         ExpressRouteCircuitConnectionInner expressRouteCircuitConnectionParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(circuitName, "circuitName")) != null) {
+            return Mono.error(validationError);
         }
-        if (circuitName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter circuitName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringName, "peeringName")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter peeringName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        if (expressRouteCircuitConnectionParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter expressRouteCircuitConnectionParameters is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(expressRouteCircuitConnectionParameters, "expressRouteCircuitConnectionParameters"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             expressRouteCircuitConnectionParameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, circuitName, peeringName, connectionName,
-                contentType, accept, expressRouteCircuitConnectionParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, expressRouteCircuitConnectionParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -343,57 +278,36 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String circuitName, String peeringName, String connectionName,
         ExpressRouteCircuitConnectionInner expressRouteCircuitConnectionParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(circuitName, "circuitName")) != null) {
+            return Mono.error(validationError);
         }
-        if (circuitName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter circuitName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringName, "peeringName")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter peeringName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        if (expressRouteCircuitConnectionParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter expressRouteCircuitConnectionParameters is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(expressRouteCircuitConnectionParameters, "expressRouteCircuitConnectionParameters"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             expressRouteCircuitConnectionParameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, circuitName, peeringName, connectionName, contentType, accept,
-            expressRouteCircuitConnectionParameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, circuitName, peeringName, connectionName,
+            APPLICATION_JSON, APPLICATION_JSON, expressRouteCircuitConnectionParameters, context);
     }
 
-    /**
-     * Creates or updates a Express Route Circuit Connection in the specified express route circuits.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @param expressRouteCircuitConnectionParameters Parameters supplied to the create or update express route circuit
-     * connection operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of express Route Circuit Connection in an ExpressRouteCircuitPeering
-     * resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<ExpressRouteCircuitConnectionInner>, ExpressRouteCircuitConnectionInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String circuitName, String peeringName,
@@ -434,21 +348,7 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             ExpressRouteCircuitConnectionInner.class, context);
     }
 
-    /**
-     * Creates or updates a Express Route Circuit Connection in the specified express route circuits.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @param expressRouteCircuitConnectionParameters Parameters supplied to the create or update express route circuit
-     * connection operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of express Route Circuit Connection in an ExpressRouteCircuitPeering
-     * resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExpressRouteCircuitConnectionInner>, ExpressRouteCircuitConnectionInner>
         beginCreateOrUpdate(String resourceGroupName, String circuitName, String peeringName, String connectionName,
@@ -459,22 +359,7 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a Express Route Circuit Connection in the specified express route circuits.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @param expressRouteCircuitConnectionParameters Parameters supplied to the create or update express route circuit
-     * connection operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of express Route Circuit Connection in an ExpressRouteCircuitPeering
-     * resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExpressRouteCircuitConnectionInner>, ExpressRouteCircuitConnectionInner>
         beginCreateOrUpdate(String resourceGroupName, String circuitName, String peeringName, String connectionName,
@@ -485,21 +370,7 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a Express Route Circuit Connection in the specified express route circuits.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @param expressRouteCircuitConnectionParameters Parameters supplied to the create or update express route circuit
-     * connection operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return express Route Circuit Connection in an ExpressRouteCircuitPeering resource on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ExpressRouteCircuitConnectionInner> createOrUpdateAsync(String resourceGroupName, String circuitName,
         String peeringName, String connectionName,
@@ -532,20 +403,7 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             expressRouteCircuitConnectionParameters, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a Express Route Circuit Connection in the specified express route circuits.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @param expressRouteCircuitConnectionParameters Parameters supplied to the create or update express route circuit
-     * connection operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return express Route Circuit Connection in an ExpressRouteCircuitPeering resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExpressRouteCircuitConnectionInner createOrUpdate(String resourceGroupName, String circuitName,
         String peeringName, String connectionName,
@@ -554,21 +412,7 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             expressRouteCircuitConnectionParameters).block();
     }
 
-    /**
-     * Creates or updates a Express Route Circuit Connection in the specified express route circuits.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @param expressRouteCircuitConnectionParameters Parameters supplied to the create or update express route circuit
-     * connection operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return express Route Circuit Connection in an ExpressRouteCircuitPeering resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExpressRouteCircuitConnectionInner createOrUpdate(String resourceGroupName, String circuitName,
         String peeringName, String connectionName,
@@ -577,47 +421,30 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             expressRouteCircuitConnectionParameters, context).block();
     }
 
-    /**
-     * Deletes the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String circuitName,
         String peeringName, String connectionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(circuitName, "circuitName")) != null) {
+            return Mono.error(validationError);
         }
-        if (circuitName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter circuitName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringName, "peeringName")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter peeringName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, circuitName, peeringName, connectionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, circuitName, peeringName, connectionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -636,45 +463,28 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String circuitName,
         String peeringName, String connectionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(circuitName, "circuitName")) != null) {
+            return Mono.error(validationError);
         }
-        if (circuitName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter circuitName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringName, "peeringName")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter peeringName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            circuitName, peeringName, connectionName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, circuitName, peeringName, connectionName, context);
     }
 
-    /**
-     * Deletes the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String circuitName,
         String peeringName, String connectionName) {
@@ -707,37 +517,14 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             context);
     }
 
-    /**
-     * Deletes the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String circuitName,
         String peeringName, String connectionName) {
         return this.beginDeleteAsync(resourceGroupName, circuitName, peeringName, connectionName).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String circuitName,
         String peeringName, String connectionName, Context context) {
@@ -745,18 +532,7 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             .getSyncPoller();
     }
 
-    /**
-     * Deletes the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String circuitName, String peeringName,
         String connectionName) {
@@ -784,34 +560,13 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String circuitName, String peeringName, String connectionName) {
         deleteAsync(resourceGroupName, circuitName, peeringName, connectionName).block();
     }
 
-    /**
-     * Deletes the specified Express Route Circuit Connection from the specified express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param connectionName The name of the express route circuit connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String circuitName, String peeringName, String connectionName,
         Context context) {
@@ -833,32 +588,25 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExpressRouteCircuitConnectionInner>> listSinglePageAsync(String resourceGroupName,
         String circuitName, String peeringName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(circuitName, "circuitName")) != null) {
+            return Mono.error(validationError);
         }
-        if (circuitName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter circuitName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringName, "peeringName")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter peeringName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, circuitName, peeringName, accept, context))
-            .<PagedResponse<ExpressRouteCircuitConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, circuitName, peeringName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -877,46 +625,27 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExpressRouteCircuitConnectionInner>> listSinglePageAsync(String resourceGroupName,
         String circuitName, String peeringName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(circuitName, "circuitName")) != null) {
+            return Mono.error(validationError);
         }
-        if (circuitName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter circuitName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringName, "peeringName")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter peeringName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                circuitName, peeringName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, circuitName, peeringName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets all global reach connections associated with a private peering in an express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all global reach connections associated with a private peering in an express route circuit as paginated
-     * response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ExpressRouteCircuitConnectionInner> listAsync(String resourceGroupName, String circuitName,
         String peeringName) {
@@ -944,37 +673,14 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets all global reach connections associated with a private peering in an express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all global reach connections associated with a private peering in an express route circuit as paginated
-     * response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExpressRouteCircuitConnectionInner> list(String resourceGroupName, String circuitName,
         String peeringName) {
         return new PagedIterable<>(listAsync(resourceGroupName, circuitName, peeringName));
     }
 
-    /**
-     * Gets all global reach connections associated with a private peering in an express route circuit.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param circuitName The name of express route circuit.
-     * @param peeringName The name of the peering.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all global reach connections associated with a private peering in an express route circuit as paginated
-     * response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExpressRouteCircuitConnectionInner> list(String resourceGroupName, String circuitName,
         String peeringName, Context context) {
@@ -993,18 +699,17 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExpressRouteCircuitConnectionInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ExpressRouteCircuitConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1021,17 +726,15 @@ public final class ExpressRouteCircuitConnectionsClientImpl implements ExpressRo
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExpressRouteCircuitConnectionInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resiliencemanagement.implementation;
 
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resiliencemanagement.fluent.DrillResourcesClient;
 import com.azure.resourcemanager.resiliencemanagement.fluent.models.DrillResourceInner;
 import com.azure.resourcemanager.resiliencemanagement.implementation.models.DrillResourceListResult;
@@ -113,6 +114,8 @@ public final class DrillResourcesClientImpl implements DrillResourcesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a DrillResource.
      * 
@@ -127,11 +130,9 @@ public final class DrillResourcesClientImpl implements DrillResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DrillResourceInner>> getWithResponseAsync(String serviceGroupName, String drillName,
         String drillResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), drillName, drillResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), drillName, drillResourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -151,37 +152,15 @@ public final class DrillResourcesClientImpl implements DrillResourcesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a DrillResource.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param drillResourceName The name of the DrillResource (GUID).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DrillResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DrillResourceInner> getWithResponse(String serviceGroupName, String drillName,
         String drillResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName,
-            drillResourceName, accept, context);
+            drillResourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a DrillResource.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param drillResourceName The name of the DrillResource (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DrillResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DrillResourceInner get(String serviceGroupName, String drillName, String drillResourceName) {
         return getWithResponse(serviceGroupName, drillName, drillResourceName, Context.NONE).getValue();
@@ -203,13 +182,12 @@ public final class DrillResourcesClientImpl implements DrillResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DrillResourceInner>> listSinglePageAsync(String serviceGroupName, String drillName,
         String skipToken, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), skipToken, top, drillName, accept, context))
-            .<PagedResponse<DrillResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), skipToken, top,
+                    drillName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -256,28 +234,6 @@ public final class DrillResourcesClientImpl implements DrillResourcesClient {
      * @param drillName The name of the Drill.
      * @param skipToken Skip over when retrieving results.
      * @param top Number of elements to return when retrieving results.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DrillResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DrillResourceInner> listSinglePage(String serviceGroupName, String drillName,
-        String skipToken, Integer top) {
-        final String accept = "application/json";
-        Response<DrillResourceListResult> res = service.listSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), skipToken, top, drillName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List DrillResource resources by Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param skipToken Skip over when retrieving results.
-     * @param top Number of elements to return when retrieving results.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -287,44 +243,20 @@ public final class DrillResourcesClientImpl implements DrillResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillResourceInner> listSinglePage(String serviceGroupName, String drillName,
         String skipToken, Integer top, Context context) {
-        final String accept = "application/json";
         Response<DrillResourceListResult> res = service.listSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), skipToken, top, drillName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), skipToken, top, drillName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List DrillResource resources by Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DrillResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DrillResourceInner> list(String serviceGroupName, String drillName) {
         final String skipToken = null;
         final Integer top = null;
-        return new PagedIterable<>(() -> listSinglePage(serviceGroupName, drillName, skipToken, top),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(serviceGroupName, drillName, skipToken, top, Context.NONE);
     }
 
-    /**
-     * List DrillResource resources by Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param skipToken Skip over when retrieving results.
-     * @param top Number of elements to return when retrieving results.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DrillResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DrillResourceInner> list(String serviceGroupName, String drillName, String skipToken,
         Integer top, Context context) {
@@ -344,11 +276,10 @@ public final class DrillResourcesClientImpl implements DrillResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DrillResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DrillResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -362,11 +293,7 @@ public final class DrillResourcesClientImpl implements DrillResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DrillResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -381,10 +308,8 @@ public final class DrillResourcesClientImpl implements DrillResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DrillResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.models.QosType;
 import java.io.IOException;
@@ -18,8 +17,8 @@ import java.io.IOException;
 @Fluent
 public final class PoolPatchProperties implements JsonSerializable<PoolPatchProperties> {
     /*
-     * Provisioned size of the pool (in bytes). Allowed values are 512GiB (549755813888 bytes) or in 1TiB chunks (value
-     * must be multiple of 1099511627776).
+     * Provisioned size of the pool (in bytes). Allowed values are in 1TiB chunks (value must be multiple of
+     * 1099511627776).
      */
     private Long size;
 
@@ -46,8 +45,8 @@ public final class PoolPatchProperties implements JsonSerializable<PoolPatchProp
     }
 
     /**
-     * Get the size property: Provisioned size of the pool (in bytes). Allowed values are 512GiB (549755813888 bytes) or
-     * in 1TiB chunks (value must be multiple of 1099511627776).
+     * Get the size property: Provisioned size of the pool (in bytes). Allowed values are in 1TiB chunks (value must be
+     * multiple of 1099511627776).
      * 
      * @return the size value.
      */
@@ -56,8 +55,8 @@ public final class PoolPatchProperties implements JsonSerializable<PoolPatchProp
     }
 
     /**
-     * Set the size property: Provisioned size of the pool (in bytes). Allowed values are 512GiB (549755813888 bytes) or
-     * in 1TiB chunks (value must be multiple of 1099511627776).
+     * Set the size property: Provisioned size of the pool (in bytes). Allowed values are in 1TiB chunks (value must be
+     * multiple of 1099511627776).
      * 
      * @param size the size value to set.
      * @return the PoolPatchProperties object itself.
@@ -159,12 +158,8 @@ public final class PoolPatchProperties implements JsonSerializable<PoolPatchProp
      * @throws IOException If an error occurs while reading the PoolPatchProperties.
      */
     public static PoolPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PoolPatchProperties deserializedPoolPatchProperties = new PoolPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PoolPatchProperties::new, (deserializedPoolPatchProperties, fieldName, reader) -> {
                 if ("size".equals(fieldName)) {
                     deserializedPoolPatchProperties.size = reader.getNullable(JsonReader::getLong);
                 } else if ("qosType".equals(fieldName)) {
@@ -176,9 +171,6 @@ public final class PoolPatchProperties implements JsonSerializable<PoolPatchProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPoolPatchProperties;
-        });
+            });
     }
 }

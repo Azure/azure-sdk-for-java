@@ -15,31 +15,31 @@ public final class CapacityPoolPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapacityPoolPatch model = BinaryData.fromString(
-            "{\"location\":\"yeew\",\"id\":\"iqbps\",\"name\":\"omguamlj\",\"type\":\"rgmsplzga\",\"tags\":{\"pqanxrjkix\":\"shhvnewgnxky\",\"yghs\":\"wbtaoyp\"},\"properties\":{\"size\":4157830624762350361,\"qosType\":\"Manual\",\"coolAccess\":true,\"customThroughputMibps\":1324330930}}")
+            "{\"location\":\"gnwncypuuwwlt\",\"id\":\"qjctzenkeif\",\"name\":\"hmkdasvfl\",\"type\":\"bxcudchx\",\"tags\":{\"vizbfhfo\":\"boldforobwj\"},\"properties\":{\"size\":7357809031209596080,\"qosType\":\"Manual\",\"coolAccess\":false,\"customThroughputMibps\":538516969}}")
             .toObject(CapacityPoolPatch.class);
-        Assertions.assertEquals("yeew", model.location());
-        Assertions.assertEquals("shhvnewgnxky", model.tags().get("pqanxrjkix"));
-        Assertions.assertEquals(4157830624762350361L, model.size());
+        Assertions.assertEquals("gnwncypuuwwlt", model.location());
+        Assertions.assertEquals("boldforobwj", model.tags().get("vizbfhfo"));
+        Assertions.assertEquals(7357809031209596080L, model.size());
         Assertions.assertEquals(QosType.MANUAL, model.qosType());
-        Assertions.assertTrue(model.coolAccess());
-        Assertions.assertEquals(1324330930, model.customThroughputMibps());
+        Assertions.assertFalse(model.coolAccess());
+        Assertions.assertEquals(538516969, model.customThroughputMibps());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CapacityPoolPatch model = new CapacityPoolPatch().withLocation("yeew")
-            .withTags(mapOf("pqanxrjkix", "shhvnewgnxky", "yghs", "wbtaoyp"))
-            .withSize(4157830624762350361L)
+        CapacityPoolPatch model = new CapacityPoolPatch().withLocation("gnwncypuuwwlt")
+            .withTags(mapOf("vizbfhfo", "boldforobwj"))
+            .withSize(7357809031209596080L)
             .withQosType(QosType.MANUAL)
-            .withCoolAccess(true)
-            .withCustomThroughputMibps(1324330930);
+            .withCoolAccess(false)
+            .withCustomThroughputMibps(538516969);
         model = BinaryData.fromObject(model).toObject(CapacityPoolPatch.class);
-        Assertions.assertEquals("yeew", model.location());
-        Assertions.assertEquals("shhvnewgnxky", model.tags().get("pqanxrjkix"));
-        Assertions.assertEquals(4157830624762350361L, model.size());
+        Assertions.assertEquals("gnwncypuuwwlt", model.location());
+        Assertions.assertEquals("boldforobwj", model.tags().get("vizbfhfo"));
+        Assertions.assertEquals(7357809031209596080L, model.size());
         Assertions.assertEquals(QosType.MANUAL, model.qosType());
-        Assertions.assertTrue(model.coolAccess());
-        Assertions.assertEquals(1324330930, model.customThroughputMibps());
+        Assertions.assertFalse(model.coolAccess());
+        Assertions.assertEquals(538516969, model.customThroughputMibps());
     }
 
     // Use "Map.of" if available

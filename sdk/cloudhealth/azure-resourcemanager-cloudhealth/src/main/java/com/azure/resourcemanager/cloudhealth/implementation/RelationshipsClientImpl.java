@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cloudhealth.implementation;
 
+import static com.azure.resourcemanager.cloudhealth.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cloudhealth.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cloudhealth.fluent.RelationshipsClient;
@@ -173,6 +174,8 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Relationship.
      * 
@@ -188,11 +191,9 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RelationshipInner>> getWithResponseAsync(String resourceGroupName, String healthModelName,
         String relationshipName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, relationshipName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, relationshipName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -214,39 +215,15 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Relationship.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param relationshipName Name of the relationship. Must be unique within a health model. For example, a
-     * concatenation of parentEntityName and childEntityName can be used as the name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Relationship along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RelationshipInner> getWithResponse(String resourceGroupName, String healthModelName,
         String relationshipName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, healthModelName, relationshipName, accept, context);
+            resourceGroupName, healthModelName, relationshipName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Relationship.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param relationshipName Name of the relationship. Must be unique within a health model. For example, a
-     * concatenation of parentEntityName and childEntityName can be used as the name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Relationship.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RelationshipInner get(String resourceGroupName, String healthModelName, String relationshipName) {
         return getWithResponse(resourceGroupName, healthModelName, relationshipName, Context.NONE).getValue();
@@ -269,13 +246,9 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String healthModelName, String relationshipName, RelationshipInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, relationshipName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, relationshipName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -294,11 +267,7 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String healthModelName,
         String relationshipName, RelationshipInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, relationshipName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, healthModelName, relationshipName, resource, Context.NONE);
     }
 
     /**
@@ -318,11 +287,9 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String healthModelName,
         String relationshipName, RelationshipInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, relationshipName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, relationshipName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -347,42 +314,14 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
             RelationshipInner.class, RelationshipInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a Relationship.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param relationshipName Name of the relationship. Must be unique within a health model. For example, a
-     * concatenation of parentEntityName and childEntityName can be used as the name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a relationship (aka edge) between two entities in a health model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RelationshipInner>, RelationshipInner> beginCreateOrUpdate(String resourceGroupName,
         String healthModelName, String relationshipName, RelationshipInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, healthModelName, relationshipName, resource);
-        return this.client.<RelationshipInner, RelationshipInner>getLroResult(response, RelationshipInner.class,
-            RelationshipInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, healthModelName, relationshipName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Relationship.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param relationshipName Name of the relationship. Must be unique within a health model. For example, a
-     * concatenation of parentEntityName and childEntityName can be used as the name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a relationship (aka edge) between two entities in a health model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RelationshipInner>, RelationshipInner> beginCreateOrUpdate(String resourceGroupName,
         String healthModelName, String relationshipName, RelationshipInner resource, Context context) {
@@ -413,44 +352,19 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a Relationship.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param relationshipName Name of the relationship. Must be unique within a health model. For example, a
-     * concatenation of parentEntityName and childEntityName can be used as the name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a relationship (aka edge) between two entities in a health model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RelationshipInner createOrUpdate(String resourceGroupName, String healthModelName, String relationshipName,
         RelationshipInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, healthModelName, relationshipName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, healthModelName, relationshipName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Relationship.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param relationshipName Name of the relationship. Must be unique within a health model. For example, a
-     * concatenation of parentEntityName and childEntityName can be used as the name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a relationship (aka edge) between two entities in a health model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RelationshipInner createOrUpdate(String resourceGroupName, String healthModelName, String relationshipName,
         RelationshipInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, healthModelName, relationshipName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, healthModelName, relationshipName, resource, context));
     }
 
     /**
@@ -468,10 +382,10 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String healthModelName,
         String relationshipName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, relationshipName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, healthModelName, relationshipName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -489,8 +403,7 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String healthModelName,
         String relationshipName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, relationshipName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, healthModelName, relationshipName, Context.NONE);
     }
 
     /**
@@ -534,38 +447,14 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a Relationship.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param relationshipName Name of the relationship. Must be unique within a health model. For example, a
-     * concatenation of parentEntityName and childEntityName can be used as the name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String healthModelName,
         String relationshipName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, healthModelName, relationshipName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, healthModelName, relationshipName, Context.NONE);
     }
 
-    /**
-     * Delete a Relationship.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param relationshipName Name of the relationship. Must be unique within a health model. For example, a
-     * concatenation of parentEntityName and childEntityName can be used as the name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String healthModelName,
         String relationshipName, Context context) {
@@ -592,37 +481,17 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Relationship.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param relationshipName Name of the relationship. Must be unique within a health model. For example, a
-     * concatenation of parentEntityName and childEntityName can be used as the name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String healthModelName, String relationshipName) {
-        beginDelete(resourceGroupName, healthModelName, relationshipName).getFinalResult();
+        delete(resourceGroupName, healthModelName, relationshipName, Context.NONE);
     }
 
-    /**
-     * Delete a Relationship.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param relationshipName Name of the relationship. Must be unique within a health model. For example, a
-     * concatenation of parentEntityName and childEntityName can be used as the name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String healthModelName, String relationshipName, Context context) {
-        beginDelete(resourceGroupName, healthModelName, relationshipName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, healthModelName, relationshipName, context));
     }
 
     /**
@@ -641,13 +510,11 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RelationshipInner>> listByHealthModelSinglePageAsync(String resourceGroupName,
         String healthModelName, OffsetDateTime timestamp) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHealthModel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, timestamp, healthModelName, accept, context))
-            .<PagedResponse<RelationshipInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listByHealthModel(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, timestamp, healthModelName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -693,29 +560,6 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
      * @param healthModelName Name of health model resource.
      * @param timestamp Timestamp to use for the operation. When specified, the version of the resource at this point in
      * time is retrieved. If not specified, the latest version is used.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Relationship list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RelationshipInner> listByHealthModelSinglePage(String resourceGroupName,
-        String healthModelName, OffsetDateTime timestamp) {
-        final String accept = "application/json";
-        Response<RelationshipListResult> res
-            = service.listByHealthModelSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, timestamp, healthModelName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Relationship resources by HealthModel.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param timestamp Timestamp to use for the operation. When specified, the version of the resource at this point in
-     * time is retrieved. If not specified, the latest version is used.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -725,44 +569,20 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RelationshipInner> listByHealthModelSinglePage(String resourceGroupName,
         String healthModelName, OffsetDateTime timestamp, Context context) {
-        final String accept = "application/json";
-        Response<RelationshipListResult> res
-            = service.listByHealthModelSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, timestamp, healthModelName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<RelationshipListResult> res = service.listByHealthModelSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, timestamp, healthModelName,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Relationship resources by HealthModel.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Relationship list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RelationshipInner> listByHealthModel(String resourceGroupName, String healthModelName) {
         final OffsetDateTime timestamp = null;
-        return new PagedIterable<>(() -> listByHealthModelSinglePage(resourceGroupName, healthModelName, timestamp),
-            nextLink -> listByHealthModelNextSinglePage(nextLink));
+        return listByHealthModel(resourceGroupName, healthModelName, timestamp, Context.NONE);
     }
 
-    /**
-     * List Relationship resources by HealthModel.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param timestamp Timestamp to use for the operation. When specified, the version of the resource at this point in
-     * time is retrieved. If not specified, the latest version is used.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Relationship list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RelationshipInner> listByHealthModel(String resourceGroupName, String healthModelName,
         OffsetDateTime timestamp, Context context) {
@@ -783,12 +603,10 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RelationshipInner>> listByHealthModelNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHealthModelNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RelationshipInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByHealthModelNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -802,11 +620,7 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RelationshipInner> listByHealthModelNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<RelationshipListResult> res
-            = service.listByHealthModelNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByHealthModelNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -821,10 +635,8 @@ public final class RelationshipsClientImpl implements RelationshipsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RelationshipInner> listByHealthModelNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RelationshipListResult> res
-            = service.listByHealthModelNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByHealthModelNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

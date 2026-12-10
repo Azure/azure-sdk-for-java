@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.postgresqlflexibleserver.implementation;
 
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.AdvancedThreatProtectionSettingsClient;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.models.AdvancedThreatProtectionSettingsModelInner;
 import com.azure.resourcemanager.postgresqlflexibleserver.implementation.models.AdvancedThreatProtectionSettingsList;
@@ -118,39 +119,18 @@ public final class AdvancedThreatProtectionSettingsClientImpl implements Advance
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets state of advanced threat protection settings for a server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param threatProtectionName Name of the advanced threat protection settings.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return state of advanced threat protection settings for a server along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AdvancedThreatProtectionSettingsModelInner>> getWithResponseAsync(String resourceGroupName,
         String serverName, ThreatProtectionName threatProtectionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, threatProtectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, threatProtectionName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
-    /**
-     * Gets state of advanced threat protection settings for a server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param threatProtectionName Name of the advanced threat protection settings.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return state of advanced threat protection settings for a server on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AdvancedThreatProtectionSettingsModelInner> getAsync(String resourceGroupName, String serverName,
         ThreatProtectionName threatProtectionName) {
@@ -158,37 +138,15 @@ public final class AdvancedThreatProtectionSettingsClientImpl implements Advance
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets state of advanced threat protection settings for a server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param threatProtectionName Name of the advanced threat protection settings.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return state of advanced threat protection settings for a server along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AdvancedThreatProtectionSettingsModelInner> getWithResponse(String resourceGroupName,
         String serverName, ThreatProtectionName threatProtectionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, serverName, threatProtectionName, accept, context);
+            resourceGroupName, serverName, threatProtectionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets state of advanced threat protection settings for a server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param threatProtectionName Name of the advanced threat protection settings.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return state of advanced threat protection settings for a server.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdvancedThreatProtectionSettingsModelInner get(String resourceGroupName, String serverName,
         ThreatProtectionName threatProtectionName) {
@@ -209,52 +167,20 @@ public final class AdvancedThreatProtectionSettingsClientImpl implements Advance
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdvancedThreatProtectionSettingsModelInner>>
         listByServerSinglePageAsync(String resourceGroupName, String serverName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServer(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, context))
-            .<PagedResponse<AdvancedThreatProtectionSettingsModelInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByServer(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, serverName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
-    /**
-     * Lists state of advanced threat protection settings for a server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of advanced threat protection settings for a server as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<AdvancedThreatProtectionSettingsModelInner> listByServerAsync(String resourceGroupName,
         String serverName) {
         return new PagedFlux<>(() -> listByServerSinglePageAsync(resourceGroupName, serverName),
             nextLink -> listByServerNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Lists state of advanced threat protection settings for a server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of advanced threat protection settings for a server along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AdvancedThreatProtectionSettingsModelInner> listByServerSinglePage(String resourceGroupName,
-        String serverName) {
-        final String accept = "application/json";
-        Response<AdvancedThreatProtectionSettingsList> res
-            = service.listByServerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -271,44 +197,20 @@ public final class AdvancedThreatProtectionSettingsClientImpl implements Advance
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AdvancedThreatProtectionSettingsModelInner> listByServerSinglePage(String resourceGroupName,
         String serverName, Context context) {
-        final String accept = "application/json";
         Response<AdvancedThreatProtectionSettingsList> res
             = service.listByServerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists state of advanced threat protection settings for a server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of advanced threat protection settings for a server as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AdvancedThreatProtectionSettingsModelInner> listByServer(String resourceGroupName,
         String serverName) {
-        return new PagedIterable<>(() -> listByServerSinglePage(resourceGroupName, serverName),
-            nextLink -> listByServerNextSinglePage(nextLink));
+        return listByServer(resourceGroupName, serverName, Context.NONE);
     }
 
-    /**
-     * Lists state of advanced threat protection settings for a server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of advanced threat protection settings for a server as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AdvancedThreatProtectionSettingsModelInner> listByServer(String resourceGroupName,
         String serverName, Context context) {
@@ -329,13 +231,10 @@ public final class AdvancedThreatProtectionSettingsClientImpl implements Advance
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdvancedThreatProtectionSettingsModelInner>>
         listByServerNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AdvancedThreatProtectionSettingsModelInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByServerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -349,11 +248,7 @@ public final class AdvancedThreatProtectionSettingsClientImpl implements Advance
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AdvancedThreatProtectionSettingsModelInner> listByServerNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AdvancedThreatProtectionSettingsList> res
-            = service.listByServerNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByServerNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -369,10 +264,8 @@ public final class AdvancedThreatProtectionSettingsClientImpl implements Advance
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AdvancedThreatProtectionSettingsModelInner> listByServerNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<AdvancedThreatProtectionSettingsList> res
-            = service.listByServerNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByServerNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

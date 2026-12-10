@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -25,6 +24,16 @@ public final class DiskInformation implements JsonSerializable<DiskInformation> 
      * The name property.
      */
     private String name;
+
+    /*
+     * Size of the disk in GB.
+     */
+    private Integer diskSizeInGb;
+
+    /*
+     * Storage type of the disk.
+     */
+    private String storageType;
 
     /**
      * Creates an instance of DiskInformation class.
@@ -51,6 +60,24 @@ public final class DiskInformation implements JsonSerializable<DiskInformation> 
     }
 
     /**
+     * Get the diskSizeInGb property: Size of the disk in GB.
+     * 
+     * @return the diskSizeInGb value.
+     */
+    public Integer diskSizeInGb() {
+        return this.diskSizeInGb;
+    }
+
+    /**
+     * Get the storageType property: Storage type of the disk.
+     * 
+     * @return the storageType value.
+     */
+    public String storageType() {
+        return this.storageType;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -58,6 +85,8 @@ public final class DiskInformation implements JsonSerializable<DiskInformation> 
         jsonWriter.writeStartObject();
         jsonWriter.writeNumberField("lun", this.lun);
         jsonWriter.writeStringField("name", this.name);
+        jsonWriter.writeNumberField("diskSizeInGb", this.diskSizeInGb);
+        jsonWriter.writeStringField("storageType", this.storageType);
         return jsonWriter.writeEndObject();
     }
 
@@ -70,22 +99,19 @@ public final class DiskInformation implements JsonSerializable<DiskInformation> 
      * @throws IOException If an error occurs while reading the DiskInformation.
      */
     public static DiskInformation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiskInformation deserializedDiskInformation = new DiskInformation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils
+            .readObject(jsonReader, DiskInformation::new, (deserializedDiskInformation, fieldName, reader) -> {
                 if ("lun".equals(fieldName)) {
                     deserializedDiskInformation.lun = reader.getNullable(JsonReader::getInt);
                 } else if ("name".equals(fieldName)) {
                     deserializedDiskInformation.name = reader.getString();
+                } else if ("diskSizeInGb".equals(fieldName)) {
+                    deserializedDiskInformation.diskSizeInGb = reader.getNullable(JsonReader::getInt);
+                } else if ("storageType".equals(fieldName)) {
+                    deserializedDiskInformation.storageType = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiskInformation;
-        });
+            });
     }
 }

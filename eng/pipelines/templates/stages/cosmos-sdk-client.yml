@@ -20,6 +20,9 @@ parameters:
 - name: LanguageFilter
   type: object
   default: []
+- name: PreTestSteps
+  type: object
+  default: []
 - name: VnextEmulatorModes
   type: object
   default: ['Http', 'Https']
@@ -67,6 +70,7 @@ extends:
               - .*Version=1.2(1|5)/1.17
             BuildParallelization: 2
             BuildOptions: '-Dshade.skip=true -Dmaven.antrun.skip=true'
+            PreTestSteps: ${{ parameters.PreTestSteps }}
             TestOptions: '-Punit'
 
       - stage: TestEmulator
@@ -104,6 +108,7 @@ extends:
               TimeoutInMinutes: 120
               TestOptions: '$(ProfileFlag) $(AdditionalArgs)'
               PreSteps:
+              - ${{ parameters.PreTestSteps }}
               - template: /eng/common/pipelines/templates/steps/cosmos-emulator.yml
                 parameters:
                   StartParameters: '/noexplorer /noui /enablepreview /EnableSqlComputeEndpoint /SqlComputePort=9999 /disableratelimiting /partitioncount=50 /consistency=Strong'
@@ -197,6 +202,7 @@ extends:
                   ${{ else }}:
                     TestOptions: '$(ProfileFlag) $(AdditionalArgs) -DACCOUNT_HOST=http://localhost:8081/ -DCOSMOS.HTTP_CONNECTION_WITHOUT_TLS_ALLOWED=true'
                   PreSteps:
+                    - ${{ parameters.PreTestSteps }}
                     - template: /eng/pipelines/templates/steps/cosmos-vnext-emulator.yml
                       parameters:
                         Https: ${{ eq(mode, 'Https') }}

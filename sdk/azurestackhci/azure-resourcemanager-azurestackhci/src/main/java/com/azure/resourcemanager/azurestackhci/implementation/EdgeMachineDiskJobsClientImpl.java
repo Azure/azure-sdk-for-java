@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineDiskJobsClient;
@@ -170,6 +171,8 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a specific disk job.
      * 
@@ -185,10 +188,9 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EdgeMachineDiskJobInner>> getWithResponseAsync(String resourceGroupName,
         String edgeMachineName, String diskName, String jobName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, jobName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, jobName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -210,39 +212,15 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a specific disk job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param jobName The name of the EdgeMachineDiskJob.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific disk job along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EdgeMachineDiskJobInner> getWithResponse(String resourceGroupName, String edgeMachineName,
         String diskName, String jobName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, edgeMachineName, diskName, jobName, accept, context);
+            resourceGroupName, edgeMachineName, diskName, jobName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a specific disk job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param jobName The name of the EdgeMachineDiskJob.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific disk job.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeMachineDiskJobInner get(String resourceGroupName, String edgeMachineName, String diskName,
         String jobName) {
@@ -264,13 +242,12 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeMachineDiskJobInner>> listSinglePageAsync(String resourceGroupName,
         String edgeMachineName, String diskName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, accept, context))
-            .<PagedResponse<EdgeMachineDiskJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, edgeMachineName, diskName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -297,28 +274,6 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param edgeMachineName Name of Device.
      * @param diskName The name of the EdgeMachineDisk.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeMachineDiskJob list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EdgeMachineDiskJobInner> listSinglePage(String resourceGroupName, String edgeMachineName,
-        String diskName) {
-        final String accept = "application/json";
-        Response<EdgeMachineDiskJobListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, edgeMachineName, diskName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all jobs for a disk.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -328,44 +283,20 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeMachineDiskJobInner> listSinglePage(String resourceGroupName, String edgeMachineName,
         String diskName, Context context) {
-        final String accept = "application/json";
         Response<EdgeMachineDiskJobListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, edgeMachineName, diskName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, edgeMachineName, diskName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all jobs for a disk.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeMachineDiskJob list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EdgeMachineDiskJobInner> list(String resourceGroupName, String edgeMachineName,
         String diskName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, edgeMachineName, diskName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, edgeMachineName, diskName, Context.NONE);
     }
 
-    /**
-     * List all jobs for a disk.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeMachineDiskJob list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EdgeMachineDiskJobInner> list(String resourceGroupName, String edgeMachineName,
         String diskName, Context context) {
@@ -390,13 +321,9 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String edgeMachineName, String diskName, String jobName, EdgeMachineDiskJobInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, jobName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, jobName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -415,11 +342,8 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String edgeMachineName,
         String diskName, String jobName, EdgeMachineDiskJobInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, jobName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, edgeMachineName, diskName, jobName, resource,
+            Context.NONE);
     }
 
     /**
@@ -439,11 +363,9 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String edgeMachineName,
         String diskName, String jobName, EdgeMachineDiskJobInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, jobName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, jobName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -470,43 +392,15 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
             this.client.getContext());
     }
 
-    /**
-     * Create or update a disk job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param jobName The name of the EdgeMachineDiskJob.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of disk Job resource for managing operations on disks.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EdgeMachineDiskJobInner>, EdgeMachineDiskJobInner> beginCreateOrUpdate(
         String resourceGroupName, String edgeMachineName, String diskName, String jobName,
         EdgeMachineDiskJobInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, edgeMachineName, diskName, jobName, resource);
-        return this.client.<EdgeMachineDiskJobInner, EdgeMachineDiskJobInner>getLroResult(response,
-            EdgeMachineDiskJobInner.class, EdgeMachineDiskJobInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, edgeMachineName, diskName, jobName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update a disk job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param jobName The name of the EdgeMachineDiskJob.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of disk Job resource for managing operations on disks.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EdgeMachineDiskJobInner>, EdgeMachineDiskJobInner> beginCreateOrUpdate(
         String resourceGroupName, String edgeMachineName, String diskName, String jobName,
@@ -537,44 +431,19 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a disk job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param jobName The name of the EdgeMachineDiskJob.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk Job resource for managing operations on disks.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeMachineDiskJobInner createOrUpdate(String resourceGroupName, String edgeMachineName, String diskName,
         String jobName, EdgeMachineDiskJobInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, edgeMachineName, diskName, jobName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, edgeMachineName, diskName, jobName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update a disk job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param jobName The name of the EdgeMachineDiskJob.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk Job resource for managing operations on disks.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeMachineDiskJobInner createOrUpdate(String resourceGroupName, String edgeMachineName, String diskName,
         String jobName, EdgeMachineDiskJobInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, edgeMachineName, diskName, jobName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, edgeMachineName, diskName, jobName, resource, context));
     }
 
     /**
@@ -592,10 +461,10 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String edgeMachineName,
         String diskName, String jobName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, jobName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, jobName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -613,8 +482,7 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String edgeMachineName, String diskName,
         String jobName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, diskName, jobName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, edgeMachineName, diskName, jobName, Context.NONE);
     }
 
     /**
@@ -658,38 +526,14 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
             this.client.getContext());
     }
 
-    /**
-     * Delete a disk job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param jobName The name of the EdgeMachineDiskJob.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String edgeMachineName,
         String diskName, String jobName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, edgeMachineName, diskName, jobName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, edgeMachineName, diskName, jobName, Context.NONE);
     }
 
-    /**
-     * Delete a disk job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param jobName The name of the EdgeMachineDiskJob.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String edgeMachineName,
         String diskName, String jobName, Context context) {
@@ -716,38 +560,18 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a disk job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param jobName The name of the EdgeMachineDiskJob.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String edgeMachineName, String diskName, String jobName) {
-        beginDelete(resourceGroupName, edgeMachineName, diskName, jobName).getFinalResult();
+        delete(resourceGroupName, edgeMachineName, diskName, jobName, Context.NONE);
     }
 
-    /**
-     * Delete a disk job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
-     * @param diskName The name of the EdgeMachineDisk.
-     * @param jobName The name of the EdgeMachineDiskJob.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String edgeMachineName, String diskName, String jobName,
         Context context) {
-        beginDelete(resourceGroupName, edgeMachineName, diskName, jobName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, edgeMachineName, diskName, jobName, context));
     }
 
     /**
@@ -762,11 +586,10 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeMachineDiskJobInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EdgeMachineDiskJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -780,11 +603,7 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeMachineDiskJobInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EdgeMachineDiskJobListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -799,10 +618,8 @@ public final class EdgeMachineDiskJobsClientImpl implements EdgeMachineDiskJobsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeMachineDiskJobInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<EdgeMachineDiskJobListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

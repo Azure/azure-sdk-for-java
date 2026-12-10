@@ -23,6 +23,12 @@
     <property name="optional" value="true"/>
   </module>
 
+  <!-- Temporary until the TypeSpec Java emitter stops generating inner assignments. -->
+  <module name="SuppressionSingleFilter">
+    <property name="checks" value="InnerAssignment"/>
+    <property name="files" value="[/\\]implementation[/\\][^/\\]*ClientImpl\.java$"/>
+  </module>
+
   <module name="Header">
     <property name="header"
               value="// Copyright (c) Microsoft Corporation. All rights reserved.\n// Licensed under the MIT License."/>

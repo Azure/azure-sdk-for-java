@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -30,6 +29,16 @@ public final class AzureWorkloadSqlRecoveryPointExtendedInfo
      * List of data directory paths during restore operation.
      */
     private List<SqlDataDirectory> dataDirectoryPaths;
+
+    /*
+     * List of databases included in recovery point.
+     */
+    private List<DatabaseInRP> includedDatabases;
+
+    /*
+     * Detailed info of snapshot restore point.
+     */
+    private SnapshotRecoveryPointInfo snapshotRecoveryPointInfo;
 
     /**
      * Creates an instance of AzureWorkloadSqlRecoveryPointExtendedInfo class.
@@ -56,6 +65,24 @@ public final class AzureWorkloadSqlRecoveryPointExtendedInfo
     }
 
     /**
+     * Get the includedDatabases property: List of databases included in recovery point.
+     * 
+     * @return the includedDatabases value.
+     */
+    public List<DatabaseInRP> includedDatabases() {
+        return this.includedDatabases;
+    }
+
+    /**
+     * Get the snapshotRecoveryPointInfo property: Detailed info of snapshot restore point.
+     * 
+     * @return the snapshotRecoveryPointInfo value.
+     */
+    public SnapshotRecoveryPointInfo snapshotRecoveryPointInfo() {
+        return this.snapshotRecoveryPointInfo;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -67,6 +94,9 @@ public final class AzureWorkloadSqlRecoveryPointExtendedInfo
                 : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.dataDirectoryTimeInUtc));
         jsonWriter.writeArrayField("dataDirectoryPaths", this.dataDirectoryPaths,
             (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeArrayField("includedDatabases", this.includedDatabases,
+            (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeJsonField("snapshotRecoveryPointInfo", this.snapshotRecoveryPointInfo);
         return jsonWriter.writeEndObject();
     }
 
@@ -79,13 +109,9 @@ public final class AzureWorkloadSqlRecoveryPointExtendedInfo
      * @throws IOException If an error occurs while reading the AzureWorkloadSqlRecoveryPointExtendedInfo.
      */
     public static AzureWorkloadSqlRecoveryPointExtendedInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureWorkloadSqlRecoveryPointExtendedInfo deserializedAzureWorkloadSqlRecoveryPointExtendedInfo
-                = new AzureWorkloadSqlRecoveryPointExtendedInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AzureWorkloadSqlRecoveryPointExtendedInfo::new,
+            (deserializedAzureWorkloadSqlRecoveryPointExtendedInfo, fieldName, reader) -> {
                 if ("dataDirectoryTimeInUTC".equals(fieldName)) {
                     deserializedAzureWorkloadSqlRecoveryPointExtendedInfo.dataDirectoryTimeInUtc = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -93,12 +119,15 @@ public final class AzureWorkloadSqlRecoveryPointExtendedInfo
                     List<SqlDataDirectory> dataDirectoryPaths
                         = reader.readArray(reader1 -> SqlDataDirectory.fromJson(reader1));
                     deserializedAzureWorkloadSqlRecoveryPointExtendedInfo.dataDirectoryPaths = dataDirectoryPaths;
+                } else if ("includedDatabases".equals(fieldName)) {
+                    List<DatabaseInRP> includedDatabases = reader.readArray(reader1 -> DatabaseInRP.fromJson(reader1));
+                    deserializedAzureWorkloadSqlRecoveryPointExtendedInfo.includedDatabases = includedDatabases;
+                } else if ("snapshotRecoveryPointInfo".equals(fieldName)) {
+                    deserializedAzureWorkloadSqlRecoveryPointExtendedInfo.snapshotRecoveryPointInfo
+                        = SnapshotRecoveryPointInfo.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureWorkloadSqlRecoveryPointExtendedInfo;
-        });
+            });
     }
 }

@@ -2,7 +2,23 @@
 
 ## 1.0.0 (2026-08-17)
 
+### Features Added
+
+- Added support for Azure Batch service API version `2026-10-01`.
+- Added VM SKU profiles and allocation strategies for instance mix pools.
+- Added hardware profiles, VM size properties, placement, and resiliency policies to virtual machine configuration.
+- Added public IPv4 and IPv6 addresses to `BatchNode`.
+
 ### Breaking Changes
+
+- Removed `listPoolUsageMetrics` from `BatchClient` and `BatchAsyncClient`, along with
+  `BatchPoolUsageMetrics`, `BatchPoolUsageMetricsListOptions`, and `BatchPoolUsageStatistics`.
+- Removed `getUsageStatistics()` from `BatchPoolStatistics`.
+- Renamed `BatchOSType` to `OsType`.
+- Renamed `BatchNodeUserCreateParameters.setAdmin()` to `setIsAdmin()` and
+  `ContainerHostBatchBindMountEntry.setReadOnly()` to `setIsReadOnly()`.
+- Removed `RETAINED_DATA` from `BatchNodeDeallocateOption`, `BatchNodeDeallocationOption`,
+  `BatchNodeRebootKind`, and `BatchNodeReimageOption`.
 
 - Name changes for timeout methods:
   - `getTimeOutInSeconds()` -> `getTimeout()`
@@ -15,6 +31,17 @@
 
 - Replaced the public `BatchFileProperties(HttpHeaders)` constructor with a static factory
   `BatchFileProperties.fromHeaders(HttpHeaders)`.
+
+### Bugs Fixed
+
+- Preserved deserialization of pool disk I/O counters returned as strings by earlier service API versions.
+- Fixed a race condition that could cause bulk task creation to return before retrying tasks with server errors.
+- Fixed pool deletion polling to handle pools that are already being deleted or absent, and to wait until the pool
+  no longer exists before reporting completion.
+- Fixed node startup polling to wait for an idle or running node instead of completing on a stale deallocated state,
+  and to report unusable nodes or failed start tasks as failures.
+- Fixed node reboot polling to wait until the node is idle or running, and to report unusable nodes or failed start
+  tasks as failures.
 
 ### Other Changes
 

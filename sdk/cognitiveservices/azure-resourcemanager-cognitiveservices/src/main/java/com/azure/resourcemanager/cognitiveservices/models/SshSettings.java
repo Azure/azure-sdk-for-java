@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class SshSettings implements JsonSerializable<SshSettings> {
      * @throws IOException If an error occurs while reading the SshSettings.
      */
     public static SshSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SshSettings deserializedSshSettings = new SshSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SshSettings::new, (deserializedSshSettings, fieldName, reader) -> {
                 if ("sshPublicKey".equals(fieldName)) {
                     deserializedSshSettings.sshPublicKey = reader.getString();
                 } else if ("adminEnabled".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class SshSettings implements JsonSerializable<SshSettings> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSshSettings;
-        });
+            });
     }
 }

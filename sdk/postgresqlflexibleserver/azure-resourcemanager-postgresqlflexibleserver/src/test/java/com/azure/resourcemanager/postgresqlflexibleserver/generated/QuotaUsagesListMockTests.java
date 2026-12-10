@@ -22,7 +22,7 @@ public final class QuotaUsagesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"name\":{\"value\":\"irrhv\",\"localizedValue\":\"nracw\"},\"limit\":7402899718023969441,\"unit\":\"tuujwouh\",\"currentValue\":2852925794446089732,\"id\":\"grbjbxsjybvitvqk\"}]}";
+            = "{\"value\":[{\"name\":{\"value\":\"wqulsutrjbhxykf\",\"localizedValue\":\"qezv\"},\"limit\":8790887728237596869,\"unit\":\"rftb\",\"currentValue\":4694510265150307781,\"id\":\"e\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,13 +31,14 @@ public final class QuotaUsagesListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<QuotaUsage> response = manager.quotaUsages().list("sofpltd", com.azure.core.util.Context.NONE);
+        PagedIterable<QuotaUsage> response
+            = manager.quotaUsages().list("qnwsithuqolyah", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("irrhv", response.iterator().next().name().value());
-        Assertions.assertEquals("nracw", response.iterator().next().name().localizedValue());
-        Assertions.assertEquals(7402899718023969441L, response.iterator().next().limit());
-        Assertions.assertEquals("tuujwouh", response.iterator().next().unit());
-        Assertions.assertEquals(2852925794446089732L, response.iterator().next().currentValue());
-        Assertions.assertEquals("grbjbxsjybvitvqk", response.iterator().next().id());
+        Assertions.assertEquals("wqulsutrjbhxykf", response.iterator().next().name().value());
+        Assertions.assertEquals("qezv", response.iterator().next().name().localizedValue());
+        Assertions.assertEquals(8790887728237596869L, response.iterator().next().limit());
+        Assertions.assertEquals("rftb", response.iterator().next().unit());
+        Assertions.assertEquals(4694510265150307781L, response.iterator().next().currentValue());
+        Assertions.assertEquals("e", response.iterator().next().id());
     }
 }

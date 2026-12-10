@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.redhatopenshifthcp.implementation;
 
+import static com.azure.resourcemanager.redhatopenshifthcp.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.redhatopenshifthcp.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.redhatopenshifthcp.fluent.HcpOpenShiftClustersClient;
@@ -259,6 +260,8 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a HcpOpenShiftCluster.
      * 
@@ -272,11 +275,10 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HcpOpenShiftClusterInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String hcpOpenShiftClusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -296,35 +298,15 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a HcpOpenShiftCluster along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HcpOpenShiftClusterInner> getByResourceGroupWithResponse(String resourceGroupName,
         String hcpOpenShiftClusterName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a HcpOpenShiftCluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HcpOpenShiftClusterInner getByResourceGroup(String resourceGroupName, String hcpOpenShiftClusterName) {
         return getByResourceGroupWithResponse(resourceGroupName, hcpOpenShiftClusterName, Context.NONE).getValue();
@@ -344,13 +326,9 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String hcpOpenShiftClusterName, HcpOpenShiftClusterInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -367,11 +345,7 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String hcpOpenShiftClusterName,
         HcpOpenShiftClusterInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, hcpOpenShiftClusterName, resource, Context.NONE);
     }
 
     /**
@@ -389,11 +363,9 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String hcpOpenShiftClusterName,
         HcpOpenShiftClusterInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -417,38 +389,14 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             this.client.getContext());
     }
 
-    /**
-     * Create a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of hCP cluster resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<HcpOpenShiftClusterInner>, HcpOpenShiftClusterInner> beginCreateOrUpdate(
         String resourceGroupName, String hcpOpenShiftClusterName, HcpOpenShiftClusterInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, hcpOpenShiftClusterName, resource);
-        return this.client.<HcpOpenShiftClusterInner, HcpOpenShiftClusterInner>getLroResult(response,
-            HcpOpenShiftClusterInner.class, HcpOpenShiftClusterInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, hcpOpenShiftClusterName, resource, Context.NONE);
     }
 
-    /**
-     * Create a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of hCP cluster resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<HcpOpenShiftClusterInner>, HcpOpenShiftClusterInner> beginCreateOrUpdate(
         String resourceGroupName, String hcpOpenShiftClusterName, HcpOpenShiftClusterInner resource, Context context) {
@@ -476,39 +424,19 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return hCP cluster resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HcpOpenShiftClusterInner createOrUpdate(String resourceGroupName, String hcpOpenShiftClusterName,
         HcpOpenShiftClusterInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, hcpOpenShiftClusterName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, hcpOpenShiftClusterName, resource, Context.NONE);
     }
 
-    /**
-     * Create a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return hCP cluster resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HcpOpenShiftClusterInner createOrUpdate(String resourceGroupName, String hcpOpenShiftClusterName,
         HcpOpenShiftClusterInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, hcpOpenShiftClusterName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, hcpOpenShiftClusterName, resource, context));
     }
 
     /**
@@ -525,13 +453,9 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String hcpOpenShiftClusterName, HcpOpenShiftClusterInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -548,11 +472,7 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String hcpOpenShiftClusterName,
         HcpOpenShiftClusterInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, hcpOpenShiftClusterName, properties, Context.NONE);
     }
 
     /**
@@ -570,11 +490,9 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String hcpOpenShiftClusterName,
         HcpOpenShiftClusterInner properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -598,37 +516,14 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             this.client.getContext());
     }
 
-    /**
-     * Update a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of hCP cluster resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<HcpOpenShiftClusterInner>, HcpOpenShiftClusterInner>
         beginUpdate(String resourceGroupName, String hcpOpenShiftClusterName, HcpOpenShiftClusterInner properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, hcpOpenShiftClusterName, properties);
-        return this.client.<HcpOpenShiftClusterInner, HcpOpenShiftClusterInner>getLroResult(response,
-            HcpOpenShiftClusterInner.class, HcpOpenShiftClusterInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, hcpOpenShiftClusterName, properties, Context.NONE);
     }
 
-    /**
-     * Update a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of hCP cluster resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<HcpOpenShiftClusterInner>, HcpOpenShiftClusterInner> beginUpdate(
         String resourceGroupName, String hcpOpenShiftClusterName, HcpOpenShiftClusterInner properties,
@@ -657,39 +552,19 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return hCP cluster resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HcpOpenShiftClusterInner update(String resourceGroupName, String hcpOpenShiftClusterName,
         HcpOpenShiftClusterInner properties) {
-        return beginUpdate(resourceGroupName, hcpOpenShiftClusterName, properties).getFinalResult();
+        return update(resourceGroupName, hcpOpenShiftClusterName, properties, Context.NONE);
     }
 
-    /**
-     * Update a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return hCP cluster resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HcpOpenShiftClusterInner update(String resourceGroupName, String hcpOpenShiftClusterName,
         HcpOpenShiftClusterInner properties, Context context) {
-        return beginUpdate(resourceGroupName, hcpOpenShiftClusterName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, hcpOpenShiftClusterName, properties, context));
     }
 
     /**
@@ -705,10 +580,10 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String hcpOpenShiftClusterName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -723,8 +598,7 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String hcpOpenShiftClusterName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, hcpOpenShiftClusterName, Context.NONE);
     }
 
     /**
@@ -763,33 +637,13 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             this.client.getContext());
     }
 
-    /**
-     * Delete a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String hcpOpenShiftClusterName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, hcpOpenShiftClusterName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, hcpOpenShiftClusterName, Context.NONE);
     }
 
-    /**
-     * Delete a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String hcpOpenShiftClusterName,
         Context context) {
@@ -813,33 +667,16 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String hcpOpenShiftClusterName) {
-        beginDelete(resourceGroupName, hcpOpenShiftClusterName).getFinalResult();
+        delete(resourceGroupName, hcpOpenShiftClusterName, Context.NONE);
     }
 
-    /**
-     * Delete a HcpOpenShiftCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String hcpOpenShiftClusterName, Context context) {
-        beginDelete(resourceGroupName, hcpOpenShiftClusterName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, hcpOpenShiftClusterName, context));
     }
 
     /**
@@ -854,13 +691,12 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HcpOpenShiftClusterInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<HcpOpenShiftClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -882,24 +718,6 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
      * List HcpOpenShiftCluster resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a HcpOpenShiftCluster list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<HcpOpenShiftClusterInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<HcpOpenShiftClusterListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List HcpOpenShiftCluster resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -909,38 +727,18 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HcpOpenShiftClusterInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<HcpOpenShiftClusterListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List HcpOpenShiftCluster resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a HcpOpenShiftCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<HcpOpenShiftClusterInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List HcpOpenShiftCluster resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a HcpOpenShiftCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<HcpOpenShiftClusterInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -957,13 +755,12 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HcpOpenShiftClusterInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<HcpOpenShiftClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -982,22 +779,6 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     /**
      * List HcpOpenShiftCluster resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a HcpOpenShiftCluster list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<HcpOpenShiftClusterInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<HcpOpenShiftClusterListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List HcpOpenShiftCluster resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1006,34 +787,18 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HcpOpenShiftClusterInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<HcpOpenShiftClusterListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List HcpOpenShiftCluster resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a HcpOpenShiftCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<HcpOpenShiftClusterInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List HcpOpenShiftCluster resources by subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a HcpOpenShiftCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<HcpOpenShiftClusterInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1054,13 +819,9 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> requestAdminCredentialWithResponseAsync(String resourceGroupName,
         String hcpOpenShiftClusterName, HcpOpenShiftClusterAdminCredentialRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.requestAdminCredential(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                hcpOpenShiftClusterName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.requestAdminCredential(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1077,11 +838,7 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> requestAdminCredentialWithResponse(String resourceGroupName,
         String hcpOpenShiftClusterName, HcpOpenShiftClusterAdminCredentialRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.requestAdminCredentialSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, contentType, accept, body,
-            Context.NONE);
+        return requestAdminCredentialWithResponse(resourceGroupName, hcpOpenShiftClusterName, body, Context.NONE);
     }
 
     /**
@@ -1099,11 +856,9 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> requestAdminCredentialWithResponse(String resourceGroupName,
         String hcpOpenShiftClusterName, HcpOpenShiftClusterAdminCredentialRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.requestAdminCredentialSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1129,41 +884,15 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
                 HcpOpenShiftClusterAdminCredentialInner.class, this.client.getContext());
     }
 
-    /**
-     * Request a temporary admin kubeconfig for the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of hCP cluster admin credential.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<HcpOpenShiftClusterAdminCredentialInner>, HcpOpenShiftClusterAdminCredentialInner>
         beginRequestAdminCredential(String resourceGroupName, String hcpOpenShiftClusterName,
             HcpOpenShiftClusterAdminCredentialRequest body) {
-        Response<BinaryData> response
-            = requestAdminCredentialWithResponse(resourceGroupName, hcpOpenShiftClusterName, body);
-        return this.client
-            .<HcpOpenShiftClusterAdminCredentialInner, HcpOpenShiftClusterAdminCredentialInner>getLroResult(response,
-                HcpOpenShiftClusterAdminCredentialInner.class, HcpOpenShiftClusterAdminCredentialInner.class,
-                Context.NONE);
+        return beginRequestAdminCredential(resourceGroupName, hcpOpenShiftClusterName, body, Context.NONE);
     }
 
-    /**
-     * Request a temporary admin kubeconfig for the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of hCP cluster admin credential.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<HcpOpenShiftClusterAdminCredentialInner>, HcpOpenShiftClusterAdminCredentialInner>
         beginRequestAdminCredential(String resourceGroupName, String hcpOpenShiftClusterName,
@@ -1193,39 +922,19 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Request a temporary admin kubeconfig for the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return hCP cluster admin credential.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HcpOpenShiftClusterAdminCredentialInner requestAdminCredential(String resourceGroupName,
         String hcpOpenShiftClusterName, HcpOpenShiftClusterAdminCredentialRequest body) {
-        return beginRequestAdminCredential(resourceGroupName, hcpOpenShiftClusterName, body).getFinalResult();
+        return requestAdminCredential(resourceGroupName, hcpOpenShiftClusterName, body, Context.NONE);
     }
 
-    /**
-     * Request a temporary admin kubeconfig for the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return hCP cluster admin credential.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HcpOpenShiftClusterAdminCredentialInner requestAdminCredential(String resourceGroupName,
         String hcpOpenShiftClusterName, HcpOpenShiftClusterAdminCredentialRequest body, Context context) {
-        return beginRequestAdminCredential(resourceGroupName, hcpOpenShiftClusterName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginRequestAdminCredential(resourceGroupName, hcpOpenShiftClusterName, body, context));
     }
 
     /**
@@ -1241,10 +950,10 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> revokeCredentialsWithResponseAsync(String resourceGroupName,
         String hcpOpenShiftClusterName) {
-        return FluxUtil
-            .withContext(context -> service.revokeCredentials(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.revokeCredentials(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1260,8 +969,7 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> revokeCredentialsWithResponse(String resourceGroupName,
         String hcpOpenShiftClusterName) {
-        return service.revokeCredentialsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hcpOpenShiftClusterName, Context.NONE);
+        return revokeCredentialsWithResponse(resourceGroupName, hcpOpenShiftClusterName, Context.NONE);
     }
 
     /**
@@ -1301,34 +1009,14 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             this.client.getContext());
     }
 
-    /**
-     * Revoke all credentials issued by requestAdminCredential.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRevokeCredentials(String resourceGroupName,
         String hcpOpenShiftClusterName) {
-        Response<BinaryData> response = revokeCredentialsWithResponse(resourceGroupName, hcpOpenShiftClusterName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRevokeCredentials(resourceGroupName, hcpOpenShiftClusterName, Context.NONE);
     }
 
-    /**
-     * Revoke all credentials issued by requestAdminCredential.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRevokeCredentials(String resourceGroupName,
         String hcpOpenShiftClusterName, Context context) {
@@ -1353,33 +1041,17 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Revoke all credentials issued by requestAdminCredential.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void revokeCredentials(String resourceGroupName, String hcpOpenShiftClusterName) {
-        beginRevokeCredentials(resourceGroupName, hcpOpenShiftClusterName).getFinalResult();
+        revokeCredentials(resourceGroupName, hcpOpenShiftClusterName, Context.NONE);
     }
 
-    /**
-     * Revoke all credentials issued by requestAdminCredential.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hcpOpenShiftClusterName The name of the HcpOpenShiftCluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void revokeCredentials(String resourceGroupName, String hcpOpenShiftClusterName, Context context) {
-        beginRevokeCredentials(resourceGroupName, hcpOpenShiftClusterName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginRevokeCredentials(resourceGroupName, hcpOpenShiftClusterName, context));
     }
 
     /**
@@ -1394,13 +1066,10 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HcpOpenShiftClusterInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<HcpOpenShiftClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1414,11 +1083,7 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HcpOpenShiftClusterInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<HcpOpenShiftClusterListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1434,11 +1099,9 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HcpOpenShiftClusterInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<HcpOpenShiftClusterListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1453,13 +1116,10 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HcpOpenShiftClusterInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<HcpOpenShiftClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1473,11 +1133,7 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HcpOpenShiftClusterInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<HcpOpenShiftClusterListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1492,10 +1148,8 @@ public final class HcpOpenShiftClustersClientImpl implements HcpOpenShiftCluster
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HcpOpenShiftClusterInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<HcpOpenShiftClusterListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

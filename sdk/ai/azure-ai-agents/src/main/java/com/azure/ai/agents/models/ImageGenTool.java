@@ -47,15 +47,18 @@ public final class ImageGenTool extends Tool {
      * divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1. Resolutions above `2560x1440` are
      * experimental, and the maximum supported resolution is `3840x2160`. The requested size must also satisfy the
      * model's current pixel and edge limits. The standard sizes `1024x1024`, `1536x1024`, and `1024x1536` are supported
-     * by the GPT image models; `auto` is supported for models that allow automatic sizing. For `dall-e-2`, use one of
-     * `256x256`, `512x512`, or `1024x1024`. For `dall-e-3`, use one of `1024x1024`, `1792x1024`, or `1024x1792`.
+     * by the GPT image models; `auto` is supported for models that allow automatic sizing.
      */
     @Generated
     private ImageGenToolSize size;
 
     /*
-     * The output format of the generated image. One of `png`, `webp`, or
-     * `jpeg`. Default: `png`.
+     * The output format of the generated image. One of `png`, `webp`, `jpeg`,
+     * `gif`, or `svg`. Default: `png`. GIF and SVG output require a model
+     * that supports the selected format. GIF output does not support
+     * partial image streaming (`partial_images` greater than `0`),
+     * `input_image_mask`, or custom `output_compression`.
+     * Responses lifecycle events can still be streamed for GIF output.
      */
     @Generated
     private ImageGenToolOutputFormat outputFormat;
@@ -85,6 +88,12 @@ public final class ImageGenTool extends Tool {
     private ImageGenToolBackground background;
 
     /*
+     * The input_fidelity property.
+     */
+    @Generated
+    private InputFidelity inputFidelity;
+
+    /*
      * Optional mask for inpainting. Contains `image_url`
      * (string, optional) and `file_id` (string, optional).
      */
@@ -96,6 +105,30 @@ public final class ImageGenTool extends Tool {
      */
     @Generated
     private Long partialImages;
+
+    /*
+     * Whether to generate a new image or edit an existing image. Default: `auto`.
+     */
+    @Generated
+    private ImageGenActionEnum action;
+
+    /*
+     * Deprecated. This property is deprecated and will be removed in a future version.
+     */
+    @Generated
+    private String name;
+
+    /*
+     * Deprecated. This property is deprecated and will be removed in a future version.
+     */
+    @Generated
+    private String description;
+
+    /*
+     * Deprecated. This property is deprecated and will be removed in a future version.
+     */
+    @Generated
+    private Map<String, ToolConfig> toolConfigs;
 
     /**
      * Creates an instance of ImageGenTool class.
@@ -173,8 +206,7 @@ public final class ImageGenTool extends Tool {
      * 3:1. Resolutions above `2560x1440` are experimental, and the maximum supported resolution is `3840x2160`. The
      * requested size must also satisfy the model's current pixel and edge limits. The standard sizes `1024x1024`,
      * `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto` is supported for models that allow
-     * automatic sizing. For `dall-e-2`, use one of `256x256`, `512x512`, or `1024x1024`. For `dall-e-3`, use one of
-     * `1024x1024`, `1792x1024`, or `1024x1792`.
+     * automatic sizing.
      *
      * @return the size value.
      */
@@ -191,8 +223,7 @@ public final class ImageGenTool extends Tool {
      * 3:1. Resolutions above `2560x1440` are experimental, and the maximum supported resolution is `3840x2160`. The
      * requested size must also satisfy the model's current pixel and edge limits. The standard sizes `1024x1024`,
      * `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto` is supported for models that allow
-     * automatic sizing. For `dall-e-2`, use one of `256x256`, `512x512`, or `1024x1024`. For `dall-e-3`, use one of
-     * `1024x1024`, `1792x1024`, or `1024x1792`.
+     * automatic sizing.
      *
      * @param size the size value to set.
      * @return the ImageGenTool object itself.
@@ -204,8 +235,12 @@ public final class ImageGenTool extends Tool {
     }
 
     /**
-     * Get the outputFormat property: The output format of the generated image. One of `png`, `webp`, or
-     * `jpeg`. Default: `png`.
+     * Get the outputFormat property: The output format of the generated image. One of `png`, `webp`, `jpeg`,
+     * `gif`, or `svg`. Default: `png`. GIF and SVG output require a model
+     * that supports the selected format. GIF output does not support
+     * partial image streaming (`partial_images` greater than `0`),
+     * `input_image_mask`, or custom `output_compression`.
+     * Responses lifecycle events can still be streamed for GIF output.
      *
      * @return the outputFormat value.
      */
@@ -215,8 +250,12 @@ public final class ImageGenTool extends Tool {
     }
 
     /**
-     * Set the outputFormat property: The output format of the generated image. One of `png`, `webp`, or
-     * `jpeg`. Default: `png`.
+     * Set the outputFormat property: The output format of the generated image. One of `png`, `webp`, `jpeg`,
+     * `gif`, or `svg`. Default: `png`. GIF and SVG output require a model
+     * that supports the selected format. GIF output does not support
+     * partial image streaming (`partial_images` greater than `0`),
+     * `input_image_mask`, or custom `output_compression`.
+     * Responses lifecycle events can still be streamed for GIF output.
      *
      * @param outputFormat the outputFormat value to set.
      * @return the ImageGenTool object itself.
@@ -235,6 +274,18 @@ public final class ImageGenTool extends Tool {
     @Generated
     public Long getOutputCompression() {
         return this.outputCompression;
+    }
+
+    /**
+     * Set the outputCompression property: Compression level for the output image. Default: 100.
+     *
+     * @param outputCompression the outputCompression value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setOutputCompression(Long outputCompression) {
+        this.outputCompression = outputCompression;
+        return this;
     }
 
     /**
@@ -294,6 +345,28 @@ public final class ImageGenTool extends Tool {
     }
 
     /**
+     * Get the inputFidelity property: The input_fidelity property.
+     *
+     * @return the inputFidelity value.
+     */
+    @Generated
+    public InputFidelity getInputFidelity() {
+        return this.inputFidelity;
+    }
+
+    /**
+     * Set the inputFidelity property: The input_fidelity property.
+     *
+     * @param inputFidelity the inputFidelity value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setInputFidelity(InputFidelity inputFidelity) {
+        this.inputFidelity = inputFidelity;
+        return this;
+    }
+
+    /**
      * Get the inputImageMask property: Optional mask for inpainting. Contains `image_url`
      * (string, optional) and `file_id` (string, optional).
      *
@@ -329,126 +402,6 @@ public final class ImageGenTool extends Tool {
     }
 
     /**
-     * {@inheritDoc}
-     */
-    @Generated
-    @Override
-    public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
-        jsonWriter.writeStartObject();
-        jsonWriter.writeStringField("type", this.type == null ? null : this.type.toString());
-        jsonWriter.writeStringField("model", this.model == null ? null : this.model.toString());
-        jsonWriter.writeStringField("quality", this.quality == null ? null : this.quality.toString());
-        jsonWriter.writeStringField("size", this.size == null ? null : this.size.toString());
-        jsonWriter.writeStringField("output_format", this.outputFormat == null ? null : this.outputFormat.toString());
-        jsonWriter.writeNumberField("output_compression", this.outputCompression);
-        jsonWriter.writeStringField("moderation", this.moderation == null ? null : this.moderation.toString());
-        jsonWriter.writeStringField("background", this.background == null ? null : this.background.toString());
-        jsonWriter.writeStringField("input_fidelity",
-            this.inputFidelity == null ? null : this.inputFidelity.toString());
-        jsonWriter.writeJsonField("input_image_mask", this.inputImageMask);
-        jsonWriter.writeNumberField("partial_images", this.partialImages);
-        jsonWriter.writeStringField("action", this.action == null ? null : this.action.toString());
-        jsonWriter.writeStringField("name", this.name);
-        jsonWriter.writeStringField("description", this.description);
-        jsonWriter.writeMapField("tool_configs", this.toolConfigs, (writer, element) -> writer.writeJson(element));
-        return jsonWriter.writeEndObject();
-    }
-
-    /**
-     * Reads an instance of ImageGenTool from the JsonReader.
-     *
-     * @param jsonReader The JsonReader being read.
-     * @return An instance of ImageGenTool if the JsonReader was pointing to an instance of it, or null if it was
-     * pointing to JSON null.
-     * @throws IOException If an error occurs while reading the ImageGenTool.
-     */
-    @Generated
-    public static ImageGenTool fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageGenTool deserializedImageGenTool = new ImageGenTool();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-                if ("type".equals(fieldName)) {
-                    deserializedImageGenTool.type = ToolType.fromString(reader.getString());
-                } else if ("model".equals(fieldName)) {
-                    deserializedImageGenTool.model = ImageGenToolModel.fromString(reader.getString());
-                } else if ("quality".equals(fieldName)) {
-                    deserializedImageGenTool.quality = ImageGenToolQuality.fromString(reader.getString());
-                } else if ("size".equals(fieldName)) {
-                    deserializedImageGenTool.size = ImageGenToolSize.fromString(reader.getString());
-                } else if ("output_format".equals(fieldName)) {
-                    deserializedImageGenTool.outputFormat = ImageGenToolOutputFormat.fromString(reader.getString());
-                } else if ("output_compression".equals(fieldName)) {
-                    deserializedImageGenTool.outputCompression = reader.getNullable(JsonReader::getLong);
-                } else if ("moderation".equals(fieldName)) {
-                    deserializedImageGenTool.moderation = ImageGenToolModeration.fromString(reader.getString());
-                } else if ("background".equals(fieldName)) {
-                    deserializedImageGenTool.background = ImageGenToolBackground.fromString(reader.getString());
-                } else if ("input_fidelity".equals(fieldName)) {
-                    deserializedImageGenTool.inputFidelity = InputFidelity.fromString(reader.getString());
-                } else if ("input_image_mask".equals(fieldName)) {
-                    deserializedImageGenTool.inputImageMask = ImageGenToolInputImageMask.fromJson(reader);
-                } else if ("partial_images".equals(fieldName)) {
-                    deserializedImageGenTool.partialImages = reader.getNullable(JsonReader::getLong);
-                } else if ("action".equals(fieldName)) {
-                    deserializedImageGenTool.action = ImageGenActionEnum.fromString(reader.getString());
-                } else if ("name".equals(fieldName)) {
-                    deserializedImageGenTool.name = reader.getString();
-                } else if ("description".equals(fieldName)) {
-                    deserializedImageGenTool.description = reader.getString();
-                } else if ("tool_configs".equals(fieldName)) {
-                    Map<String, ToolConfig> toolConfigs = reader.readMap(reader1 -> ToolConfig.fromJson(reader1));
-                    deserializedImageGenTool.toolConfigs = toolConfigs;
-                } else {
-                    reader.skipChildren();
-                }
-            }
-            return deserializedImageGenTool;
-        });
-    }
-
-    /*
-     * The input_fidelity property.
-     */
-    @Generated
-    private InputFidelity inputFidelity;
-
-    /**
-     * Set the outputCompression property: Compression level for the output image. Default: 100.
-     *
-     * @param outputCompression the outputCompression value to set.
-     * @return the ImageGenTool object itself.
-     */
-    @Generated
-    public ImageGenTool setOutputCompression(Long outputCompression) {
-        this.outputCompression = outputCompression;
-        return this;
-    }
-
-    /**
-     * Get the inputFidelity property: The input_fidelity property.
-     *
-     * @return the inputFidelity value.
-     */
-    @Generated
-    public InputFidelity getInputFidelity() {
-        return this.inputFidelity;
-    }
-
-    /**
-     * Set the inputFidelity property: The input_fidelity property.
-     *
-     * @param inputFidelity the inputFidelity value to set.
-     * @return the ImageGenTool object itself.
-     */
-    @Generated
-    public ImageGenTool setInputFidelity(InputFidelity inputFidelity) {
-        this.inputFidelity = inputFidelity;
-        return this;
-    }
-
-    /**
      * Set the partialImages property: Number of partial images to generate in streaming mode, from 0 (default value) to
      * 3.
      *
@@ -460,12 +413,6 @@ public final class ImageGenTool extends Tool {
         this.partialImages = partialImages;
         return this;
     }
-
-    /*
-     * Whether to generate a new image or edit an existing image. Default: `auto`.
-     */
-    @Generated
-    private ImageGenActionEnum action;
 
     /**
      * Get the action property: Whether to generate a new image or edit an existing image. Default: `auto`.
@@ -488,24 +435,6 @@ public final class ImageGenTool extends Tool {
         this.action = action;
         return this;
     }
-
-    /*
-     * Deprecated. This property is deprecated and will be removed in a future version.
-     */
-    @Generated
-    private String name;
-
-    /*
-     * Deprecated. This property is deprecated and will be removed in a future version.
-     */
-    @Generated
-    private String description;
-
-    /*
-     * Deprecated. This property is deprecated and will be removed in a future version.
-     */
-    @Generated
-    private Map<String, ToolConfig> toolConfigs;
 
     /**
      * Get the name property: Deprecated. This property is deprecated and will be removed in a future version.
@@ -570,6 +499,237 @@ public final class ImageGenTool extends Tool {
     @Generated
     public ImageGenTool setToolConfigs(Map<String, ToolConfig> toolConfigs) {
         this.toolConfigs = toolConfigs;
+        return this;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Generated
+    @Override
+    public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
+        jsonWriter.writeStartObject();
+        jsonWriter.writeStringField("type", this.type == null ? null : this.type.toString());
+        jsonWriter.writeStringField("model", this.model == null ? null : this.model.toString());
+        jsonWriter.writeStringField("complexity", this.complexity == null ? null : this.complexity.toString());
+        jsonWriter.writeStringField("quality", this.quality == null ? null : this.quality.toString());
+        jsonWriter.writeStringField("size", this.size == null ? null : this.size.toString());
+        jsonWriter.writeStringField("output_format", this.outputFormat == null ? null : this.outputFormat.toString());
+        jsonWriter.writeNumberField("frame_count", this.frameCount);
+        jsonWriter.writeNumberField("frame_duration_ms", this.frameDurationMs);
+        jsonWriter.writeJsonField("svg", this.svg);
+        jsonWriter.writeNumberField("output_compression", this.outputCompression);
+        jsonWriter.writeStringField("moderation", this.moderation == null ? null : this.moderation.toString());
+        jsonWriter.writeStringField("background", this.background == null ? null : this.background.toString());
+        jsonWriter.writeStringField("input_fidelity",
+            this.inputFidelity == null ? null : this.inputFidelity.toString());
+        jsonWriter.writeJsonField("input_image_mask", this.inputImageMask);
+        jsonWriter.writeNumberField("partial_images", this.partialImages);
+        jsonWriter.writeStringField("action", this.action == null ? null : this.action.toString());
+        jsonWriter.writeStringField("name", this.name);
+        jsonWriter.writeStringField("description", this.description);
+        jsonWriter.writeMapField("tool_configs", this.toolConfigs, (writer, element) -> writer.writeJson(element));
+        return jsonWriter.writeEndObject();
+    }
+
+    /**
+     * Reads an instance of ImageGenTool from the JsonReader.
+     *
+     * @param jsonReader The JsonReader being read.
+     * @return An instance of ImageGenTool if the JsonReader was pointing to an instance of it, or null if it was
+     * pointing to JSON null.
+     * @throws IOException If an error occurs while reading the ImageGenTool.
+     */
+    @Generated
+    public static ImageGenTool fromJson(JsonReader jsonReader) throws IOException {
+        return jsonReader.readObject(reader -> {
+            ImageGenTool deserializedImageGenTool = new ImageGenTool();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+                if ("type".equals(fieldName)) {
+                    deserializedImageGenTool.type = ToolType.fromString(reader.getString());
+                } else if ("model".equals(fieldName)) {
+                    deserializedImageGenTool.model = ImageGenToolModel.fromString(reader.getString());
+                } else if ("complexity".equals(fieldName)) {
+                    deserializedImageGenTool.complexity = ToolImageGenToolComplexity.fromString(reader.getString());
+                } else if ("quality".equals(fieldName)) {
+                    deserializedImageGenTool.quality = ImageGenToolQuality.fromString(reader.getString());
+                } else if ("size".equals(fieldName)) {
+                    deserializedImageGenTool.size = ImageGenToolSize.fromString(reader.getString());
+                } else if ("output_format".equals(fieldName)) {
+                    deserializedImageGenTool.outputFormat = ImageGenToolOutputFormat.fromString(reader.getString());
+                } else if ("frame_count".equals(fieldName)) {
+                    deserializedImageGenTool.frameCount = reader.getNullable(JsonReader::getLong);
+                } else if ("frame_duration_ms".equals(fieldName)) {
+                    deserializedImageGenTool.frameDurationMs = reader.getNullable(JsonReader::getLong);
+                } else if ("svg".equals(fieldName)) {
+                    deserializedImageGenTool.svg = SvgParam.fromJson(reader);
+                } else if ("output_compression".equals(fieldName)) {
+                    deserializedImageGenTool.outputCompression = reader.getNullable(JsonReader::getLong);
+                } else if ("moderation".equals(fieldName)) {
+                    deserializedImageGenTool.moderation = ImageGenToolModeration.fromString(reader.getString());
+                } else if ("background".equals(fieldName)) {
+                    deserializedImageGenTool.background = ImageGenToolBackground.fromString(reader.getString());
+                } else if ("input_fidelity".equals(fieldName)) {
+                    deserializedImageGenTool.inputFidelity = InputFidelity.fromString(reader.getString());
+                } else if ("input_image_mask".equals(fieldName)) {
+                    deserializedImageGenTool.inputImageMask = ImageGenToolInputImageMask.fromJson(reader);
+                } else if ("partial_images".equals(fieldName)) {
+                    deserializedImageGenTool.partialImages = reader.getNullable(JsonReader::getLong);
+                } else if ("action".equals(fieldName)) {
+                    deserializedImageGenTool.action = ImageGenActionEnum.fromString(reader.getString());
+                } else if ("name".equals(fieldName)) {
+                    deserializedImageGenTool.name = reader.getString();
+                } else if ("description".equals(fieldName)) {
+                    deserializedImageGenTool.description = reader.getString();
+                } else if ("tool_configs".equals(fieldName)) {
+                    Map<String, ToolConfig> toolConfigs = reader.readMap(reader1 -> ToolConfig.fromJson(reader1));
+                    deserializedImageGenTool.toolConfigs = toolConfigs;
+                } else {
+                    reader.skipChildren();
+                }
+            }
+            return deserializedImageGenTool;
+        });
+    }
+
+    /*
+     * Computation spent planning the image, independently of rendering quality.
+     * Overrides the outer response's `reasoning.effort` for image generation.
+     * When omitted, inherits a supported outer reasoning effort or uses the
+     * image model's configured default.
+     * For SVG output, controls the reference image, not the SVG author's
+     * reasoning.
+     */
+    @Generated
+    private ToolImageGenToolComplexity complexity;
+
+    /*
+     * Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+     */
+    @Generated
+    private Long frameCount;
+
+    /*
+     * Duration of each GIF frame in milliseconds, rounded to 10 ms.
+     * Requires `output_format` to be `gif`. Default: 200.
+     */
+    @Generated
+    private Long frameDurationMs;
+
+    /*
+     * SVG author model settings. Requires `output_format` to be `svg`.
+     * When SVG model selection is enabled, omitting this object uses the
+     * outer response model. Otherwise, the default SVG author is used and
+     * explicit model overrides are unavailable.
+     */
+    @Generated
+    private SvgParam svg;
+
+    /**
+     * Get the complexity property: Computation spent planning the image, independently of rendering quality.
+     * Overrides the outer response's `reasoning.effort` for image generation.
+     * When omitted, inherits a supported outer reasoning effort or uses the
+     * image model's configured default.
+     * For SVG output, controls the reference image, not the SVG author's
+     * reasoning.
+     *
+     * @return the complexity value.
+     */
+    @Generated
+    public ToolImageGenToolComplexity getComplexity() {
+        return this.complexity;
+    }
+
+    /**
+     * Set the complexity property: Computation spent planning the image, independently of rendering quality.
+     * Overrides the outer response's `reasoning.effort` for image generation.
+     * When omitted, inherits a supported outer reasoning effort or uses the
+     * image model's configured default.
+     * For SVG output, controls the reference image, not the SVG author's
+     * reasoning.
+     *
+     * @param complexity the complexity value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setComplexity(ToolImageGenToolComplexity complexity) {
+        this.complexity = complexity;
+        return this;
+    }
+
+    /**
+     * Get the frameCount property: Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+     *
+     * @return the frameCount value.
+     */
+    @Generated
+    public Long getFrameCount() {
+        return this.frameCount;
+    }
+
+    /**
+     * Set the frameCount property: Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+     *
+     * @param frameCount the frameCount value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setFrameCount(Long frameCount) {
+        this.frameCount = frameCount;
+        return this;
+    }
+
+    /**
+     * Get the frameDurationMs property: Duration of each GIF frame in milliseconds, rounded to 10 ms.
+     * Requires `output_format` to be `gif`. Default: 200.
+     *
+     * @return the frameDurationMs value.
+     */
+    @Generated
+    public Long getFrameDurationMs() {
+        return this.frameDurationMs;
+    }
+
+    /**
+     * Set the frameDurationMs property: Duration of each GIF frame in milliseconds, rounded to 10 ms.
+     * Requires `output_format` to be `gif`. Default: 200.
+     *
+     * @param frameDurationMs the frameDurationMs value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setFrameDurationMs(Long frameDurationMs) {
+        this.frameDurationMs = frameDurationMs;
+        return this;
+    }
+
+    /**
+     * Get the svg property: SVG author model settings. Requires `output_format` to be `svg`.
+     * When SVG model selection is enabled, omitting this object uses the
+     * outer response model. Otherwise, the default SVG author is used and
+     * explicit model overrides are unavailable.
+     *
+     * @return the svg value.
+     */
+    @Generated
+    public SvgParam getSvg() {
+        return this.svg;
+    }
+
+    /**
+     * Set the svg property: SVG author model settings. Requires `output_format` to be `svg`.
+     * When SVG model selection is enabled, omitting this object uses the
+     * outer response model. Otherwise, the default SVG author is used and
+     * explicit model overrides are unavailable.
+     *
+     * @param svg the svg value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setSvg(SvgParam svg) {
+        this.svg = svg;
         return this;
     }
 }

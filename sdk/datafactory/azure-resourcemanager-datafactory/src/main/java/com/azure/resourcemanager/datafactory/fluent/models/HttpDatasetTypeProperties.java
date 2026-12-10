@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.DatasetCompression;
 import com.azure.resourcemanager.datafactory.models.DatasetStorageFormat;
@@ -219,12 +218,8 @@ public final class HttpDatasetTypeProperties implements JsonSerializable<HttpDat
      * @throws IOException If an error occurs while reading the HttpDatasetTypeProperties.
      */
     public static HttpDatasetTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HttpDatasetTypeProperties deserializedHttpDatasetTypeProperties = new HttpDatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HttpDatasetTypeProperties::new, (deserializedHttpDatasetTypeProperties, fieldName, reader) -> {
                 if ("relativeUrl".equals(fieldName)) {
                     deserializedHttpDatasetTypeProperties.relativeUrl = reader.readUntyped();
                 } else if ("requestMethod".equals(fieldName)) {
@@ -240,9 +235,6 @@ public final class HttpDatasetTypeProperties implements JsonSerializable<HttpDat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHttpDatasetTypeProperties;
-        });
+            });
     }
 }

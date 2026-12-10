@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.vm.fluent.models.RouteTableProperties;
 import java.io.IOException;
@@ -122,12 +121,8 @@ public final class RouteTable implements JsonSerializable<RouteTable> {
      * @throws IOException If an error occurs while reading the RouteTable.
      */
     public static RouteTable fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RouteTable deserializedRouteTable = new RouteTable();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RouteTable::new, (deserializedRouteTable, fieldName, reader) -> {
                 if ("etag".equals(fieldName)) {
                     deserializedRouteTable.etag = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -139,9 +134,6 @@ public final class RouteTable implements JsonSerializable<RouteTable> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRouteTable;
-        });
+            });
     }
 }

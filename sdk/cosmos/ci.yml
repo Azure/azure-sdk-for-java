@@ -96,6 +96,10 @@ pr:
       - sdk/cosmos/azure-cosmos-test/pom.xml
       - sdk/cosmos/azure-cosmos-tests/pom.xml
       - sdk/cosmos/azure-cosmos-kafka-connect/pom.xml
+variables:
+  # Kafka Connect 4 cannot run the legacy Java 11 emulator leg.
+  jobMatrixFilter: '^(?!.*Kafka.*Java11).*'
+
 parameters:
   - name: release_azurecosmos
     displayName: 'azure-cosmos'
@@ -151,6 +155,20 @@ extends:
   parameters:
     ServiceDirectory: cosmos
     SDKType: client
+    PreTestSteps:
+      - pwsh: |
+          $javaVersion = [int]("$(JavaTestVersion)" -replace '^1\.', '')
+          if ($javaVersion -lt 17) {
+            $projects = @("$(ProjectList)" -split ',' | Where-Object {
+              $_ -ne 'com.azure.cosmos.kafka:azure-cosmos-kafka-connect'
+            })
+            if ($projects.Count -eq 0) {
+              throw "No compatible projects remain for Java $javaVersion."
+            }
+            Write-Host "Excluding the Kafka connector from shared Java $javaVersion builds and tests."
+            Write-Host "##vso[task.setvariable variable=ProjectList]$($projects -join ',')"
+          }
+        displayName: 'Select Cosmos projects compatible with the test JDK'
     Artifacts:
       - name: azure-cosmos
         groupId: com.azure

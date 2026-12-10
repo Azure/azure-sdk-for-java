@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class CapacityProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CapacityProfile model = BinaryData.fromString("{\"minimumNodes\":1493964267,\"maximumNodes\":1837885218}")
+        CapacityProfile model = BinaryData.fromString("{\"minimumNodes\":680550088,\"maximumNodes\":2105680522}")
             .toObject(CapacityProfile.class);
-        Assertions.assertEquals(1493964267, model.minimumNodes());
-        Assertions.assertEquals(1837885218, model.maximumNodes());
+        Assertions.assertEquals(680550088, model.minimumNodes());
+        Assertions.assertEquals(2105680522, model.maximumNodes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CapacityProfile model = new CapacityProfile().withMinimumNodes(1493964267).withMaximumNodes(1837885218);
+        CapacityProfile model = new CapacityProfile().withMinimumNodes(680550088).withMaximumNodes(2105680522);
         model = BinaryData.fromObject(model).toObject(CapacityProfile.class);
-        Assertions.assertEquals(1493964267, model.minimumNodes());
-        Assertions.assertEquals(1837885218, model.maximumNodes());
+        Assertions.assertEquals(680550088, model.minimumNodes());
+        Assertions.assertEquals(2105680522, model.maximumNodes());
     }
 }

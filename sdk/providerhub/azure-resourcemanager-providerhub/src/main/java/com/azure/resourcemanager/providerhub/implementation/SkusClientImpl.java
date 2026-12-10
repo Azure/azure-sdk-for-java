@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.providerhub.implementation;
 
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.providerhub.fluent.SkusClient;
 import com.azure.resourcemanager.providerhub.fluent.models.SkuResourceInner;
@@ -483,6 +485,20 @@ public final class SkusClientImpl implements SkusClient {
                 @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Gets the sku details for the given resource type and sku name.
      * 
@@ -499,34 +515,25 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuResourceInner>> getNestedResourceTypeFirstWithResponseAsync(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String sku) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getNestedResourceTypeFirst(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, sku, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getNestedResourceTypeFirst(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, sku, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -548,65 +555,32 @@ public final class SkusClientImpl implements SkusClient {
             sku).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the sku details for the given resource type and sku name.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param sku The SKU.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the sku details for the given resource type and sku name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuResourceInner> getNestedResourceTypeFirstWithResponse(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String sku, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getNestedResourceTypeFirstSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, sku, accept,
-            context);
+            this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, sku,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the sku details for the given resource type and sku name.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param sku The SKU.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the sku details for the given resource type and sku name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuResourceInner getNestedResourceTypeFirst(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String sku) {
@@ -632,40 +606,32 @@ public final class SkusClientImpl implements SkusClient {
     private Mono<Response<SkuResourceInner>> createOrUpdateNestedResourceTypeFirstWithResponseAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String sku,
         SkuResourceInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateNestedResourceTypeFirst(this.client.getEndpoint(),
+        return withContext(
+            context -> service.createOrUpdateNestedResourceTypeFirst(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, sku, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                nestedResourceTypeFirst, sku, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -689,75 +655,37 @@ public final class SkusClientImpl implements SkusClient {
             nestedResourceTypeFirst, sku, properties).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates the resource type skus in the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param sku The SKU.
-     * @param properties The required body parameters supplied to the resource sku operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuResourceInner> createOrUpdateNestedResourceTypeFirstWithResponse(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String sku, SkuResourceInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateNestedResourceTypeFirstSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, sku, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, sku,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Creates or updates the resource type skus in the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param sku The SKU.
-     * @param properties The required body parameters supplied to the resource sku operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuResourceInner createOrUpdateNestedResourceTypeFirst(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String sku, SkuResourceInner properties) {
@@ -780,33 +708,25 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteNestedResourceTypeFirstWithResponseAsync(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String sku) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.deleteNestedResourceTypeFirst(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, sku, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteNestedResourceTypeFirst(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, sku, context), () -> this.client.getContext());
     }
 
     /**
@@ -828,62 +748,31 @@ public final class SkusClientImpl implements SkusClient {
             sku).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a resource type sku.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param sku The SKU.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteNestedResourceTypeFirstWithResponse(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String sku, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
-        }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteNestedResourceTypeFirstSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, sku, context);
     }
 
-    /**
-     * Deletes a resource type sku.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param sku The SKU.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteNestedResourceTypeFirst(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String sku) {
@@ -906,33 +795,26 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SkuResourceInner>> listByResourceTypeRegistrationsNestedResourceTypeFirstSinglePageAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationsNestedResourceTypeFirst(
-                this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                providerNamespace, resourceType, nestedResourceTypeFirst, accept, context))
-            .<PagedResponse<SkuResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationsNestedResourceTypeFirst(this.client.getEndpoint(),
+                    this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+                    nestedResourceTypeFirst, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -961,51 +843,6 @@ public final class SkusClientImpl implements SkusClient {
      * @param providerNamespace The name of the resource provider hosted within ProviderHub.
      * @param resourceType The resource type.
      * @param nestedResourceTypeFirst The first child resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeFirstSinglePage(
-        String providerNamespace, String resourceType, String nestedResourceTypeFirst) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
-        }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
-        }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<SkuResourceArrayResponseWithContinuation> res
-            = service.listByResourceTypeRegistrationsNestedResourceTypeFirstSync(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1015,69 +852,35 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeFirstSinglePage(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<SkuResourceArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationsNestedResourceTypeFirstSync(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                nestedResourceTypeFirst, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeFirst(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst) {
-        return new PagedIterable<>(
-            () -> listByResourceTypeRegistrationsNestedResourceTypeFirstSinglePage(providerNamespace, resourceType,
-                nestedResourceTypeFirst),
-            nextLink -> listByResourceTypeRegistrationsNestedResourceTypeFirstNextSinglePage(nextLink));
+        return listByResourceTypeRegistrationsNestedResourceTypeFirst(providerNamespace, resourceType,
+            nestedResourceTypeFirst, Context.NONE);
     }
 
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeFirst(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, Context context) {
@@ -1102,29 +905,23 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuResourceInner>> getWithResponseAsync(String providerNamespace, String resourceType,
         String sku) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, resourceType, sku, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), providerNamespace, resourceType, sku, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1144,58 +941,28 @@ public final class SkusClientImpl implements SkusClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the sku details for the given resource type and sku name.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param sku The SKU.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the sku details for the given resource type and sku name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuResourceInner> getWithResponse(String providerNamespace, String resourceType, String sku,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            providerNamespace, resourceType, sku, accept, context);
+            providerNamespace, resourceType, sku, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the sku details for the given resource type and sku name.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param sku The SKU.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the sku details for the given resource type and sku name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuResourceInner get(String providerNamespace, String resourceType, String sku) {
         return getWithResponse(providerNamespace, resourceType, sku, Context.NONE).getValue();
@@ -1217,36 +984,27 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuResourceInner>> createOrUpdateWithResponseAsync(String providerNamespace,
         String resourceType, String sku, SkuResourceInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, resourceType, sku, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), providerNamespace, resourceType, sku, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1269,69 +1027,34 @@ public final class SkusClientImpl implements SkusClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates the resource type skus in the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param sku The SKU.
-     * @param properties The required body parameters supplied to the resource sku operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuResourceInner> createOrUpdateWithResponse(String providerNamespace, String resourceType,
         String sku, SkuResourceInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), providerNamespace, resourceType, sku, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), providerNamespace, resourceType, sku, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
-    /**
-     * Creates or updates the resource type skus in the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param sku The SKU.
-     * @param properties The required body parameters supplied to the resource sku operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuResourceInner createOrUpdate(String providerNamespace, String resourceType, String sku,
         SkuResourceInner properties) {
@@ -1351,28 +1074,23 @@ public final class SkusClientImpl implements SkusClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String providerNamespace, String resourceType, String sku) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, resourceType, sku, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), providerNamespace, resourceType, sku, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1391,56 +1109,28 @@ public final class SkusClientImpl implements SkusClient {
         return deleteWithResponseAsync(providerNamespace, resourceType, sku).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a resource type sku.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param sku The SKU.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String providerNamespace, String resourceType, String sku,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
-        }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, sku, context);
     }
 
-    /**
-     * Deletes a resource type sku.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param sku The SKU.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String providerNamespace, String resourceType, String sku) {
         deleteWithResponse(providerNamespace, resourceType, sku, Context.NONE);
@@ -1460,29 +1150,22 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SkuResourceInner>>
         listByResourceTypeRegistrationsSinglePageAsync(String providerNamespace, String resourceType) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrations(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType, accept,
-                context))
-            .<PagedResponse<SkuResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrations(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), providerNamespace, resourceType, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1507,45 +1190,6 @@ public final class SkusClientImpl implements SkusClient {
      * 
      * @param providerNamespace The name of the resource provider hosted within ProviderHub.
      * @param resourceType The resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SkuResourceInner> listByResourceTypeRegistrationsSinglePage(String providerNamespace,
-        String resourceType) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
-        }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<SkuResourceArrayResponseWithContinuation> res
-            = service.listByResourceTypeRegistrationsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, resourceType, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1555,60 +1199,30 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuResourceInner> listByResourceTypeRegistrationsSinglePage(String providerNamespace,
         String resourceType, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<SkuResourceArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, resourceType, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), providerNamespace, resourceType, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SkuResourceInner> listByResourceTypeRegistrations(String providerNamespace,
         String resourceType) {
-        return new PagedIterable<>(() -> listByResourceTypeRegistrationsSinglePage(providerNamespace, resourceType),
-            nextLink -> listByResourceTypeRegistrationsNextSinglePage(nextLink));
+        return listByResourceTypeRegistrations(providerNamespace, resourceType, Context.NONE);
     }
 
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SkuResourceInner> listByResourceTypeRegistrations(String providerNamespace,
         String resourceType, Context context) {
@@ -1634,38 +1248,29 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuResourceInner>> getNestedResourceTypeSecondWithResponseAsync(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond, String sku) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getNestedResourceTypeSecond(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, sku, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getNestedResourceTypeSecond(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, nestedResourceTypeSecond, sku, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1688,73 +1293,36 @@ public final class SkusClientImpl implements SkusClient {
             nestedResourceTypeSecond, sku).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the sku details for the given resource type and sku name.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param sku The SKU.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the sku details for the given resource type and sku name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuResourceInner> getNestedResourceTypeSecondWithResponse(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond, String sku,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getNestedResourceTypeSecondSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
-            nestedResourceTypeSecond, sku, accept, context);
+            nestedResourceTypeSecond, sku, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the sku details for the given resource type and sku name.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param sku The SKU.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the sku details for the given resource type and sku name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuResourceInner getNestedResourceTypeSecond(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String nestedResourceTypeSecond, String sku) {
@@ -1781,44 +1349,34 @@ public final class SkusClientImpl implements SkusClient {
     private Mono<Response<SkuResourceInner>> createOrUpdateNestedResourceTypeSecondWithResponseAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String sku, SkuResourceInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateNestedResourceTypeSecond(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, sku, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateNestedResourceTypeSecond(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, nestedResourceTypeSecond, sku, APPLICATION_JSON, APPLICATION_JSON, properties,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1845,83 +1403,42 @@ public final class SkusClientImpl implements SkusClient {
                 .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates the resource type skus in the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param sku The SKU.
-     * @param properties The required body parameters supplied to the resource sku operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuResourceInner> createOrUpdateNestedResourceTypeSecondWithResponse(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond, String sku,
         SkuResourceInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateNestedResourceTypeSecondSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-            nestedResourceTypeFirst, nestedResourceTypeSecond, sku, contentType, accept, properties, context);
+            nestedResourceTypeFirst, nestedResourceTypeSecond, sku, APPLICATION_JSON, APPLICATION_JSON, properties,
+            context);
     }
 
-    /**
-     * Creates or updates the resource type skus in the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param sku The SKU.
-     * @param properties The required body parameters supplied to the resource sku operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuResourceInner createOrUpdateNestedResourceTypeSecond(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String nestedResourceTypeSecond, String sku, SkuResourceInner properties) {
@@ -1945,37 +1462,28 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteNestedResourceTypeSecondWithResponseAsync(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond, String sku) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.deleteNestedResourceTypeSecond(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, sku, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteNestedResourceTypeSecond(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, nestedResourceTypeSecond, sku, context), () -> this.client.getContext());
     }
 
     /**
@@ -1998,70 +1506,35 @@ public final class SkusClientImpl implements SkusClient {
             nestedResourceTypeSecond, sku).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a resource type sku.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param sku The SKU.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteNestedResourceTypeSecondWithResponse(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String nestedResourceTypeSecond, String sku, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
-        }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteNestedResourceTypeSecondSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
             nestedResourceTypeSecond, sku, context);
     }
 
-    /**
-     * Deletes a resource type sku.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param sku The SKU.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteNestedResourceTypeSecond(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String nestedResourceTypeSecond, String sku) {
@@ -2086,37 +1559,29 @@ public final class SkusClientImpl implements SkusClient {
     private Mono<PagedResponse<SkuResourceInner>>
         listByResourceTypeRegistrationsNestedResourceTypeSecondSinglePageAsync(String providerNamespace,
             String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationsNestedResourceTypeSecond(
-                this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                providerNamespace, resourceType, nestedResourceTypeFirst, nestedResourceTypeSecond, accept, context))
-            .<PagedResponse<SkuResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationsNestedResourceTypeSecond(this.client.getEndpoint(),
+                    this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+                    nestedResourceTypeFirst, nestedResourceTypeSecond, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2148,58 +1613,6 @@ public final class SkusClientImpl implements SkusClient {
      * @param resourceType The resource type.
      * @param nestedResourceTypeFirst The first child resource type.
      * @param nestedResourceTypeSecond The second child resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeSecondSinglePage(
-        String providerNamespace, String resourceType, String nestedResourceTypeFirst,
-        String nestedResourceTypeSecond) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
-        }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
-        }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
-        }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<SkuResourceArrayResponseWithContinuation> res
-            = service.listByResourceTypeRegistrationsNestedResourceTypeSecondSync(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -2210,77 +1623,39 @@ public final class SkusClientImpl implements SkusClient {
     private PagedResponse<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeSecondSinglePage(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<SkuResourceArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationsNestedResourceTypeSecondSync(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                nestedResourceTypeFirst, nestedResourceTypeSecond, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeSecond(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst,
         String nestedResourceTypeSecond) {
-        return new PagedIterable<>(
-            () -> listByResourceTypeRegistrationsNestedResourceTypeSecondSinglePage(providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond),
-            nextLink -> listByResourceTypeRegistrationsNestedResourceTypeSecondNextSinglePage(nextLink));
+        return listByResourceTypeRegistrationsNestedResourceTypeSecond(providerNamespace, resourceType,
+            nestedResourceTypeFirst, nestedResourceTypeSecond, Context.NONE);
     }
 
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeSecond(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
@@ -2310,42 +1685,33 @@ public final class SkusClientImpl implements SkusClient {
     private Mono<Response<SkuResourceInner>> getNestedResourceTypeThirdWithResponseAsync(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, String sku) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getNestedResourceTypeThird(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, sku, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getNestedResourceTypeThird(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
+                nestedResourceTypeSecond, nestedResourceTypeThird, sku, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2369,79 +1735,39 @@ public final class SkusClientImpl implements SkusClient {
             nestedResourceTypeSecond, nestedResourceTypeThird, sku).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the sku details for the given resource type and sku name.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param nestedResourceTypeThird The third child resource type.
-     * @param sku The SKU.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the sku details for the given resource type and sku name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuResourceInner> getNestedResourceTypeThirdWithResponse(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, String sku, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getNestedResourceTypeThirdSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
-            nestedResourceTypeSecond, nestedResourceTypeThird, sku, accept, context);
+            nestedResourceTypeSecond, nestedResourceTypeThird, sku, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the sku details for the given resource type and sku name.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param nestedResourceTypeThird The third child resource type.
-     * @param sku The SKU.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the sku details for the given resource type and sku name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuResourceInner getNestedResourceTypeThird(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String nestedResourceTypeSecond, String nestedResourceTypeThird, String sku) {
@@ -2469,49 +1795,37 @@ public final class SkusClientImpl implements SkusClient {
     private Mono<Response<SkuResourceInner>> createOrUpdateNestedResourceTypeThirdWithResponseAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, String sku, SkuResourceInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateNestedResourceTypeThird(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, sku, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateNestedResourceTypeThird(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, sku, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -2539,89 +1853,45 @@ public final class SkusClientImpl implements SkusClient {
                 .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates the resource type skus in the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param nestedResourceTypeThird The third child resource type.
-     * @param sku The SKU.
-     * @param properties The required body parameters supplied to the resource sku operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuResourceInner> createOrUpdateNestedResourceTypeThirdWithResponse(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, String sku, SkuResourceInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateNestedResourceTypeThirdSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
-            nestedResourceTypeSecond, nestedResourceTypeThird, sku, contentType, accept, properties, context);
+            nestedResourceTypeSecond, nestedResourceTypeThird, sku, APPLICATION_JSON, APPLICATION_JSON, properties,
+            context);
     }
 
-    /**
-     * Creates or updates the resource type skus in the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param nestedResourceTypeThird The third child resource type.
-     * @param sku The SKU.
-     * @param properties The required body parameters supplied to the resource sku operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuResourceInner createOrUpdateNestedResourceTypeThird(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String nestedResourceTypeSecond, String nestedResourceTypeThird, String sku,
@@ -2649,41 +1919,32 @@ public final class SkusClientImpl implements SkusClient {
     private Mono<Response<Void>> deleteNestedResourceTypeThirdWithResponseAsync(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, String sku) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            return Mono.error(validationError);
         }
-        if (sku == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sku is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.deleteNestedResourceTypeThird(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, sku, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteNestedResourceTypeThird(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, sku, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2707,77 +1968,39 @@ public final class SkusClientImpl implements SkusClient {
             nestedResourceTypeSecond, nestedResourceTypeThird, sku).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a resource type sku.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param nestedResourceTypeThird The third child resource type.
-     * @param sku The SKU.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteNestedResourceTypeThirdWithResponse(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String nestedResourceTypeSecond, String nestedResourceTypeThird, String sku,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
-        }
-        if (sku == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter sku is required and cannot be null."));
+        if ((validationError = validateNotNull(sku, "sku")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteNestedResourceTypeThirdSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
             nestedResourceTypeSecond, nestedResourceTypeThird, sku, context);
     }
 
-    /**
-     * Deletes a resource type sku.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param nestedResourceTypeThird The third child resource type.
-     * @param sku The SKU.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteNestedResourceTypeThird(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String nestedResourceTypeSecond, String nestedResourceTypeThird, String sku) {
@@ -2803,42 +2026,31 @@ public final class SkusClientImpl implements SkusClient {
     private Mono<PagedResponse<SkuResourceInner>> listByResourceTypeRegistrationsNestedResourceTypeThirdSinglePageAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceTypeRegistrationsNestedResourceTypeThird(this.client.getEndpoint(),
-                    this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                    nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, accept, context))
-            .<PagedResponse<SkuResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceTypeRegistrationsNestedResourceTypeThird(this.client.getEndpoint(),
+                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2872,63 +2084,6 @@ public final class SkusClientImpl implements SkusClient {
      * @param nestedResourceTypeFirst The first child resource type.
      * @param nestedResourceTypeSecond The second child resource type.
      * @param nestedResourceTypeThird The third child resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeThirdSinglePage(
-        String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
-        String nestedResourceTypeThird) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
-        }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
-        }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
-        }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
-        }
-        if (nestedResourceTypeThird == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<SkuResourceArrayResponseWithContinuation> res
-            = service.listByResourceTypeRegistrationsNestedResourceTypeThirdSync(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param nestedResourceTypeThird The third child resource type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -2939,83 +2094,42 @@ public final class SkusClientImpl implements SkusClient {
     private PagedResponse<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeThirdSinglePage(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<SkuResourceArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationsNestedResourceTypeThirdSync(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param nestedResourceTypeThird The third child resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeThird(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird) {
-        return new PagedIterable<>(
-            () -> listByResourceTypeRegistrationsNestedResourceTypeThirdSinglePage(providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird),
-            nextLink -> listByResourceTypeRegistrationsNestedResourceTypeThirdNextSinglePage(nextLink));
+        return listByResourceTypeRegistrationsNestedResourceTypeThird(providerNamespace, resourceType,
+            nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, Context.NONE);
     }
 
-    /**
-     * Gets the list of skus for the given resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param nestedResourceTypeThird The third child resource type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of skus for the given resource type as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SkuResourceInner> listByResourceTypeRegistrationsNestedResourceTypeThird(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
@@ -3039,20 +2153,19 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SkuResourceInner>>
         listByResourceTypeRegistrationsNestedResourceTypeFirstNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationsNestedResourceTypeFirstNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SkuResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationsNestedResourceTypeFirstNext(nextLink, this.client.getEndpoint(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3067,21 +2180,7 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuResourceInner>
         listByResourceTypeRegistrationsNestedResourceTypeFirstNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<SkuResourceArrayResponseWithContinuation> res
-            = service.listByResourceTypeRegistrationsNestedResourceTypeFirstNextSync(nextLink,
-                this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceTypeRegistrationsNestedResourceTypeFirstNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -3097,21 +2196,17 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuResourceInner>
         listByResourceTypeRegistrationsNestedResourceTypeFirstNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<SkuResourceArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationsNestedResourceTypeFirstNextSync(nextLink,
-                this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -3126,20 +2221,18 @@ public final class SkusClientImpl implements SkusClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SkuResourceInner>> listByResourceTypeRegistrationsNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationsNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<SkuResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3153,20 +2246,7 @@ public final class SkusClientImpl implements SkusClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuResourceInner> listByResourceTypeRegistrationsNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<SkuResourceArrayResponseWithContinuation> res = service
-            .listByResourceTypeRegistrationsNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceTypeRegistrationsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -3182,20 +2262,16 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuResourceInner> listByResourceTypeRegistrationsNextSinglePage(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
-        Response<SkuResourceArrayResponseWithContinuation> res
-            = service.listByResourceTypeRegistrationsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<SkuResourceArrayResponseWithContinuation> res = service
+            .listByResourceTypeRegistrationsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -3211,20 +2287,19 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SkuResourceInner>>
         listByResourceTypeRegistrationsNestedResourceTypeSecondNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationsNestedResourceTypeSecondNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SkuResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationsNestedResourceTypeSecondNext(nextLink, this.client.getEndpoint(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3239,21 +2314,7 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuResourceInner>
         listByResourceTypeRegistrationsNestedResourceTypeSecondNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<SkuResourceArrayResponseWithContinuation> res
-            = service.listByResourceTypeRegistrationsNestedResourceTypeSecondNextSync(nextLink,
-                this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceTypeRegistrationsNestedResourceTypeSecondNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -3269,21 +2330,17 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuResourceInner>
         listByResourceTypeRegistrationsNestedResourceTypeSecondNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<SkuResourceArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationsNestedResourceTypeSecondNextSync(nextLink,
-                this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -3299,20 +2356,19 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SkuResourceInner>>
         listByResourceTypeRegistrationsNestedResourceTypeThirdNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationsNestedResourceTypeThirdNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SkuResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationsNestedResourceTypeThirdNext(nextLink, this.client.getEndpoint(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3327,21 +2383,7 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuResourceInner>
         listByResourceTypeRegistrationsNestedResourceTypeThirdNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<SkuResourceArrayResponseWithContinuation> res
-            = service.listByResourceTypeRegistrationsNestedResourceTypeThirdNextSync(nextLink,
-                this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceTypeRegistrationsNestedResourceTypeThirdNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -3357,21 +2399,17 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuResourceInner>
         listByResourceTypeRegistrationsNestedResourceTypeThirdNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<SkuResourceArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationsNestedResourceTypeThirdNextSync(nextLink,
-                this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(SkusClientImpl.class);

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -38,6 +37,12 @@ public final class MachineNetworkProperties implements JsonSerializable<MachineN
      * virtualNetworkName}/subnets/{subnetName}
      */
     private String podSubnetId;
+
+    /*
+     * Pod IP Allocation Mode. The IP allocation mode for pods on the machine. Must be used with podSubnetID. The
+     * default is 'DynamicIndividual'.
+     */
+    private PodIpAllocationMode podIPAllocationMode;
 
     /*
      * Whether the machine is allocated its own public IP. Some scenarios may require the machine to receive their own
@@ -120,6 +125,28 @@ public final class MachineNetworkProperties implements JsonSerializable<MachineN
      */
     public MachineNetworkProperties withPodSubnetId(String podSubnetId) {
         this.podSubnetId = podSubnetId;
+        return this;
+    }
+
+    /**
+     * Get the podIPAllocationMode property: Pod IP Allocation Mode. The IP allocation mode for pods on the machine.
+     * Must be used with podSubnetID. The default is 'DynamicIndividual'.
+     * 
+     * @return the podIPAllocationMode value.
+     */
+    public PodIpAllocationMode podIPAllocationMode() {
+        return this.podIPAllocationMode;
+    }
+
+    /**
+     * Set the podIPAllocationMode property: Pod IP Allocation Mode. The IP allocation mode for pods on the machine.
+     * Must be used with podSubnetID. The default is 'DynamicIndividual'.
+     * 
+     * @param podIPAllocationMode the podIPAllocationMode value to set.
+     * @return the MachineNetworkProperties object itself.
+     */
+    public MachineNetworkProperties withPodIPAllocationMode(PodIpAllocationMode podIPAllocationMode) {
+        this.podIPAllocationMode = podIPAllocationMode;
         return this;
     }
 
@@ -215,6 +242,8 @@ public final class MachineNetworkProperties implements JsonSerializable<MachineN
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("vnetSubnetID", this.vnetSubnetId);
         jsonWriter.writeStringField("podSubnetID", this.podSubnetId);
+        jsonWriter.writeStringField("podIPAllocationMode",
+            this.podIPAllocationMode == null ? null : this.podIPAllocationMode.toString());
         jsonWriter.writeBooleanField("enableNodePublicIP", this.enableNodePublicIp);
         jsonWriter.writeStringField("nodePublicIPPrefixID", this.nodePublicIpPrefixId);
         jsonWriter.writeArrayField("nodePublicIPTags", this.nodePublicIpTags,
@@ -231,12 +260,8 @@ public final class MachineNetworkProperties implements JsonSerializable<MachineN
      * @throws IOException If an error occurs while reading the MachineNetworkProperties.
      */
     public static MachineNetworkProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineNetworkProperties deserializedMachineNetworkProperties = new MachineNetworkProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineNetworkProperties::new, (deserializedMachineNetworkProperties, fieldName, reader) -> {
                 if ("ipAddresses".equals(fieldName)) {
                     List<MachineIpAddress> ipAddresses
                         = reader.readArray(reader1 -> MachineIpAddress.fromJson(reader1));
@@ -245,6 +270,9 @@ public final class MachineNetworkProperties implements JsonSerializable<MachineN
                     deserializedMachineNetworkProperties.vnetSubnetId = reader.getString();
                 } else if ("podSubnetID".equals(fieldName)) {
                     deserializedMachineNetworkProperties.podSubnetId = reader.getString();
+                } else if ("podIPAllocationMode".equals(fieldName)) {
+                    deserializedMachineNetworkProperties.podIPAllocationMode
+                        = PodIpAllocationMode.fromString(reader.getString());
                 } else if ("enableNodePublicIP".equals(fieldName)) {
                     deserializedMachineNetworkProperties.enableNodePublicIp
                         = reader.getNullable(JsonReader::getBoolean);
@@ -256,9 +284,6 @@ public final class MachineNetworkProperties implements JsonSerializable<MachineN
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineNetworkProperties;
-        });
+            });
     }
 }

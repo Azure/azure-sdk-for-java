@@ -7,11 +7,9 @@ package com.azure.resourcemanager.netapp.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.netapp.models.AccountEncryption;
+import com.azure.resourcemanager.netapp.models.AccountEncryptionPatch;
 import com.azure.resourcemanager.netapp.models.ActiveDirectory;
-import com.azure.resourcemanager.netapp.models.EntraIdConfigPatch;
 import com.azure.resourcemanager.netapp.models.LdapConfigurationPatch;
 import java.io.IOException;
 import java.util.List;
@@ -29,18 +27,13 @@ public final class AccountPropertiesPatch implements JsonSerializable<AccountPro
     /*
      * Encryption settings
      */
-    private AccountEncryption encryption;
+    private AccountEncryptionPatch encryption;
 
     /*
      * Domain for NFSv4 user ID mapping. This property will be set for all NetApp accounts in the subscription and
      * region and only affect non ldap NFSv4 volumes.
      */
     private String nfsV4IdDomain;
-
-    /*
-     * Entra ID configuration for the account.
-     */
-    private EntraIdConfigPatch entraIdConfig;
 
     /*
      * LDAP Configuration for the account.
@@ -78,7 +71,7 @@ public final class AccountPropertiesPatch implements JsonSerializable<AccountPro
      * 
      * @return the encryption value.
      */
-    public AccountEncryption encryption() {
+    public AccountEncryptionPatch encryption() {
         return this.encryption;
     }
 
@@ -88,7 +81,7 @@ public final class AccountPropertiesPatch implements JsonSerializable<AccountPro
      * @param encryption the encryption value to set.
      * @return the AccountPropertiesPatch object itself.
      */
-    public AccountPropertiesPatch withEncryption(AccountEncryption encryption) {
+    public AccountPropertiesPatch withEncryption(AccountEncryptionPatch encryption) {
         this.encryption = encryption;
         return this;
     }
@@ -112,26 +105,6 @@ public final class AccountPropertiesPatch implements JsonSerializable<AccountPro
      */
     public AccountPropertiesPatch withNfsV4IdDomain(String nfsV4IdDomain) {
         this.nfsV4IdDomain = nfsV4IdDomain;
-        return this;
-    }
-
-    /**
-     * Get the entraIdConfig property: Entra ID configuration for the account.
-     * 
-     * @return the entraIdConfig value.
-     */
-    public EntraIdConfigPatch entraIdConfig() {
-        return this.entraIdConfig;
-    }
-
-    /**
-     * Set the entraIdConfig property: Entra ID configuration for the account.
-     * 
-     * @param entraIdConfig the entraIdConfig value to set.
-     * @return the AccountPropertiesPatch object itself.
-     */
-    public AccountPropertiesPatch withEntraIdConfig(EntraIdConfigPatch entraIdConfig) {
-        this.entraIdConfig = entraIdConfig;
         return this;
     }
 
@@ -167,9 +140,6 @@ public final class AccountPropertiesPatch implements JsonSerializable<AccountPro
         if (encryption() != null) {
             encryption().validate();
         }
-        if (entraIdConfig() != null) {
-            entraIdConfig().validate();
-        }
         if (ldapConfiguration() != null) {
             ldapConfiguration().validate();
         }
@@ -185,7 +155,6 @@ public final class AccountPropertiesPatch implements JsonSerializable<AccountPro
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("encryption", this.encryption);
         jsonWriter.writeStringField("nfsV4IDDomain", this.nfsV4IdDomain);
-        jsonWriter.writeJsonField("entraIdConfig", this.entraIdConfig);
         jsonWriter.writeJsonField("ldapConfiguration", this.ldapConfiguration);
         return jsonWriter.writeEndObject();
     }
@@ -199,30 +168,21 @@ public final class AccountPropertiesPatch implements JsonSerializable<AccountPro
      * @throws IOException If an error occurs while reading the AccountPropertiesPatch.
      */
     public static AccountPropertiesPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccountPropertiesPatch deserializedAccountPropertiesPatch = new AccountPropertiesPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccountPropertiesPatch::new, (deserializedAccountPropertiesPatch, fieldName, reader) -> {
                 if ("activeDirectories".equals(fieldName)) {
                     List<ActiveDirectory> activeDirectories
                         = reader.readArray(reader1 -> ActiveDirectory.fromJson(reader1));
                     deserializedAccountPropertiesPatch.activeDirectories = activeDirectories;
                 } else if ("encryption".equals(fieldName)) {
-                    deserializedAccountPropertiesPatch.encryption = AccountEncryption.fromJson(reader);
+                    deserializedAccountPropertiesPatch.encryption = AccountEncryptionPatch.fromJson(reader);
                 } else if ("nfsV4IDDomain".equals(fieldName)) {
                     deserializedAccountPropertiesPatch.nfsV4IdDomain = reader.getString();
-                } else if ("entraIdConfig".equals(fieldName)) {
-                    deserializedAccountPropertiesPatch.entraIdConfig = EntraIdConfigPatch.fromJson(reader);
                 } else if ("ldapConfiguration".equals(fieldName)) {
                     deserializedAccountPropertiesPatch.ldapConfiguration = LdapConfigurationPatch.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccountPropertiesPatch;
-        });
+            });
     }
 }

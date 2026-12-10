@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.storagesync.implementation;
 
+import static com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -18,7 +20,6 @@ import com.azure.core.annotation.ServiceMethod;
 import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.storagesync.fluent.OperationStatusOperationsClient;
 import com.azure.resourcemanager.storagesync.fluent.models.OperationStatusInner;
 import com.azure.resourcemanager.storagesync.models.OperationStatusOperationsGetResponse;
@@ -78,6 +79,8 @@ public final class OperationStatusOperationsClientImpl implements OperationStatu
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get Operation status.
      * 
@@ -93,10 +96,9 @@ public final class OperationStatusOperationsClientImpl implements OperationStatu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<OperationStatusOperationsGetResponse> getWithResponseAsync(String resourceGroupName,
         String locationName, String workflowId, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, locationName, workflowId, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, locationName, workflowId, operationId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -118,39 +120,15 @@ public final class OperationStatusOperationsClientImpl implements OperationStatu
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get Operation status.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param locationName The desired region to obtain information from.
-     * @param workflowId workflow Id.
-     * @param operationId operation Id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return operation status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusOperationsGetResponse getWithResponse(String resourceGroupName, String locationName,
         String workflowId, String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, locationName, workflowId, operationId, accept, context);
+            resourceGroupName, locationName, workflowId, operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get Operation status.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param locationName The desired region to obtain information from.
-     * @param workflowId workflow Id.
-     * @param operationId operation Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return operation status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusInner get(String resourceGroupName, String locationName, String workflowId,
         String operationId) {

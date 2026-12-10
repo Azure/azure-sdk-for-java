@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.OutboundRulesClient;
@@ -166,6 +167,8 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * The GET API for retrieving a single outbound rule of the managed network associated with the cognitive services
      * account.
@@ -184,12 +187,9 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OutboundRuleBasicResourceInner>> getWithResponseAsync(String resourceGroupName,
         String accountName, String managedNetworkName, String ruleName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, ruleName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, ruleName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -214,44 +214,15 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The GET API for retrieving a single outbound rule of the managed network associated with the cognitive services
-     * account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param ruleName Name of the cognitive services account managed network outbound rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OutboundRuleBasicResourceInner> getWithResponse(String resourceGroupName, String accountName,
         String managedNetworkName, String ruleName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, managedNetworkName, ruleName, accept, context);
+            resourceGroupName, accountName, managedNetworkName, ruleName, APPLICATION_JSON, context);
     }
 
-    /**
-     * The GET API for retrieving a single outbound rule of the managed network associated with the cognitive services
-     * account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param ruleName Name of the cognitive services account managed network outbound rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OutboundRuleBasicResourceInner get(String resourceGroupName, String accountName, String managedNetworkName,
         String ruleName) {
@@ -277,13 +248,9 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String managedNetworkName, String ruleName, OutboundRuleBasicResourceInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, ruleName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, ruleName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -305,11 +272,8 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String managedNetworkName, String ruleName, OutboundRuleBasicResourceInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, ruleName, contentType,
-            accept, body, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, accountName, managedNetworkName, ruleName, body,
+            Context.NONE);
     }
 
     /**
@@ -332,11 +296,9 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String managedNetworkName, String ruleName, OutboundRuleBasicResourceInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, ruleName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, ruleName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -366,49 +328,15 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
             this.client.getContext());
     }
 
-    /**
-     * The PUT API for creating or updating a single outbound rule of the managed network associated with the cognitive
-     * services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param ruleName Name of the cognitive services account managed network outbound rule.
-     * @param body The body parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of concrete proxy resource types can be created by aliasing this type
-     * using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OutboundRuleBasicResourceInner>, OutboundRuleBasicResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String managedNetworkName, String ruleName,
         OutboundRuleBasicResourceInner body) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, accountName, managedNetworkName, ruleName, body);
-        return this.client.<OutboundRuleBasicResourceInner, OutboundRuleBasicResourceInner>getLroResult(response,
-            OutboundRuleBasicResourceInner.class, OutboundRuleBasicResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, accountName, managedNetworkName, ruleName, body, Context.NONE);
     }
 
-    /**
-     * The PUT API for creating or updating a single outbound rule of the managed network associated with the cognitive
-     * services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param ruleName Name of the cognitive services account managed network outbound rule.
-     * @param body The body parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of concrete proxy resource types can be created by aliasing this type
-     * using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OutboundRuleBasicResourceInner>, OutboundRuleBasicResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String managedNetworkName, String ruleName,
@@ -442,48 +370,19 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The PUT API for creating or updating a single outbound rule of the managed network associated with the cognitive
-     * services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param ruleName Name of the cognitive services account managed network outbound rule.
-     * @param body The body parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OutboundRuleBasicResourceInner createOrUpdate(String resourceGroupName, String accountName,
         String managedNetworkName, String ruleName, OutboundRuleBasicResourceInner body) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, managedNetworkName, ruleName, body).getFinalResult();
+        return createOrUpdate(resourceGroupName, accountName, managedNetworkName, ruleName, body, Context.NONE);
     }
 
-    /**
-     * The PUT API for creating or updating a single outbound rule of the managed network associated with the cognitive
-     * services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param ruleName Name of the cognitive services account managed network outbound rule.
-     * @param body The body parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OutboundRuleBasicResourceInner createOrUpdate(String resourceGroupName, String accountName,
         String managedNetworkName, String ruleName, OutboundRuleBasicResourceInner body, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, managedNetworkName, ruleName, body, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, accountName, managedNetworkName, ruleName, body, context));
     }
 
     /**
@@ -503,10 +402,10 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String managedNetworkName, String ruleName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, ruleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, ruleName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -526,9 +425,7 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String accountName,
         String managedNetworkName, String ruleName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, ruleName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, accountName, managedNetworkName, ruleName, Context.NONE);
     }
 
     /**
@@ -576,43 +473,14 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
             this.client.getContext());
     }
 
-    /**
-     * The DELETE API for deleting a single outbound rule of the managed network associated with the cognitive services
-     * account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param ruleName Name of the cognitive services account managed network outbound rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String managedNetworkName, String ruleName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, accountName, managedNetworkName, ruleName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, accountName, managedNetworkName, ruleName, Context.NONE);
     }
 
-    /**
-     * The DELETE API for deleting a single outbound rule of the managed network associated with the cognitive services
-     * account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param ruleName Name of the cognitive services account managed network outbound rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String managedNetworkName, String ruleName, Context context) {
@@ -642,42 +510,18 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The DELETE API for deleting a single outbound rule of the managed network associated with the cognitive services
-     * account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param ruleName Name of the cognitive services account managed network outbound rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String managedNetworkName, String ruleName) {
-        beginDelete(resourceGroupName, accountName, managedNetworkName, ruleName).getFinalResult();
+        delete(resourceGroupName, accountName, managedNetworkName, ruleName, Context.NONE);
     }
 
-    /**
-     * The DELETE API for deleting a single outbound rule of the managed network associated with the cognitive services
-     * account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param ruleName Name of the cognitive services account managed network outbound rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String managedNetworkName, String ruleName,
         Context context) {
-        beginDelete(resourceGroupName, accountName, managedNetworkName, ruleName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, accountName, managedNetworkName, ruleName, context));
     }
 
     /**
@@ -697,13 +541,12 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OutboundRuleBasicResourceInner>> listSinglePageAsync(String resourceGroupName,
         String accountName, String managedNetworkName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, accept, context))
-            .<PagedResponse<OutboundRuleBasicResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, managedNetworkName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -735,30 +578,6 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
      * @param accountName The name of Cognitive Services account.
      * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
      * 'default' is supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of outbound rules for the managed network of a cognitive services account along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OutboundRuleBasicResourceInner> listSinglePage(String resourceGroupName, String accountName,
-        String managedNetworkName) {
-        final String accept = "application/json";
-        Response<OutboundRuleListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * The GET API for retrieving the list of outbound rules of the managed network associated with the cognitive
-     * services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -769,49 +588,20 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OutboundRuleBasicResourceInner> listSinglePage(String resourceGroupName, String accountName,
         String managedNetworkName, Context context) {
-        final String accept = "application/json";
-        Response<OutboundRuleListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<OutboundRuleListResult> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, accountName, managedNetworkName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * The GET API for retrieving the list of outbound rules of the managed network associated with the cognitive
-     * services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of outbound rules for the managed network of a cognitive services account as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OutboundRuleBasicResourceInner> list(String resourceGroupName, String accountName,
         String managedNetworkName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, accountName, managedNetworkName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, accountName, managedNetworkName, Context.NONE);
     }
 
-    /**
-     * The GET API for retrieving the list of outbound rules of the managed network associated with the cognitive
-     * services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of outbound rules for the managed network of a cognitive services account as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OutboundRuleBasicResourceInner> list(String resourceGroupName, String accountName,
         String managedNetworkName, Context context) {
@@ -834,11 +624,10 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OutboundRuleBasicResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OutboundRuleBasicResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -856,11 +645,7 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OutboundRuleBasicResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<OutboundRuleListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -879,10 +664,8 @@ public final class OutboundRulesClientImpl implements OutboundRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OutboundRuleBasicResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<OutboundRuleListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

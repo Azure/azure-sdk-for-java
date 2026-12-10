@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -120,12 +119,9 @@ public final class GenericContainerExtendedInfo implements JsonSerializable<Gene
      * @throws IOException If an error occurs while reading the GenericContainerExtendedInfo.
      */
     public static GenericContainerExtendedInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GenericContainerExtendedInfo deserializedGenericContainerExtendedInfo = new GenericContainerExtendedInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, GenericContainerExtendedInfo::new,
+            (deserializedGenericContainerExtendedInfo, fieldName, reader) -> {
                 if ("rawCertData".equals(fieldName)) {
                     deserializedGenericContainerExtendedInfo.rawCertData = reader.getString();
                 } else if ("containerIdentityInfo".equals(fieldName)) {
@@ -137,9 +133,6 @@ public final class GenericContainerExtendedInfo implements JsonSerializable<Gene
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGenericContainerExtendedInfo;
-        });
+            });
     }
 }

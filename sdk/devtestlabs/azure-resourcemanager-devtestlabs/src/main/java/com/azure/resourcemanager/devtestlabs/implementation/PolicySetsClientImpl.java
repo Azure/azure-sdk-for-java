@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.devtestlabs.implementation;
 
+import static com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.devtestlabs.fluent.PolicySetsClient;
 import com.azure.resourcemanager.devtestlabs.fluent.models.EvaluatePoliciesResponseInner;
 import com.azure.resourcemanager.devtestlabs.models.EvaluatePoliciesRequest;
@@ -79,6 +80,8 @@ public final class PolicySetsClientImpl implements PolicySetsClient {
             @BodyParam("application/json") EvaluatePoliciesRequest evaluatePoliciesRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Evaluates lab policy.
      * 
@@ -95,13 +98,9 @@ public final class PolicySetsClientImpl implements PolicySetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EvaluatePoliciesResponseInner>> evaluatePoliciesWithResponseAsync(String resourceGroupName,
         String labName, String name, EvaluatePoliciesRequest evaluatePoliciesRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.evaluatePolicies(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept,
-                evaluatePoliciesRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.evaluatePolicies(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            evaluatePoliciesRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -123,41 +122,16 @@ public final class PolicySetsClientImpl implements PolicySetsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Evaluates lab policy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the PolicySet.
-     * @param evaluatePoliciesRequest Request body for evaluating a policy set.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response body for evaluating a policy set along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EvaluatePoliciesResponseInner> evaluatePoliciesWithResponse(String resourceGroupName,
         String labName, String name, EvaluatePoliciesRequest evaluatePoliciesRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.evaluatePoliciesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
             evaluatePoliciesRequest, context);
     }
 
-    /**
-     * Evaluates lab policy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the PolicySet.
-     * @param evaluatePoliciesRequest Request body for evaluating a policy set.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response body for evaluating a policy set.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EvaluatePoliciesResponseInner evaluatePolicies(String resourceGroupName, String labName, String name,
         EvaluatePoliciesRequest evaluatePoliciesRequest) {

@@ -15,12 +15,20 @@ import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Pattern;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.util.SpringPasswordlessPropertiesUtils.enhancePasswordlessProperties;
 
 class ServiceBusJmsConnectionFactoryProvider {
+    private static final String DESERIALIZATION_PREFIX = AzureServiceBusJmsProperties.PREFIX + ".deserialization.";
+    private static final String JAVA_IDENTIFIER
+        = "\\p{javaJavaIdentifierStart}[\\p{javaJavaIdentifierPart}&&[^\\p{javaIdentifierIgnorable}]]*";
+    private static final Pattern JAVA_NAME = Pattern.compile(JAVA_IDENTIFIER + "(\\." + JAVA_IDENTIFIER + ")*");
+
     private final AzureServiceBusJmsProperties properties;
     private final List<AzureServiceBusJmsConnectionFactoryCustomizer> factoryCustomizers;
     private final boolean passwordlessEnabled;
@@ -37,10 +45,9 @@ class ServiceBusJmsConnectionFactoryProvider {
     }
 
     ServiceBusJmsConnectionFactory createDefaultServiceBusJmsConnectionFactory() {
+        ServiceBusJmsConnectionFactorySettings settings = createConnectionFactorySettings();
         if (!passwordlessEnabled) {
-            return new ServiceBusJmsConnectionFactory(
-                properties.getConnectionString(),
-                new ServiceBusJmsConnectionFactorySettings());
+            return new ServiceBusJmsConnectionFactory(properties.getConnectionString(), settings);
         }
 
         initializePasswordlessStateIfNeeded();
@@ -48,10 +55,34 @@ class ServiceBusJmsConnectionFactoryProvider {
         Assert.state(hostName != null, "Host name must not be null when passwordless is enabled");
         TokenCredential tokenCredential = tokenCredentialProvider.get();
         Assert.notNull(tokenCredential, "TokenCredentialProvider must provide a non-null TokenCredential");
-        return new ServiceBusJmsConnectionFactory(
-            tokenCredential,
-            hostName,
-            new ServiceBusJmsConnectionFactorySettings());
+        return new ServiceBusJmsConnectionFactory(tokenCredential, hostName, settings);
+    }
+
+    private ServiceBusJmsConnectionFactorySettings createConnectionFactorySettings() {
+        AzureServiceBusJmsProperties.Deserialization deserialization = this.properties.getDeserialization();
+        Map<String, String> options = new HashMap<>();
+        // An explicit empty allow list overrides Qpid's permissive JVM default.
+        options.put("jms.deserializationPolicy.allowList",
+            validatedDeserializationList(deserialization.getAllowList(), "allow-list", false));
+        if (!deserialization.getDenyList().isEmpty()) {
+            options.put("jms.deserializationPolicy.denyList",
+                validatedDeserializationList(deserialization.getDenyList(), "deny-list", true));
+        }
+        return new ServiceBusJmsConnectionFactorySettings(options);
+    }
+
+    private static String validatedDeserializationList(List<String> entries, String property, boolean allowWildcard) {
+        for (int i = 0; i < entries.size(); i++) {
+            String entry = entries.get(i);
+            if (allowWildcard && "*".equals(entry)) {
+                continue;
+            }
+            if (entry == null || !JAVA_NAME.matcher(entry).matches()) {
+                throw new IllegalArgumentException("Invalid entry at '" + DESERIALIZATION_PREFIX + property + "[" + i
+                    + "]': expected a Java class or package name" + (allowWildcard ? " or '*'" : "") + ".");
+            }
+        }
+        return String.join(",", entries);
     }
 
     private synchronized void initializePasswordlessStateIfNeeded() {

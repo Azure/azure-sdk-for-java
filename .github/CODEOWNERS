@@ -441,15 +441,15 @@
 # ServiceOwners:                                                   @efrainretana @lc48t @mattgotteiner
 
 # PRLabel: %Service Bus
-/sdk/servicebus/                                                   @EldertGrootenboer @skarri-microsoft @j7nw4r @Azure/azure-java-sdk
+/sdk/servicebus/                                                   @EldertGrootenboer @skarri-microsoft @j7nw4r @Azure/azure-java-sdk @pranz1996
 
 # PRLabel: %Service Bus %Track 1
-/sdk/servicebus/microsoft-azure-servicebus/                        @EldertGrootenboer @skarri-microsoft @j7nw4r @vinaysurya @Azure/azure-java-sdk
+/sdk/servicebus/microsoft-azure-servicebus/                        @EldertGrootenboer @skarri-microsoft @j7nw4r @vinaysurya @Azure/azure-java-sdk @pranz1996
 
 # ServiceLabel: %Service Bus
-# ServiceOwners:                                                   @EldertGrootenboer @skarri-microsoft @j7nw4r
+# ServiceOwners:                                                   @EldertGrootenboer @skarri-microsoft @j7nw4r @pranz1996
 
-# AzureSdkOwners:                                                  @EldertGrootenboer @skarri-microsoft @j7nw4r
+# AzureSdkOwners:                                                  @EldertGrootenboer @skarri-microsoft @j7nw4r @pranz1996
 # ServiceLabel: %Service Bus %Track 1
 
 # PRLabel: %Speech Transcription
@@ -481,6 +481,9 @@
 
 # PRLabel: %Voice Live
 /sdk/voicelive/                                                    @amber-yujueWang @emilyjiji @pankopon @rhurey @xitzhang @Azure/azure-java-sdk
+
+# PRLabel: %WebPubSub
+/sdk/webpubsub/azure-messaging-webpubsub-chat/                     @chenkennt @JialinXin @vicancy @Y-Sindo @Azure/azure-java-sdk
 
 # PRLabel: %WebPubSub
 /sdk/webpubsub/azure-messaging-webpubsub-client/                   @chenkennt @vicancy @zackliu @Azure/azure-java-sdk
@@ -955,6 +958,7 @@
 /eng/code-quality-reports/                                         @JonathanGiles @alzimmermsft @domainname @dingmeng-xue @moarychan @Azure/azure-java-sdk
 /eng/lintingconfigs/                                               @JonathanGiles @alzimmermsft @domainname @dingmeng-xue @moarychan @Azure/azure-java-sdk
 /eng/common/                                                       @Azure/azure-sdk-eng @Azure/azure-sdk-sync-approvers
+/eng/scripts/docs/                                                 @XiaofeiCao @live1206
 /eng/versioning/                                                   @alzimmermsft @g2vinay @Azure/azure-java-sdk
 /eng/versioning/external_dependencies.txt                          @alzimmermsft @g2vinay @jonathangiles @domainname @dingmeng-xue @moarychan @Azure/azure-java-sdk
 /.github/                                                          @Azure/azure-java-sdk

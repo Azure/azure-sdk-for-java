@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.fluent.models.ClusterMetricsConfigurationPatchProperties;
 import java.io.IOException;
@@ -134,13 +133,9 @@ public final class ClusterMetricsConfigurationPatchParameters
      * @throws IOException If an error occurs while reading the ClusterMetricsConfigurationPatchParameters.
      */
     public static ClusterMetricsConfigurationPatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterMetricsConfigurationPatchParameters deserializedClusterMetricsConfigurationPatchParameters
-                = new ClusterMetricsConfigurationPatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterMetricsConfigurationPatchParameters::new,
+            (deserializedClusterMetricsConfigurationPatchParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedClusterMetricsConfigurationPatchParameters.innerProperties
                         = ClusterMetricsConfigurationPatchProperties.fromJson(reader);
@@ -150,9 +145,6 @@ public final class ClusterMetricsConfigurationPatchParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterMetricsConfigurationPatchParameters;
-        });
+            });
     }
 }

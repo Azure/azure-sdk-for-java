@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -27,6 +26,11 @@ public final class SecurityPolicyWebApplicationFirewallAssociation
      * List of paths
      */
     private List<String> patternsToMatch;
+
+    /*
+     * List of routes.
+     */
+    private List<ResourceReference> routes;
 
     /**
      * Creates an instance of SecurityPolicyWebApplicationFirewallAssociation class.
@@ -75,6 +79,26 @@ public final class SecurityPolicyWebApplicationFirewallAssociation
     }
 
     /**
+     * Get the routes property: List of routes.
+     * 
+     * @return the routes value.
+     */
+    public List<ResourceReference> routes() {
+        return this.routes;
+    }
+
+    /**
+     * Set the routes property: List of routes.
+     * 
+     * @param routes the routes value to set.
+     * @return the SecurityPolicyWebApplicationFirewallAssociation object itself.
+     */
+    public SecurityPolicyWebApplicationFirewallAssociation withRoutes(List<ResourceReference> routes) {
+        this.routes = routes;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -82,6 +106,9 @@ public final class SecurityPolicyWebApplicationFirewallAssociation
     public void validate() {
         if (domains() != null) {
             domains().forEach(e -> e.validate());
+        }
+        if (routes() != null) {
+            routes().forEach(e -> e.validate());
         }
     }
 
@@ -94,6 +121,7 @@ public final class SecurityPolicyWebApplicationFirewallAssociation
         jsonWriter.writeArrayField("domains", this.domains, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("patternsToMatch", this.patternsToMatch,
             (writer, element) -> writer.writeString(element));
+        jsonWriter.writeArrayField("routes", this.routes, (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -106,13 +134,9 @@ public final class SecurityPolicyWebApplicationFirewallAssociation
      * @throws IOException If an error occurs while reading the SecurityPolicyWebApplicationFirewallAssociation.
      */
     public static SecurityPolicyWebApplicationFirewallAssociation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecurityPolicyWebApplicationFirewallAssociation deserializedSecurityPolicyWebApplicationFirewallAssociation
-                = new SecurityPolicyWebApplicationFirewallAssociation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SecurityPolicyWebApplicationFirewallAssociation::new,
+            (deserializedSecurityPolicyWebApplicationFirewallAssociation, fieldName, reader) -> {
                 if ("domains".equals(fieldName)) {
                     List<ActivatedResourceReference> domains
                         = reader.readArray(reader1 -> ActivatedResourceReference.fromJson(reader1));
@@ -120,12 +144,12 @@ public final class SecurityPolicyWebApplicationFirewallAssociation
                 } else if ("patternsToMatch".equals(fieldName)) {
                     List<String> patternsToMatch = reader.readArray(reader1 -> reader1.getString());
                     deserializedSecurityPolicyWebApplicationFirewallAssociation.patternsToMatch = patternsToMatch;
+                } else if ("routes".equals(fieldName)) {
+                    List<ResourceReference> routes = reader.readArray(reader1 -> ResourceReference.fromJson(reader1));
+                    deserializedSecurityPolicyWebApplicationFirewallAssociation.routes = routes;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecurityPolicyWebApplicationFirewallAssociation;
-        });
+            });
     }
 }

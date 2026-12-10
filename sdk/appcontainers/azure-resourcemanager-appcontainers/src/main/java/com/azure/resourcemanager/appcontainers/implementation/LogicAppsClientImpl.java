@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,11 +26,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.LogicAppsClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.LogicAppInner;
 import com.azure.resourcemanager.appcontainers.fluent.models.WorkflowEnvelopeInner;
@@ -206,6 +207,8 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a logic app extension resource.
      * 
@@ -220,11 +223,9 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LogicAppInner>> getWithResponseAsync(String resourceGroupName, String containerAppName,
         String logicAppName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -244,37 +245,15 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a logic app extension resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a logic app extension resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LogicAppInner> getWithResponse(String resourceGroupName, String containerAppName,
         String logicAppName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, containerAppName, logicAppName, accept, context);
+            resourceGroupName, containerAppName, logicAppName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a logic app extension resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a logic app extension resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LogicAppInner get(String resourceGroupName, String containerAppName, String logicAppName) {
         return getWithResponse(resourceGroupName, containerAppName, logicAppName, Context.NONE).getValue();
@@ -295,12 +274,9 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LogicAppInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String containerAppName, String logicAppName, LogicAppInner resource) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -322,39 +298,16 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update a Logic App extension resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a logic app extension resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LogicAppInner> createOrUpdateWithResponse(String resourceGroupName, String containerAppName,
         String logicAppName, LogicAppInner resource, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, APPLICATION_JSON,
+            resource, context);
     }
 
-    /**
-     * Create or update a Logic App extension resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a logic app extension resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LogicAppInner createOrUpdate(String resourceGroupName, String containerAppName, String logicAppName) {
         final LogicAppInner resource = null;
@@ -376,10 +329,10 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String containerAppName,
         String logicAppName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -399,18 +352,7 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a Logic App extension resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String containerAppName, String logicAppName,
         Context context) {
@@ -418,16 +360,7 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
             this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, context);
     }
 
-    /**
-     * Deletes a Logic App extension resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String containerAppName, String logicAppName) {
         deleteWithResponse(resourceGroupName, containerAppName, logicAppName, Context.NONE);
@@ -447,12 +380,9 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkflowEnvelopeInner>> listWorkflowsConnectionsWithResponseAsync(String resourceGroupName,
         String containerAppName, String logicAppName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listWorkflowsConnections(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, containerAppName,
-                logicAppName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listWorkflowsConnections(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, containerAppName,
+            logicAppName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -473,37 +403,16 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets logic app's connections.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return logic app's connections along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkflowEnvelopeInner> listWorkflowsConnectionsWithResponse(String resourceGroupName,
         String containerAppName, String logicAppName, Context context) {
-        final String accept = "application/json";
         return service.listWorkflowsConnectionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Gets logic app's connections.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return logic app's connections.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkflowEnvelopeInner listWorkflowsConnections(String resourceGroupName, String containerAppName,
         String logicAppName) {
@@ -526,12 +435,9 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkflowEnvelopeInner>> getWorkflowWithResponseAsync(String resourceGroupName,
         String containerAppName, String logicAppName, String workflowName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getWorkflow(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, workflowName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getWorkflow(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, workflowName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -553,40 +459,16 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get workflow information by its name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @param workflowName Workflow name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workflow information by its name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkflowEnvelopeInner> getWorkflowWithResponse(String resourceGroupName, String containerAppName,
         String logicAppName, String workflowName, Context context) {
-        final String accept = "application/json";
         return service.getWorkflowSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, workflowName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, workflowName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get workflow information by its name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @param workflowName Workflow name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workflow information by its name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkflowEnvelopeInner getWorkflow(String resourceGroupName, String containerAppName, String logicAppName,
         String workflowName) {
@@ -609,13 +491,12 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkflowEnvelopeInner>> listWorkflowsSinglePageAsync(String resourceGroupName,
         String containerAppName, String logicAppName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listWorkflows(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, accept, context))
-            .<PagedResponse<WorkflowEnvelopeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listWorkflows(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, containerAppName, logicAppName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -642,28 +523,6 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param containerAppName Name of the Container App.
      * @param logicAppName Name of the Logic App, the extension resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return collection of workflow information elements along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkflowEnvelopeInner> listWorkflowsSinglePage(String resourceGroupName,
-        String containerAppName, String logicAppName) {
-        final String accept = "application/json";
-        Response<WorkflowEnvelopeCollection> res = service.listWorkflowsSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, containerAppName,
-            logicAppName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List the workflows for a logic app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -673,44 +532,20 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkflowEnvelopeInner> listWorkflowsSinglePage(String resourceGroupName,
         String containerAppName, String logicAppName, Context context) {
-        final String accept = "application/json";
-        Response<WorkflowEnvelopeCollection> res
-            = service.listWorkflowsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, logicAppName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WorkflowEnvelopeCollection> res = service.listWorkflowsSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, containerAppName,
+            logicAppName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List the workflows for a logic app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return collection of workflow information elements as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkflowEnvelopeInner> listWorkflows(String resourceGroupName, String containerAppName,
         String logicAppName) {
-        return new PagedIterable<>(() -> listWorkflowsSinglePage(resourceGroupName, containerAppName, logicAppName),
-            nextLink -> listWorkflowsNextSinglePage(nextLink));
+        return listWorkflows(resourceGroupName, containerAppName, logicAppName, Context.NONE);
     }
 
-    /**
-     * List the workflows for a logic app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param logicAppName Name of the Logic App, the extension resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return collection of workflow information elements as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkflowEnvelopeInner> listWorkflows(String resourceGroupName, String containerAppName,
         String logicAppName, Context context) {
@@ -733,12 +568,10 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkflowEnvelopeInner>> listWorkflowsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listWorkflowsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkflowEnvelopeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listWorkflowsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -754,11 +587,7 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkflowEnvelopeInner> listWorkflowsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<WorkflowEnvelopeCollection> res
-            = service.listWorkflowsNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listWorkflowsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -775,10 +604,8 @@ public final class LogicAppsClientImpl implements LogicAppsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkflowEnvelopeInner> listWorkflowsNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkflowEnvelopeCollection> res
-            = service.listWorkflowsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listWorkflowsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

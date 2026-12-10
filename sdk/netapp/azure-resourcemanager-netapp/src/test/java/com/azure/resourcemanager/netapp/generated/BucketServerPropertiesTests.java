@@ -13,21 +13,21 @@ public final class BucketServerPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BucketServerProperties model = BinaryData.fromString(
-            "{\"fqdn\":\"qntcypsxjvfoimwk\",\"certificateCommonName\":\"ircizjxvy\",\"certificateExpiryDate\":\"2021-07-27T07:50:33Z\",\"ipAddress\":\"acvlhv\",\"certificateObject\":\"dyftumrtwna\",\"onCertificateConflictAction\":\"Update\"}")
+            "{\"fqdn\":\"jxakv\",\"certificateCommonName\":\"gslordilmyww\",\"certificateExpiryDate\":\"2021-05-30T05:31:16Z\",\"ipAddress\":\"xnyed\",\"certificateObject\":\"gyvudtjuewbc\",\"onCertificateConflictAction\":\"Update\"}")
             .toObject(BucketServerProperties.class);
-        Assertions.assertEquals("qntcypsxjvfoimwk", model.fqdn());
-        Assertions.assertEquals("dyftumrtwna", model.certificateObject());
+        Assertions.assertEquals("jxakv", model.fqdn());
+        Assertions.assertEquals("gyvudtjuewbc", model.certificateObject());
         Assertions.assertEquals(OnCertificateConflictAction.UPDATE, model.onCertificateConflictAction());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BucketServerProperties model = new BucketServerProperties().withFqdn("qntcypsxjvfoimwk")
-            .withCertificateObject("dyftumrtwna")
+        BucketServerProperties model = new BucketServerProperties().withFqdn("jxakv")
+            .withCertificateObject("gyvudtjuewbc")
             .withOnCertificateConflictAction(OnCertificateConflictAction.UPDATE);
         model = BinaryData.fromObject(model).toObject(BucketServerProperties.class);
-        Assertions.assertEquals("qntcypsxjvfoimwk", model.fqdn());
-        Assertions.assertEquals("dyftumrtwna", model.certificateObject());
+        Assertions.assertEquals("jxakv", model.fqdn());
+        Assertions.assertEquals("gyvudtjuewbc", model.certificateObject());
         Assertions.assertEquals(OnCertificateConflictAction.UPDATE, model.onCertificateConflictAction());
     }
 }

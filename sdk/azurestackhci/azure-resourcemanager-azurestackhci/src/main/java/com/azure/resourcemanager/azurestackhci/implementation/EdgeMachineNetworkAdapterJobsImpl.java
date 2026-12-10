@@ -48,10 +48,7 @@ public final class EdgeMachineNetworkAdapterJobsImpl implements EdgeMachineNetwo
 
     public PagedIterable<EdgeMachineNetworkAdapterJob> list(String resourceGroupName, String edgeMachineName,
         String networkAdapterName) {
-        PagedIterable<EdgeMachineNetworkAdapterJobInner> inner
-            = this.serviceClient().list(resourceGroupName, edgeMachineName, networkAdapterName);
-        return ResourceManagerUtils.mapPage(inner,
-            inner1 -> new EdgeMachineNetworkAdapterJobImpl(inner1, this.manager()));
+        return this.list(resourceGroupName, edgeMachineName, networkAdapterName, Context.NONE);
     }
 
     public PagedIterable<EdgeMachineNetworkAdapterJob> list(String resourceGroupName, String edgeMachineName,
@@ -63,7 +60,7 @@ public final class EdgeMachineNetworkAdapterJobsImpl implements EdgeMachineNetwo
     }
 
     public void delete(String resourceGroupName, String edgeMachineName, String networkAdapterName, String jobName) {
-        this.serviceClient().delete(resourceGroupName, edgeMachineName, networkAdapterName, jobName);
+        this.delete(resourceGroupName, edgeMachineName, networkAdapterName, jobName, Context.NONE);
     }
 
     public void delete(String resourceGroupName, String edgeMachineName, String networkAdapterName, String jobName,
@@ -72,99 +69,42 @@ public final class EdgeMachineNetworkAdapterJobsImpl implements EdgeMachineNetwo
     }
 
     public EdgeMachineNetworkAdapterJob getById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String edgeMachineName = ResourceManagerUtils.getValueFromIdByName(id, "edgeMachines");
-        if (edgeMachineName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'edgeMachines'.", id)));
-        }
-        String networkAdapterName = ResourceManagerUtils.getValueFromIdByName(id, "networkAdapters");
-        if (networkAdapterName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'networkAdapters'.", id)));
-        }
-        String jobName = ResourceManagerUtils.getValueFromIdByName(id, "jobs");
-        if (jobName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'jobs'.", id)));
-        }
-        return this.getWithResponse(resourceGroupName, edgeMachineName, networkAdapterName, jobName, Context.NONE)
-            .getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<EdgeMachineNetworkAdapterJob> getByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String edgeMachineName = ResourceManagerUtils.getValueFromIdByName(id, "edgeMachines");
-        if (edgeMachineName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'edgeMachines'.", id)));
-        }
-        String networkAdapterName = ResourceManagerUtils.getValueFromIdByName(id, "networkAdapters");
-        if (networkAdapterName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'networkAdapters'.", id)));
-        }
-        String jobName = ResourceManagerUtils.getValueFromIdByName(id, "jobs");
-        if (jobName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'jobs'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String edgeMachineName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "edgeMachineName", "edgeMachines", LOGGER);
+        String networkAdapterName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "networkAdapterName", "networkAdapters", LOGGER);
+        String jobName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "jobName", "jobs", LOGGER);
         return this.getWithResponse(resourceGroupName, edgeMachineName, networkAdapterName, jobName, context);
     }
 
     public void deleteById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String edgeMachineName = ResourceManagerUtils.getValueFromIdByName(id, "edgeMachines");
-        if (edgeMachineName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'edgeMachines'.", id)));
-        }
-        String networkAdapterName = ResourceManagerUtils.getValueFromIdByName(id, "networkAdapters");
-        if (networkAdapterName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'networkAdapters'.", id)));
-        }
-        String jobName = ResourceManagerUtils.getValueFromIdByName(id, "jobs");
-        if (jobName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'jobs'.", id)));
-        }
-        this.delete(resourceGroupName, edgeMachineName, networkAdapterName, jobName, Context.NONE);
+        this.deleteByIdWithResponse(id, Context.NONE);
     }
 
     public void deleteByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String edgeMachineName = ResourceManagerUtils.getValueFromIdByName(id, "edgeMachines");
-        if (edgeMachineName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'edgeMachines'.", id)));
-        }
-        String networkAdapterName = ResourceManagerUtils.getValueFromIdByName(id, "networkAdapters");
-        if (networkAdapterName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'networkAdapters'.", id)));
-        }
-        String jobName = ResourceManagerUtils.getValueFromIdByName(id, "jobs");
-        if (jobName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'jobs'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String edgeMachineName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "edgeMachineName", "edgeMachines", LOGGER);
+        String networkAdapterName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "networkAdapterName", "networkAdapters", LOGGER);
+        String jobName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "jobName", "jobs", LOGGER);
         this.delete(resourceGroupName, edgeMachineName, networkAdapterName, jobName, context);
     }
 

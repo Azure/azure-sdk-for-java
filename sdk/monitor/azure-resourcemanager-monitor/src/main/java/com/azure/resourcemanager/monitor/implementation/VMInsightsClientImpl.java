@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.fluent.VMInsightsClient;
 import com.azure.resourcemanager.monitor.fluent.models.VMInsightsOnboardingStatusInner;
 import reactor.core.publisher.Mono;
@@ -67,30 +69,28 @@ public final class VMInsightsClientImpl implements VMInsightsClient {
             Context context);
     }
 
-    /**
-     * Retrieves the VM Insights onboarding status for the specified resource or resource scope.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return vM Insights onboarding status for a resource along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String TWO_ZERO_ONE_EIGHT_ONE_ONE_TWO_SEVEN_PREVIEW = "2018-11-27-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VMInsightsOnboardingStatusInner>> getOnboardingStatusWithResponseAsync(String resourceUri) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2018-11-27-preview";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getOnboardingStatus(this.client.getEndpoint(), apiVersion, resourceUri, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getOnboardingStatus(this.client.getEndpoint(),
+                TWO_ZERO_ONE_EIGHT_ONE_ONE_TWO_SEVEN_PREVIEW, resourceUri, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -107,58 +107,32 @@ public final class VMInsightsClientImpl implements VMInsightsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VMInsightsOnboardingStatusInner>> getOnboardingStatusWithResponseAsync(String resourceUri,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2018-11-27-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getOnboardingStatus(this.client.getEndpoint(), apiVersion, resourceUri, accept, context);
+        return service.getOnboardingStatus(this.client.getEndpoint(), TWO_ZERO_ONE_EIGHT_ONE_ONE_TWO_SEVEN_PREVIEW,
+            resourceUri, APPLICATION_JSON, context);
     }
 
-    /**
-     * Retrieves the VM Insights onboarding status for the specified resource or resource scope.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return vM Insights onboarding status for a resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VMInsightsOnboardingStatusInner> getOnboardingStatusAsync(String resourceUri) {
         return getOnboardingStatusWithResponseAsync(resourceUri).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves the VM Insights onboarding status for the specified resource or resource scope.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return vM Insights onboarding status for a resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VMInsightsOnboardingStatusInner> getOnboardingStatusWithResponse(String resourceUri,
         Context context) {
         return getOnboardingStatusWithResponseAsync(resourceUri, context).block();
     }
 
-    /**
-     * Retrieves the VM Insights onboarding status for the specified resource or resource scope.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return vM Insights onboarding status for a resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VMInsightsOnboardingStatusInner getOnboardingStatus(String resourceUri) {
         return getOnboardingStatusWithResponse(resourceUri, Context.NONE).getValue();

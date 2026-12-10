@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resources.deploymentstacks.implementation;
 
+import static com.azure.resourcemanager.resources.deploymentstacks.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resources.deploymentstacks.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resources.deploymentstacks.fluent.DeploymentStacksWhatIfResultsAtResourceGroupsClient;
@@ -203,6 +204,8 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the Deployment stack with the given name.
      * 
@@ -217,11 +220,9 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentStacksWhatIfResultInner>>
         getByResourceGroupWithResponseAsync(String resourceGroupName, String deploymentStacksWhatIfResultName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -241,35 +242,16 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the Deployment stack with the given name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Deployment stack with the given name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentStacksWhatIfResultInner> getByResourceGroupWithResponse(String resourceGroupName,
         String deploymentStacksWhatIfResultName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Gets the Deployment stack with the given name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Deployment stack with the given name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentStacksWhatIfResultInner getByResourceGroup(String resourceGroupName,
         String deploymentStacksWhatIfResultName) {
@@ -290,13 +272,12 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentStacksWhatIfResultInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<DeploymentStacksWhatIfResultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -319,25 +300,6 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
      * Lists Deployment stacks at the specified scope.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DeploymentStacksWhatIfResult list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentStacksWhatIfResultInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<DeploymentStacksWhatIfResultListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists Deployment stacks at the specified scope.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -347,41 +309,19 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentStacksWhatIfResultInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<DeploymentStacksWhatIfResultListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists Deployment stacks at the specified scope.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DeploymentStacksWhatIfResult list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentStacksWhatIfResultInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Lists Deployment stacks at the specified scope.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DeploymentStacksWhatIfResult list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentStacksWhatIfResultInner> listByResourceGroup(String resourceGroupName,
         Context context) {
@@ -403,13 +343,9 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String deploymentStacksWhatIfResultName, DeploymentStacksWhatIfResultInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -426,11 +362,7 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName,
         String deploymentStacksWhatIfResultName, DeploymentStacksWhatIfResultInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, deploymentStacksWhatIfResultName, resource, Context.NONE);
     }
 
     /**
@@ -448,11 +380,9 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName,
         String deploymentStacksWhatIfResultName, DeploymentStacksWhatIfResultInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -477,39 +407,15 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
             DeploymentStacksWhatIfResultInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates a Deployment stack at the specified scope.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of deployment stack object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DeploymentStacksWhatIfResultInner>, DeploymentStacksWhatIfResultInner>
         beginCreateOrUpdate(String resourceGroupName, String deploymentStacksWhatIfResultName,
             DeploymentStacksWhatIfResultInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, deploymentStacksWhatIfResultName, resource);
-        return this.client.<DeploymentStacksWhatIfResultInner, DeploymentStacksWhatIfResultInner>getLroResult(response,
-            DeploymentStacksWhatIfResultInner.class, DeploymentStacksWhatIfResultInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, deploymentStacksWhatIfResultName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a Deployment stack at the specified scope.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of deployment stack object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DeploymentStacksWhatIfResultInner>, DeploymentStacksWhatIfResultInner>
         beginCreateOrUpdate(String resourceGroupName, String deploymentStacksWhatIfResultName,
@@ -538,40 +444,19 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a Deployment stack at the specified scope.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deployment stack object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentStacksWhatIfResultInner createOrUpdate(String resourceGroupName,
         String deploymentStacksWhatIfResultName, DeploymentStacksWhatIfResultInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, deploymentStacksWhatIfResultName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, deploymentStacksWhatIfResultName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a Deployment stack at the specified scope.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deployment stack object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentStacksWhatIfResultInner createOrUpdate(String resourceGroupName,
         String deploymentStacksWhatIfResultName, DeploymentStacksWhatIfResultInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, deploymentStacksWhatIfResultName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, deploymentStacksWhatIfResultName, resource, context));
     }
 
     /**
@@ -599,12 +484,12 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
         UnmanageActionManagementGroupMode unmanageActionManagementGroups,
         ResourcesWithoutDeleteSupportAction unmanageActionResourcesWithoutDeleteSupport,
         Boolean bypassStackOutOfSyncError) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName,
                 unmanageActionResources, unmanageActionResourceGroups, unmanageActionManagementGroups,
-                unmanageActionResourcesWithoutDeleteSupport, bypassStackOutOfSyncError, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                unmanageActionResourcesWithoutDeleteSupport, bypassStackOutOfSyncError, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -630,25 +515,7 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
             bypassStackOutOfSyncError).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a Deployment stack by name at the specified scope. When operation completes, status code 200 returned
-     * without content.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @param unmanageActionResources Flag to indicate delete rather than detach for unmanaged resources.
-     * @param unmanageActionResourceGroups Flag to indicate delete rather than detach for unmanaged resource groups.
-     * @param unmanageActionManagementGroups Flag to indicate delete rather than detach for unmanaged management groups.
-     * @param unmanageActionResourcesWithoutDeleteSupport Some resources do not support deletion. This flag will denote
-     * how the stack should handle those resources.
-     * @param bypassStackOutOfSyncError Flag to bypass service errors that indicate the stack resource list is not
-     * correctly synchronized.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String deploymentStacksWhatIfResultName,
         UnmanageActionResourceMode unmanageActionResources,
@@ -662,16 +529,7 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
             unmanageActionResourcesWithoutDeleteSupport, bypassStackOutOfSyncError, context);
     }
 
-    /**
-     * Deletes a Deployment stack by name at the specified scope. When operation completes, status code 200 returned
-     * without content.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String deploymentStacksWhatIfResultName) {
         final UnmanageActionResourceMode unmanageActionResources = null;
@@ -697,11 +555,9 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> whatIfWithResponseAsync(String resourceGroupName,
         String deploymentStacksWhatIfResultName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.whatIf(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.whatIf(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -716,9 +572,7 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> whatIfWithResponse(String resourceGroupName, String deploymentStacksWhatIfResultName) {
-        final String accept = "application/json";
-        return service.whatIfSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, accept, Context.NONE);
+        return whatIfWithResponse(resourceGroupName, deploymentStacksWhatIfResultName, Context.NONE);
     }
 
     /**
@@ -735,9 +589,9 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> whatIfWithResponse(String resourceGroupName, String deploymentStacksWhatIfResultName,
         Context context) {
-        final String accept = "application/json";
         return service.whatIfSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentStacksWhatIfResultName, APPLICATION_JSON,
+            context);
     }
 
     /**
@@ -760,35 +614,14 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
             DeploymentStacksWhatIfResultInner.class, this.client.getContext());
     }
 
-    /**
-     * Returns property-level changes that will be made by the deployment if executed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of deployment stack object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DeploymentStacksWhatIfResultInner>, DeploymentStacksWhatIfResultInner>
         beginWhatIf(String resourceGroupName, String deploymentStacksWhatIfResultName) {
-        Response<BinaryData> response = whatIfWithResponse(resourceGroupName, deploymentStacksWhatIfResultName);
-        return this.client.<DeploymentStacksWhatIfResultInner, DeploymentStacksWhatIfResultInner>getLroResult(response,
-            DeploymentStacksWhatIfResultInner.class, DeploymentStacksWhatIfResultInner.class, Context.NONE);
+        return beginWhatIf(resourceGroupName, deploymentStacksWhatIfResultName, Context.NONE);
     }
 
-    /**
-     * Returns property-level changes that will be made by the deployment if executed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of deployment stack object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DeploymentStacksWhatIfResultInner>, DeploymentStacksWhatIfResultInner>
         beginWhatIf(String resourceGroupName, String deploymentStacksWhatIfResultName, Context context) {
@@ -815,36 +648,18 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Returns property-level changes that will be made by the deployment if executed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deployment stack object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentStacksWhatIfResultInner whatIf(String resourceGroupName, String deploymentStacksWhatIfResultName) {
-        return beginWhatIf(resourceGroupName, deploymentStacksWhatIfResultName).getFinalResult();
+        return whatIf(resourceGroupName, deploymentStacksWhatIfResultName, Context.NONE);
     }
 
-    /**
-     * Returns property-level changes that will be made by the deployment if executed.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentStacksWhatIfResultName Name of the deployment stack what-if result.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deployment stack object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentStacksWhatIfResultInner whatIf(String resourceGroupName, String deploymentStacksWhatIfResultName,
         Context context) {
-        return beginWhatIf(resourceGroupName, deploymentStacksWhatIfResultName, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginWhatIf(resourceGroupName, deploymentStacksWhatIfResultName, context));
     }
 
     /**
@@ -859,11 +674,10 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentStacksWhatIfResultInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentStacksWhatIfResultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -877,11 +691,7 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentStacksWhatIfResultInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DeploymentStacksWhatIfResultListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -896,10 +706,8 @@ public final class DeploymentStacksWhatIfResultsAtResourceGroupsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentStacksWhatIfResultInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeploymentStacksWhatIfResultListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

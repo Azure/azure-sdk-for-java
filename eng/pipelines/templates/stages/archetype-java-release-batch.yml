@@ -1,4 +1,7 @@
 parameters:
+  - name: ReleasePlanId
+    type: string
+    default: '0'
   - name: DependsOn
     type: object
   - name: ServiceDirectory
@@ -33,17 +36,30 @@ stages:
       - template: /eng/pipelines/templates/variables/image.yml
     jobs:
       - job: SignPackage
+        templateContext:
+          sdl:
+            sbom:
+              buildComponentPath: $(Pipeline.Workspace)/azure-sdk-for-java/sdk/${{ parameters.ServiceDirectory }}
         pool:
           name: $(WINDOWSPOOL)
           image: $(WINDOWSVMIMAGE)
           os: windows
         steps:
           - checkout: self
-            fetchDepth: 1
-            fetchTags: false
             path: azure-sdk-for-java
+            fetchFilter: tree:0
+            fetchDepth: 0
+            fetchTags: ${{ parameters.TestPipeline }}
+            sparseCheckoutPatterns: /* !/*/ /eng /.config sdk/${{ parameters.ServiceDirectory }} sdk/parents
+            env:
+              AGENT_SOURCE_CHECKOUT_QUIET: 'true'
           - checkout: azure-sdk-build-tools
             path: azure-sdk-build-tools
+
+          # Setup Maven mirror settings and authenticate with Azure Artifacts
+          - template: /eng/pipelines/templates/steps/maven-authenticate.yml
+            parameters:
+              SourceDirectory: $(Pipeline.Workspace)/azure-sdk-for-java
 
           - download: current
             displayName: 'Download Artifact: packages'
@@ -65,11 +81,6 @@ stages:
           - download: current
             displayName: 'Download Signed Artifacts'
             artifact: packages-signed
-
-          # Setup Maven mirror settings and authenticate with Azure Artifacts
-          - template: /eng/pipelines/templates/steps/maven-authenticate.yml
-            parameters:
-              SourceDirectory: $(Pipeline.Workspace)/azure-sdk-for-java
 
           # gpg-sign and create the flattened directory for ESRP bulk publish
           # Note: The maven release requires the files to be local GPG signed
@@ -308,6 +319,7 @@ stages:
                   ConfigFileDir: $(Pipeline.Workspace)/packages-signed/PackageInfo
                   SourceRootPath: $(Pipeline.Workspace)/azure-sdk-for-java
                   PackageArtifactName: ${{artifact.name}}
+                  ReleasePlanId: ${{ parameters.ReleasePlanId }}
 
         - job: UpdatePackageVersion
           displayName: "Update Package Version"
@@ -449,14 +461,17 @@ stages:
       - job: PublishPackages
         condition: or(eq(variables['SetDevVersion'], 'true'), and(eq(variables['Build.Reason'],'Schedule'), eq(variables['System.TeamProject'], 'internal')))
         displayName: Publish package to daily feed
+        timeoutInMinutes: 120
 
         templateContext:
+          sdl:
+            sbom:
+              buildComponentPath: $(Pipeline.Workspace)/azure-sdk-for-java/sdk/${{ parameters.ServiceDirectory }}
           outputs:
-            - ${{ each artifact in parameters.Artifacts }}:
-              - ${{if ne(artifact.skipPublishDevFeed, 'true')}}:
-                - output: pipelineArtifact
-                  artifactName: integration-packages-${{artifact.name}}-javadevfeed
-                  targetPath: $(Pipeline.Workspace)/packages-signed
+            - output: pipelineArtifact
+              artifactName: integration-packages-javadevfeed
+              targetPath: $(Pipeline.Workspace)/packages-signed
+              condition: and(succeeded(), eq(variables['HasDevFeedArtifacts'], 'true'))
 
         pool:
           name: $(WINDOWSPOOL)
@@ -467,12 +482,24 @@ stages:
           path: azure-sdk-build-tools
         - checkout: self
           path: azure-sdk-for-java
-          fetchDepth: 1
+          fetchFilter: tree:0
+          fetchDepth: 0
+          fetchTags: false
+          sparseCheckoutPatterns: >-
+            /* !/*/ /eng /.config
+            sdk/${{ parameters.ServiceDirectory }}
+            sdk/parents
+          env:
+            AGENT_SOURCE_CHECKOUT_QUIET: 'true'
 
         - download: current
           displayName: 'Download Artifact: packages-signed'
           artifact: packages-signed
         - pwsh: |
+            $artifacts = @($env:ARTIFACTS_JSON | ConvertFrom-Json)
+            $hasDevFeedArtifacts = @($artifacts | Where-Object { $_.skipPublishDevFeed -ne 'true' }).Count -gt 0
+            Write-Host "##vso[task.setvariable variable=HasDevFeedArtifacts]$hasDevFeedArtifacts"
+
             # For safety default to publishing to the private feed.
             # Publish to https://pkgs.dev.azure.com/azure-sdk/internal/_packaging/azure-sdk-for-java-pr/maven/v1
 
@@ -486,19 +513,20 @@ stages:
             echo "##vso[task.setvariable variable=RepositoryUrl]$devFeedUrl"
 
           displayName: Setup TargetFeed
+          env:
+            ARTIFACTS_JSON: ${{ convertToJson(parameters.Artifacts) }}
 
         - template: /eng/pipelines/templates/steps/maven-authenticate.yml
           parameters:
             SourceDirectory: $(Pipeline.Workspace)/azure-sdk-for-java
         - template: tools/gpg/gpg.yml@azure-sdk-build-tools
 
-        - ${{ each artifact in parameters.Artifacts }}:
-          - ${{if ne(artifact.skipPublishDevFeed, 'true')}}:
-            - template: /eng/pipelines/templates/steps/java-dev-feed-publishing.yml
-              parameters:
-                ArtifactID: ${{artifact.name}}
-                GroupID: ${{artifact.groupId}}
-                RepositoryUrl: $(RepositoryUrl)
+        - template: /eng/pipelines/templates/steps/java-dev-feed-publishing.yml
+          parameters:
+            ArtifactsJson: ${{ convertToJson(parameters.Artifacts) }}
+            RepositoryUrl: $(RepositoryUrl)
+            ThrottleLimit: 4
+            Condition: eq(variables['HasDevFeedArtifacts'], 'true')
 
       - job: PublishDocsToNightlyBranch
         dependsOn: PublishPackages
