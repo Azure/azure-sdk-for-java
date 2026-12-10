@@ -1,7 +1,7 @@
 ```java
 maven {
     parent : com.azure:azure-client-sdk-parent:1.7.0
-    properties : com.azure:azure-data-appconfiguration:1.12.1
+    properties : com.azure:azure-data-appconfiguration:1.13.0-beta.1
     configuration {
         jacoco {
             min-line-coverage : 0.35
@@ -12,9 +12,9 @@ maven {
     description : This package contains the Microsoft Azure App Configuration client library.
     dependencies {
         // compile scope
-        com.azure:azure-core 1.61.0
+        com.azure:azure-core 1.62.0
         com.azure:azure-json 1.5.1
-        com.azure:azure-core-http-netty 1.17.0
+        com.azure:azure-core-http-netty 1.18.0
     }
 }
 module com.azure.data.appconfiguration {
@@ -106,6 +106,7 @@ package com.azure.data.appconfiguration {
         public Response<ConfigurationSnapshot> getSnapshotWithResponse(String snapshotName, List<SnapshotFields> fields, Context context)
         // Non-Service Methods:
         public String getEndpoint()
+        public ConfigurationSetting updateConfigurationSetting(ConfigurationSetting setting)
         public void updateSyncToken(String token)
     }
     @ServiceClientBuilder(serviceClients = { ConfigurationAsyncClient, ConfigurationClient })
