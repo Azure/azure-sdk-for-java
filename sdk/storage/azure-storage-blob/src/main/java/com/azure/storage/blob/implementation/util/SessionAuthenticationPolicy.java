@@ -108,11 +108,14 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
         }
 
         HttpPipelineNextPolicy retryNext = next.clone();
-        return Mono.defer(() -> sessionCache.getSessionAsync(requestContext)).flatMap(session -> {
-            signRequest(context, session);
-            return next.process()
-                .flatMap(response -> handleSessionResponse(context, response, session, requestContext, retryNext));
-        }).switchIfEmpty(Mono.defer(() -> bearerPolicy.process(context, next)));
+        return Mono.defer(() -> sessionCache.getSessionAsync(requestContext))
+            .onErrorMap(error -> LOGGER.atWarning().log(error))
+            .flatMap(session -> {
+                signRequest(context, session);
+                return next.process()
+                    .flatMap(response -> handleSessionResponse(context, response, session, requestContext, retryNext));
+            })
+            .switchIfEmpty(Mono.defer(() -> bearerPolicy.process(context, next)));
     }
 
     @Override
@@ -123,7 +126,12 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
         }
 
         HttpPipelineNextSyncPolicy retryNext = next.clone();
-        SessionCredential session = sessionCache.getSession(requestContext);
+        SessionCredential session;
+        try {
+            session = sessionCache.getSession(requestContext);
+        } catch (RuntimeException ex) {
+            throw LOGGER.atWarning().log(ex);
+        }
         if (session == null) {
             return bearerPolicy.processSync(context, next);
         }

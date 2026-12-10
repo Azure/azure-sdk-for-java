@@ -232,6 +232,11 @@ final class TokenCredentialSessionCache extends SessionCache {
                             SessionCredential newFallback
                                 = SessionCredential.fallback(OffsetDateTime.now(clock).plus(DEFAULT_EXPIRATION_OFFSET));
                             fallback = newFallback;
+                            LOGGER.atWarning()
+                                .addKeyValue("containerName", containerName)
+                                .addKeyValue("cooldownUntil", newFallback.getExpiresAt())
+                                .log("Unable to obtain a session credential. Using bearer token for the container "
+                                    + "until the cooldown ends.", error);
                             return Mono.just(newFallback);
                         });
                 }
