@@ -49,7 +49,7 @@ import java.util.Objects;
  * the policy uses the token's type as the scheme, such as {@code mtls_pop}. For a token bound to a certificate, the
  * policy also passes the certificate to the HTTP client with the request (see
  * {@link com.azure.core.util.Contexts#getClientCertificateBinding()}), so that the token is only sent over a TLS
- * connection that presents it. A token bound to a certificate isn't sent when a {@link RedirectPolicy} before this
+ * connection set up to present it. A token bound to a certificate isn't sent when a {@link RedirectPolicy} before this
  * policy redirects the request to another host.</p>
  *
  * @see com.azure.core.http.policy

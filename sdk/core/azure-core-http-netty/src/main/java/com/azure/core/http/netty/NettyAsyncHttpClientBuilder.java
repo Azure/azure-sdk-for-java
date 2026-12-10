@@ -136,9 +136,10 @@ import static com.azure.core.util.Configuration.PROPERTY_AZURE_REQUEST_WRITE_TIM
  * Clients built by this builder support mutual TLS (mTLS) proof-of-possession (see
  * {@link com.azure.core.http.HttpClient#supportsClientCertificateBinding()}). A request whose access token is bound to a
  * client certificate goes over a connection pool used only for that certificate, configured like the builder's. It uses
- * the JDK's TLS implementation and the JVM's default trust, doesn't follow redirects, and is only sent once its
- * connection has presented the certificate. A certificate's pool is closed when the certificate expires, or when more
- * than 16 certificates are in use, least recently used first. When the builder is created from a Reactor Netty
+ * the JDK's TLS implementation and the JVM's default trust, doesn't follow redirects, and is only sent over a connection
+ * set up to present the certificate. The server can ask for the certificate during the TLS handshake or, with TLS 1.2,
+ * after reading the request. A certificate's pool is closed when the certificate expires, or when more than 16
+ * certificates are in use, least recently used first. When the builder is created from a Reactor Netty
  * {@link HttpClient}, these requests share that client's connection pool, and its SSL configuration doesn't apply to
  * them.
  * </p>
@@ -279,7 +280,8 @@ public class NettyAsyncHttpClientBuilder {
 
     /*
      * Creates the Reactor Netty clients for requests whose access token is bound to a TLS client certificate. Each
-     * client presents only that certificate, using the JDK's TLS implementation, and doesn't follow redirects.
+     * client presents only that certificate, using the JDK's TLS implementation, tags its connections with the
+     * certificate's key ID, and doesn't follow redirects.
      */
     private Function<ClientCertificateBinding, BoundClient> createBoundClientFactory(ClientSettings settings,
         HttpClient configuredClient) {
@@ -287,8 +289,8 @@ public class NettyAsyncHttpClientBuilder {
 
         if (this.baseHttpClient != null) {
             // Reactor Netty can't change the connection provider of a client, so clients bound to a certificate share
-            // the connection pool of the client passed to the builder. Checking the certificate each connection
-            // presented, before each request, keeps their connections apart.
+            // the connection pool of the client passed to the builder. Checking which certificate each connection was
+            // set up for, before each request, keeps their connections apart.
             return binding -> new BoundClient(bindToCertificate(configuredClient, binding, trustManagerFactory), null,
                 binding);
         }
@@ -329,7 +331,11 @@ public class NettyAsyncHttpClientBuilder {
                 ? Http2SslContextSpec.forClient().configure(configureSslContext)
                 : Http11SslContextSpec.forClient().configure(configureSslContext);
 
-        return client.secure(spec -> spec.sslContext(sslContextSpec)).followRedirect(false);
+        return client.secure(spec -> spec.sslContext(sslContextSpec))
+            .followRedirect(false)
+            .doOnChannelInit((observer, channel, remoteAddress) -> {
+                channel.attr(NettyAsyncHttpClient.CLIENT_CERTIFICATE_KEY_ID).set(binding.getKeyId());
+            });
     }
 
     /*

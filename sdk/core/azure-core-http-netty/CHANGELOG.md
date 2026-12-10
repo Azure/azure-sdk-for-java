@@ -5,10 +5,11 @@
 ### Features Added
 
 - Added support for requests whose access token is bound to a TLS client certificate, for mutual TLS (mTLS)
-  proof-of-possession. Each certificate gets its own connection pool, using the JDK's TLS implementation, and a bound
-  request is only sent over a connection that presented its certificate. Otherwise, the request fails without being
-  retried. When the client is built from a Reactor Netty `HttpClient`, bound requests share that client's connection
-  pool, and its SSL configuration doesn't apply to them.
+  proof-of-possession. Each certificate gets its own connection pool, using the JDK's TLS implementation. A bound
+  request only goes over a connection set up for its certificate, and fails without being sent or retried otherwise.
+  The connection presents the certificate when the server asks for it, during the TLS handshake or, with TLS 1.2, after
+  reading the request. When the client is built from a Reactor Netty `HttpClient`, bound requests share that client's
+  connection pool, and its SSL configuration doesn't apply to them.
 
 ### Breaking Changes
 

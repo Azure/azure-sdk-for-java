@@ -23,8 +23,29 @@ import com.azure.core.util.Context;
 import com.azure.core.util.Contexts;
 import com.azure.core.validation.http.LocalTestServer;
 import com.azure.core.validation.http.MtlsTestCertificates;
+import io.netty.bootstrap.ServerBootstrap;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.channel.nio.NioIoHandler;
+import io.netty.channel.socket.SocketChannel;
+import io.netty.channel.socket.nio.NioServerSocketChannel;
+import io.netty.handler.codec.http.DefaultFullHttpResponse;
+import io.netty.handler.codec.http.FullHttpRequest;
+import io.netty.handler.codec.http.FullHttpResponse;
+import io.netty.handler.codec.http.HttpHeaderNames;
+import io.netty.handler.codec.http.HttpObjectAggregator;
+import io.netty.handler.codec.http.HttpResponseStatus;
+import io.netty.handler.codec.http.HttpServerCodec;
+import io.netty.handler.codec.http.HttpVersion;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
+import io.netty.handler.ssl.SslHandler;
+import io.netty.handler.ssl.SslProvider;
 import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
 import org.eclipse.jetty.util.Callback;
 import org.junit.jupiter.api.AfterAll;
@@ -34,10 +55,15 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.netty.resources.ConnectionProvider;
+import reactor.netty.transport.TransportConfig;
 import reactor.test.StepVerifier;
 
 import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLPeerUnverifiedException;
 import javax.net.ssl.SSLSession;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.security.cert.X509Certificate;
 import java.time.Duration;
 import java.time.Instant;
@@ -51,6 +77,7 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -265,18 +292,90 @@ public class NettyClientCertificateBindingTests {
 
     @ParameterizedTest
     @ValueSource(strings = { TLS_1_2, TLS_1_3 })
-    public void boundRequestIsNotSentWhenServerDoesNotRequestCertificate(String tlsProtocol) {
+    public void boundRequestIsSentBeforeServerAsksForCertificate(String tlsProtocol) {
+        // Some servers only ask for the certificate after reading the request, so the request goes out over the
+        // connection set up for its certificate even though the connection hasn't presented it yet.
         String path = createPath();
 
         StepVerifier.create(send(createClient(), NON_REQUESTING_SERVERS.get(tlsProtocol), path, BINDING_A))
-            .expectErrorMatches(error -> error instanceof IllegalStateException
-                && error.getMessage().contains("didn't present a client certificate"))
+            .expectNext(200)
+            .expectComplete()
+            .verify(Duration.ofSeconds(30));
+        assertEquals(Collections.singletonList(NO_CERTIFICATE), getPresentedCertificates(path));
+    }
+
+    @Test
+    public void certificateIsPresentedWhenServerAsksAfterReadingRequest() throws InterruptedException {
+        EventLoopGroup group = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
+        try {
+            int port = ((InetSocketAddress) startRenegotiatingServer(group).localAddress()).getPort();
+            HttpRequest request = new HttpRequest(HttpMethod.GET, "https://localhost:" + port + "/");
+
+            StepVerifier
+                .create(
+                    createClient().send(request, Contexts.empty().setClientCertificateBinding(BINDING_A).getContext())
+                        .flatMap(response -> response.getBodyAsString().doFinally(ignored -> response.close())))
+                .expectNext(subject(BINDING_A))
+                .expectComplete()
+                .verify(Duration.ofSeconds(30));
+        } finally {
+            group.shutdownGracefully(0, 5, TimeUnit.SECONDS).syncUninterruptibly();
+        }
+    }
+
+    @Test
+    public void boundRequestIsNotSentOverConnectionSetUpForAnotherCertificate() throws SSLException {
+        // Gives every client the connections of one pool, as if the pool keys of the clients for different
+        // certificates collided.
+        ConnectionProvider pool = ConnectionProvider.create("colliding", 1);
+        AtomicReference<TransportConfig> firstConfig = new AtomicReference<>();
+        ConnectionProvider collidingProvider = (config, observer, remoteAddress, resolverGroup) -> {
+            firstConfig.compareAndSet(null, config);
+            return pool.acquire(firstConfig.get(), observer, remoteAddress, resolverGroup);
+        };
+        SslContext sslContext
+            = SslContextBuilder.forClient().trustManager(InsecureTrustManagerFactory.INSTANCE).build();
+        HttpClient client = new NettyAsyncHttpClientBuilder(
+            reactor.netty.http.client.HttpClient.create(collidingProvider).secure(spec -> spec.sslContext(sslContext)))
+                .clientCertificateBindingTrustManagerFactory(InsecureTrustManagerFactory.INSTANCE)
+                .build();
+        String path = createPath();
+
+        try {
+            // The unbound request sets up the pool's only connection, without a client certificate.
+            StepVerifier.create(send(client, requestingServer, path, null))
+                .expectNext(200)
+                .expectComplete()
+                .verify(Duration.ofSeconds(30));
+            StepVerifier.create(send(client, requestingServer, path, BINDING_A))
+                .expectErrorMatches(error -> error instanceof IllegalStateException
+                    && error.getMessage().contains("was set up for another client certificate or none"))
+                .verify(Duration.ofSeconds(30));
+        } finally {
+            pool.dispose();
+        }
+
+        assertEquals(Collections.singletonList(NO_CERTIFICATE), getPresentedCertificates(path));
+    }
+
+    @Test
+    public void boundRequestIsNotSentWithoutTls() {
+        String path = createPath();
+        HttpRequest request = new HttpRequest(HttpMethod.GET, requestingServer.getHttpUri() + path);
+
+        StepVerifier
+            .create(createClient().send(request, Contexts.empty().setClientCertificateBinding(BINDING_A).getContext()))
+            .expectErrorMatches(
+                error -> error instanceof IllegalStateException && error.getMessage().contains("doesn't use TLS"))
             .verify(Duration.ofSeconds(30));
         assertNull(RECEIVED.get(path));
     }
 
     @Test
     public void refusedBoundRequestIsNotRetried() {
+        // The key manager presents certificate B, but the token is bound to certificate A.
+        ClientCertificateBinding mismatched = new ClientCertificateBinding(BINDING_A.getCertificate(),
+            MtlsTestCertificates.loadKeyManager(MtlsTestCertificates.CLIENT_B));
         AtomicInteger attempts = new AtomicInteger();
         HttpPipeline pipeline = new HttpPipelineBuilder()
             .policies(new RetryPolicy(new FixedDelay(3, Duration.ofMillis(1))), (context, next) -> {
@@ -286,12 +385,12 @@ public class NettyClientCertificateBindingTests {
             .httpClient(createClient())
             .build();
         String path = createPath();
-        HttpRequest request = new HttpRequest(HttpMethod.GET, NON_REQUESTING_SERVERS.get(TLS_1_2).getHttpsUri() + path);
+        HttpRequest request = new HttpRequest(HttpMethod.GET, REQUESTING_SERVERS.get(TLS_1_2).getHttpsUri() + path);
 
         StepVerifier
-            .create(pipeline.send(request, Contexts.empty().setClientCertificateBinding(BINDING_A).getContext()))
+            .create(pipeline.send(request, Contexts.empty().setClientCertificateBinding(mismatched).getContext()))
             .expectErrorMatches(error -> error instanceof IllegalStateException
-                && error.getMessage().contains("didn't present a client certificate"))
+                && error.getMessage().contains("presented a different client certificate"))
             .verify(Duration.ofSeconds(30));
         assertEquals(1, attempts.get());
         assertNull(RECEIVED.get(path));
@@ -406,6 +505,62 @@ public class NettyClientCertificateBindingTests {
             reactor.netty.http.client.HttpClient.create().secure(spec -> spec.sslContext(sslContext)))
                 .clientCertificateBindingTrustManagerFactory(InsecureTrustManagerFactory.INSTANCE)
                 .build();
+    }
+
+    // Starts a TLS 1.2 server that, like Key Vault, only asks for the client certificate after reading each request,
+    // through renegotiation. It responds with the subject of the certificate the client presented, or "none".
+    private static Channel startRenegotiatingServer(EventLoopGroup group) throws InterruptedException {
+        SslContext sslContext;
+        try {
+            sslContext = SslContextBuilder.forServer(MtlsTestCertificates.loadKeyManager(MtlsTestCertificates.CLIENT_B))
+                .sslProvider(SslProvider.JDK)
+                .protocols(TLS_1_2)
+                .trustManager(InsecureTrustManagerFactory.INSTANCE)
+                .build();
+        } catch (SSLException e) {
+            throw new IllegalStateException(e);
+        }
+
+        return new ServerBootstrap().group(group)
+            .channel(NioServerSocketChannel.class)
+            .childHandler(new ChannelInitializer<SocketChannel>() {
+                @Override
+                protected void initChannel(SocketChannel channel) {
+                    SslHandler sslHandler = sslContext.newHandler(channel.alloc());
+                    channel.pipeline()
+                        .addLast(sslHandler, new HttpServerCodec(), new HttpObjectAggregator(64 * 1024),
+                            new SimpleChannelInboundHandler<FullHttpRequest>() {
+                                @Override
+                                protected void channelRead0(ChannelHandlerContext context, FullHttpRequest request) {
+                                    sslHandler.engine().setNeedClientAuth(true);
+                                    sslHandler.renegotiate().addListener(renegotiation -> {
+                                        if (!renegotiation.isSuccess()) {
+                                            context.close();
+                                            return;
+                                        }
+
+                                        FullHttpResponse response = new DefaultFullHttpResponse(HttpVersion.HTTP_1_1,
+                                            HttpResponseStatus.OK,
+                                            Unpooled.copiedBuffer(getPeerSubject(sslHandler), StandardCharsets.UTF_8));
+                                        response.headers()
+                                            .set(HttpHeaderNames.CONTENT_LENGTH, response.content().readableBytes());
+                                        context.writeAndFlush(response);
+                                    });
+                                }
+                            });
+                }
+            })
+            .bind(0)
+            .sync()
+            .channel();
+    }
+
+    private static String getPeerSubject(SslHandler sslHandler) {
+        try {
+            return subject((X509Certificate) sslHandler.engine().getSession().getPeerCertificates()[0]);
+        } catch (SSLPeerUnverifiedException e) {
+            return NO_CERTIFICATE;
+        }
     }
 
     // Creates a pipeline whose authentication policy asks for a proof-of-possession token for each request's URL and
