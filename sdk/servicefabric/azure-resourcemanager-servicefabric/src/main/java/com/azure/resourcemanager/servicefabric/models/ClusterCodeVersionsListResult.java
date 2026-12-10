@@ -4,13 +4,13 @@
 
 package com.azure.resourcemanager.servicefabric.models;
 
-import com.azure.resourcemanager.servicefabric.fluent.models.ClusterCodeVersionsResultListResultInner;
+import com.azure.resourcemanager.servicefabric.fluent.models.ClusterCodeVersionsListResultInner;
 import java.util.List;
 
 /**
- * An immutable client-side representation of ClusterCodeVersionsResultListResult.
+ * An immutable client-side representation of ClusterCodeVersionsListResult.
  */
-public interface ClusterCodeVersionsResultListResult {
+public interface ClusterCodeVersionsListResult {
     /**
      * Gets the value property: The ClusterCodeVersions items on this page.
      * 
@@ -26,10 +26,9 @@ public interface ClusterCodeVersionsResultListResult {
     String nextLink();
 
     /**
-     * Gets the inner com.azure.resourcemanager.servicefabric.fluent.models.ClusterCodeVersionsResultListResultInner
-     * object.
+     * Gets the inner com.azure.resourcemanager.servicefabric.fluent.models.ClusterCodeVersionsListResultInner object.
      * 
      * @return the inner object.
      */
-    ClusterCodeVersionsResultListResultInner innerModel();
+    ClusterCodeVersionsListResultInner innerModel();
 }

@@ -26,8 +26,7 @@ public interface ClusterVersions {
      * 
      * Gets information about an available Service Fabric cluster code version along with {@link Response}.
      */
-    Response<ClusterCodeVersionsResultListResult> getWithResponse(String location, String clusterVersion,
-        Context context);
+    Response<ClusterCodeVersionsListResult> getWithResponse(String location, String clusterVersion, Context context);
 
     /**
      * Gets information about a Service Fabric cluster code version available in the specified location.
@@ -43,7 +42,7 @@ public interface ClusterVersions {
      * 
      * Gets information about an available Service Fabric cluster code version.
      */
-    ClusterCodeVersionsResultListResult get(String location, String clusterVersion);
+    ClusterCodeVersionsListResult get(String location, String clusterVersion);
 
     /**
      * Gets information about a Service Fabric cluster code version available for the specified environment.
@@ -62,7 +61,7 @@ public interface ClusterVersions {
      * Gets information about an available Service Fabric cluster code version by environment along with
      * {@link Response}.
      */
-    Response<ClusterCodeVersionsResultListResult> getByEnvironmentWithResponse(String location,
+    Response<ClusterCodeVersionsListResult> getByEnvironmentWithResponse(String location,
         ClusterVersionsEnvironment environment, String clusterVersion, Context context);
 
     /**
@@ -80,7 +79,7 @@ public interface ClusterVersions {
      * 
      * Gets information about an available Service Fabric cluster code version by environment.
      */
-    ClusterCodeVersionsResultListResult getByEnvironment(String location, ClusterVersionsEnvironment environment,
+    ClusterCodeVersionsListResult getByEnvironment(String location, ClusterVersionsEnvironment environment,
         String clusterVersion);
 
     /**
@@ -97,7 +96,7 @@ public interface ClusterVersions {
      * 
      * Gets all available code versions for Service Fabric cluster resources by location along with {@link Response}.
      */
-    Response<ClusterCodeVersionsResultListResult> listWithResponse(String location, Context context);
+    Response<ClusterCodeVersionsListResult> listWithResponse(String location, Context context);
 
     /**
      * Gets the list of Service Fabric cluster code versions available for the specified location.
@@ -112,7 +111,7 @@ public interface ClusterVersions {
      * 
      * Gets all available code versions for Service Fabric cluster resources by location.
      */
-    ClusterCodeVersionsResultListResult list(String location);
+    ClusterCodeVersionsListResult list(String location);
 
     /**
      * Gets the list of Service Fabric cluster code versions available for the specified environment.
@@ -129,7 +128,7 @@ public interface ClusterVersions {
      * 
      * Gets all available code versions for Service Fabric cluster resources by environment along with {@link Response}.
      */
-    Response<ClusterCodeVersionsResultListResult> listByEnvironmentWithResponse(String location,
+    Response<ClusterCodeVersionsListResult> listByEnvironmentWithResponse(String location,
         ClusterVersionsEnvironment environment, Context context);
 
     /**
@@ -146,5 +145,5 @@ public interface ClusterVersions {
      * 
      * Gets all available code versions for Service Fabric cluster resources by environment.
      */
-    ClusterCodeVersionsResultListResult listByEnvironment(String location, ClusterVersionsEnvironment environment);
+    ClusterCodeVersionsListResult listByEnvironment(String location, ClusterVersionsEnvironment environment);
 }
