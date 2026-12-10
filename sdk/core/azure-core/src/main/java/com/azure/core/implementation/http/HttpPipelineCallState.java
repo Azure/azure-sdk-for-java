@@ -7,6 +7,7 @@ import com.azure.core.http.HttpClient;
 import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.HttpPipelineCallContext;
 import com.azure.core.http.policy.HttpPipelinePolicy;
+import com.azure.core.implementation.util.ClientCertificateBindingException;
 import com.azure.core.util.Contexts;
 import com.azure.core.util.logging.ClientLogger;
 
@@ -84,17 +85,18 @@ public class HttpPipelineCallState {
      *
      * @return The error, or null if the HTTP client can send the request.
      */
-    public IllegalStateException getClientCertificateBindingError() {
+    public ClientCertificateBindingException getClientCertificateBindingError() {
         HttpClient httpClient = this.pipeline.getHttpClient();
         if (httpClient.supportsClientCertificateBinding()
             || Contexts.with(this.callContext.getContext()).getClientCertificateBinding() == null) {
             return null;
         }
 
-        return new IllegalStateException("The request's access token is bound to a TLS client certificate (mTLS "
-            + "proof-of-possession), but the HTTP client '" + httpClient.getClass().getName() + "' can't present the "
-            + "certificate, so the request wasn't sent. Use an HTTP client that supports certificate binding, such as "
-            + "the one in azure-core-http-netty, or turn off mTLS proof-of-possession in the credential.");
+        return new ClientCertificateBindingException(
+            "The request's access token is bound to a TLS client certificate (mTLS proof-of-possession), but the "
+                + "HTTP client '" + httpClient.getClass().getName() + "' can't present the certificate, so the request "
+                + "wasn't sent. Use an HTTP client that supports certificate binding, such as the one in "
+                + "azure-core-http-netty, or turn off mTLS proof-of-possession in the credential.");
     }
 
     @Override

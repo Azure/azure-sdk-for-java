@@ -17,6 +17,8 @@ import com.azure.core.http.HttpProtocolVersion;
 import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.http.policy.BearerTokenAuthenticationPolicy;
+import com.azure.core.http.policy.FixedDelay;
+import com.azure.core.http.policy.RetryPolicy;
 import com.azure.core.util.Context;
 import com.azure.core.util.Contexts;
 import com.azure.core.validation.http.LocalTestServer;
@@ -270,6 +272,28 @@ public class NettyClientCertificateBindingTests {
             .expectErrorMatches(error -> error instanceof IllegalStateException
                 && error.getMessage().contains("didn't present a client certificate"))
             .verify(Duration.ofSeconds(30));
+        assertNull(RECEIVED.get(path));
+    }
+
+    @Test
+    public void refusedBoundRequestIsNotRetried() {
+        AtomicInteger attempts = new AtomicInteger();
+        HttpPipeline pipeline = new HttpPipelineBuilder()
+            .policies(new RetryPolicy(new FixedDelay(3, Duration.ofMillis(1))), (context, next) -> {
+                attempts.incrementAndGet();
+                return next.process();
+            })
+            .httpClient(createClient())
+            .build();
+        String path = createPath();
+        HttpRequest request = new HttpRequest(HttpMethod.GET, NON_REQUESTING_SERVERS.get(TLS_1_2).getHttpsUri() + path);
+
+        StepVerifier
+            .create(pipeline.send(request, Contexts.empty().setClientCertificateBinding(BINDING_A).getContext()))
+            .expectErrorMatches(error -> error instanceof IllegalStateException
+                && error.getMessage().contains("didn't present a client certificate"))
+            .verify(Duration.ofSeconds(30));
+        assertEquals(1, attempts.get());
         assertNull(RECEIVED.get(path));
     }
 
