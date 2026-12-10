@@ -3,11 +3,11 @@
 
 package com.azure.storage.blob;
 
-import com.azure.core.http.HttpClient;
 import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpRequest;
+import com.azure.core.http.HttpResponse;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.storage.blob.models.AccessTier;
 import com.azure.storage.blob.models.BlobDownloadContentResponse;
@@ -17,6 +17,8 @@ import com.azure.storage.blob.models.BlobProperties;
 import com.azure.storage.blob.models.TierManagedBy;
 import com.azure.storage.blob.models.TurboStatus;
 import com.azure.storage.common.StorageSharedKeyCredential;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
@@ -24,8 +26,6 @@ import reactor.test.StepVerifier;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,7 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Unit tests verifying that the Turbo access tier and its {@code x-ms-turbo-status} / {@code x-ms-tier-managed-by}
- * response values are wired through get properties, download, list blobs and set tier.
+ * response values are wired through get properties, download, list blobs and set tier. These run against a mocked
+ * service because no test account supports the Turbo tier yet.
  */
 public class TurboAccessTierTests {
     private static final String ENDPOINT = "https://account.blob.core.windows.net";
@@ -47,31 +48,41 @@ public class TurboAccessTierTests {
     private static final HttpHeaderName X_MS_TURBO_STATUS = HttpHeaderName.fromString("x-ms-turbo-status");
     private static final HttpHeaderName X_MS_TIER_MANAGED_BY = HttpHeaderName.fromString("x-ms-tier-managed-by");
 
+    private static final String LIST_BLOBS_BODY = "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+        + "<EnumerationResults ServiceEndpoint=\"" + ENDPOINT + "/\" ContainerName=\"" + CONTAINER + "\"><Blobs>"
+        + "<Blob><Name>turbo</Name><Properties><BlobType>BlockBlob</BlobType><AccessTier>Turbo</AccessTier>"
+        + "<TurboStatus>pending</TurboStatus><TierManagedBy>user</TierManagedBy></Properties></Blob>"
+        + "<Blob><Name>hot</Name><Properties><BlobType>BlockBlob</BlobType><AccessTier>Hot</AccessTier>"
+        + "</Properties></Blob></Blobs><NextMarker/></EnumerationResults>";
+
+    private HttpHeaders blobHeaders;
+    private WireTapHttpClient httpClient;
+
+    @BeforeEach
+    public void setup() {
+        blobHeaders = new HttpHeaders().set(X_MS_ACCESS_TIER, "Turbo")
+            .set(X_MS_TURBO_STATUS, "pending")
+            .set(X_MS_TIER_MANAGED_BY, "system");
+        httpClient = new WireTapHttpClient(request -> Mono.just(respond(request)));
+    }
+
     @Test
     public void getPropertiesExposesTurboHeaders() {
-        BlobProperties properties = blobClient(request -> turboResponse(request, null)).getProperties();
-
-        assertEquals(AccessTier.TURBO, properties.getAccessTier());
-        assertEquals(TurboStatus.PENDING, properties.getTurboStatus());
-        assertEquals(TierManagedBy.SYSTEM, properties.getTierManagedBy());
+        assertTurboProperties(blobClient().getProperties());
     }
 
     @Test
     public void getPropertiesAsyncExposesTurboHeaders() {
-        StepVerifier.create(blobAsyncClient(request -> turboResponse(request, null)).getProperties())
-            .assertNext(properties -> {
-                assertEquals(AccessTier.TURBO, properties.getAccessTier());
-                assertEquals(TurboStatus.PENDING, properties.getTurboStatus());
-                assertEquals(TierManagedBy.SYSTEM, properties.getTierManagedBy());
-            })
+        StepVerifier.create(blobAsyncClient().getProperties())
+            .assertNext(TurboAccessTierTests::assertTurboProperties)
             .verifyComplete();
     }
 
     @Test
     public void getPropertiesTurboHeadersAbsentAreNull() {
-        BlobProperties properties
-            = blobClient(request -> new MockHttpResponse(request, 200, new HttpHeaders().set(X_MS_ACCESS_TIER, "Hot")))
-                .getProperties();
+        blobHeaders = new HttpHeaders().set(X_MS_ACCESS_TIER, "Hot");
+
+        BlobProperties properties = blobClient().getProperties();
 
         assertEquals(AccessTier.HOT, properties.getAccessTier());
         assertNull(properties.getTurboStatus());
@@ -80,11 +91,9 @@ public class TurboAccessTierTests {
 
     @Test
     public void getPropertiesPreservesUnknownTurboValues() {
-        HttpHeaders headers = new HttpHeaders().set(X_MS_ACCESS_TIER, "Turbo")
-            .set(X_MS_TURBO_STATUS, "migrating")
-            .set(X_MS_TIER_MANAGED_BY, "policy");
+        blobHeaders.set(X_MS_TURBO_STATUS, "migrating").set(X_MS_TIER_MANAGED_BY, "policy");
 
-        BlobProperties properties = blobClient(request -> new MockHttpResponse(request, 200, headers)).getProperties();
+        BlobProperties properties = blobClient().getProperties();
 
         assertEquals(TurboStatus.fromString("migrating"), properties.getTurboStatus());
         assertEquals(TierManagedBy.fromString("policy"), properties.getTierManagedBy());
@@ -92,8 +101,7 @@ public class TurboAccessTierTests {
 
     @Test
     public void downloadExposesTurboHeaders() {
-        BlobDownloadContentResponse response = blobClient(request -> turboResponse(request, CONTENT))
-            .downloadContentWithResponse(null, null, null, null);
+        BlobDownloadContentResponse response = blobClient().downloadContentWithResponse(null, null, null, null);
 
         assertTurboDownloadHeaders(response.getDeserializedHeaders());
         assertEquals("hello", response.getValue().toString());
@@ -101,24 +109,13 @@ public class TurboAccessTierTests {
 
     @Test
     public void downloadAsyncExposesTurboHeaders() {
-        StepVerifier
-            .create(blobAsyncClient(request -> turboResponse(request, CONTENT)).downloadContentWithResponse(null, null))
+        StepVerifier.create(blobAsyncClient().downloadContentWithResponse(null, null))
             .assertNext(response -> assertTurboDownloadHeaders(response.getDeserializedHeaders()))
             .verifyComplete();
     }
 
     @Test
     public void listBlobsExposesTurboProperties() {
-        String body = "<?xml version=\"1.0\" encoding=\"utf-8\"?>" + "<EnumerationResults ServiceEndpoint=\"" + ENDPOINT
-            + "/\" ContainerName=\"" + CONTAINER + "\"><Blobs>"
-            + "<Blob><Name>turbo</Name><Properties><BlobType>BlockBlob</BlobType><AccessTier>Turbo</AccessTier>"
-            + "<TurboStatus>pending</TurboStatus><TierManagedBy>user</TierManagedBy></Properties></Blob>"
-            + "<Blob><Name>hot</Name><Properties><BlobType>BlockBlob</BlobType><AccessTier>Hot</AccessTier>"
-            + "</Properties></Blob></Blobs><NextMarker/></EnumerationResults>";
-        HttpClient httpClient = request -> Mono.just(
-            new MockHttpResponse(request, 200, new HttpHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/xml"),
-                body.getBytes(StandardCharsets.UTF_8)));
-
         List<BlobItem> items = new BlobContainerClientBuilder().endpoint(ENDPOINT + "/" + CONTAINER)
             .credential(CREDENTIAL)
             .httpClient(httpClient)
@@ -138,15 +135,17 @@ public class TurboAccessTierTests {
 
     @Test
     public void setAccessTierTurboSendsTurboHeader() {
-        AtomicReference<HttpRequest> captured = new AtomicReference<>();
+        blobClient().setAccessTier(AccessTier.TURBO);
 
-        blobClient(request -> {
-            captured.set(request);
-            return new MockHttpResponse(request, 200);
-        }).setAccessTier(AccessTier.TURBO);
+        HttpRequest request = httpClient.getLastRequest();
+        assertEquals(HttpMethod.PUT, request.getHttpMethod());
+        assertEquals("Turbo", request.getHeaders().getValue(X_MS_ACCESS_TIER));
+    }
 
-        assertEquals(HttpMethod.PUT, captured.get().getHttpMethod());
-        assertEquals("Turbo", captured.get().getHeaders().getValue(X_MS_ACCESS_TIER));
+    private static void assertTurboProperties(BlobProperties properties) {
+        assertEquals(AccessTier.TURBO, properties.getAccessTier());
+        assertEquals(TurboStatus.PENDING, properties.getTurboStatus());
+        assertEquals(TierManagedBy.SYSTEM, properties.getTierManagedBy());
     }
 
     private static void assertTurboDownloadHeaders(BlobDownloadHeaders headers) {
@@ -155,30 +154,43 @@ public class TurboAccessTierTests {
         assertEquals(TierManagedBy.SYSTEM, headers.getTierManagedBy());
     }
 
-    private static MockHttpResponse turboResponse(HttpRequest request, byte[] body) {
-        HttpHeaders headers = new HttpHeaders().set(X_MS_ACCESS_TIER, "Turbo")
-            .set(X_MS_TURBO_STATUS, "pending")
-            .set(X_MS_TIER_MANAGED_BY, "system");
-        if (body == null) {
+    /*
+     * Minimal stand-in for the service: List Blobs returns LIST_BLOBS_BODY, Set Tier succeeds, and Get Properties and
+     * Download return blobHeaders, with Download also returning CONTENT.
+     */
+    private HttpResponse respond(HttpRequest request) {
+        String query = request.getUrl().getQuery();
+        if (query != null && query.contains("comp=list")) {
+            return new MockHttpResponse(request, 200,
+                new HttpHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/xml"),
+                LIST_BLOBS_BODY.getBytes(StandardCharsets.UTF_8));
+        }
+
+        if (request.getHttpMethod() == HttpMethod.PUT) {
+            return new MockHttpResponse(request, 200);
+        }
+
+        HttpHeaders headers = new HttpHeaders(blobHeaders);
+        if (request.getHttpMethod() == HttpMethod.HEAD) {
             return new MockHttpResponse(request, 200, headers);
         }
-        headers.set(HttpHeaderName.CONTENT_LENGTH, String.valueOf(body.length));
-        return new MockHttpResponse(request, 200, headers, body);
+        headers.set(HttpHeaderName.CONTENT_LENGTH, String.valueOf(CONTENT.length));
+        return new MockHttpResponse(request, 200, headers, CONTENT);
     }
 
-    private static BlobClientBuilder builder(Function<HttpRequest, MockHttpResponse> responder) {
+    private BlobClientBuilder blobClientBuilder() {
         return new BlobClientBuilder().endpoint(ENDPOINT)
             .containerName(CONTAINER)
             .blobName(BLOB)
             .credential(CREDENTIAL)
-            .httpClient(request -> Mono.fromCallable(() -> responder.apply(request)));
+            .httpClient(httpClient);
     }
 
-    private static BlobClient blobClient(Function<HttpRequest, MockHttpResponse> responder) {
-        return builder(responder).buildClient();
+    private BlobClient blobClient() {
+        return blobClientBuilder().buildClient();
     }
 
-    private static BlobAsyncClient blobAsyncClient(Function<HttpRequest, MockHttpResponse> responder) {
-        return builder(responder).buildAsyncClient();
+    private BlobAsyncClient blobAsyncClient() {
+        return blobClientBuilder().buildAsyncClient();
     }
 }

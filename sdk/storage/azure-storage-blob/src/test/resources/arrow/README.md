@@ -30,13 +30,16 @@ so no POM in this repository is involved.
 
 ## Adding a ListBlobs property
 
-`ArrowBlobListColumnDriftTests` fails when the generated ListBlobs model gains a property that the
-Arrow deserializer doesn't handle. To fix it:
+`BlobListArrowGoldenDecodeTests.allColumnsFixturePopulatesEveryModelProperty` fails when the generated
+ListBlobs model gains a property that the Arrow deserializer doesn't populate. To fix it:
 
 1. Add the column name to `ArrowBlobListDeserializer.KNOWN_COLUMNS` and read it in `readRow`.
 2. Add the column, with the Arrow type the service sends, to `allColumns` in `ArrowFixtureGenerator`.
-3. Run `Generate-ArrowFixtures.ps1`. `BlobListArrowGoldenDecodeTests` requires the `allcolumns`
-   fixture's columns to match `KNOWN_COLUMNS` and every model property to be populated from it.
+3. Run `Generate-ArrowFixtures.ps1`. `allColumnsFixtureSchemaMatchesKnownColumnSet` requires the
+   `allcolumns` fixture's columns to match `KNOWN_COLUMNS`.
+
+If the service never sends the property in Arrow, add its getter to `NOT_IN_ARROW` in
+`BlobListArrowGoldenDecodeTests`, with the reason, instead.
 
 ## Fixtures
 

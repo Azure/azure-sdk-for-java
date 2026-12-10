@@ -115,8 +115,9 @@ public class BlobListArrowGoldenDecodeTests {
         missing.addAll(nullGetters(blob.getProperties()));
 
         assertTrue(missing.isEmpty(), "Properties not populated from the Arrow fixture: " + missing
-            + ". Add the column to ArrowBlobListDeserializer (KNOWN_COLUMNS and readRow) and allcolumns.arrow.base64,"
-            + " or add the getter to NOT_IN_ARROW if the service never sends it in Arrow.");
+            + ". Add the column to ArrowBlobListDeserializer (KNOWN_COLUMNS and readRow) and to ArrowFixtureGenerator,"
+            + " then regenerate the fixtures (see src/test/resources/arrow/README.md), or add the getter to NOT_IN_ARROW"
+            + " if the service never sends it in Arrow.");
     }
 
     // Getters with no corresponding Arrow column, keyed as "SimpleClassName.getter".
