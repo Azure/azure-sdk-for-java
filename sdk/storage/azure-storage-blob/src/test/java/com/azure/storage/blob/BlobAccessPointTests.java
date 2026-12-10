@@ -25,6 +25,7 @@ import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.blob.models.BlobType;
 import com.azure.storage.blob.options.BlobContainerCreateOptions;
 import com.azure.storage.blob.options.BlobDownloadContentOptions;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,7 +38,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -71,26 +71,23 @@ public class BlobAccessPointTests {
     private static final String BLOB_NAME = "blob";
     private static final String BLOB_CONTENT = "0123456789";
 
-    private AtomicReference<HttpRequest> lastRequest;
     private HttpHeaders getPropertiesResponseHeaders;
     private Set<String> createdContainers;
     private Map<String, HttpHeaders> accessPointContainers;
     private HttpResponseError createContainerError;
+    private WireTapHttpClient httpClient;
     private HttpPipeline pipeline;
 
     @BeforeEach
     public void setup() {
-        lastRequest = new AtomicReference<>();
         getPropertiesResponseHeaders = new HttpHeaders().set(HttpHeaderName.ETAG, "\"0x8D0000000000000\"")
             .set(HttpHeaderName.LAST_MODIFIED, "Fri, 04 Dec 2026 12:00:00 GMT");
         createdContainers = ConcurrentHashMap.newKeySet();
         accessPointContainers = new ConcurrentHashMap<>();
         createContainerError = null;
+        httpClient = new WireTapHttpClient(request -> Mono.just(respond(request)));
         pipeline = new HttpPipelineBuilder().policies(new AzureSasCredentialPolicy(new AzureSasCredential("sig=fake")))
-            .httpClient(request -> {
-                lastRequest.set(request);
-                return Mono.just(respond(request));
-            })
+            .httpClient(httpClient)
             .build();
     }
 
@@ -99,8 +96,8 @@ public class BlobAccessPointTests {
         containerClient().createWithResponse(
             new BlobContainerCreateOptions().setBlobAccessPointConfigurationName(CONFIGURATION_NAME), null, null);
 
-        assertEquals(CONFIGURATION_NAME, lastRequest.get().getHeaders().getValue(CONFIGURATION_NAME_HEADER));
-        assertNull(lastRequest.get().getHeaders().getValue(CONFIGURATION_UNIQUE_ID_HEADER));
+        assertEquals(CONFIGURATION_NAME, httpClient.getLastRequest().getHeaders().getValue(CONFIGURATION_NAME_HEADER));
+        assertNull(httpClient.getLastRequest().getHeaders().getValue(CONFIGURATION_UNIQUE_ID_HEADER));
     }
 
     @Test
@@ -111,8 +108,8 @@ public class BlobAccessPointTests {
             .expectNextCount(1)
             .verifyComplete();
 
-        assertEquals(CONFIGURATION_NAME, lastRequest.get().getHeaders().getValue(CONFIGURATION_NAME_HEADER));
-        assertNull(lastRequest.get().getHeaders().getValue(CONFIGURATION_UNIQUE_ID_HEADER));
+        assertEquals(CONFIGURATION_NAME, httpClient.getLastRequest().getHeaders().getValue(CONFIGURATION_NAME_HEADER));
+        assertNull(httpClient.getLastRequest().getHeaders().getValue(CONFIGURATION_UNIQUE_ID_HEADER));
     }
 
     @Test
@@ -228,7 +225,7 @@ public class BlobAccessPointTests {
             .downloadContentWithResponse(new BlobDownloadContentOptions().setRange(new BlobRange(2, 4L)), null, null)
             .getValue()
             .toString());
-        assertEquals("bytes=2-5", lastRequest.get().getHeaders().getValue(X_MS_RANGE));
+        assertEquals("bytes=2-5", httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
 
         List<BlobItem> blobs = containerClient.listBlobs().stream().collect(Collectors.toList());
         assertEquals(1, blobs.size());
@@ -261,7 +258,7 @@ public class BlobAccessPointTests {
                 blobClient.downloadContentWithResponse(new BlobDownloadContentOptions().setRange(new BlobRange(2, 4L))))
             .assertNext(response -> assertEquals("2345", response.getValue().toString()))
             .verifyComplete();
-        assertEquals("bytes=2-5", lastRequest.get().getHeaders().getValue(X_MS_RANGE));
+        assertEquals("bytes=2-5", httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
 
         StepVerifier.create(containerClient.listBlobs().collectList()).assertNext(blobs -> {
             assertEquals(1, blobs.size());
@@ -543,14 +540,14 @@ public class BlobAccessPointTests {
     }
 
     private void assertConfigurationSent(String configurationName, String configurationUniqueId) {
-        HttpRequest request = lastRequest.get();
+        HttpRequest request = httpClient.getLastRequest();
         assertEquals(HttpMethod.PUT, request.getHttpMethod());
         assertEquals(configurationName, request.getHeaders().getValue(CONFIGURATION_NAME_HEADER));
         assertEquals(configurationUniqueId, request.getHeaders().getValue(CONFIGURATION_UNIQUE_ID_HEADER));
     }
 
     private void assertConfigurationNotSent() {
-        HttpRequest request = lastRequest.get();
+        HttpRequest request = httpClient.getLastRequest();
         assertEquals(HttpMethod.PUT, request.getHttpMethod());
         assertNull(request.getHeaders().getValue(CONFIGURATION_NAME_HEADER));
         assertNull(request.getHeaders().getValue(CONFIGURATION_UNIQUE_ID_HEADER));

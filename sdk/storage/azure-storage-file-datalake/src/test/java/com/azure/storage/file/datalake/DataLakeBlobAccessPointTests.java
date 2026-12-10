@@ -4,13 +4,13 @@
 package com.azure.storage.file.datalake;
 
 import com.azure.core.credential.AzureSasCredential;
-import com.azure.core.http.HttpClient;
 import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.test.http.MockHttpResponse;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import com.azure.storage.file.datalake.models.DataLakeStorageException;
 import com.azure.storage.file.datalake.models.FileSystemItem;
 import com.azure.storage.file.datalake.models.FileSystemItemProperties;
@@ -27,7 +27,6 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,19 +55,17 @@ public class DataLakeBlobAccessPointTests {
     private static final HttpHeaderName METADATA_HEADER = HttpHeaderName.fromString("x-ms-meta-key");
     private static final HttpHeaderName PUBLIC_ACCESS_HEADER = HttpHeaderName.fromString("x-ms-blob-public-access");
 
-    private AtomicReference<HttpRequest> lastCreateRequest;
     private Set<String> createdFileSystems;
     private Map<String, HttpHeaders> accessPointFileSystems;
     private String createErrorCode;
-    private HttpClient httpClient;
+    private WireTapHttpClient httpClient;
 
     @BeforeEach
     public void setup() {
-        lastCreateRequest = new AtomicReference<>();
         createdFileSystems = ConcurrentHashMap.newKeySet();
         accessPointFileSystems = new ConcurrentHashMap<>();
         createErrorCode = null;
-        httpClient = request -> Mono.just(respond(request));
+        httpClient = new WireTapHttpClient(request -> Mono.just(respond(request)));
     }
 
     @Test
@@ -95,19 +92,21 @@ public class DataLakeBlobAccessPointTests {
     public void createAccessPointAndOrdinaryFileSystemsReturnDifferentPropertiesAsync() {
         DataLakeServiceAsyncClient serviceClient = serviceClientBuilder().buildAsyncClient();
 
-        StepVerifier
-            .create(serviceClient.createFileSystemWithResponse(FILE_SYSTEM_NAME, accessPointOptions())
-                .flatMap(response -> response.getValue().getProperties()))
-            .assertNext(DataLakeBlobAccessPointTests::assertAccessPointProperties)
+        StepVerifier.create(serviceClient.createFileSystemWithResponse(FILE_SYSTEM_NAME, accessPointOptions()))
+            .expectNextCount(1)
             .verifyComplete();
         assertConfigurationSent();
-
-        StepVerifier
-            .create(serviceClient.createFileSystem(ORDINARY_FILE_SYSTEM_NAME)
-                .flatMap(DataLakeFileSystemAsyncClient::getProperties))
-            .assertNext(DataLakeBlobAccessPointTests::assertOrdinaryProperties)
+        StepVerifier.create(serviceClient.createFileSystem(ORDINARY_FILE_SYSTEM_NAME))
+            .expectNextCount(1)
             .verifyComplete();
         assertConfigurationNotSent();
+
+        StepVerifier.create(serviceClient.getFileSystemAsyncClient(FILE_SYSTEM_NAME).getProperties())
+            .assertNext(DataLakeBlobAccessPointTests::assertAccessPointProperties)
+            .verifyComplete();
+        StepVerifier.create(serviceClient.getFileSystemAsyncClient(ORDINARY_FILE_SYSTEM_NAME).getProperties())
+            .assertNext(DataLakeBlobAccessPointTests::assertOrdinaryProperties)
+            .verifyComplete();
 
         StepVerifier
             .create(serviceClient.listFileSystems().collectMap(FileSystemItem::getName, FileSystemItem::getProperties))
@@ -191,7 +190,6 @@ public class DataLakeBlobAccessPointTests {
         }
 
         if (request.getHttpMethod() == HttpMethod.PUT) {
-            lastCreateRequest.set(request);
             if (createErrorCode != null) {
                 String body = "<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>" + createErrorCode
                     + "</Code><Message>Mocked failure.</Message></Error>";
@@ -261,7 +259,7 @@ public class DataLakeBlobAccessPointTests {
     }
 
     private void assertConfigurationSent() {
-        HttpHeaders headers = lastCreateRequest.get().getHeaders();
+        HttpHeaders headers = lastCreateRequestHeaders();
         assertEquals("value", headers.getValue(METADATA_HEADER));
         assertEquals("container", headers.getValue(PUBLIC_ACCESS_HEADER));
         assertEquals(CONFIGURATION_NAME, headers.getValue(CONFIGURATION_NAME_HEADER));
@@ -269,9 +267,15 @@ public class DataLakeBlobAccessPointTests {
     }
 
     private void assertConfigurationNotSent() {
-        HttpHeaders headers = lastCreateRequest.get().getHeaders();
+        HttpHeaders headers = lastCreateRequestHeaders();
         assertNull(headers.getValue(CONFIGURATION_NAME_HEADER));
         assertNull(headers.getValue(CONFIGURATION_UNIQUE_ID_HEADER));
+    }
+
+    private HttpHeaders lastCreateRequestHeaders() {
+        HttpRequest request = httpClient.getLastRequest();
+        assertEquals(HttpMethod.PUT, request.getHttpMethod());
+        return request.getHeaders();
     }
 
     private static void assertAccessPointProperties(FileSystemProperties properties) {
