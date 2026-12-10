@@ -16,25 +16,29 @@ public final class AzureResourceManagerManagedIdentityPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureResourceManagerManagedIdentityProperties model = BinaryData.fromString(
-            "{\"tenantId\":\"gpphrcgyn\",\"principalId\":\"cpecfvmmcoofs\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"ccfwnfnbacfion\":{\"clientId\":\"gbmqjqabcypmiv\",\"principalId\":\"lzu\"},\"jfeallnwsub\":{\"clientId\":\"bxetqgtzxdpn\",\"principalId\":\"qqwx\"}}}")
+            "{\"tenantId\":\"fgugnxkrxdqmid\",\"principalId\":\"hzrvqd\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"ktzlcuiywg\":{\"clientId\":\"yb\",\"principalId\":\"ehoqfbowskan\"},\"m\":{\"clientId\":\"wgndrvynhzgpp\",\"principalId\":\"cgyncocpecf\"},\"mivkwlzuvcc\":{\"clientId\":\"oo\",\"principalId\":\"xlzevgbmqjqabcy\"},\"bqqwxrj\":{\"clientId\":\"nfnbacfionlebxe\",\"principalId\":\"gtzxdpn\"}}}")
             .toObject(AzureResourceManagerManagedIdentityProperties.class);
-        Assertions.assertEquals(ManagedIdentityType.USER_ASSIGNED, model.type());
-        Assertions.assertEquals("gbmqjqabcypmiv", model.userAssignedIdentities().get("ccfwnfnbacfion").clientId());
-        Assertions.assertEquals("lzu", model.userAssignedIdentities().get("ccfwnfnbacfion").principalId());
+        Assertions.assertEquals(ManagedIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals("yb", model.userAssignedIdentities().get("ktzlcuiywg").clientId());
+        Assertions.assertEquals("ehoqfbowskan", model.userAssignedIdentities().get("ktzlcuiywg").principalId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AzureResourceManagerManagedIdentityProperties model = new AzureResourceManagerManagedIdentityProperties()
-            .withType(ManagedIdentityType.USER_ASSIGNED)
-            .withUserAssignedIdentities(mapOf("ccfwnfnbacfion",
-                new AzureResourceManagerUserAssignedIdentity().withClientId("gbmqjqabcypmiv").withPrincipalId("lzu"),
-                "jfeallnwsub",
-                new AzureResourceManagerUserAssignedIdentity().withClientId("bxetqgtzxdpn").withPrincipalId("qqwx")));
+            .withType(ManagedIdentityType.SYSTEM_ASSIGNED)
+            .withUserAssignedIdentities(mapOf("ktzlcuiywg",
+                new AzureResourceManagerUserAssignedIdentity().withClientId("yb").withPrincipalId("ehoqfbowskan"), "m",
+                new AzureResourceManagerUserAssignedIdentity().withClientId("wgndrvynhzgpp")
+                    .withPrincipalId("cgyncocpecf"),
+                "mivkwlzuvcc",
+                new AzureResourceManagerUserAssignedIdentity().withClientId("oo").withPrincipalId("xlzevgbmqjqabcy"),
+                "bqqwxrj", new AzureResourceManagerUserAssignedIdentity().withClientId("nfnbacfionlebxe")
+                    .withPrincipalId("gtzxdpn")));
         model = BinaryData.fromObject(model).toObject(AzureResourceManagerManagedIdentityProperties.class);
-        Assertions.assertEquals(ManagedIdentityType.USER_ASSIGNED, model.type());
-        Assertions.assertEquals("gbmqjqabcypmiv", model.userAssignedIdentities().get("ccfwnfnbacfion").clientId());
-        Assertions.assertEquals("lzu", model.userAssignedIdentities().get("ccfwnfnbacfion").principalId());
+        Assertions.assertEquals(ManagedIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals("yb", model.userAssignedIdentities().get("ktzlcuiywg").clientId());
+        Assertions.assertEquals("ehoqfbowskan", model.userAssignedIdentities().get("ktzlcuiywg").principalId());
     }
 
     // Use "Map.of" if available

@@ -22,7 +22,7 @@ public final class GlobalRulestacksListSecurityServicesWithResponseMockTests {
     @Test
     public void testListSecurityServicesWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":{\"type\":\"ranblwphqlkccu\",\"entry\":[{\"name\":\"ygqwahoiu\",\"description\":\"gniiprglvaw\"},{\"name\":\"wzdufypivlsbb\",\"description\":\"mcub\"}]},\"nextLink\":\"ifoxxkubvphav\"}";
+            = "{\"value\":{\"type\":\"c\",\"entry\":[{\"name\":\"mlzzhzdtxetlgyd\",\"description\":\"qvlnnpxybafiqgea\"},{\"name\":\"rbgjekglkl\",\"description\":\"ulidwc\"},{\"name\":\"vmzegj\",\"description\":\"fhjirwgdnqzbrfk\"},{\"name\":\"pzhz\",\"description\":\"ksjcitdigs\"}]},\"nextLink\":\"dglj\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class GlobalRulestacksListSecurityServicesWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SecurityServicesResponse response = manager.globalRulestacks()
-            .listSecurityServicesWithResponse("gqkctotiowlxte", SecurityServicesTypeEnum.FILE_BLOCKING, "ptjgwdt",
-                1879687901, com.azure.core.util.Context.NONE)
+            .listSecurityServicesWithResponse("rupdwvnphcnzq", SecurityServicesTypeEnum.URL_FILTERING, "jhmqrhvthla",
+                574931701, com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ranblwphqlkccu", response.value().type());
-        Assertions.assertEquals("ygqwahoiu", response.value().entry().get(0).name());
-        Assertions.assertEquals("gniiprglvaw", response.value().entry().get(0).description());
-        Assertions.assertEquals("ifoxxkubvphav", response.nextLink());
+        Assertions.assertEquals("c", response.value().type());
+        Assertions.assertEquals("mlzzhzdtxetlgyd", response.value().entry().get(0).name());
+        Assertions.assertEquals("qvlnnpxybafiqgea", response.value().entry().get(0).description());
+        Assertions.assertEquals("dglj", response.nextLink());
     }
 }

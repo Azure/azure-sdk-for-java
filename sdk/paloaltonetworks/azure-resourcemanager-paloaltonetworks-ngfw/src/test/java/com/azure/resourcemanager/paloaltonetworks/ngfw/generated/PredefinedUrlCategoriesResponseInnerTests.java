@@ -11,12 +11,11 @@ import org.junit.jupiter.api.Assertions;
 public final class PredefinedUrlCategoriesResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PredefinedUrlCategoriesResponseInner model = BinaryData
-            .fromString(
-                "{\"value\":[{\"action\":\"eyueaxibxujwb\",\"name\":\"qwalmuzyoxaepd\"}],\"nextLink\":\"jancu\"}")
+        PredefinedUrlCategoriesResponseInner model = BinaryData.fromString(
+            "{\"value\":[{\"action\":\"wfqkquj\",\"name\":\"dsuyonobgla\"},{\"action\":\"cq\",\"name\":\"tcc\"},{\"action\":\"g\",\"name\":\"udxytlmoyrx\"},{\"action\":\"wfudwpzntxhdzhl\",\"name\":\"qj\"}],\"nextLink\":\"ck\"}")
             .toObject(PredefinedUrlCategoriesResponseInner.class);
-        Assertions.assertEquals("eyueaxibxujwb", model.value().get(0).action());
-        Assertions.assertEquals("qwalmuzyoxaepd", model.value().get(0).name());
-        Assertions.assertEquals("jancu", model.nextLink());
+        Assertions.assertEquals("wfqkquj", model.value().get(0).action());
+        Assertions.assertEquals("dsuyonobgla", model.value().get(0).name());
+        Assertions.assertEquals("ck", model.nextLink());
     }
 }

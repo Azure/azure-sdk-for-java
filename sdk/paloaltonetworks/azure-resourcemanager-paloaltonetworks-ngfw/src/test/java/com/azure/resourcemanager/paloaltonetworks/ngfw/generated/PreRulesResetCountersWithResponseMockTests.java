@@ -21,7 +21,7 @@ public final class PreRulesResetCountersWithResponseMockTests {
     @Test
     public void testResetCountersWithResponse() throws Exception {
         String responseStr
-            = "{\"priority\":\"q\",\"ruleStackName\":\"gy\",\"ruleListName\":\"ulodsaeuzanhsfnh\",\"firewallName\":\"nwph\",\"ruleName\":\"fngq\"}";
+            = "{\"priority\":\"vk\",\"ruleStackName\":\"geslabnsmj\",\"ruleListName\":\"ynq\",\"firewallName\":\"ekqsykvwjtqpkev\",\"ruleName\":\"ltjcrspxk\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class PreRulesResetCountersWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RuleCounterReset response = manager.preRules()
-            .resetCountersWithResponse("gspnbonhpczykm", "tp", "wxqcsehchkhufmpq", com.azure.core.util.Context.NONE)
+            .resetCountersWithResponse("vuafpwzyifr", "gwltxeqip", "gzdyimsfayorp", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("gy", response.ruleStackName());
-        Assertions.assertEquals("ulodsaeuzanhsfnh", response.ruleListName());
-        Assertions.assertEquals("nwph", response.firewallName());
-        Assertions.assertEquals("fngq", response.ruleName());
+        Assertions.assertEquals("geslabnsmj", response.ruleStackName());
+        Assertions.assertEquals("ynq", response.ruleListName());
+        Assertions.assertEquals("ekqsykvwjtqpkev", response.firewallName());
+        Assertions.assertEquals("ltjcrspxk", response.ruleName());
     }
 }

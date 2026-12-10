@@ -13,28 +13,28 @@ public final class CertificateObjectLocalRulestackResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CertificateObjectLocalRulestackResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"certificateSignerResourceId\":\"ufmhrunc\",\"certificateSelfSigned\":\"TRUE\",\"auditComment\":\"qspkcdqzhlctd\",\"description\":\"nqndyfpchrqbn\",\"etag\":\"rcgegydcwboxjum\",\"provisioningState\":\"Deleted\"},\"id\":\"lihrraiouaubr\",\"name\":\"tloqxfuojrn\",\"type\":\"iflrzpasccbiu\"}")
+            "{\"properties\":{\"certificateSignerResourceId\":\"lwexxwl\",\"certificateSelfSigned\":\"TRUE\",\"auditComment\":\"iexzsrzpge\",\"description\":\"tybbwwpgda\",\"etag\":\"hzyvlixqnrkcx\",\"provisioningState\":\"Updating\"},\"id\":\"nxm\",\"name\":\"suxswqrntvlwijp\",\"type\":\"ttexoqqpwcyyufmh\"}")
             .toObject(CertificateObjectLocalRulestackResourceInner.class);
-        Assertions.assertEquals("ufmhrunc", model.certificateSignerResourceId());
+        Assertions.assertEquals("lwexxwl", model.certificateSignerResourceId());
         Assertions.assertEquals(BooleanEnum.TRUE, model.certificateSelfSigned());
-        Assertions.assertEquals("qspkcdqzhlctd", model.auditComment());
-        Assertions.assertEquals("nqndyfpchrqbn", model.description());
-        Assertions.assertEquals("rcgegydcwboxjum", model.etag());
+        Assertions.assertEquals("iexzsrzpge", model.auditComment());
+        Assertions.assertEquals("tybbwwpgda", model.description());
+        Assertions.assertEquals("hzyvlixqnrkcx", model.etag());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CertificateObjectLocalRulestackResourceInner model
-            = new CertificateObjectLocalRulestackResourceInner().withCertificateSignerResourceId("ufmhrunc")
+            = new CertificateObjectLocalRulestackResourceInner().withCertificateSignerResourceId("lwexxwl")
                 .withCertificateSelfSigned(BooleanEnum.TRUE)
-                .withAuditComment("qspkcdqzhlctd")
-                .withDescription("nqndyfpchrqbn")
-                .withEtag("rcgegydcwboxjum");
+                .withAuditComment("iexzsrzpge")
+                .withDescription("tybbwwpgda")
+                .withEtag("hzyvlixqnrkcx");
         model = BinaryData.fromObject(model).toObject(CertificateObjectLocalRulestackResourceInner.class);
-        Assertions.assertEquals("ufmhrunc", model.certificateSignerResourceId());
+        Assertions.assertEquals("lwexxwl", model.certificateSignerResourceId());
         Assertions.assertEquals(BooleanEnum.TRUE, model.certificateSelfSigned());
-        Assertions.assertEquals("qspkcdqzhlctd", model.auditComment());
-        Assertions.assertEquals("nqndyfpchrqbn", model.description());
-        Assertions.assertEquals("rcgegydcwboxjum", model.etag());
+        Assertions.assertEquals("iexzsrzpge", model.auditComment());
+        Assertions.assertEquals("tybbwwpgda", model.description());
+        Assertions.assertEquals("hzyvlixqnrkcx", model.etag());
     }
 }

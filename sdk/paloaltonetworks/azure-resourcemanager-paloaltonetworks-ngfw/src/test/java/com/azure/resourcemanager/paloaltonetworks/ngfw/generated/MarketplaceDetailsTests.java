@@ -13,23 +13,21 @@ public final class MarketplaceDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MarketplaceDetails model = BinaryData.fromString(
-            "{\"marketplaceSubscriptionId\":\"pjbi\",\"offerId\":\"gjmfxumvfcl\",\"publisherId\":\"yo\",\"marketplaceSubscriptionStatus\":\"PendingFulfillmentStart\"}")
+            "{\"marketplaceSubscriptionId\":\"tqzfavyv\",\"offerId\":\"qqybarye\",\"publisherId\":\"ayjkqa\",\"marketplaceSubscriptionStatus\":\"NotStarted\"}")
             .toObject(MarketplaceDetails.class);
-        Assertions.assertEquals("gjmfxumvfcl", model.offerId());
-        Assertions.assertEquals("yo", model.publisherId());
-        Assertions.assertEquals(MarketplaceSubscriptionStatus.PENDING_FULFILLMENT_START,
-            model.marketplaceSubscriptionStatus());
+        Assertions.assertEquals("qqybarye", model.offerId());
+        Assertions.assertEquals("ayjkqa", model.publisherId());
+        Assertions.assertEquals(MarketplaceSubscriptionStatus.NOT_STARTED, model.marketplaceSubscriptionStatus());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MarketplaceDetails model = new MarketplaceDetails().withOfferId("gjmfxumvfcl")
-            .withPublisherId("yo")
-            .withMarketplaceSubscriptionStatus(MarketplaceSubscriptionStatus.PENDING_FULFILLMENT_START);
+        MarketplaceDetails model = new MarketplaceDetails().withOfferId("qqybarye")
+            .withPublisherId("ayjkqa")
+            .withMarketplaceSubscriptionStatus(MarketplaceSubscriptionStatus.NOT_STARTED);
         model = BinaryData.fromObject(model).toObject(MarketplaceDetails.class);
-        Assertions.assertEquals("gjmfxumvfcl", model.offerId());
-        Assertions.assertEquals("yo", model.publisherId());
-        Assertions.assertEquals(MarketplaceSubscriptionStatus.PENDING_FULFILLMENT_START,
-            model.marketplaceSubscriptionStatus());
+        Assertions.assertEquals("qqybarye", model.offerId());
+        Assertions.assertEquals("ayjkqa", model.publisherId());
+        Assertions.assertEquals(MarketplaceSubscriptionStatus.NOT_STARTED, model.marketplaceSubscriptionStatus());
     }
 }

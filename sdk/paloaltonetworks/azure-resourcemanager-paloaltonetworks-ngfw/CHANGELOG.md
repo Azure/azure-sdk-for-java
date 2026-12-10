@@ -1,11 +1,12 @@
 # Release History
 
-## 1.4.0-beta.1 (2026-08-10)
+## 1.4.0-beta.1 (2026-12-10)
 
 - Azure Resource Manager PaloAltoNetworks Ngfw client library for Java. This package contains Microsoft Azure SDK for PaloAltoNetworks Ngfw Management SDK.  Package api-version 2026-07-29-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
+- Package API version: PaloAltoNetworks.Cloudngfw to `2026-07-29-preview`.
 * `models.LogIngestionSettingsResources` was added
 
 * `models.CustomCaptureConfigurationsFilter` was added

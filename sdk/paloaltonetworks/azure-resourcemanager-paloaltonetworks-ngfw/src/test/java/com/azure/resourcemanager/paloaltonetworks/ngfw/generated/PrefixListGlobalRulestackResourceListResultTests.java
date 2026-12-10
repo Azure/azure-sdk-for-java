@@ -12,12 +12,12 @@ public final class PrefixListGlobalRulestackResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrefixListGlobalRulestackResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"description\":\"kvci\",\"prefixList\":[\"nvpamq\",\"x\",\"queziky\"],\"etag\":\"gxk\",\"auditComment\":\"la\",\"provisioningState\":\"Creating\"},\"id\":\"wuipiccjzkzivg\",\"name\":\"vc\",\"type\":\"ayrhyrnx\"},{\"properties\":{\"description\":\"ueedndrdvs\",\"prefixList\":[\"wq\",\"tchealmf\",\"tdaaygdvwvg\"],\"etag\":\"ohgwxrtfudxepxg\",\"auditComment\":\"agvrvmnpkuk\",\"provisioningState\":\"Canceled\"},\"id\":\"dblx\",\"name\":\"wi\",\"type\":\"fnjhfjxwmszkkfo\"},{\"properties\":{\"description\":\"eyfkzikfja\",\"prefixList\":[\"eaivxwczel\"],\"etag\":\"irels\",\"auditComment\":\"aenwabf\",\"provisioningState\":\"Deleting\"},\"id\":\"ddxbjhwuaanoz\",\"name\":\"osphyoul\",\"type\":\"jrvxaglrv\"}],\"nextLink\":\"jwosytxitcskfck\"}")
+            "{\"value\":[{\"properties\":{\"description\":\"tvcof\",\"prefixList\":[\"f\",\"vkg\"],\"etag\":\"bgdknnqv\",\"auditComment\":\"znqntoru\",\"provisioningState\":\"Failed\"},\"id\":\"a\",\"name\":\"mkycgra\",\"type\":\"wjue\"},{\"properties\":{\"description\":\"eburu\",\"prefixList\":[\"movsmzlxwabmqoe\",\"kif\"],\"etag\":\"tpuqujmq\",\"auditComment\":\"kfbtndoaongbjc\",\"provisioningState\":\"Canceled\"},\"id\":\"i\",\"name\":\"c\",\"type\":\"ed\"}],\"nextLink\":\"wwa\"}")
             .toObject(PrefixListGlobalRulestackResourceListResult.class);
-        Assertions.assertEquals("kvci", model.value().get(0).description());
-        Assertions.assertEquals("nvpamq", model.value().get(0).prefixList().get(0));
-        Assertions.assertEquals("gxk", model.value().get(0).etag());
-        Assertions.assertEquals("la", model.value().get(0).auditComment());
-        Assertions.assertEquals("jwosytxitcskfck", model.nextLink());
+        Assertions.assertEquals("tvcof", model.value().get(0).description());
+        Assertions.assertEquals("f", model.value().get(0).prefixList().get(0));
+        Assertions.assertEquals("bgdknnqv", model.value().get(0).etag());
+        Assertions.assertEquals("znqntoru", model.value().get(0).auditComment());
+        Assertions.assertEquals("wwa", model.nextLink());
     }
 }

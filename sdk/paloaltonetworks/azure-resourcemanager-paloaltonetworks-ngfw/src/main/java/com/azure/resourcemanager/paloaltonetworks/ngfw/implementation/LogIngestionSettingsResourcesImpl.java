@@ -69,14 +69,11 @@ public final class LogIngestionSettingsResourcesImpl implements LogIngestionSett
     }
 
     public void deleteByResourceGroup(String resourceGroupName, String firewallName) {
-        this.serviceClient().delete(resourceGroupName, firewallName);
+        this.deleteByResourceGroupWithResponse(resourceGroupName, firewallName, Context.NONE);
     }
 
     public PagedIterable<LogIngestionSettingsResource> listByFirewall(String resourceGroupName, String firewallName) {
-        PagedIterable<LogIngestionSettingsResourceInner> inner
-            = this.serviceClient().listByFirewall(resourceGroupName, firewallName);
-        return ResourceManagerUtils.mapPage(inner,
-            inner1 -> new LogIngestionSettingsResourceImpl(inner1, this.manager()));
+        return this.listByFirewall(resourceGroupName, firewallName, Context.NONE);
     }
 
     public PagedIterable<LogIngestionSettingsResource> listByFirewall(String resourceGroupName, String firewallName,

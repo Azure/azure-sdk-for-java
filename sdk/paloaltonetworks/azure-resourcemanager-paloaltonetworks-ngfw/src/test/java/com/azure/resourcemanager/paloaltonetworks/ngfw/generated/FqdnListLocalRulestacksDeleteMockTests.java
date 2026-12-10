@@ -28,7 +28,7 @@ public final class FqdnListLocalRulestacksDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.fqdnListLocalRulestacks()
-            .delete("hkslgwlokhueoij", "zcqypzqzufgsyf", "jyvdwtfxptpqayam", com.azure.core.util.Context.NONE);
+            .delete("hwjuyxxbxqvmvua", "tuadxkxeqb", "pntghyks", com.azure.core.util.Context.NONE);
 
     }
 }

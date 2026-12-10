@@ -19,83 +19,86 @@ public final class NetworkProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkProfile model = BinaryData.fromString(
-            "{\"vnetConfiguration\":{\"vnet\":{\"resourceId\":\"vpsvuoymgcce\",\"addressSpace\":\"ezrypql\"},\"trustSubnet\":{\"resourceId\":\"eokerqwkyhkobopg\",\"addressSpace\":\"dkow\"},\"unTrustSubnet\":{\"resourceId\":\"bqpc\",\"addressSpace\":\"kbwcc\"},\"ipOfTrustSubnetForUdr\":{\"resourceId\":\"vcdwxlpqekftn\",\"address\":\"tjsyin\"}},\"vwanConfiguration\":{\"networkVirtualApplianceId\":\"qatmtdhtmdvy\",\"vHub\":{\"resourceId\":\"ikdgszywkbir\",\"addressSpace\":\"uzhlhkjoqrv\"},\"trustSubnet\":{\"resourceId\":\"atjinrvgoupmfiib\",\"addressSpace\":\"gjio\"},\"unTrustSubnet\":{\"resourceId\":\"rwxkvtkkgl\",\"addressSpace\":\"wjygvjayvblmhvk\"},\"ipOfTrustSubnetForUdr\":{\"resourceId\":\"bxvvyhg\",\"address\":\"pbyrqufegxu\"}},\"networkType\":\"VNET\",\"publicIps\":[{\"resourceId\":\"bnhlmc\",\"address\":\"p\"}],\"enableEgressNat\":\"ENABLED\",\"egressNatIp\":[{\"resourceId\":\"vgbmhr\",\"address\":\"kw\"},{\"resourceId\":\"ijejvegrhbpn\",\"address\":\"xexccbdreaxhcexd\"},{\"resourceId\":\"vqahqkghtpwi\",\"address\":\"hyjsvfycx\"},{\"resourceId\":\"fvoow\",\"address\":\"vmtgjqppy\"}],\"trustedRanges\":[\"ronzmyhgfip\",\"sxkm\",\"waekrrjreafxtsgu\"],\"privateSourceNatRulesDestination\":[\"glikkxwslolb\",\"pvuzlmv\",\"elfk\",\"gplcrpwjxeznoigb\"]}")
+            "{\"vnetConfiguration\":{\"vnet\":{\"resourceId\":\"uu\",\"addressSpace\":\"dlwggytsbwtovv\"},\"trustSubnet\":{\"resourceId\":\"seinqfiuf\",\"addressSpace\":\"knpirgnepttwq\"},\"unTrustSubnet\":{\"resourceId\":\"niffcdmqnroj\",\"addressSpace\":\"ijnkrxfrdd\"},\"ipOfTrustSubnetForUdr\":{\"resourceId\":\"atiz\",\"address\":\"onasxifto\"}},\"vwanConfiguration\":{\"networkVirtualApplianceId\":\"zh\",\"vHub\":{\"resourceId\":\"wesgogczh\",\"addressSpace\":\"nxkrlgnyhmossxkk\"},\"trustSubnet\":{\"resourceId\":\"rrghxjbdhqxvcxgf\",\"addressSpace\":\"dsofbshrns\"},\"unTrustSubnet\":{\"resourceId\":\"swdvzyybycnun\",\"addressSpace\":\"srtkfa\"},\"ipOfTrustSubnetForUdr\":{\"resourceId\":\"pqgik\",\"address\":\"irtx\"}},\"networkType\":\"VWAN\",\"publicIps\":[{\"resourceId\":\"zejntps\",\"address\":\"gioilqu\"},{\"resourceId\":\"ydxtqm\",\"address\":\"ox\"},{\"resourceId\":\"ggufhyaomtb\",\"address\":\"havgrvk\"}],\"enableEgressNat\":\"DISABLED\",\"egressNatIp\":[{\"resourceId\":\"zh\",\"address\":\"bibgjmfxumv\"},{\"resourceId\":\"luyovwxnbkfezzx\",\"address\":\"yhwzdgiruj\"},{\"resourceId\":\"bomvzzbtdcqv\",\"address\":\"iyujviylwdshfs\"}],\"trustedRanges\":[\"bgye\",\"rymsgaojfmw\"],\"privateSourceNatRulesDestination\":[\"tmr\",\"hirctymoxoftpipi\"]}")
             .toObject(NetworkProfile.class);
-        Assertions.assertEquals("vpsvuoymgcce", model.vnetConfiguration().vnet().resourceId());
-        Assertions.assertEquals("ezrypql", model.vnetConfiguration().vnet().addressSpace());
-        Assertions.assertEquals("eokerqwkyhkobopg", model.vnetConfiguration().trustSubnet().resourceId());
-        Assertions.assertEquals("dkow", model.vnetConfiguration().trustSubnet().addressSpace());
-        Assertions.assertEquals("bqpc", model.vnetConfiguration().unTrustSubnet().resourceId());
-        Assertions.assertEquals("kbwcc", model.vnetConfiguration().unTrustSubnet().addressSpace());
-        Assertions.assertEquals("vcdwxlpqekftn", model.vnetConfiguration().ipOfTrustSubnetForUdr().resourceId());
-        Assertions.assertEquals("tjsyin", model.vnetConfiguration().ipOfTrustSubnetForUdr().address());
-        Assertions.assertEquals("qatmtdhtmdvy", model.vwanConfiguration().networkVirtualApplianceId());
-        Assertions.assertEquals("ikdgszywkbir", model.vwanConfiguration().vHub().resourceId());
-        Assertions.assertEquals("uzhlhkjoqrv", model.vwanConfiguration().vHub().addressSpace());
-        Assertions.assertEquals("atjinrvgoupmfiib", model.vwanConfiguration().trustSubnet().resourceId());
-        Assertions.assertEquals("gjio", model.vwanConfiguration().trustSubnet().addressSpace());
-        Assertions.assertEquals("rwxkvtkkgl", model.vwanConfiguration().unTrustSubnet().resourceId());
-        Assertions.assertEquals("wjygvjayvblmhvk", model.vwanConfiguration().unTrustSubnet().addressSpace());
-        Assertions.assertEquals("bxvvyhg", model.vwanConfiguration().ipOfTrustSubnetForUdr().resourceId());
-        Assertions.assertEquals("pbyrqufegxu", model.vwanConfiguration().ipOfTrustSubnetForUdr().address());
-        Assertions.assertEquals(NetworkType.VNET, model.networkType());
-        Assertions.assertEquals("bnhlmc", model.publicIps().get(0).resourceId());
-        Assertions.assertEquals("p", model.publicIps().get(0).address());
-        Assertions.assertEquals(EgressNat.ENABLED, model.enableEgressNat());
-        Assertions.assertEquals("vgbmhr", model.egressNatIp().get(0).resourceId());
-        Assertions.assertEquals("kw", model.egressNatIp().get(0).address());
-        Assertions.assertEquals("ronzmyhgfip", model.trustedRanges().get(0));
-        Assertions.assertEquals("glikkxwslolb", model.privateSourceNatRulesDestination().get(0));
+        Assertions.assertEquals("uu", model.vnetConfiguration().vnet().resourceId());
+        Assertions.assertEquals("dlwggytsbwtovv", model.vnetConfiguration().vnet().addressSpace());
+        Assertions.assertEquals("seinqfiuf", model.vnetConfiguration().trustSubnet().resourceId());
+        Assertions.assertEquals("knpirgnepttwq", model.vnetConfiguration().trustSubnet().addressSpace());
+        Assertions.assertEquals("niffcdmqnroj", model.vnetConfiguration().unTrustSubnet().resourceId());
+        Assertions.assertEquals("ijnkrxfrdd", model.vnetConfiguration().unTrustSubnet().addressSpace());
+        Assertions.assertEquals("atiz", model.vnetConfiguration().ipOfTrustSubnetForUdr().resourceId());
+        Assertions.assertEquals("onasxifto", model.vnetConfiguration().ipOfTrustSubnetForUdr().address());
+        Assertions.assertEquals("zh", model.vwanConfiguration().networkVirtualApplianceId());
+        Assertions.assertEquals("wesgogczh", model.vwanConfiguration().vHub().resourceId());
+        Assertions.assertEquals("nxkrlgnyhmossxkk", model.vwanConfiguration().vHub().addressSpace());
+        Assertions.assertEquals("rrghxjbdhqxvcxgf", model.vwanConfiguration().trustSubnet().resourceId());
+        Assertions.assertEquals("dsofbshrns", model.vwanConfiguration().trustSubnet().addressSpace());
+        Assertions.assertEquals("swdvzyybycnun", model.vwanConfiguration().unTrustSubnet().resourceId());
+        Assertions.assertEquals("srtkfa", model.vwanConfiguration().unTrustSubnet().addressSpace());
+        Assertions.assertEquals("pqgik", model.vwanConfiguration().ipOfTrustSubnetForUdr().resourceId());
+        Assertions.assertEquals("irtx", model.vwanConfiguration().ipOfTrustSubnetForUdr().address());
+        Assertions.assertEquals(NetworkType.VWAN, model.networkType());
+        Assertions.assertEquals("zejntps", model.publicIps().get(0).resourceId());
+        Assertions.assertEquals("gioilqu", model.publicIps().get(0).address());
+        Assertions.assertEquals(EgressNat.DISABLED, model.enableEgressNat());
+        Assertions.assertEquals("zh", model.egressNatIp().get(0).resourceId());
+        Assertions.assertEquals("bibgjmfxumv", model.egressNatIp().get(0).address());
+        Assertions.assertEquals("bgye", model.trustedRanges().get(0));
+        Assertions.assertEquals("tmr", model.privateSourceNatRulesDestination().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkProfile model = new NetworkProfile()
-            .withVnetConfiguration(new VnetConfiguration()
-                .withVnet(new IpAddressSpace().withResourceId("vpsvuoymgcce").withAddressSpace("ezrypql"))
-                .withTrustSubnet(new IpAddressSpace().withResourceId("eokerqwkyhkobopg").withAddressSpace("dkow"))
-                .withUnTrustSubnet(new IpAddressSpace().withResourceId("bqpc").withAddressSpace("kbwcc"))
-                .withIpOfTrustSubnetForUdr(new IpAddress().withResourceId("vcdwxlpqekftn").withAddress("tjsyin")))
-            .withVwanConfiguration(new VwanConfiguration().withNetworkVirtualApplianceId("qatmtdhtmdvy")
-                .withVHub(new IpAddressSpace().withResourceId("ikdgszywkbir").withAddressSpace("uzhlhkjoqrv"))
-                .withTrustSubnet(new IpAddressSpace().withResourceId("atjinrvgoupmfiib").withAddressSpace("gjio"))
-                .withUnTrustSubnet(
-                    new IpAddressSpace().withResourceId("rwxkvtkkgl").withAddressSpace("wjygvjayvblmhvk"))
-                .withIpOfTrustSubnetForUdr(new IpAddress().withResourceId("bxvvyhg").withAddress("pbyrqufegxu")))
-            .withNetworkType(NetworkType.VNET)
-            .withPublicIps(Arrays.asList(new IpAddress().withResourceId("bnhlmc").withAddress("p")))
-            .withEnableEgressNat(EgressNat.ENABLED)
-            .withEgressNatIp(Arrays.asList(new IpAddress().withResourceId("vgbmhr").withAddress("kw"),
-                new IpAddress().withResourceId("ijejvegrhbpn").withAddress("xexccbdreaxhcexd"),
-                new IpAddress().withResourceId("vqahqkghtpwi").withAddress("hyjsvfycx"),
-                new IpAddress().withResourceId("fvoow").withAddress("vmtgjqppy")))
-            .withTrustedRanges(Arrays.asList("ronzmyhgfip", "sxkm", "waekrrjreafxtsgu"))
-            .withPrivateSourceNatRulesDestination(Arrays.asList("glikkxwslolb", "pvuzlmv", "elfk", "gplcrpwjxeznoigb"));
+        NetworkProfile model
+            = new NetworkProfile()
+                .withVnetConfiguration(new VnetConfiguration()
+                    .withVnet(new IpAddressSpace().withResourceId("uu").withAddressSpace("dlwggytsbwtovv"))
+                    .withTrustSubnet(new IpAddressSpace().withResourceId("seinqfiuf").withAddressSpace("knpirgnepttwq"))
+                    .withUnTrustSubnet(
+                        new IpAddressSpace().withResourceId("niffcdmqnroj").withAddressSpace("ijnkrxfrdd"))
+                    .withIpOfTrustSubnetForUdr(new IpAddress().withResourceId("atiz").withAddress("onasxifto")))
+                .withVwanConfiguration(new VwanConfiguration().withNetworkVirtualApplianceId("zh")
+                    .withVHub(new IpAddressSpace().withResourceId("wesgogczh").withAddressSpace("nxkrlgnyhmossxkk"))
+                    .withTrustSubnet(
+                        new IpAddressSpace().withResourceId("rrghxjbdhqxvcxgf").withAddressSpace("dsofbshrns"))
+                    .withUnTrustSubnet(new IpAddressSpace().withResourceId("swdvzyybycnun").withAddressSpace("srtkfa"))
+                    .withIpOfTrustSubnetForUdr(new IpAddress().withResourceId("pqgik").withAddress("irtx")))
+                .withNetworkType(NetworkType.VWAN)
+                .withPublicIps(Arrays.asList(new IpAddress().withResourceId("zejntps").withAddress("gioilqu"),
+                    new IpAddress().withResourceId("ydxtqm").withAddress("ox"),
+                    new IpAddress().withResourceId("ggufhyaomtb").withAddress("havgrvk")))
+                .withEnableEgressNat(EgressNat.DISABLED)
+                .withEgressNatIp(Arrays.asList(new IpAddress().withResourceId("zh").withAddress("bibgjmfxumv"),
+                    new IpAddress().withResourceId("luyovwxnbkfezzx").withAddress("yhwzdgiruj"),
+                    new IpAddress().withResourceId("bomvzzbtdcqv").withAddress("iyujviylwdshfs")))
+                .withTrustedRanges(Arrays.asList("bgye", "rymsgaojfmw"))
+                .withPrivateSourceNatRulesDestination(Arrays.asList("tmr", "hirctymoxoftpipi"));
         model = BinaryData.fromObject(model).toObject(NetworkProfile.class);
-        Assertions.assertEquals("vpsvuoymgcce", model.vnetConfiguration().vnet().resourceId());
-        Assertions.assertEquals("ezrypql", model.vnetConfiguration().vnet().addressSpace());
-        Assertions.assertEquals("eokerqwkyhkobopg", model.vnetConfiguration().trustSubnet().resourceId());
-        Assertions.assertEquals("dkow", model.vnetConfiguration().trustSubnet().addressSpace());
-        Assertions.assertEquals("bqpc", model.vnetConfiguration().unTrustSubnet().resourceId());
-        Assertions.assertEquals("kbwcc", model.vnetConfiguration().unTrustSubnet().addressSpace());
-        Assertions.assertEquals("vcdwxlpqekftn", model.vnetConfiguration().ipOfTrustSubnetForUdr().resourceId());
-        Assertions.assertEquals("tjsyin", model.vnetConfiguration().ipOfTrustSubnetForUdr().address());
-        Assertions.assertEquals("qatmtdhtmdvy", model.vwanConfiguration().networkVirtualApplianceId());
-        Assertions.assertEquals("ikdgszywkbir", model.vwanConfiguration().vHub().resourceId());
-        Assertions.assertEquals("uzhlhkjoqrv", model.vwanConfiguration().vHub().addressSpace());
-        Assertions.assertEquals("atjinrvgoupmfiib", model.vwanConfiguration().trustSubnet().resourceId());
-        Assertions.assertEquals("gjio", model.vwanConfiguration().trustSubnet().addressSpace());
-        Assertions.assertEquals("rwxkvtkkgl", model.vwanConfiguration().unTrustSubnet().resourceId());
-        Assertions.assertEquals("wjygvjayvblmhvk", model.vwanConfiguration().unTrustSubnet().addressSpace());
-        Assertions.assertEquals("bxvvyhg", model.vwanConfiguration().ipOfTrustSubnetForUdr().resourceId());
-        Assertions.assertEquals("pbyrqufegxu", model.vwanConfiguration().ipOfTrustSubnetForUdr().address());
-        Assertions.assertEquals(NetworkType.VNET, model.networkType());
-        Assertions.assertEquals("bnhlmc", model.publicIps().get(0).resourceId());
-        Assertions.assertEquals("p", model.publicIps().get(0).address());
-        Assertions.assertEquals(EgressNat.ENABLED, model.enableEgressNat());
-        Assertions.assertEquals("vgbmhr", model.egressNatIp().get(0).resourceId());
-        Assertions.assertEquals("kw", model.egressNatIp().get(0).address());
-        Assertions.assertEquals("ronzmyhgfip", model.trustedRanges().get(0));
-        Assertions.assertEquals("glikkxwslolb", model.privateSourceNatRulesDestination().get(0));
+        Assertions.assertEquals("uu", model.vnetConfiguration().vnet().resourceId());
+        Assertions.assertEquals("dlwggytsbwtovv", model.vnetConfiguration().vnet().addressSpace());
+        Assertions.assertEquals("seinqfiuf", model.vnetConfiguration().trustSubnet().resourceId());
+        Assertions.assertEquals("knpirgnepttwq", model.vnetConfiguration().trustSubnet().addressSpace());
+        Assertions.assertEquals("niffcdmqnroj", model.vnetConfiguration().unTrustSubnet().resourceId());
+        Assertions.assertEquals("ijnkrxfrdd", model.vnetConfiguration().unTrustSubnet().addressSpace());
+        Assertions.assertEquals("atiz", model.vnetConfiguration().ipOfTrustSubnetForUdr().resourceId());
+        Assertions.assertEquals("onasxifto", model.vnetConfiguration().ipOfTrustSubnetForUdr().address());
+        Assertions.assertEquals("zh", model.vwanConfiguration().networkVirtualApplianceId());
+        Assertions.assertEquals("wesgogczh", model.vwanConfiguration().vHub().resourceId());
+        Assertions.assertEquals("nxkrlgnyhmossxkk", model.vwanConfiguration().vHub().addressSpace());
+        Assertions.assertEquals("rrghxjbdhqxvcxgf", model.vwanConfiguration().trustSubnet().resourceId());
+        Assertions.assertEquals("dsofbshrns", model.vwanConfiguration().trustSubnet().addressSpace());
+        Assertions.assertEquals("swdvzyybycnun", model.vwanConfiguration().unTrustSubnet().resourceId());
+        Assertions.assertEquals("srtkfa", model.vwanConfiguration().unTrustSubnet().addressSpace());
+        Assertions.assertEquals("pqgik", model.vwanConfiguration().ipOfTrustSubnetForUdr().resourceId());
+        Assertions.assertEquals("irtx", model.vwanConfiguration().ipOfTrustSubnetForUdr().address());
+        Assertions.assertEquals(NetworkType.VWAN, model.networkType());
+        Assertions.assertEquals("zejntps", model.publicIps().get(0).resourceId());
+        Assertions.assertEquals("gioilqu", model.publicIps().get(0).address());
+        Assertions.assertEquals(EgressNat.DISABLED, model.enableEgressNat());
+        Assertions.assertEquals("zh", model.egressNatIp().get(0).resourceId());
+        Assertions.assertEquals("bibgjmfxumv", model.egressNatIp().get(0).address());
+        Assertions.assertEquals("bgye", model.trustedRanges().get(0));
+        Assertions.assertEquals("tmr", model.privateSourceNatRulesDestination().get(0));
     }
 }

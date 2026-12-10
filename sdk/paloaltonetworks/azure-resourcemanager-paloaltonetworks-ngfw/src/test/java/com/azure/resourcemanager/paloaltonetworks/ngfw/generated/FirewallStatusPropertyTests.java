@@ -12,9 +12,9 @@ public final class FirewallStatusPropertyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FirewallStatusProperty model = BinaryData.fromString(
-            "{\"isPanoramaManaged\":\"FALSE\",\"healthStatus\":\"GREEN\",\"healthReason\":\"hvseufuqyrx\",\"panoramaStatus\":{\"panoramaServerStatus\":\"UP\",\"panoramaServer2Status\":\"DOWN\"},\"provisioningState\":\"Deleted\",\"isStrataCloudManaged\":\"FALSE\",\"strataCloudManagerInfo\":{\"folderName\":\"qfrddgam\",\"hubUrl\":\"hiosrsjuiv\"}}")
+            "{\"isPanoramaManaged\":\"FALSE\",\"healthStatus\":\"RED\",\"healthReason\":\"zznrtffyaqi\",\"panoramaStatus\":{\"panoramaServerStatus\":\"UP\",\"panoramaServer2Status\":\"UP\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"FALSE\",\"strataCloudManagerInfo\":{\"folderName\":\"seufuqy\",\"hubUrl\":\"pdlc\"}}")
             .toObject(FirewallStatusProperty.class);
-        Assertions.assertEquals("qfrddgam", model.strataCloudManagerInfo().folderName());
-        Assertions.assertEquals("hiosrsjuiv", model.strataCloudManagerInfo().hubUrl());
+        Assertions.assertEquals("seufuqy", model.strataCloudManagerInfo().folderName());
+        Assertions.assertEquals("pdlc", model.strataCloudManagerInfo().hubUrl());
     }
 }

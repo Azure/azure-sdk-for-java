@@ -13,25 +13,25 @@ public final class FqdnListGlobalRulestackResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FqdnListGlobalRulestackResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"description\":\"lmoyrx\",\"fqdnList\":[\"fudwpznt\",\"hdzhlrqj\",\"hckfrlhrx\",\"bkyvp\"],\"etag\":\"anuzbpzkafkuw\",\"auditComment\":\"rnwb\",\"provisioningState\":\"Succeeded\"},\"id\":\"seyvj\",\"name\":\"srtslhspkdeem\",\"type\":\"ofmxagkvtmelmqkr\"}")
+            "{\"properties\":{\"description\":\"iidzyexzne\",\"fqdnList\":[\"xhnrztfolhb\",\"xknalaulppg\"],\"etag\":\"tpnapnyiropuhpig\",\"auditComment\":\"gylgqgitxmedjvcs\",\"provisioningState\":\"Failed\"},\"id\":\"wwncwzzhxgk\",\"name\":\"rmgucnap\",\"type\":\"t\"}")
             .toObject(FqdnListGlobalRulestackResourceInner.class);
-        Assertions.assertEquals("lmoyrx", model.description());
-        Assertions.assertEquals("fudwpznt", model.fqdnList().get(0));
-        Assertions.assertEquals("anuzbpzkafkuw", model.etag());
-        Assertions.assertEquals("rnwb", model.auditComment());
+        Assertions.assertEquals("iidzyexzne", model.description());
+        Assertions.assertEquals("xhnrztfolhb", model.fqdnList().get(0));
+        Assertions.assertEquals("tpnapnyiropuhpig", model.etag());
+        Assertions.assertEquals("gylgqgitxmedjvcs", model.auditComment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FqdnListGlobalRulestackResourceInner model
-            = new FqdnListGlobalRulestackResourceInner().withDescription("lmoyrx")
-                .withFqdnList(Arrays.asList("fudwpznt", "hdzhlrqj", "hckfrlhrx", "bkyvp"))
-                .withEtag("anuzbpzkafkuw")
-                .withAuditComment("rnwb");
+            = new FqdnListGlobalRulestackResourceInner().withDescription("iidzyexzne")
+                .withFqdnList(Arrays.asList("xhnrztfolhb", "xknalaulppg"))
+                .withEtag("tpnapnyiropuhpig")
+                .withAuditComment("gylgqgitxmedjvcs");
         model = BinaryData.fromObject(model).toObject(FqdnListGlobalRulestackResourceInner.class);
-        Assertions.assertEquals("lmoyrx", model.description());
-        Assertions.assertEquals("fudwpznt", model.fqdnList().get(0));
-        Assertions.assertEquals("anuzbpzkafkuw", model.etag());
-        Assertions.assertEquals("rnwb", model.auditComment());
+        Assertions.assertEquals("iidzyexzne", model.description());
+        Assertions.assertEquals("xhnrztfolhb", model.fqdnList().get(0));
+        Assertions.assertEquals("tpnapnyiropuhpig", model.etag());
+        Assertions.assertEquals("gylgqgitxmedjvcs", model.auditComment());
     }
 }

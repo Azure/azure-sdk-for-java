@@ -22,7 +22,7 @@ public final class PrefixListLocalRulestacksListByLocalRulestacksMockTests {
     @Test
     public void testListByLocalRulestacks() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"description\":\"iubmom\",\"prefixList\":[\"vvjhvvlrlohewjj\",\"ajnkdflqionswae\",\"kzfzqxjosho\"],\"etag\":\"otryegp\",\"auditComment\":\"xrmexznlw\",\"provisioningState\":\"Failed\"},\"id\":\"kxkhupzerufgj\",\"name\":\"l\",\"type\":\"drmyfcemftzg\"}]}";
+            = "{\"value\":[{\"properties\":{\"description\":\"vfqepd\",\"prefixList\":[\"ltuubw\"],\"etag\":\"pjbowcpj\",\"auditComment\":\"uqgixex\",\"provisioningState\":\"Succeeded\"},\"id\":\"bwljavhuerk\",\"name\":\"ddvr\",\"type\":\"liegftcvbi\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,11 @@ public final class PrefixListLocalRulestacksListByLocalRulestacksMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<PrefixListResource> response = manager.prefixListLocalRulestacks()
-            .listByLocalRulestacks("mhsurlgwqkpmm", "pstauol", com.azure.core.util.Context.NONE);
+            .listByLocalRulestacks("aqklxy", "x", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("iubmom", response.iterator().next().description());
-        Assertions.assertEquals("vvjhvvlrlohewjj", response.iterator().next().prefixList().get(0));
-        Assertions.assertEquals("otryegp", response.iterator().next().etag());
-        Assertions.assertEquals("xrmexznlw", response.iterator().next().auditComment());
+        Assertions.assertEquals("vfqepd", response.iterator().next().description());
+        Assertions.assertEquals("ltuubw", response.iterator().next().prefixList().get(0));
+        Assertions.assertEquals("pjbowcpj", response.iterator().next().etag());
+        Assertions.assertEquals("uqgixex", response.iterator().next().auditComment());
     }
 }

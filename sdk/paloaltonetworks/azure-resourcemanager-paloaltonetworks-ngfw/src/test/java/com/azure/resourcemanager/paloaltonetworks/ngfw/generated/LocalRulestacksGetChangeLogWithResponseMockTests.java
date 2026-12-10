@@ -21,7 +21,7 @@ public final class LocalRulestacksGetChangeLogWithResponseMockTests {
     @Test
     public void testGetChangeLogWithResponse() throws Exception {
         String responseStr
-            = "{\"changes\":[\"xvcmufunlcp\",\"xvi\"],\"lastCommitted\":\"2021-01-12T19:33:42Z\",\"lastModified\":\"2021-05-14T15:23:24Z\"}";
+            = "{\"changes\":[\"mseharx\",\"fv\",\"n\",\"x\"],\"lastCommitted\":\"2021-11-28T23:51Z\",\"lastModified\":\"2020-12-23T21:27:45Z\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,11 +31,11 @@ public final class LocalRulestacksGetChangeLogWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Changelog response = manager.localRulestacks()
-            .getChangeLogWithResponse("xkecifhocj", "wkloozr", com.azure.core.util.Context.NONE)
+            .getChangeLogWithResponse("mjpjscdfpdqwty", "ev", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("xvcmufunlcp", response.changes().get(0));
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-12T19:33:42Z"), response.lastCommitted());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-14T15:23:24Z"), response.lastModified());
+        Assertions.assertEquals("mseharx", response.changes().get(0));
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-28T23:51Z"), response.lastCommitted());
+        Assertions.assertEquals(OffsetDateTime.parse("2020-12-23T21:27:45Z"), response.lastModified());
     }
 }

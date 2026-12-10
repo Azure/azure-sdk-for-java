@@ -12,21 +12,21 @@ public final class MetricsObjectTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MetricsObject model = BinaryData.fromString(
-            "{\"applicationInsightsResourceId\":\"zaum\",\"applicationInsightsConnectionString\":\"eoohguufuzboyj\",\"panEtag\":\"hwtzolb\",\"provisioningState\":\"Deleting\"}")
+            "{\"applicationInsightsResourceId\":\"ptil\",\"applicationInsightsConnectionString\":\"ucb\",\"panEtag\":\"tgdqohmcwsldriz\",\"provisioningState\":\"Failed\"}")
             .toObject(MetricsObject.class);
-        Assertions.assertEquals("zaum", model.applicationInsightsResourceId());
-        Assertions.assertEquals("eoohguufuzboyj", model.applicationInsightsConnectionString());
-        Assertions.assertEquals("hwtzolb", model.panEtag());
+        Assertions.assertEquals("ptil", model.applicationInsightsResourceId());
+        Assertions.assertEquals("ucb", model.applicationInsightsConnectionString());
+        Assertions.assertEquals("tgdqohmcwsldriz", model.panEtag());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MetricsObject model = new MetricsObject().withApplicationInsightsResourceId("zaum")
-            .withApplicationInsightsConnectionString("eoohguufuzboyj")
-            .withPanEtag("hwtzolb");
+        MetricsObject model = new MetricsObject().withApplicationInsightsResourceId("ptil")
+            .withApplicationInsightsConnectionString("ucb")
+            .withPanEtag("tgdqohmcwsldriz");
         model = BinaryData.fromObject(model).toObject(MetricsObject.class);
-        Assertions.assertEquals("zaum", model.applicationInsightsResourceId());
-        Assertions.assertEquals("eoohguufuzboyj", model.applicationInsightsConnectionString());
-        Assertions.assertEquals("hwtzolb", model.panEtag());
+        Assertions.assertEquals("ptil", model.applicationInsightsResourceId());
+        Assertions.assertEquals("ucb", model.applicationInsightsConnectionString());
+        Assertions.assertEquals("tgdqohmcwsldriz", model.panEtag());
     }
 }

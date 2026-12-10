@@ -12,18 +12,19 @@ import org.junit.jupiter.api.Assertions;
 public final class CategoryTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Category model = BinaryData.fromString("{\"urlCustom\":[\"fzp\"],\"feeds\":[\"semwabnet\",\"hhszh\",\"d\"]}")
+        Category model = BinaryData
+            .fromString("{\"urlCustom\":[\"ph\",\"op\",\"odlqiyntor\"],\"feeds\":[\"hleosjsw\",\"rmslyzrpzbchckqq\"]}")
             .toObject(Category.class);
-        Assertions.assertEquals("fzp", model.urlCustom().get(0));
-        Assertions.assertEquals("semwabnet", model.feeds().get(0));
+        Assertions.assertEquals("ph", model.urlCustom().get(0));
+        Assertions.assertEquals("hleosjsw", model.feeds().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Category model
-            = new Category().withUrlCustom(Arrays.asList("fzp")).withFeeds(Arrays.asList("semwabnet", "hhszh", "d"));
+        Category model = new Category().withUrlCustom(Arrays.asList("ph", "op", "odlqiyntor"))
+            .withFeeds(Arrays.asList("hleosjsw", "rmslyzrpzbchckqq"));
         model = BinaryData.fromObject(model).toObject(Category.class);
-        Assertions.assertEquals("fzp", model.urlCustom().get(0));
-        Assertions.assertEquals("semwabnet", model.feeds().get(0));
+        Assertions.assertEquals("ph", model.urlCustom().get(0));
+        Assertions.assertEquals("hleosjsw", model.feeds().get(0));
     }
 }

@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Assertions;
 public final class SecurityServicesTypeListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        SecurityServicesTypeList model = BinaryData
-            .fromString("{\"type\":\"fpl\",\"entry\":[{\"name\":\"gsxnkjzkdeslpv\",\"description\":\"pwiyig\"}]}")
+        SecurityServicesTypeList model = BinaryData.fromString(
+            "{\"type\":\"xagkvtmelmqkrh\",\"entry\":[{\"name\":\"vljua\",\"description\":\"quhcdhmduala\"},{\"name\":\"xqpvfadmw\",\"description\":\"crgvxpvgom\"},{\"name\":\"lf\",\"description\":\"sgwbnbbeld\"}]}")
             .toObject(SecurityServicesTypeList.class);
-        Assertions.assertEquals("fpl", model.type());
-        Assertions.assertEquals("gsxnkjzkdeslpv", model.entry().get(0).name());
-        Assertions.assertEquals("pwiyig", model.entry().get(0).description());
+        Assertions.assertEquals("xagkvtmelmqkrh", model.type());
+        Assertions.assertEquals("vljua", model.entry().get(0).name());
+        Assertions.assertEquals("quhcdhmduala", model.entry().get(0).description());
     }
 }

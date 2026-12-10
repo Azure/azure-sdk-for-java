@@ -23,7 +23,7 @@ public final class CertificateObjectGlobalRulestacksCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"certificateSignerResourceId\":\"zgaufcshhvn\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"nxkympqanxrjk\",\"description\":\"tw\",\"etag\":\"aoypny\",\"provisioningState\":\"Succeeded\"},\"id\":\"xcy\",\"name\":\"hkgmnsg\",\"type\":\"pxycphdr\"}";
+            = "{\"properties\":{\"certificateSignerResourceId\":\"ddei\",\"certificateSelfSigned\":\"TRUE\",\"auditComment\":\"zovgkkumuikj\",\"description\":\"cazt\",\"etag\":\"snsqowxwcoml\",\"provisioningState\":\"Succeeded\"},\"id\":\"wvczcswkacve\",\"name\":\"yfdvlvhbwrnfxtgd\",\"type\":\"pqthehnmnaoya\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,18 +33,18 @@ public final class CertificateObjectGlobalRulestacksCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CertificateObjectGlobalRulestackResource response = manager.certificateObjectGlobalRulestacks()
-            .createOrUpdate("ui", "eeyaswl",
-                new CertificateObjectGlobalRulestackResourceInner().withCertificateSignerResourceId("ugmrmf")
+            .createOrUpdate("jqo", "bpihehcecybmrqbr",
+                new CertificateObjectGlobalRulestackResourceInner().withCertificateSignerResourceId("bmpxdlvykfrexc")
                     .withCertificateSelfSigned(BooleanEnum.TRUE)
-                    .withAuditComment("xwtoaukhfkvc")
-                    .withDescription("izmoaeds")
-                    .withEtag("wuived"),
+                    .withAuditComment("qwjksghudgz")
+                    .withDescription("ogjggsvoujkxibda")
+                    .withEtag("rkmdyom"),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("zgaufcshhvn", response.certificateSignerResourceId());
-        Assertions.assertEquals(BooleanEnum.FALSE, response.certificateSelfSigned());
-        Assertions.assertEquals("nxkympqanxrjk", response.auditComment());
-        Assertions.assertEquals("tw", response.description());
-        Assertions.assertEquals("aoypny", response.etag());
+        Assertions.assertEquals("ddei", response.certificateSignerResourceId());
+        Assertions.assertEquals(BooleanEnum.TRUE, response.certificateSelfSigned());
+        Assertions.assertEquals("zovgkkumuikj", response.auditComment());
+        Assertions.assertEquals("cazt", response.description());
+        Assertions.assertEquals("snsqowxwcoml", response.etag());
     }
 }

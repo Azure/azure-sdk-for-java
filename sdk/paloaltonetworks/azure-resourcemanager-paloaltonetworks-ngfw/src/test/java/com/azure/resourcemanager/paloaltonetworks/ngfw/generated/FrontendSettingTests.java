@@ -15,34 +15,34 @@ public final class FrontendSettingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FrontendSetting model = BinaryData.fromString(
-            "{\"name\":\"jbdhqxvc\",\"protocol\":\"TCP\",\"frontendConfiguration\":{\"port\":\"frpdsofbshrns\",\"address\":{\"resourceId\":\"uswdv\",\"address\":\"ybycnunvj\"}},\"backendConfiguration\":{\"port\":\"rtkfawnopq\",\"address\":{\"resourceId\":\"kyzirtxdyux\",\"address\":\"jntpsewgioilqu\"}}}")
+            "{\"name\":\"pyklyhpluodpvru\",\"protocol\":\"UDP\",\"frontendConfiguration\":{\"port\":\"lgzi\",\"address\":{\"resourceId\":\"hostgktstvdxecl\",\"address\":\"dqbcvhzlhplod\"}},\"backendConfiguration\":{\"port\":\"kdl\",\"address\":{\"resourceId\":\"qfbumlkxtrqjf\",\"address\":\"lmbtxhwgfwsrt\"}}}")
             .toObject(FrontendSetting.class);
-        Assertions.assertEquals("jbdhqxvc", model.name());
-        Assertions.assertEquals(ProtocolType.TCP, model.protocol());
-        Assertions.assertEquals("frpdsofbshrns", model.frontendConfiguration().port());
-        Assertions.assertEquals("uswdv", model.frontendConfiguration().address().resourceId());
-        Assertions.assertEquals("ybycnunvj", model.frontendConfiguration().address().address());
-        Assertions.assertEquals("rtkfawnopq", model.backendConfiguration().port());
-        Assertions.assertEquals("kyzirtxdyux", model.backendConfiguration().address().resourceId());
-        Assertions.assertEquals("jntpsewgioilqu", model.backendConfiguration().address().address());
+        Assertions.assertEquals("pyklyhpluodpvru", model.name());
+        Assertions.assertEquals(ProtocolType.UDP, model.protocol());
+        Assertions.assertEquals("lgzi", model.frontendConfiguration().port());
+        Assertions.assertEquals("hostgktstvdxecl", model.frontendConfiguration().address().resourceId());
+        Assertions.assertEquals("dqbcvhzlhplod", model.frontendConfiguration().address().address());
+        Assertions.assertEquals("kdl", model.backendConfiguration().port());
+        Assertions.assertEquals("qfbumlkxtrqjf", model.backendConfiguration().address().resourceId());
+        Assertions.assertEquals("lmbtxhwgfwsrt", model.backendConfiguration().address().address());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FrontendSetting model = new FrontendSetting().withName("jbdhqxvc")
-            .withProtocol(ProtocolType.TCP)
-            .withFrontendConfiguration(new EndpointConfiguration().withPort("frpdsofbshrns")
-                .withAddress(new IpAddress().withResourceId("uswdv").withAddress("ybycnunvj")))
-            .withBackendConfiguration(new EndpointConfiguration().withPort("rtkfawnopq")
-                .withAddress(new IpAddress().withResourceId("kyzirtxdyux").withAddress("jntpsewgioilqu")));
+        FrontendSetting model = new FrontendSetting().withName("pyklyhpluodpvru")
+            .withProtocol(ProtocolType.UDP)
+            .withFrontendConfiguration(new EndpointConfiguration().withPort("lgzi")
+                .withAddress(new IpAddress().withResourceId("hostgktstvdxecl").withAddress("dqbcvhzlhplod")))
+            .withBackendConfiguration(new EndpointConfiguration().withPort("kdl")
+                .withAddress(new IpAddress().withResourceId("qfbumlkxtrqjf").withAddress("lmbtxhwgfwsrt")));
         model = BinaryData.fromObject(model).toObject(FrontendSetting.class);
-        Assertions.assertEquals("jbdhqxvc", model.name());
-        Assertions.assertEquals(ProtocolType.TCP, model.protocol());
-        Assertions.assertEquals("frpdsofbshrns", model.frontendConfiguration().port());
-        Assertions.assertEquals("uswdv", model.frontendConfiguration().address().resourceId());
-        Assertions.assertEquals("ybycnunvj", model.frontendConfiguration().address().address());
-        Assertions.assertEquals("rtkfawnopq", model.backendConfiguration().port());
-        Assertions.assertEquals("kyzirtxdyux", model.backendConfiguration().address().resourceId());
-        Assertions.assertEquals("jntpsewgioilqu", model.backendConfiguration().address().address());
+        Assertions.assertEquals("pyklyhpluodpvru", model.name());
+        Assertions.assertEquals(ProtocolType.UDP, model.protocol());
+        Assertions.assertEquals("lgzi", model.frontendConfiguration().port());
+        Assertions.assertEquals("hostgktstvdxecl", model.frontendConfiguration().address().resourceId());
+        Assertions.assertEquals("dqbcvhzlhplod", model.frontendConfiguration().address().address());
+        Assertions.assertEquals("kdl", model.backendConfiguration().port());
+        Assertions.assertEquals("qfbumlkxtrqjf", model.backendConfiguration().address().resourceId());
+        Assertions.assertEquals("lmbtxhwgfwsrt", model.backendConfiguration().address().address());
     }
 }

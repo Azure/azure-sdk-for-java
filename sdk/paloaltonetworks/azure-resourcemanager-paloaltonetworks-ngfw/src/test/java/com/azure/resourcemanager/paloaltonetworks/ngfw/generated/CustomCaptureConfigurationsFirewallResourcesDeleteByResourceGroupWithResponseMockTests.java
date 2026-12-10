@@ -15,7 +15,7 @@ import java.time.OffsetDateTime;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
 
-public final class CustomCaptureConfigurationsFirewallResourcesDeleteByResourceGroupWithReMockTests {
+public final class CustomCaptureConfigurationsFirewallResourcesDeleteByResourceGroupWithResponseMockTests {
     @Test
     public void testDeleteWithResponse() throws Exception {
         String responseStr = "{}";
@@ -28,8 +28,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesDeleteByResourceG
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.customCaptureConfigurationsFirewallResources()
-            .deleteByResourceGroupWithResponse("ndviauogphuartvt", "ukyefchnmnahmnxh",
-                com.azure.core.util.Context.NONE);
+            .deleteByResourceGroupWithResponse("xylrjvmtygjbmz", "ospspshckf", com.azure.core.util.Context.NONE);
 
     }
 }

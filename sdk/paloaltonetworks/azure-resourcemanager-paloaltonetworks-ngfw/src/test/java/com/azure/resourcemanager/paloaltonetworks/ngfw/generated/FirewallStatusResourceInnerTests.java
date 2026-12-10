@@ -12,9 +12,9 @@ public final class FirewallStatusResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FirewallStatusResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"isPanoramaManaged\":\"FALSE\",\"healthStatus\":\"GREEN\",\"healthReason\":\"mudqmeq\",\"panoramaStatus\":{\"panoramaServerStatus\":\"DOWN\",\"panoramaServer2Status\":\"UP\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"FALSE\",\"strataCloudManagerInfo\":{\"folderName\":\"eb\",\"hubUrl\":\"bpmzzn\"}},\"id\":\"ff\",\"name\":\"aqi\",\"type\":\"mhh\"}")
+            "{\"properties\":{\"isPanoramaManaged\":\"FALSE\",\"healthStatus\":\"INITIALIZING\",\"healthReason\":\"mjqfrddgamquhio\",\"panoramaStatus\":{\"panoramaServerStatus\":\"UP\",\"panoramaServer2Status\":\"DOWN\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"FALSE\",\"strataCloudManagerInfo\":{\"folderName\":\"yirnxzhcz\",\"hubUrl\":\"rxzbujr\"}},\"id\":\"hqvwrevkhgnlnzon\",\"name\":\"lrpiqywnc\",\"type\":\"jtszcof\"}")
             .toObject(FirewallStatusResourceInner.class);
-        Assertions.assertEquals("eb", model.strataCloudManagerInfo().folderName());
-        Assertions.assertEquals("bpmzzn", model.strataCloudManagerInfo().hubUrl());
+        Assertions.assertEquals("yirnxzhcz", model.strataCloudManagerInfo().folderName());
+        Assertions.assertEquals("rxzbujr", model.strataCloudManagerInfo().hubUrl());
     }
 }

@@ -13,19 +13,19 @@ public final class SupportInfoInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SupportInfoInner model = BinaryData.fromString(
-            "{\"productSku\":\"id\",\"productSerial\":\"qfkuvscxkdmli\",\"accountRegistered\":\"FALSE\",\"accountId\":\"brxk\",\"userDomainSupported\":\"FALSE\",\"userRegistered\":\"TRUE\",\"freeTrial\":\"TRUE\",\"freeTrialDaysLeft\":181073134,\"freeTrialCreditLeft\":1388266960,\"helpURL\":\"goorbteo\",\"supportURL\":\"fhjxakvvjgs\",\"registerURL\":\"r\"}")
+            "{\"productSku\":\"fkqojpy\",\"productSerial\":\"gtrd\",\"accountRegistered\":\"TRUE\",\"accountId\":\"mzzs\",\"userDomainSupported\":\"TRUE\",\"userRegistered\":\"TRUE\",\"freeTrial\":\"FALSE\",\"freeTrialDaysLeft\":44176896,\"freeTrialCreditLeft\":265012274,\"helpURL\":\"rafwgckhocxvdf\",\"supportURL\":\"wafqroud\",\"registerURL\":\"pavehhr\"}")
             .toObject(SupportInfoInner.class);
-        Assertions.assertEquals("id", model.productSku());
-        Assertions.assertEquals("qfkuvscxkdmli", model.productSerial());
-        Assertions.assertEquals(BooleanEnum.FALSE, model.accountRegistered());
-        Assertions.assertEquals("brxk", model.accountId());
-        Assertions.assertEquals(BooleanEnum.FALSE, model.userDomainSupported());
+        Assertions.assertEquals("fkqojpy", model.productSku());
+        Assertions.assertEquals("gtrd", model.productSerial());
+        Assertions.assertEquals(BooleanEnum.TRUE, model.accountRegistered());
+        Assertions.assertEquals("mzzs", model.accountId());
+        Assertions.assertEquals(BooleanEnum.TRUE, model.userDomainSupported());
         Assertions.assertEquals(BooleanEnum.TRUE, model.userRegistered());
-        Assertions.assertEquals(BooleanEnum.TRUE, model.freeTrial());
-        Assertions.assertEquals(181073134, model.freeTrialDaysLeft());
-        Assertions.assertEquals(1388266960, model.freeTrialCreditLeft());
-        Assertions.assertEquals("goorbteo", model.helpUrl());
-        Assertions.assertEquals("fhjxakvvjgs", model.supportUrl());
-        Assertions.assertEquals("r", model.registerUrl());
+        Assertions.assertEquals(BooleanEnum.FALSE, model.freeTrial());
+        Assertions.assertEquals(44176896, model.freeTrialDaysLeft());
+        Assertions.assertEquals(265012274, model.freeTrialCreditLeft());
+        Assertions.assertEquals("rafwgckhocxvdf", model.helpUrl());
+        Assertions.assertEquals("wafqroud", model.supportUrl());
+        Assertions.assertEquals("pavehhr", model.registerUrl());
     }
 }

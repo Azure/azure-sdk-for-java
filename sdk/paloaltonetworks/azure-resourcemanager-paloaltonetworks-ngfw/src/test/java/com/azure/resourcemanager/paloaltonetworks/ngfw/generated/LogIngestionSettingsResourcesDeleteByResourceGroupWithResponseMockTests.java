@@ -28,7 +28,7 @@ public final class LogIngestionSettingsResourcesDeleteByResourceGroupWithRespons
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.logIngestionSettingsResources()
-            .deleteByResourceGroupWithResponse("jfjmyccxlzh", "oxovnekhenlusf", com.azure.core.util.Context.NONE);
+            .deleteByResourceGroupWithResponse("c", "a", com.azure.core.util.Context.NONE);
 
     }
 }

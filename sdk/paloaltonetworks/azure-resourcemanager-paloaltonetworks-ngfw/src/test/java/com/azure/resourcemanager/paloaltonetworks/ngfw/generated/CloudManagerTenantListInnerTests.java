@@ -12,7 +12,8 @@ public final class CloudManagerTenantListInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CloudManagerTenantListInner model
-            = BinaryData.fromString("{\"value\":[\"gn\"]}").toObject(CloudManagerTenantListInner.class);
-        Assertions.assertEquals("gn", model.value().get(0));
+            = BinaryData.fromString("{\"value\":[\"xcoxpelnjet\",\"gltsxoat\",\"tgzpnpb\"]}")
+                .toObject(CloudManagerTenantListInner.class);
+        Assertions.assertEquals("xcoxpelnjet", model.value().get(0));
     }
 }

@@ -28,7 +28,7 @@ public final class LocalRulesRefreshCountersWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.localRules()
-            .refreshCountersWithResponse("orbjg", "nzjotvmr", "khlobvvjbhvhdi", "ayfluiyuosnu",
+            .refreshCountersWithResponse("cf", "zzwjcayerzrran", "ybylpol", "zrghsrleink",
                 com.azure.core.util.Context.NONE);
 
     }

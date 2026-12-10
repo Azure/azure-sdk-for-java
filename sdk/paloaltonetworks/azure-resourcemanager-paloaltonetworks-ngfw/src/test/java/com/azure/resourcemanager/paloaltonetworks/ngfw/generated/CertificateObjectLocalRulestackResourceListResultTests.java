@@ -13,13 +13,13 @@ public final class CertificateObjectLocalRulestackResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CertificateObjectLocalRulestackResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"certificateSignerResourceId\":\"dlyjdf\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"kyoqufdv\",\"description\":\"zslzojhp\",\"etag\":\"fnmdxotn\",\"provisioningState\":\"Succeeded\"},\"id\":\"ugeyzihgrkyuiza\",\"name\":\"snmfpphojeevy\",\"type\":\"yhsgz\"},{\"properties\":{\"certificateSignerResourceId\":\"zbgomfgbeg\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"leohibetnluankr\",\"description\":\"xeeebtijvacvbmqz\",\"etag\":\"q\",\"provisioningState\":\"Canceled\"},\"id\":\"rnwxacevehjkuyxo\",\"name\":\"fgaoq\",\"type\":\"tfaeyl\"},{\"properties\":{\"certificateSignerResourceId\":\"mfgvxirpghriypo\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"hlqhykprlpy\",\"description\":\"uciqdsme\",\"etag\":\"itdfuxtyasiib\",\"provisioningState\":\"Updating\"},\"id\":\"nnust\",\"name\":\"nlj\",\"type\":\"nmgixh\"},{\"properties\":{\"certificateSignerResourceId\":\"avmqfoudor\",\"certificateSelfSigned\":\"TRUE\",\"auditComment\":\"yyprotwyp\",\"description\":\"d\",\"etag\":\"xhugcm\",\"provisioningState\":\"Failed\"},\"id\":\"lgorb\",\"name\":\"ftpmdtzfjltfv\",\"type\":\"zcyjtot\"}],\"nextLink\":\"opv\"}")
+            "{\"value\":[{\"properties\":{\"certificateSignerResourceId\":\"cuwmqsp\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"qzhlctddunq\",\"description\":\"yfp\",\"etag\":\"rqbnjjrc\",\"provisioningState\":\"Updating\"},\"id\":\"dcwboxjum\",\"name\":\"qqoli\",\"type\":\"r\"},{\"properties\":{\"certificateSignerResourceId\":\"iouaubrjt\",\"certificateSelfSigned\":\"TRUE\",\"auditComment\":\"xfuojrn\",\"description\":\"flrzpas\",\"etag\":\"biuimzdlyjdfq\",\"provisioningState\":\"Deleting\"},\"id\":\"oq\",\"name\":\"fdvruz\",\"type\":\"lzo\"}],\"nextLink\":\"pctf\"}")
             .toObject(CertificateObjectLocalRulestackResourceListResult.class);
-        Assertions.assertEquals("dlyjdf", model.value().get(0).certificateSignerResourceId());
+        Assertions.assertEquals("cuwmqsp", model.value().get(0).certificateSignerResourceId());
         Assertions.assertEquals(BooleanEnum.FALSE, model.value().get(0).certificateSelfSigned());
-        Assertions.assertEquals("kyoqufdv", model.value().get(0).auditComment());
-        Assertions.assertEquals("zslzojhp", model.value().get(0).description());
-        Assertions.assertEquals("fnmdxotn", model.value().get(0).etag());
-        Assertions.assertEquals("opv", model.nextLink());
+        Assertions.assertEquals("qzhlctddunq", model.value().get(0).auditComment());
+        Assertions.assertEquals("yfp", model.value().get(0).description());
+        Assertions.assertEquals("rqbnjjrc", model.value().get(0).etag());
+        Assertions.assertEquals("pctf", model.nextLink());
     }
 }

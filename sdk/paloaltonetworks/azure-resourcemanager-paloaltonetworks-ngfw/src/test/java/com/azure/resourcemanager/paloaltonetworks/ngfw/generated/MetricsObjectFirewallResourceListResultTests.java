@@ -12,11 +12,11 @@ public final class MetricsObjectFirewallResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MetricsObjectFirewallResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"applicationInsightsResourceId\":\"m\",\"applicationInsightsConnectionString\":\"xmeb\",\"panEtag\":\"scjpahlxv\",\"provisioningState\":\"Accepted\"},\"id\":\"qxnmwmqt\",\"name\":\"bxyijddtvq\",\"type\":\"ttadijae\"}],\"nextLink\":\"mrsieekp\"}")
+            "{\"value\":[{\"properties\":{\"applicationInsightsResourceId\":\"pteecjme\",\"applicationInsightsConnectionString\":\"slstvasy\",\"panEtag\":\"xdza\",\"provisioningState\":\"Accepted\"},\"id\":\"oohgu\",\"name\":\"fuzboyjathwtzolb\",\"type\":\"emwmdxmebwjs\"},{\"properties\":{\"applicationInsightsResourceId\":\"jpahlxvea\",\"applicationInsightsConnectionString\":\"f\",\"panEtag\":\"nmwmqtibx\",\"provisioningState\":\"NotSpecified\"},\"id\":\"dt\",\"name\":\"qcttadijaeukmrsi\",\"type\":\"ekpndzaapmudq\"}],\"nextLink\":\"qwigpibudqwyxe\"}")
             .toObject(MetricsObjectFirewallResourceListResult.class);
-        Assertions.assertEquals("m", model.value().get(0).applicationInsightsResourceId());
-        Assertions.assertEquals("xmeb", model.value().get(0).applicationInsightsConnectionString());
-        Assertions.assertEquals("scjpahlxv", model.value().get(0).panEtag());
-        Assertions.assertEquals("mrsieekp", model.nextLink());
+        Assertions.assertEquals("pteecjme", model.value().get(0).applicationInsightsResourceId());
+        Assertions.assertEquals("slstvasy", model.value().get(0).applicationInsightsConnectionString());
+        Assertions.assertEquals("xdza", model.value().get(0).panEtag());
+        Assertions.assertEquals("qwigpibudqwyxe", model.nextLink());
     }
 }

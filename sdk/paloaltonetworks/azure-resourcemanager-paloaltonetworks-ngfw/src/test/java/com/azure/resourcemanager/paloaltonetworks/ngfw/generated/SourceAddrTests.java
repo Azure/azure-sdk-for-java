@@ -13,24 +13,25 @@ public final class SourceAddrTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SourceAddr model = BinaryData.fromString(
-            "{\"cidrs\":[\"pmqtaru\",\"ujmkcjhwqy\"],\"countries\":[\"ybn\"],\"feeds\":[\"wgdrjervnaenqp\",\"hin\",\"oygmift\"],\"prefixLists\":[\"d\",\"dslgnayqigynduh\"]}")
+            "{\"cidrs\":[\"sdqrhzoymibmrq\",\"ibahwflus\",\"dtmhrkwofyyvoqa\",\"piexpbtgiw\"],\"countries\":[\"enwash\",\"tdtkcn\"],\"feeds\":[\"bpokulpiujwaasip\",\"i\",\"obyu\",\"erpqlpqwcciuqg\"],\"prefixLists\":[\"utauv\",\"btkuwhh\"]}")
             .toObject(SourceAddr.class);
-        Assertions.assertEquals("pmqtaru", model.cidrs().get(0));
-        Assertions.assertEquals("ybn", model.countries().get(0));
-        Assertions.assertEquals("wgdrjervnaenqp", model.feeds().get(0));
-        Assertions.assertEquals("d", model.prefixLists().get(0));
+        Assertions.assertEquals("sdqrhzoymibmrq", model.cidrs().get(0));
+        Assertions.assertEquals("enwash", model.countries().get(0));
+        Assertions.assertEquals("bpokulpiujwaasip", model.feeds().get(0));
+        Assertions.assertEquals("utauv", model.prefixLists().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SourceAddr model = new SourceAddr().withCidrs(Arrays.asList("pmqtaru", "ujmkcjhwqy"))
-            .withCountries(Arrays.asList("ybn"))
-            .withFeeds(Arrays.asList("wgdrjervnaenqp", "hin", "oygmift"))
-            .withPrefixLists(Arrays.asList("d", "dslgnayqigynduh"));
+        SourceAddr model
+            = new SourceAddr().withCidrs(Arrays.asList("sdqrhzoymibmrq", "ibahwflus", "dtmhrkwofyyvoqa", "piexpbtgiw"))
+                .withCountries(Arrays.asList("enwash", "tdtkcn"))
+                .withFeeds(Arrays.asList("bpokulpiujwaasip", "i", "obyu", "erpqlpqwcciuqg"))
+                .withPrefixLists(Arrays.asList("utauv", "btkuwhh"));
         model = BinaryData.fromObject(model).toObject(SourceAddr.class);
-        Assertions.assertEquals("pmqtaru", model.cidrs().get(0));
-        Assertions.assertEquals("ybn", model.countries().get(0));
-        Assertions.assertEquals("wgdrjervnaenqp", model.feeds().get(0));
-        Assertions.assertEquals("d", model.prefixLists().get(0));
+        Assertions.assertEquals("sdqrhzoymibmrq", model.cidrs().get(0));
+        Assertions.assertEquals("enwash", model.countries().get(0));
+        Assertions.assertEquals("bpokulpiujwaasip", model.feeds().get(0));
+        Assertions.assertEquals("utauv", model.prefixLists().get(0));
     }
 }

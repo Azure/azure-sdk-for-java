@@ -22,7 +22,7 @@ public final class GlobalRulestacksListAdvancedSecurityObjectsWithResponseMockTe
     @Test
     public void testListAdvancedSecurityObjectsWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":{\"type\":\"rhpw\",\"entry\":[{\"name\":\"ddei\",\"description\":\"wzovgk\"},{\"name\":\"um\",\"description\":\"kjcjcaztbwsnsqow\"}]},\"nextLink\":\"comlikytwvczc\"}";
+            = "{\"value\":{\"type\":\"kwpzdqtvh\",\"entry\":[{\"name\":\"podaq\",\"description\":\"sipi\"},{\"name\":\"tgbebj\",\"description\":\"lbmoichd\"}]},\"nextLink\":\"nfpubntnbatz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class GlobalRulestacksListAdvancedSecurityObjectsWithResponseMockTe
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AdvSecurityObjectListResponse response = manager.globalRulestacks()
-            .listAdvancedSecurityObjectsWithResponse("ggsvoujkxibdaf", AdvSecurityObjectTypeEnum.URL_CUSTOM,
-                "kmdyomkxfbvfbh", 200922130, com.azure.core.util.Context.NONE)
+            .listAdvancedSecurityObjectsWithResponse("qyhqo", AdvSecurityObjectTypeEnum.URL_CUSTOM, "ihiqakydiw",
+                143556698, com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("rhpw", response.value().type());
-        Assertions.assertEquals("ddei", response.value().entry().get(0).name());
-        Assertions.assertEquals("wzovgk", response.value().entry().get(0).description());
-        Assertions.assertEquals("comlikytwvczc", response.nextLink());
+        Assertions.assertEquals("kwpzdqtvh", response.value().type());
+        Assertions.assertEquals("podaq", response.value().entry().get(0).name());
+        Assertions.assertEquals("sipi", response.value().entry().get(0).description());
+        Assertions.assertEquals("nfpubntnbatz", response.nextLink());
     }
 }

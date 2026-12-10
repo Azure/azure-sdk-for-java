@@ -22,7 +22,7 @@ public final class FqdnListLocalRulestacksListByLocalRulestacksMockTests {
     @Test
     public void testListByLocalRulestacks() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"description\":\"yhgww\",\"fqdnList\":[\"uxdbdljzgdyrcvuq\"],\"etag\":\"gzlrqhbj\",\"auditComment\":\"ogdxwbsfpyxxtjlf\",\"provisioningState\":\"Failed\"},\"id\":\"minxojjluxxdh\",\"name\":\"lzzdz\",\"type\":\"qjm\"}]}";
+            = "{\"value\":[{\"properties\":{\"description\":\"pbqhvfdqqjwkr\",\"fqdnList\":[\"zdanojis\",\"glmvoka\",\"uztjct\",\"bpvbkaehxsmzygd\"],\"etag\":\"akw\",\"auditComment\":\"ivmakx\",\"provisioningState\":\"Accepted\"},\"id\":\"wljuxlkbectvt\",\"name\":\"j\",\"type\":\"skdchmaiubavl\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,11 @@ public final class FqdnListLocalRulestacksListByLocalRulestacksMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<FqdnListLocalRulestackResource> response = manager.fqdnListLocalRulestacks()
-            .listByLocalRulestacks("ncfgybmxsnxoc", "ullojk", com.azure.core.util.Context.NONE);
+            .listByLocalRulestacks("rcdrnxsluvlzlad", "t", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("yhgww", response.iterator().next().description());
-        Assertions.assertEquals("uxdbdljzgdyrcvuq", response.iterator().next().fqdnList().get(0));
-        Assertions.assertEquals("gzlrqhbj", response.iterator().next().etag());
-        Assertions.assertEquals("ogdxwbsfpyxxtjlf", response.iterator().next().auditComment());
+        Assertions.assertEquals("pbqhvfdqqjwkr", response.iterator().next().description());
+        Assertions.assertEquals("zdanojis", response.iterator().next().fqdnList().get(0));
+        Assertions.assertEquals("akw", response.iterator().next().etag());
+        Assertions.assertEquals("ivmakx", response.iterator().next().auditComment());
     }
 }

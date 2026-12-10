@@ -12,12 +12,12 @@ public final class FqdnListGlobalRulestackResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FqdnListGlobalRulestackResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"description\":\"gomz\",\"fqdnList\":[\"misgwbnb\",\"e\"],\"etag\":\"awkz\",\"auditComment\":\"liourqhak\",\"provisioningState\":\"Deleted\"},\"id\":\"shsfwxosowzxcu\",\"name\":\"i\",\"type\":\"jooxdjebw\"}],\"nextLink\":\"cwwfvovbvme\"}")
+            "{\"value\":[{\"properties\":{\"description\":\"llwptfdy\",\"fqdnList\":[\"fqbuaceopzf\",\"rhhuaopppcqeqx\",\"lzdahzxctobgbkdm\"],\"etag\":\"zpostmgrcfbu\",\"auditComment\":\"mfqjhhkxbp\",\"provisioningState\":\"Deleted\"},\"id\":\"jhxxjyn\",\"name\":\"u\",\"type\":\"ivkrtsw\"},{\"properties\":{\"description\":\"qzvszjf\",\"fqdnList\":[\"vjfdx\",\"ivetvtcq\",\"qtdo\"],\"etag\":\"cbxvwvxyslqbh\",\"auditComment\":\"xoblytkbl\",\"provisioningState\":\"Updating\"},\"id\":\"wwfbkrvrnsvshq\",\"name\":\"ohxcrsbfova\",\"type\":\"rruvwbhsq\"}],\"nextLink\":\"ubcgjbirxb\"}")
             .toObject(FqdnListGlobalRulestackResourceListResult.class);
-        Assertions.assertEquals("gomz", model.value().get(0).description());
-        Assertions.assertEquals("misgwbnb", model.value().get(0).fqdnList().get(0));
-        Assertions.assertEquals("awkz", model.value().get(0).etag());
-        Assertions.assertEquals("liourqhak", model.value().get(0).auditComment());
-        Assertions.assertEquals("cwwfvovbvme", model.nextLink());
+        Assertions.assertEquals("llwptfdy", model.value().get(0).description());
+        Assertions.assertEquals("fqbuaceopzf", model.value().get(0).fqdnList().get(0));
+        Assertions.assertEquals("zpostmgrcfbu", model.value().get(0).etag());
+        Assertions.assertEquals("mfqjhhkxbp", model.value().get(0).auditComment());
+        Assertions.assertEquals("ubcgjbirxb", model.nextLink());
     }
 }

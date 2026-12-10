@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class IpAddressSpaceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IpAddressSpace model = BinaryData.fromString("{\"resourceId\":\"pjpqqmtedltmmji\",\"addressSpace\":\"eozphv\"}")
+        IpAddressSpace model = BinaryData.fromString("{\"resourceId\":\"nfqn\",\"addressSpace\":\"ypsxjvfoim\"}")
             .toObject(IpAddressSpace.class);
-        Assertions.assertEquals("pjpqqmtedltmmji", model.resourceId());
-        Assertions.assertEquals("eozphv", model.addressSpace());
+        Assertions.assertEquals("nfqn", model.resourceId());
+        Assertions.assertEquals("ypsxjvfoim", model.addressSpace());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpAddressSpace model = new IpAddressSpace().withResourceId("pjpqqmtedltmmji").withAddressSpace("eozphv");
+        IpAddressSpace model = new IpAddressSpace().withResourceId("nfqn").withAddressSpace("ypsxjvfoim");
         model = BinaryData.fromObject(model).toObject(IpAddressSpace.class);
-        Assertions.assertEquals("pjpqqmtedltmmji", model.resourceId());
-        Assertions.assertEquals("eozphv", model.addressSpace());
+        Assertions.assertEquals("nfqn", model.resourceId());
+        Assertions.assertEquals("ypsxjvfoim", model.addressSpace());
     }
 }

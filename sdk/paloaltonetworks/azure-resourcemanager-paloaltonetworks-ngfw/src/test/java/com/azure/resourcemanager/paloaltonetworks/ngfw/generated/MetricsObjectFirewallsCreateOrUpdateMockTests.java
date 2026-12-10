@@ -22,7 +22,7 @@ public final class MetricsObjectFirewallsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"applicationInsightsResourceId\":\"aqotwfhipxwgsabv\",\"applicationInsightsConnectionString\":\"ipowza\",\"panEtag\":\"zuu\",\"provisioningState\":\"Succeeded\"},\"id\":\"irvpefycdve\",\"name\":\"ti\",\"type\":\"jnsxzajlnsjhwjuy\"}";
+            = "{\"properties\":{\"applicationInsightsResourceId\":\"u\",\"applicationInsightsConnectionString\":\"dkyzbfvxov\",\"panEtag\":\"xiuxqggvqrnhy\",\"provisioningState\":\"Succeeded\"},\"id\":\"j\",\"name\":\"qggjhf\",\"type\":\"bxrqrkijp\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,14 +32,14 @@ public final class MetricsObjectFirewallsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MetricsObjectFirewallResource response = manager.metricsObjectFirewalls()
-            .createOrUpdate("pjvlywltmfwo", "bjwhlwyjfnqzocr",
-                new MetricsObjectFirewallResourceInner().withApplicationInsightsResourceId("zgczeu")
-                    .withApplicationInsightsConnectionString("tgxdncaqt")
-                    .withPanEtag("ekoifuvnyttzgi"),
+            .createOrUpdate("ibmq", "miymqruqguhfupet",
+                new MetricsObjectFirewallResourceInner().withApplicationInsightsResourceId("svvoqsbpkflanfk")
+                    .withApplicationInsightsConnectionString("xsyaowuzowpuoh")
+                    .withPanEtag("cprgukxrztiochl"),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("aqotwfhipxwgsabv", response.applicationInsightsResourceId());
-        Assertions.assertEquals("ipowza", response.applicationInsightsConnectionString());
-        Assertions.assertEquals("zuu", response.panEtag());
+        Assertions.assertEquals("u", response.applicationInsightsResourceId());
+        Assertions.assertEquals("dkyzbfvxov", response.applicationInsightsConnectionString());
+        Assertions.assertEquals("xiuxqggvqrnhy", response.panEtag());
     }
 }

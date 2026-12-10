@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.paloaltonetworks.ngfw.implementation;
 
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.LogIngestionSettingsResourcesClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models.LogIngestionSettingsResourceInner;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.models.LogIngestionSettingsResourceListResult;
@@ -154,6 +155,8 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the Log Ingestion Settings for a firewall. Live read from the partner. Returns 200 OK with the current
      * settings, or 404 when log ingestion has not been configured.
@@ -169,11 +172,10 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LogIngestionSettingsResourceInner>> getWithResponseAsync(String resourceGroupName,
         String firewallName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -192,37 +194,15 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
         return getWithResponseAsync(resourceGroupName, firewallName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the Log Ingestion Settings for a firewall. Live read from the partner. Returns 200 OK with the current
-     * settings, or 404 when log ingestion has not been configured.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Log Ingestion Settings for a firewall along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LogIngestionSettingsResourceInner> getWithResponse(String resourceGroupName, String firewallName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, firewallName, accept, context);
+            resourceGroupName, firewallName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the Log Ingestion Settings for a firewall. Live read from the partner. Returns 200 OK with the current
-     * settings, or 404 when log ingestion has not been configured.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Log Ingestion Settings for a firewall.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LogIngestionSettingsResourceInner get(String resourceGroupName, String firewallName) {
         return getWithResponse(resourceGroupName, firewallName, Context.NONE).getValue();
@@ -245,13 +225,9 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LogIngestionSettingsResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String firewallName, LogIngestionSettingsResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -275,43 +251,16 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update the Log Ingestion Settings for a firewall. SYNC — forwards to the partner and returns 200 OK (or
-     * 201 Created on first create) with the persisted settings. commonDestination.monitorConfigurationsV2 (dcrId,
-     * logIngestionEndpoint, dcrImmutableId, streamName) drives where the firewall logs are ingested.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return log Ingestion Settings on a firewall (singleton — the name is always 'default') along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LogIngestionSettingsResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String firewallName, LogIngestionSettingsResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, firewallName, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
-    /**
-     * Create or update the Log Ingestion Settings for a firewall. SYNC — forwards to the partner and returns 200 OK (or
-     * 201 Created on first create) with the persisted settings. commonDestination.monitorConfigurationsV2 (dcrId,
-     * logIngestionEndpoint, dcrImmutableId, streamName) drives where the firewall logs are ingested.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return log Ingestion Settings on a firewall (singleton — the name is always 'default').
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LogIngestionSettingsResourceInner createOrUpdate(String resourceGroupName, String firewallName,
         LogIngestionSettingsResourceInner resource) {
@@ -331,10 +280,10 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String firewallName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, firewallName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -353,34 +302,14 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
         return deleteWithResponseAsync(resourceGroupName, firewallName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete (clear) the Log Ingestion Settings for a firewall. SYNC — soft-clears the DCR destination on the partner
-     * (logs have no partner delete API). Returns 200 on success or 204 when nothing is configured.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String firewallName, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, firewallName, context);
     }
 
-    /**
-     * Delete (clear) the Log Ingestion Settings for a firewall. SYNC — soft-clears the DCR destination on the partner
-     * (logs have no partner delete API). Returns 200 on success or 204 when nothing is configured.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String firewallName) {
         deleteWithResponse(resourceGroupName, firewallName, Context.NONE);
@@ -401,13 +330,12 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LogIngestionSettingsResourceInner>>
         listByFirewallSinglePageAsync(String resourceGroupName, String firewallName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFirewall(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, context))
-            .<PagedResponse<LogIngestionSettingsResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFirewall(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, firewallName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -435,28 +363,6 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a LogIngestionSettingsResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LogIngestionSettingsResourceInner> listByFirewallSinglePage(String resourceGroupName,
-        String firewallName) {
-        final String accept = "application/json";
-        Response<LogIngestionSettingsResourceListResult> res
-            = service.listByFirewallSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List the Log Ingestion Settings under a firewall. The resource is a singleton (name is fixed to 'default'), so
-     * the response contains at most one entry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -466,46 +372,20 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LogIngestionSettingsResourceInner> listByFirewallSinglePage(String resourceGroupName,
         String firewallName, Context context) {
-        final String accept = "application/json";
         Response<LogIngestionSettingsResourceListResult> res
             = service.listByFirewallSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List the Log Ingestion Settings under a firewall. The resource is a singleton (name is fixed to 'default'), so
-     * the response contains at most one entry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a LogIngestionSettingsResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LogIngestionSettingsResourceInner> listByFirewall(String resourceGroupName,
         String firewallName) {
-        return new PagedIterable<>(() -> listByFirewallSinglePage(resourceGroupName, firewallName),
-            nextLink -> listByFirewallNextSinglePage(nextLink));
+        return listByFirewall(resourceGroupName, firewallName, Context.NONE);
     }
 
-    /**
-     * List the Log Ingestion Settings under a firewall. The resource is a singleton (name is fixed to 'default'), so
-     * the response contains at most one entry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a LogIngestionSettingsResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LogIngestionSettingsResourceInner> listByFirewall(String resourceGroupName,
         String firewallName, Context context) {
@@ -525,12 +405,10 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LogIngestionSettingsResourceInner>> listByFirewallNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFirewallNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LogIngestionSettingsResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFirewallNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -544,11 +422,7 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LogIngestionSettingsResourceInner> listByFirewallNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<LogIngestionSettingsResourceListResult> res
-            = service.listByFirewallNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByFirewallNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -564,10 +438,8 @@ public final class LogIngestionSettingsResourcesClientImpl implements LogIngesti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LogIngestionSettingsResourceInner> listByFirewallNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<LogIngestionSettingsResourceListResult> res
-            = service.listByFirewallNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFirewallNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

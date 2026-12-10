@@ -13,24 +13,24 @@ public final class PrefixListResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrefixListResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"description\":\"e\",\"prefixList\":[\"jetagltsxoatft\"],\"etag\":\"pnpbswveflocc\",\"auditComment\":\"mozi\",\"provisioningState\":\"Accepted\"},\"id\":\"g\",\"name\":\"wtxxpkyjcx\",\"type\":\"jxgrytfmp\"}")
+            "{\"properties\":{\"description\":\"twfans\",\"prefixList\":[\"pdibmikostbzbki\"],\"etag\":\"uqn\",\"auditComment\":\"phzfylsgcrp\",\"provisioningState\":\"Accepted\"},\"id\":\"nezzcezelfwyfwlw\",\"name\":\"jwetnpsihcla\",\"type\":\"zvaylptrsqqw\"}")
             .toObject(PrefixListResourceInner.class);
-        Assertions.assertEquals("e", model.description());
-        Assertions.assertEquals("jetagltsxoatft", model.prefixList().get(0));
-        Assertions.assertEquals("pnpbswveflocc", model.etag());
-        Assertions.assertEquals("mozi", model.auditComment());
+        Assertions.assertEquals("twfans", model.description());
+        Assertions.assertEquals("pdibmikostbzbki", model.prefixList().get(0));
+        Assertions.assertEquals("uqn", model.etag());
+        Assertions.assertEquals("phzfylsgcrp", model.auditComment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PrefixListResourceInner model = new PrefixListResourceInner().withDescription("e")
-            .withPrefixList(Arrays.asList("jetagltsxoatft"))
-            .withEtag("pnpbswveflocc")
-            .withAuditComment("mozi");
+        PrefixListResourceInner model = new PrefixListResourceInner().withDescription("twfans")
+            .withPrefixList(Arrays.asList("pdibmikostbzbki"))
+            .withEtag("uqn")
+            .withAuditComment("phzfylsgcrp");
         model = BinaryData.fromObject(model).toObject(PrefixListResourceInner.class);
-        Assertions.assertEquals("e", model.description());
-        Assertions.assertEquals("jetagltsxoatft", model.prefixList().get(0));
-        Assertions.assertEquals("pnpbswveflocc", model.etag());
-        Assertions.assertEquals("mozi", model.auditComment());
+        Assertions.assertEquals("twfans", model.description());
+        Assertions.assertEquals("pdibmikostbzbki", model.prefixList().get(0));
+        Assertions.assertEquals("uqn", model.etag());
+        Assertions.assertEquals("phzfylsgcrp", model.auditComment());
     }
 }

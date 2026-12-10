@@ -27,8 +27,7 @@ public final class FqdnListGlobalRulestacksDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.fqdnListGlobalRulestacks()
-            .delete("anbwzohmnrxxbso", "klinhmdptysprq", com.azure.core.util.Context.NONE);
+        manager.fqdnListGlobalRulestacks().delete("mguaml", "dlrgms", com.azure.core.util.Context.NONE);
 
     }
 }

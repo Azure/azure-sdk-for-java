@@ -21,7 +21,7 @@ public final class GlobalRulestacksListPredefinedUrlCategoriesWithResponseMockTe
     @Test
     public void testListPredefinedUrlCategoriesWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"action\":\"rutznabaobnsluj\",\"name\":\"jltymkmvguihy\"},{\"action\":\"arts\",\"name\":\"phkixkykxdssjpe\"},{\"action\":\"mucfxhikkf\",\"name\":\"rmymyincqlhr\"},{\"action\":\"s\",\"name\":\"sl\"}],\"nextLink\":\"iiovgqcgxu\"}";
+            = "{\"value\":[{\"action\":\"olawjmjsmwrokcdx\",\"name\":\"zzzwy\"},{\"action\":\"afitlhguynuchlg\",\"name\":\"ltxdwhmozu\"},{\"action\":\"gzvlnsnn\",\"name\":\"zfpafolpymwamxqz\"},{\"action\":\"agpgdph\",\"name\":\"vdulajv\"}],\"nextLink\":\"jchcsrlzknmzla\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,11 +31,12 @@ public final class GlobalRulestacksListPredefinedUrlCategoriesWithResponseMockTe
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PredefinedUrlCategoriesResponse response = manager.globalRulestacks()
-            .listPredefinedUrlCategoriesWithResponse("paxwkufyk", "vuhx", 1071780641, com.azure.core.util.Context.NONE)
+            .listPredefinedUrlCategoriesWithResponse("xrzvhqjwtrhtgvgz", "c", 1970705811,
+                com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("rutznabaobnsluj", response.value().get(0).action());
-        Assertions.assertEquals("jltymkmvguihy", response.value().get(0).name());
-        Assertions.assertEquals("iiovgqcgxu", response.nextLink());
+        Assertions.assertEquals("olawjmjsmwrokcdx", response.value().get(0).action());
+        Assertions.assertEquals("zzzwy", response.value().get(0).name());
+        Assertions.assertEquals("jchcsrlzknmzla", response.nextLink());
     }
 }

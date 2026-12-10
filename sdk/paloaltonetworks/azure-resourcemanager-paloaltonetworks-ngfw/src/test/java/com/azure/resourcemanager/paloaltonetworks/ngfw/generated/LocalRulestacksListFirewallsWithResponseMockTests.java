@@ -21,7 +21,7 @@ public final class LocalRulestacksListFirewallsWithResponseMockTests {
     @Test
     public void testListFirewallsWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[\"atolekscbc\",\"nanqimwbzxpdcldp\",\"awnsnlaimou\",\"w\"],\"nextLink\":\"qmudmfcoibic\"}";
+            = "{\"value\":[\"eqir\",\"cjclykcgxv\",\"pjlvczuoda\",\"punettepdjxq\"],\"nextLink\":\"koynuiylpckae\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class LocalRulestacksListFirewallsWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ListFirewallsResponse response = manager.localRulestacks()
-            .listFirewallsWithResponse("waokbavlytta", "knwfrkebsmhpdujd", com.azure.core.util.Context.NONE)
+            .listFirewallsWithResponse("cvumepjpbi", "nzpphepife", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("atolekscbc", response.value().get(0));
-        Assertions.assertEquals("qmudmfcoibic", response.nextLink());
+        Assertions.assertEquals("eqir", response.value().get(0));
+        Assertions.assertEquals("koynuiylpckae", response.nextLink());
     }
 }

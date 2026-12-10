@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.paloaltonetworks.ngfw.implementation;
 
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.CustomCaptureConfigurationsFirewallResourcesClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models.CustomCaptureConfigurationsFirewallResourceInner;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.models.CustomCaptureConfigurationsFirewallResourceListResult;
@@ -161,6 +162,8 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the current Custom Capture Configuration for a firewall. Always returns 200 OK + body. Caller reads
      * properties.pcapStatus to know whether to keep polling. Body field properties.nextCheckInSeconds advises when to
@@ -177,11 +180,10 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomCaptureConfigurationsFirewallResourceInner>>
         getWithResponseAsync(String resourceGroupName, String firewallName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -202,39 +204,15 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
         return getWithResponseAsync(resourceGroupName, firewallName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the current Custom Capture Configuration for a firewall. Always returns 200 OK + body. Caller reads
-     * properties.pcapStatus to know whether to keep polling. Body field properties.nextCheckInSeconds advises when to
-     * poll next (omitted on terminal states).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the current Custom Capture Configuration for a firewall along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CustomCaptureConfigurationsFirewallResourceInner> getWithResponse(String resourceGroupName,
         String firewallName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, firewallName, accept, context);
+            resourceGroupName, firewallName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the current Custom Capture Configuration for a firewall. Always returns 200 OK + body. Caller reads
-     * properties.pcapStatus to know whether to keep polling. Body field properties.nextCheckInSeconds advises when to
-     * poll next (omitted on terminal states).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the current Custom Capture Configuration for a firewall.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomCaptureConfigurationsFirewallResourceInner get(String resourceGroupName, String firewallName) {
         return getWithResponse(resourceGroupName, firewallName, Context.NONE).getValue();
@@ -257,13 +235,9 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomCaptureConfigurationsFirewallResourceInner>> createOrUpdateWithResponseAsync(
         String resourceGroupName, String firewallName, CustomCaptureConfigurationsFirewallResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -286,43 +260,17 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Start a Custom Capture Configuration on a firewall. SYNC — returns 200 OK + body immediately. Body's
-     * properties.pcapStatus reflects current state (typically InProgress). Caller polls GET on its own clock using
-     * properties.nextCheckInSeconds as the cadence hint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return custom Capture Configuration on a firewall (singleton) along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CustomCaptureConfigurationsFirewallResourceInner> createOrUpdateWithResponse(
         String resourceGroupName, String firewallName, CustomCaptureConfigurationsFirewallResourceInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, firewallName, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
-    /**
-     * Start a Custom Capture Configuration on a firewall. SYNC — returns 200 OK + body immediately. Body's
-     * properties.pcapStatus reflects current state (typically InProgress). Caller polls GET on its own clock using
-     * properties.nextCheckInSeconds as the cadence hint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return custom Capture Configuration on a firewall (singleton).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomCaptureConfigurationsFirewallResourceInner createOrUpdate(String resourceGroupName,
         String firewallName, CustomCaptureConfigurationsFirewallResourceInner resource) {
@@ -342,10 +290,10 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String firewallName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, firewallName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -364,34 +312,14 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
         return deleteWithResponseAsync(resourceGroupName, firewallName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete the Custom Capture Configuration on a firewall. SYNC — clears any in-progress or terminal capture state.
-     * Returns 200 on success or 204 when no configuration exists.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String firewallName, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, firewallName, context);
     }
 
-    /**
-     * Delete the Custom Capture Configuration on a firewall. SYNC — clears any in-progress or terminal capture state.
-     * Returns 200 on success or 204 when no configuration exists.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String firewallName) {
         deleteWithResponse(resourceGroupName, firewallName, Context.NONE);
@@ -412,14 +340,12 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomCaptureConfigurationsFirewallResourceInner>>
         listByFirewallSinglePageAsync(String resourceGroupName, String firewallName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFirewall(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, context))
-            .<PagedResponse<CustomCaptureConfigurationsFirewallResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFirewall(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, firewallName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -447,29 +373,6 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CustomCaptureConfigurationsFirewallResource list operation along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CustomCaptureConfigurationsFirewallResourceInner>
-        listByFirewallSinglePage(String resourceGroupName, String firewallName) {
-        final String accept = "application/json";
-        Response<CustomCaptureConfigurationsFirewallResourceListResult> res
-            = service.listByFirewallSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Custom Capture Configurations under a firewall. The resource is a singleton (name is fixed to 'default'), so
-     * the response contains at most one entry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -480,46 +383,20 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CustomCaptureConfigurationsFirewallResourceInner>
         listByFirewallSinglePage(String resourceGroupName, String firewallName, Context context) {
-        final String accept = "application/json";
         Response<CustomCaptureConfigurationsFirewallResourceListResult> res
             = service.listByFirewallSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Custom Capture Configurations under a firewall. The resource is a singleton (name is fixed to 'default'), so
-     * the response contains at most one entry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CustomCaptureConfigurationsFirewallResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CustomCaptureConfigurationsFirewallResourceInner> listByFirewall(String resourceGroupName,
         String firewallName) {
-        return new PagedIterable<>(() -> listByFirewallSinglePage(resourceGroupName, firewallName),
-            nextLink -> listByFirewallNextSinglePage(nextLink));
+        return listByFirewall(resourceGroupName, firewallName, Context.NONE);
     }
 
-    /**
-     * List Custom Capture Configurations under a firewall. The resource is a singleton (name is fixed to 'default'), so
-     * the response contains at most one entry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CustomCaptureConfigurationsFirewallResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CustomCaptureConfigurationsFirewallResourceInner> listByFirewall(String resourceGroupName,
         String firewallName, Context context) {
@@ -540,13 +417,10 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomCaptureConfigurationsFirewallResourceInner>>
         listByFirewallNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFirewallNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CustomCaptureConfigurationsFirewallResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFirewallNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -562,11 +436,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CustomCaptureConfigurationsFirewallResourceInner>
         listByFirewallNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<CustomCaptureConfigurationsFirewallResourceListResult> res
-            = service.listByFirewallNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByFirewallNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -583,10 +453,8 @@ public final class CustomCaptureConfigurationsFirewallResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CustomCaptureConfigurationsFirewallResourceInner>
         listByFirewallNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CustomCaptureConfigurationsFirewallResourceListResult> res
-            = service.listByFirewallNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFirewallNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

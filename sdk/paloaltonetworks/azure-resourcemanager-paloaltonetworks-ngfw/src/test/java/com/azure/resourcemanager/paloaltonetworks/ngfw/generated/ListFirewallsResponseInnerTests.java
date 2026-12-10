@@ -11,11 +11,10 @@ import org.junit.jupiter.api.Assertions;
 public final class ListFirewallsResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ListFirewallsResponseInner model = BinaryData
-            .fromString(
-                "{\"value\":[\"haaxdbabphl\",\"rqlfktsthsucocmn\",\"yazttbtwwrqpue\"],\"nextLink\":\"kzywbiex\"}")
-            .toObject(ListFirewallsResponseInner.class);
-        Assertions.assertEquals("haaxdbabphl", model.value().get(0));
-        Assertions.assertEquals("kzywbiex", model.nextLink());
+        ListFirewallsResponseInner model
+            = BinaryData.fromString("{\"value\":[\"pabgyeps\",\"jta\"],\"nextLink\":\"ugxywpmueef\"}")
+                .toObject(ListFirewallsResponseInner.class);
+        Assertions.assertEquals("pabgyeps", model.value().get(0));
+        Assertions.assertEquals("ugxywpmueef", model.nextLink());
     }
 }

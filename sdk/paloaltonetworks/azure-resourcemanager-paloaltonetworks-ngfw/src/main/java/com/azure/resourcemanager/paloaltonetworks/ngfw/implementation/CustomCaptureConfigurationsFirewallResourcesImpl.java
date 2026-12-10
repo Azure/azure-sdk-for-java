@@ -72,15 +72,12 @@ public final class CustomCaptureConfigurationsFirewallResourcesImpl
     }
 
     public void deleteByResourceGroup(String resourceGroupName, String firewallName) {
-        this.serviceClient().delete(resourceGroupName, firewallName);
+        this.deleteByResourceGroupWithResponse(resourceGroupName, firewallName, Context.NONE);
     }
 
     public PagedIterable<CustomCaptureConfigurationsFirewallResource> listByFirewall(String resourceGroupName,
         String firewallName) {
-        PagedIterable<CustomCaptureConfigurationsFirewallResourceInner> inner
-            = this.serviceClient().listByFirewall(resourceGroupName, firewallName);
-        return ResourceManagerUtils.mapPage(inner,
-            inner1 -> new CustomCaptureConfigurationsFirewallResourceImpl(inner1, this.manager()));
+        return this.listByFirewall(resourceGroupName, firewallName, Context.NONE);
     }
 
     public PagedIterable<CustomCaptureConfigurationsFirewallResource> listByFirewall(String resourceGroupName,

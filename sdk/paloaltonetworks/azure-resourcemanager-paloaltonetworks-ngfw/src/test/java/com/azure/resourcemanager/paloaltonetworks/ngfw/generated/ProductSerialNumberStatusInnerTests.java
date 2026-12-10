@@ -13,9 +13,9 @@ public final class ProductSerialNumberStatusInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ProductSerialNumberStatusInner model
-            = BinaryData.fromString("{\"serialNumber\":\"j\",\"status\":\"Allocated\"}")
+            = BinaryData.fromString("{\"serialNumber\":\"vefloccsrmozihmi\",\"status\":\"Allocated\"}")
                 .toObject(ProductSerialNumberStatusInner.class);
-        Assertions.assertEquals("j", model.serialNumber());
+        Assertions.assertEquals("vefloccsrmozihmi", model.serialNumber());
         Assertions.assertEquals(ProductSerialStatusValues.ALLOCATED, model.status());
     }
 }
