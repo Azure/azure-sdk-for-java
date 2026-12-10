@@ -9,6 +9,12 @@
 - Added support for Blob Access Point containers for service version `2027-05-07`. Containers can be bound to a Blob
   Access Point configuration at creation via `BlobContainerCreateOptions`, and `BlobContainerProperties` and
   `BlobContainerItemProperties` now report the binding.
+  - Added `createWithResponse(BlobContainerCreateOptions…)` overloads to `BlobContainerClient` and
+    `BlobContainerAsyncClient`, and `createBlobContainerWithResponse(String, BlobContainerCreateOptions…)` overloads to
+    `BlobServiceClient` and `BlobServiceAsyncClient`. Previously, `BlobContainerCreateOptions` was only accepted by the
+    `createIfNotExists` methods.
+  - Added `BlobErrorCode` values `BLOB_ACCESS_POINT_CONFIGURATION_NAME_NOT_FOUND`,
+    `BLOB_ACCESS_POINT_CONFIGURATION_UNIQUE_ID_MISMATCH`, and `OPERATION_NOT_SUPPORTED_FOR_BLOB_ACCESS_POINT`.
 
 ### Breaking Changes
 
