@@ -17,6 +17,8 @@ import com.azure.storage.blob.models.LeaseDurationType;
 import com.azure.storage.blob.models.LeaseStateType;
 import com.azure.storage.blob.models.LeaseStatusType;
 import com.azure.storage.blob.models.RehydratePriority;
+import com.azure.storage.blob.models.TierManagedBy;
+import com.azure.storage.blob.models.TurboStatus;
 import com.azure.xml.XmlReader;
 import com.azure.xml.XmlSerializable;
 import com.azure.xml.XmlToken;
@@ -204,6 +206,19 @@ public final class BlobItemPropertiesInternal implements XmlSerializable<BlobIte
      */
     @Generated
     private ArchiveStatus archiveStatus;
+
+    /*
+     * Indicates whether migration to Turbo storage is pending.
+     */
+    @Generated
+    private TurboStatus turboStatus;
+
+    /*
+     * Indicates whether Turbo was implicitly assigned on ingestion or explicitly selected by the user, independently of
+     * migration completion.
+     */
+    @Generated
+    private TierManagedBy tierManagedBy;
 
     /*
      * The SmartAccessTier property.
@@ -952,6 +967,52 @@ public final class BlobItemPropertiesInternal implements XmlSerializable<BlobIte
     }
 
     /**
+     * Get the turboStatus property: Indicates whether migration to Turbo storage is pending.
+     * 
+     * @return the turboStatus value.
+     */
+    @Generated
+    public TurboStatus getTurboStatus() {
+        return this.turboStatus;
+    }
+
+    /**
+     * Set the turboStatus property: Indicates whether migration to Turbo storage is pending.
+     * 
+     * @param turboStatus the turboStatus value to set.
+     * @return the BlobItemPropertiesInternal object itself.
+     */
+    @Generated
+    public BlobItemPropertiesInternal setTurboStatus(TurboStatus turboStatus) {
+        this.turboStatus = turboStatus;
+        return this;
+    }
+
+    /**
+     * Get the tierManagedBy property: Indicates whether Turbo was implicitly assigned on ingestion or explicitly
+     * selected by the user, independently of migration completion.
+     * 
+     * @return the tierManagedBy value.
+     */
+    @Generated
+    public TierManagedBy getTierManagedBy() {
+        return this.tierManagedBy;
+    }
+
+    /**
+     * Set the tierManagedBy property: Indicates whether Turbo was implicitly assigned on ingestion or explicitly
+     * selected by the user, independently of migration completion.
+     * 
+     * @param tierManagedBy the tierManagedBy value to set.
+     * @return the BlobItemPropertiesInternal object itself.
+     */
+    @Generated
+    public BlobItemPropertiesInternal setTierManagedBy(TierManagedBy tierManagedBy) {
+        this.tierManagedBy = tierManagedBy;
+        return this;
+    }
+
+    /**
      * Get the smartAccessTier property: The SmartAccessTier property.
      * 
      * @return the smartAccessTier value.
@@ -1287,6 +1348,9 @@ public final class BlobItemPropertiesInternal implements XmlSerializable<BlobIte
         xmlWriter.writeBooleanElement("AccessTierInferred", this.accessTierInferred);
         xmlWriter.writeStringElement("ArchiveStatus",
             this.archiveStatus == null ? null : this.archiveStatus.toString());
+        xmlWriter.writeStringElement("TurboStatus", this.turboStatus == null ? null : this.turboStatus.toString());
+        xmlWriter.writeStringElement("TierManagedBy",
+            this.tierManagedBy == null ? null : this.tierManagedBy.toString());
         xmlWriter.writeStringElement("SmartAccessTier",
             this.smartAccessTier == null ? null : this.smartAccessTier.toString());
         xmlWriter.writeStringElement("CustomerProvidedKeySha256", this.customerProvidedKeySha256);
@@ -1412,6 +1476,12 @@ public final class BlobItemPropertiesInternal implements XmlSerializable<BlobIte
                 } else if ("ArchiveStatus".equals(elementName.getLocalPart())) {
                     deserializedBlobItemPropertiesInternal.archiveStatus
                         = ArchiveStatus.fromString(reader.getStringElement());
+                } else if ("TurboStatus".equals(elementName.getLocalPart())) {
+                    deserializedBlobItemPropertiesInternal.turboStatus
+                        = TurboStatus.fromString(reader.getStringElement());
+                } else if ("TierManagedBy".equals(elementName.getLocalPart())) {
+                    deserializedBlobItemPropertiesInternal.tierManagedBy
+                        = TierManagedBy.fromString(reader.getStringElement());
                 } else if ("SmartAccessTier".equals(elementName.getLocalPart())) {
                     deserializedBlobItemPropertiesInternal.smartAccessTier
                         = AccessTier.fromString(reader.getStringElement());

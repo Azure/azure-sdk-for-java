@@ -918,6 +918,50 @@ public final class BlobDownloadHeaders {
     }
 
     /**
+     * Gets whether migration to Turbo storage is pending. Only returned if the blob is in the {@link AccessTier#TURBO}
+     * access tier and its migration to Turbo storage has not completed.
+     *
+     * @return {@link TurboStatus#PENDING} if migration to Turbo storage is pending, otherwise {@code null}.
+     */
+    public TurboStatus getTurboStatus() {
+        return internalHeaders.getXMsTurboStatus();
+    }
+
+    /**
+     * Sets whether migration to Turbo storage is pending.
+     *
+     * @param turboStatus whether migration to Turbo storage is pending.
+     * @return the BlobDownloadHeaders object itself.
+     */
+    public BlobDownloadHeaders setTurboStatus(TurboStatus turboStatus) {
+        internalHeaders.setXMsTurboStatus(turboStatus);
+        return this;
+    }
+
+    /**
+     * Gets whether the blob's tier was implicitly set to Turbo on ingestion ({@link TierManagedBy#SYSTEM}) or explicitly
+     * set to Turbo by the user ({@link TierManagedBy#USER}). Only returned if the blob is in the
+     * {@link AccessTier#TURBO} access tier.
+     *
+     * @return whether the blob's Turbo tier was set by the system or the user, or {@code null} if the blob is not in
+     * the {@link AccessTier#TURBO} access tier.
+     */
+    public TierManagedBy getTierManagedBy() {
+        return internalHeaders.getXMsTierManagedBy();
+    }
+
+    /**
+     * Sets whether the blob's tier was implicitly set to Turbo on ingestion or explicitly set to Turbo by the user.
+     *
+     * @param tierManagedBy whether the blob's Turbo tier was set by the system or the user.
+     * @return the BlobDownloadHeaders object itself.
+     */
+    public BlobDownloadHeaders setTierManagedBy(TierManagedBy tierManagedBy) {
+        internalHeaders.setXMsTierManagedBy(tierManagedBy);
+        return this;
+    }
+
+    /**
      * Get the blobContentMD5 property: If the blob has a MD5 hash, and if request contains range header (Range or
      * x-ms-range), this response header is returned with the value of the whole blob's MD5 value. This value may or may
      * not be equal to the value returned in Content-MD5 header, with the latter calculated from the requested range.

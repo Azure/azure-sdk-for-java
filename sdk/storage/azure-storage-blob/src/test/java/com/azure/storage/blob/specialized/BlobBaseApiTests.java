@@ -13,6 +13,8 @@ import com.azure.storage.blob.BlobServiceVersion;
 import com.azure.storage.blob.BlobTestBase;
 import com.azure.storage.blob.models.AccessTier;
 import com.azure.storage.blob.models.BlobCopyInfo;
+import com.azure.storage.blob.models.BlobDownloadHeaders;
+import com.azure.storage.blob.models.BlobItemProperties;
 import com.azure.storage.blob.models.BlobProperties;
 import com.azure.storage.blob.models.BlobQueryArrowField;
 import com.azure.storage.blob.models.BlobQueryArrowFieldType;
@@ -28,6 +30,8 @@ import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.blob.models.ListBlobsOptions;
 import com.azure.storage.blob.models.RehydratePriority;
 import com.azure.storage.blob.models.StorageResponseSerializationFormat;
+import com.azure.storage.blob.models.TierManagedBy;
+import com.azure.storage.blob.models.TurboStatus;
 import com.azure.storage.blob.options.BlobBeginCopyOptions;
 import com.azure.storage.blob.options.BlobCopyFromUrlOptions;
 import com.azure.storage.blob.options.BlobQueryOptions;
@@ -950,6 +954,42 @@ public class BlobBaseApiTests extends BlobTestBase {
                 assertEquals(REHYDRATE_PENDING_TO_SMART, blobItem.getProperties().getArchiveStatus());
             }
         });
+    }
+
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2027-05-07")
+    @Test
+    @Disabled("Turbo tier is not yet available on the test accounts.")
+    public void setTierTurbo() {
+        bc.setAccessTier(AccessTier.TURBO);
+
+        BlobProperties properties = bc.getPropertiesWithResponse(null, null, Context.NONE).getValue();
+        assertEquals(AccessTier.TURBO, properties.getAccessTier());
+        assertEquals(TierManagedBy.USER, properties.getTierManagedBy());
+        assertTrue(properties.getTurboStatus() == null || TurboStatus.PENDING.equals(properties.getTurboStatus()));
+
+        BlobDownloadHeaders headers
+            = bc.downloadContentWithResponse(null, null, null, Context.NONE).getDeserializedHeaders();
+        assertEquals(AccessTier.TURBO, headers.getAccessTier());
+        assertEquals(TierManagedBy.USER, headers.getTierManagedBy());
+        assertTrue(headers.getTurboStatus() == null || TurboStatus.PENDING.equals(headers.getTurboStatus()));
+    }
+
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2027-05-07")
+    @Test
+    @Disabled("Turbo tier is not yet available on the test accounts.")
+    public void setTierTurboGetBlobs() {
+        String blobName = generateBlobName();
+        BlobClient blob = cc.getBlobClient(blobName);
+        blob.upload(new ByteArrayInputStream(new byte[0]), 0);
+        blob.setAccessTier(AccessTier.TURBO);
+
+        ListBlobsOptions listOptions = new ListBlobsOptions().setPrefix(blobName)
+            .setStorageResponseSerializationFormat(StorageResponseSerializationFormat.XML);
+        BlobItemProperties properties = cc.listBlobs(listOptions, null).iterator().next().getProperties();
+
+        assertEquals(AccessTier.TURBO, properties.getAccessTier());
+        assertEquals(TierManagedBy.USER, properties.getTierManagedBy());
+        assertTrue(properties.getTurboStatus() == null || TurboStatus.PENDING.equals(properties.getTurboStatus()));
     }
 
     static class MockProgressConsumer implements Consumer<BlobQueryProgress> {

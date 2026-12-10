@@ -707,6 +707,28 @@ public final class BlobProperties {
     }
 
     /**
+     * Gets whether migration to Turbo storage is pending. Only returned if the blob is in the {@link AccessTier#TURBO}
+     * access tier and its migration to Turbo storage has not completed.
+     *
+     * @return {@link TurboStatus#PENDING} if migration to Turbo storage is pending, otherwise {@code null}.
+     */
+    public TurboStatus getTurboStatus() {
+        return internalProperties.getTurboStatus();
+    }
+
+    /**
+     * Gets whether the blob's tier was implicitly set to Turbo on ingestion ({@link TierManagedBy#SYSTEM}) or explicitly
+     * set to Turbo by the user ({@link TierManagedBy#USER}). Only returned if the blob is in the
+     * {@link AccessTier#TURBO} access tier.
+     *
+     * @return whether the blob's Turbo tier was set by the system or the user, or {@code null} if the blob is not in
+     * the {@link AccessTier#TURBO} access tier.
+     */
+    public TierManagedBy getTierManagedBy() {
+        return internalProperties.getTierManagedBy();
+    }
+
+    /**
      * Gets the archive status of the blob.
      *
      * @return the archive status of the blob. This is only for blobs on a blob storage and general purpose v2 account.
