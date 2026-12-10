@@ -29,8 +29,8 @@ public final class VolumesAuthorizeReplicationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.volumes()
-            .authorizeReplication("oqeykglt", "gxhqfgqkayejs", "tlgflwfgz", "iucijjcea",
-                new AuthorizeRequest().withRemoteVolumeResourceId("ijjj"), com.azure.core.util.Context.NONE);
+            .authorizeReplication("uewmrswnjlxuzrhw", "usxjbaqehg", "dohzjq", "tu",
+                new AuthorizeRequest().withRemoteVolumeResourceId("igebxncnwfepb"), com.azure.core.util.Context.NONE);
 
     }
 }

@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class VolumeRevertTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VolumeRevert model = BinaryData.fromString("{\"snapshotId\":\"en\"}").toObject(VolumeRevert.class);
-        Assertions.assertEquals("en", model.snapshotId());
+        VolumeRevert model = BinaryData.fromString("{\"snapshotId\":\"bwwift\"}").toObject(VolumeRevert.class);
+        Assertions.assertEquals("bwwift", model.snapshotId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumeRevert model = new VolumeRevert().withSnapshotId("en");
+        VolumeRevert model = new VolumeRevert().withSnapshotId("bwwift");
         model = BinaryData.fromObject(model).toObject(VolumeRevert.class);
-        Assertions.assertEquals("en", model.snapshotId());
+        Assertions.assertEquals("bwwift", model.snapshotId());
     }
 }

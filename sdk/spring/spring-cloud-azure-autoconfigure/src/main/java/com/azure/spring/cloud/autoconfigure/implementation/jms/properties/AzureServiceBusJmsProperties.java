@@ -14,7 +14,9 @@ import org.springframework.jms.support.QosSettings;
 import org.springframework.util.StringUtils;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @ConfigurationProperties(prefix = AzureServiceBusJmsProperties.PREFIX)
@@ -87,6 +89,8 @@ public class AzureServiceBusJmsProperties implements InitializingBean, Passwordl
 
     private final PrefetchPolicy prefetchPolicy = new PrefetchPolicy();
 
+    private final Deserialization deserialization = new Deserialization();
+
     @NestedConfigurationProperty
     private final JmsPoolConnectionFactoryProperties pool = new JmsPoolConnectionFactoryProperties();
 
@@ -140,6 +144,15 @@ public class AzureServiceBusJmsProperties implements InitializingBean, Passwordl
 
     public PrefetchPolicy getPrefetchPolicy() {
         return prefetchPolicy;
+    }
+
+    /**
+     * Gets the class filtering settings for Java object deserialization.
+     *
+     * @return the deserialization settings
+     */
+    public Deserialization getDeserialization() {
+        return deserialization;
     }
 
     public String getNamespace() {
@@ -206,6 +219,51 @@ public class AzureServiceBusJmsProperties implements InitializingBean, Passwordl
                 errMessage = "'spring.jms.servicebus.pricing-tier' is not valid.";
             }
             throw new IllegalArgumentException(errMessage);
+        }
+    }
+
+    /**
+     * Class filtering settings used by the auto-configured Service Bus JMS connection factory.
+     */
+    public static class Deserialization {
+
+        private List<String> allowList = new ArrayList<>();
+        private List<String> denyList = new ArrayList<>();
+
+        /**
+         * Gets the allowed Java class and package names. An empty list trusts no policy-checked types.
+         *
+         * @return the allowed class and package names
+         */
+        public List<String> getAllowList() {
+            return this.allowList;
+        }
+
+        /**
+         * Sets the allowed Java class and package names.
+         *
+         * @param allowList the allowed class and package names
+         */
+        public void setAllowList(List<String> allowList) {
+            this.allowList = allowList;
+        }
+
+        /**
+         * Gets the denied Java class and package names. An empty list retains the JVM deny list.
+         *
+         * @return the denied class and package names
+         */
+        public List<String> getDenyList() {
+            return this.denyList;
+        }
+
+        /**
+         * Sets the denied Java class and package names.
+         *
+         * @param denyList the denied class and package names
+         */
+        public void setDenyList(List<String> denyList) {
+            this.denyList = denyList;
         }
     }
 

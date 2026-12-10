@@ -13,24 +13,24 @@ public final class UpdateNetworkSiblingSetRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpdateNetworkSiblingSetRequest model = BinaryData.fromString(
-            "{\"networkSiblingSetId\":\"g\",\"subnetId\":\"lkvec\",\"networkSiblingSetStateId\":\"ujcngo\",\"networkFeatures\":\"Basic_Standard\"}")
+            "{\"networkSiblingSetId\":\"ndm\",\"subnetId\":\"xhugcm\",\"networkSiblingSetStateId\":\"k\",\"networkFeatures\":\"Basic\"}")
             .toObject(UpdateNetworkSiblingSetRequest.class);
-        Assertions.assertEquals("g", model.networkSiblingSetId());
-        Assertions.assertEquals("lkvec", model.subnetId());
-        Assertions.assertEquals("ujcngo", model.networkSiblingSetStateId());
-        Assertions.assertEquals(NetworkFeatures.BASIC_STANDARD, model.networkFeatures());
+        Assertions.assertEquals("ndm", model.networkSiblingSetId());
+        Assertions.assertEquals("xhugcm", model.subnetId());
+        Assertions.assertEquals("k", model.networkSiblingSetStateId());
+        Assertions.assertEquals(NetworkFeatures.BASIC, model.networkFeatures());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UpdateNetworkSiblingSetRequest model = new UpdateNetworkSiblingSetRequest().withNetworkSiblingSetId("g")
-            .withSubnetId("lkvec")
-            .withNetworkSiblingSetStateId("ujcngo")
-            .withNetworkFeatures(NetworkFeatures.BASIC_STANDARD);
+        UpdateNetworkSiblingSetRequest model = new UpdateNetworkSiblingSetRequest().withNetworkSiblingSetId("ndm")
+            .withSubnetId("xhugcm")
+            .withNetworkSiblingSetStateId("k")
+            .withNetworkFeatures(NetworkFeatures.BASIC);
         model = BinaryData.fromObject(model).toObject(UpdateNetworkSiblingSetRequest.class);
-        Assertions.assertEquals("g", model.networkSiblingSetId());
-        Assertions.assertEquals("lkvec", model.subnetId());
-        Assertions.assertEquals("ujcngo", model.networkSiblingSetStateId());
-        Assertions.assertEquals(NetworkFeatures.BASIC_STANDARD, model.networkFeatures());
+        Assertions.assertEquals("ndm", model.networkSiblingSetId());
+        Assertions.assertEquals("xhugcm", model.subnetId());
+        Assertions.assertEquals("k", model.networkSiblingSetStateId());
+        Assertions.assertEquals(NetworkFeatures.BASIC, model.networkFeatures());
     }
 }

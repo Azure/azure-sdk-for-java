@@ -13,13 +13,13 @@ public final class ListQuotaReportResponseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListQuotaReportResponse model = BinaryData.fromString(
-            "{\"quotaReportRecords\":[{\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"jwosytxitcskfck\",\"quotaLimitUsedInKiBs\":1200427764088838332,\"quotaLimitTotalInKiBs\":6739857826926542232,\"percentageUsed\":8.023405,\"isDerivedQuota\":false},{\"quotaType\":\"DefaultUserQuota\",\"quotaTarget\":\"ly\",\"quotaLimitUsedInKiBs\":8347972535078571246,\"quotaLimitTotalInKiBs\":3480662233344581257,\"percentageUsed\":41.77513,\"isDerivedQuota\":false},{\"quotaType\":\"DefaultUserQuota\",\"quotaTarget\":\"g\",\"quotaLimitUsedInKiBs\":8680360082455485724,\"quotaLimitTotalInKiBs\":8623333094540637378,\"percentageUsed\":28.715796,\"isDerivedQuota\":false},{\"quotaType\":\"IndividualUserQuota\",\"quotaTarget\":\"rxcyjmoad\",\"quotaLimitUsedInKiBs\":254698639474854306,\"quotaLimitTotalInKiBs\":736715695912207853,\"percentageUsed\":39.09912,\"isDerivedQuota\":true}]}")
+            "{\"quotaReportRecords\":[{\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"bjhhyx\",\"quotaLimitUsedInKiBs\":5744286568716968585,\"quotaLimitTotalInKiBs\":1392821821777795777,\"percentageUsed\":68.70334,\"isDerivedQuota\":false},{\"quotaType\":\"IndividualGroupQuota\",\"quotaTarget\":\"gymare\",\"quotaLimitUsedInKiBs\":4291870996342138092,\"quotaLimitTotalInKiBs\":2889589874455644460,\"percentageUsed\":39.377518,\"isDerivedQuota\":false},{\"quotaType\":\"IndividualUserQuota\",\"quotaTarget\":\"beddgssofw\",\"quotaLimitUsedInKiBs\":4954333149944467067,\"quotaLimitTotalInKiBs\":3973281254631070018,\"percentageUsed\":84.3162,\"isDerivedQuota\":false}]}")
             .toObject(ListQuotaReportResponse.class);
         Assertions.assertEquals(QuotaType.DEFAULT_GROUP_QUOTA, model.quotaReportRecords().get(0).quotaType());
-        Assertions.assertEquals("jwosytxitcskfck", model.quotaReportRecords().get(0).quotaTarget());
-        Assertions.assertEquals(1200427764088838332L, model.quotaReportRecords().get(0).quotaLimitUsedInKiBs());
-        Assertions.assertEquals(6739857826926542232L, model.quotaReportRecords().get(0).quotaLimitTotalInKiBs());
-        Assertions.assertEquals(8.023405F, model.quotaReportRecords().get(0).percentageUsed());
+        Assertions.assertEquals("bjhhyx", model.quotaReportRecords().get(0).quotaTarget());
+        Assertions.assertEquals(5744286568716968585L, model.quotaReportRecords().get(0).quotaLimitUsedInKiBs());
+        Assertions.assertEquals(1392821821777795777L, model.quotaReportRecords().get(0).quotaLimitTotalInKiBs());
+        Assertions.assertEquals(68.70334F, model.quotaReportRecords().get(0).percentageUsed());
         Assertions.assertFalse(model.quotaReportRecords().get(0).isDerivedQuota());
     }
 }

@@ -128,6 +128,41 @@ exit 1
         }
     }
 
+    It 'selects the matching Maven group when module names collide' {
+        Set-Content -LiteralPath (Join-Path $package 'pom.xml') -Value (
+            '<project><parent><groupId>com.azure</groupId></parent><artifactId>azure-example</artifactId><version>1.0.0</version></project>'
+        )
+        $otherPackage = Join-Path $root 'sdk' 'test-v2' 'azure-example'
+        New-Item -ItemType Directory -Path $otherPackage -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $otherPackage 'pom.xml') -Value (
+            '<project><groupId>com.azure.v2</groupId><artifactId>azure-example</artifactId><version>2.0.0</version></project>'
+        )
+
+        & $script:GenerateScript -RepositoryRoot $root -PackageName 'com.azure:azure-example' -ToolJar $tool `
+            -SourcesJar $sources -OutputDirectory $script:Output
+
+        Should -Invoke java -Times 1 -ParameterFilter { $args -contains 'sdk/test/azure-example' }
+        {
+            & $script:GenerateScript -RepositoryRoot $root -PackageName azure-example -ToolJar $tool `
+                -SourcesJar $sources -OutputDirectory $script:Output
+        } | Should -Throw '*matches 2 Maven modules*'
+        {
+            & $script:GenerateScript -RepositoryRoot $root -PackageName 'com.other:azure-example' -ToolJar $tool `
+                -SourcesJar $sources -OutputDirectory $script:Output
+        } | Should -Throw '*found 0*'
+    }
+
+    It 'rejects a case mismatch between an unqualified name and the POM artifact ID' {
+        Set-Content -LiteralPath (Join-Path $package 'pom.xml') -Value (
+            '<project><artifactId>Azure-Example</artifactId><version>1.0.0</version></project>'
+        )
+
+        {
+            & $script:GenerateScript -RepositoryRoot $root -PackageName azure-example -ToolJar $tool `
+                -SourcesJar $sources -OutputDirectory $script:Output
+        } | Should -Throw '*expected artifact ID*'
+    }
+
     It 'builds the selected package reactor with test compilation but without running tests' {
         Mock mvn {
             $target = Join-Path $package 'target'
@@ -163,13 +198,14 @@ exit 1
         Get-Content -LiteralPath (Join-Path $script:Output 'api.metadata.yml') | Should -Be 'previous metadata'
     }
 
-    It 'rejects duplicate package directories before generation' {
+    It 'asks for a full Maven coordinate when a bare name is ambiguous' {
         $other = Join-Path $root 'sdk' 'other' 'azure-example'
         New-Item -ItemType Directory -Path $other -Force | Out-Null
         Copy-Item -LiteralPath (Join-Path $package 'pom.xml') -Destination $other
 
         { & $script:GenerateScript -RepositoryRoot $root -PackageName azure-example -ToolJar $tool `
-            -SourcesJar $sources -OutputDirectory $script:Output } | Should -Throw '*found 2*'
+            -SourcesJar $sources -OutputDirectory $script:Output } |
+            Should -Throw "Package name 'azure-example' matches 2 Maven modules. Specify the full Maven coordinate (groupId:artifactId) with --package-name."
 
         Should -Invoke java -Times 0
     }
