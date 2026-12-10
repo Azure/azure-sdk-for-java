@@ -80,27 +80,6 @@ public class BlobAccessPointTests {
     }
 
     @Test
-    public void containerCreateWithNameOnlyOmitsUniqueId() {
-        containerClient().createWithResponse(
-            new BlobContainerCreateOptions().setBlobAccessPointConfigurationName(CONFIGURATION_NAME), null, null);
-
-        assertEquals(CONFIGURATION_NAME, httpClient.getLastRequest().getHeaders().getValue(CONFIGURATION_NAME_HEADER));
-        assertNull(httpClient.getLastRequest().getHeaders().getValue(CONFIGURATION_UNIQUE_ID_HEADER));
-    }
-
-    @Test
-    public void containerCreateWithNameOnlyOmitsUniqueIdAsync() {
-        StepVerifier
-            .create(containerAsyncClient().createWithResponse(
-                new BlobContainerCreateOptions().setBlobAccessPointConfigurationName(CONFIGURATION_NAME)))
-            .expectNextCount(1)
-            .verifyComplete();
-
-        assertEquals(CONFIGURATION_NAME, httpClient.getLastRequest().getHeaders().getValue(CONFIGURATION_NAME_HEADER));
-        assertNull(httpClient.getLastRequest().getHeaders().getValue(CONFIGURATION_UNIQUE_ID_HEADER));
-    }
-
-    @Test
     public void containerCreateWithNullOptionsOmitsHeaders() {
         containerClient().createWithResponse((BlobContainerCreateOptions) null, null, null);
 
@@ -274,6 +253,31 @@ public class BlobAccessPointTests {
             .verifyErrorSatisfies(e -> assertErrorCode(e, BlobErrorCode.MISSING_REQUIRED_HEADER));
 
         assertConfigurationSent(null, CONFIGURATION_UNIQUE_ID);
+    }
+
+    @Test
+    public void createWithNameOnlyFails() {
+        failContainerCreation(400, "MissingRequiredHeader");
+        BlobContainerCreateOptions options
+            = new BlobContainerCreateOptions().setBlobAccessPointConfigurationName(CONFIGURATION_NAME);
+
+        BlobStorageException e
+            = assertThrows(BlobStorageException.class, () -> containerClient().createWithResponse(options, null, null));
+
+        assertEquals(BlobErrorCode.MISSING_REQUIRED_HEADER, e.getErrorCode());
+        assertConfigurationSent(CONFIGURATION_NAME, null);
+    }
+
+    @Test
+    public void createWithNameOnlyFailsAsync() {
+        failContainerCreation(400, "MissingRequiredHeader");
+        BlobContainerCreateOptions options
+            = new BlobContainerCreateOptions().setBlobAccessPointConfigurationName(CONFIGURATION_NAME);
+
+        StepVerifier.create(containerAsyncClient().createWithResponse(options))
+            .verifyErrorSatisfies(e -> assertErrorCode(e, BlobErrorCode.MISSING_REQUIRED_HEADER));
+
+        assertConfigurationSent(CONFIGURATION_NAME, null);
     }
 
     /*
