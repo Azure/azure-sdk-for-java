@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -79,13 +78,9 @@ public final class EntityDiagnosisAggregationClassificationBand
      */
     @Generated
     public static EntityDiagnosisAggregationClassificationBand fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EntityDiagnosisAggregationClassificationBand deserializedEntityDiagnosisAggregationClassificationBand
-                = new EntityDiagnosisAggregationClassificationBand();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.monitor.cloudhealth.implementation.ClientUtils.readObject(jsonReader,
+            EntityDiagnosisAggregationClassificationBand::new,
+            (deserializedEntityDiagnosisAggregationClassificationBand, fieldName, reader) -> {
                 if ("lowerBound".equals(fieldName)) {
                     deserializedEntityDiagnosisAggregationClassificationBand.lowerBound
                         = EntityDiagnosisAggregationBound.fromJson(reader);
@@ -95,9 +90,6 @@ public final class EntityDiagnosisAggregationClassificationBand
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEntityDiagnosisAggregationClassificationBand;
-        });
+            });
     }
 }

@@ -88,6 +88,8 @@ public final class ModelsImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Return whether the health model exists and its current health state.
      * <p><strong>Response Body Schema</strong></p>
@@ -112,9 +114,8 @@ public final class ModelsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> statusWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.status(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -140,8 +141,7 @@ public final class ModelsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> statusWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.statusSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.statusSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 }
