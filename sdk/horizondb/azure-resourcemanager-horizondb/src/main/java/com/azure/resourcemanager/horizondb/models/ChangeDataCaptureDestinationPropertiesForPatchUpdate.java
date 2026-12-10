@@ -7,7 +7,6 @@ package com.azure.resourcemanager.horizondb.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,22 +68,15 @@ public final class ChangeDataCaptureDestinationPropertiesForPatchUpdate
      */
     public static ChangeDataCaptureDestinationPropertiesForPatchUpdate fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ChangeDataCaptureDestinationPropertiesForPatchUpdate deserializedChangeDataCaptureDestinationPropertiesForPatchUpdate
-                = new ChangeDataCaptureDestinationPropertiesForPatchUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ChangeDataCaptureDestinationPropertiesForPatchUpdate::new,
+            (deserializedChangeDataCaptureDestinationPropertiesForPatchUpdate, fieldName, reader) -> {
                 if ("desiredState".equals(fieldName)) {
                     deserializedChangeDataCaptureDestinationPropertiesForPatchUpdate.desiredState
                         = ChangeDataCaptureDesiredState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedChangeDataCaptureDestinationPropertiesForPatchUpdate;
-        });
+            });
     }
 }

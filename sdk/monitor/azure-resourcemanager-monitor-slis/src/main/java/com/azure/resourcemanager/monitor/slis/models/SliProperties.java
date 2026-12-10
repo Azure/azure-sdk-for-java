@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.slis.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,12 +143,8 @@ public final class SliProperties implements JsonSerializable<SliProperties> {
      * @throws IOException If an error occurs while reading the SliProperties.
      */
     public static SliProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SliProperties deserializedSliProperties = new SliProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.slis.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SliProperties::new, (deserializedSliProperties, fieldName, reader) -> {
                 if ("goodSignals".equals(fieldName)) {
                     deserializedSliProperties.goodSignals = Signal.fromJson(reader);
                 } else if ("totalSignals".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class SliProperties implements JsonSerializable<SliProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSliProperties;
-        });
+            });
     }
 }

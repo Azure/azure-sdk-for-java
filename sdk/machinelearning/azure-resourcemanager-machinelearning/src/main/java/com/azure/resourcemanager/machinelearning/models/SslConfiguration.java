@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -196,12 +195,8 @@ public final class SslConfiguration implements JsonSerializable<SslConfiguration
      * @throws IOException If an error occurs while reading the SslConfiguration.
      */
     public static SslConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SslConfiguration deserializedSslConfiguration = new SslConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SslConfiguration::new, (deserializedSslConfiguration, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedSslConfiguration.status = SslConfigStatus.fromString(reader.getString());
                 } else if ("cert".equals(fieldName)) {
@@ -217,9 +212,6 @@ public final class SslConfiguration implements JsonSerializable<SslConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSslConfiguration;
-        });
+            });
     }
 }

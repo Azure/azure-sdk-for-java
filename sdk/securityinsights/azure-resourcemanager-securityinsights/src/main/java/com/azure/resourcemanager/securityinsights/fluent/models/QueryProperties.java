@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.ConditionProperties;
 import java.io.IOException;
@@ -67,20 +66,13 @@ public final class QueryProperties implements JsonSerializable<QueryProperties> 
      * @throws IOException If an error occurs while reading the QueryProperties.
      */
     public static QueryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QueryProperties deserializedQueryProperties = new QueryProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QueryProperties::new, (deserializedQueryProperties, fieldName, reader) -> {
                 if ("condition".equals(fieldName)) {
                     deserializedQueryProperties.condition = ConditionProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQueryProperties;
-        });
+            });
     }
 }

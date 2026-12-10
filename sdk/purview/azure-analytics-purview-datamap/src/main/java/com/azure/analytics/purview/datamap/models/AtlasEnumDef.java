@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -510,12 +509,8 @@ public final class AtlasEnumDef implements JsonSerializable<AtlasEnumDef> {
      */
     @Generated
     public static AtlasEnumDef fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AtlasEnumDef deserializedAtlasEnumDef = new AtlasEnumDef();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader, AtlasEnumDef::new,
+            (deserializedAtlasEnumDef, fieldName, reader) -> {
                 if ("category".equals(fieldName)) {
                     deserializedAtlasEnumDef.category = TypeCategory.fromString(reader.getString());
                 } else if ("createTime".equals(fieldName)) {
@@ -554,9 +549,6 @@ public final class AtlasEnumDef implements JsonSerializable<AtlasEnumDef> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAtlasEnumDef;
-        });
+            });
     }
 }

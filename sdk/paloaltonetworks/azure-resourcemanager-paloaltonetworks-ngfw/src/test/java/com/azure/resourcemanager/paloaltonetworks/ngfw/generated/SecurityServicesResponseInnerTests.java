@@ -12,11 +12,11 @@ public final class SecurityServicesResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SecurityServicesResponseInner model = BinaryData.fromString(
-            "{\"value\":{\"type\":\"civfsnkymuctq\",\"entry\":[{\"name\":\"fbebrjcxer\",\"description\":\"wutttxfvjrbi\"}]},\"nextLink\":\"hxepcyvahfnlj\"}")
+            "{\"value\":{\"type\":\"ca\",\"entry\":[{\"name\":\"z\",\"description\":\"zka\"},{\"name\":\"kuwbcrnwb\",\"description\":\"hhseyv\"},{\"name\":\"us\",\"description\":\"slhs\"}]},\"nextLink\":\"deemao\"}")
             .toObject(SecurityServicesResponseInner.class);
-        Assertions.assertEquals("civfsnkymuctq", model.value().type());
-        Assertions.assertEquals("fbebrjcxer", model.value().entry().get(0).name());
-        Assertions.assertEquals("wutttxfvjrbi", model.value().entry().get(0).description());
-        Assertions.assertEquals("hxepcyvahfnlj", model.nextLink());
+        Assertions.assertEquals("ca", model.value().type());
+        Assertions.assertEquals("z", model.value().entry().get(0).name());
+        Assertions.assertEquals("zka", model.value().entry().get(0).description());
+        Assertions.assertEquals("deemao", model.nextLink());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.elastic.models.UserApiKeyResponseProperties;
 import java.io.IOException;
@@ -56,20 +55,13 @@ public final class UserApiKeyResponseInner implements JsonSerializable<UserApiKe
      * @throws IOException If an error occurs while reading the UserApiKeyResponseInner.
      */
     public static UserApiKeyResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserApiKeyResponseInner deserializedUserApiKeyResponseInner = new UserApiKeyResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UserApiKeyResponseInner::new, (deserializedUserApiKeyResponseInner, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedUserApiKeyResponseInner.properties = UserApiKeyResponseProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserApiKeyResponseInner;
-        });
+            });
     }
 }

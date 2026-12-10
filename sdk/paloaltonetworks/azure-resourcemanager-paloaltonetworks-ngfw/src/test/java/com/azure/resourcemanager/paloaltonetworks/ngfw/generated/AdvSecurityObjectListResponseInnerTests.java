@@ -12,11 +12,11 @@ public final class AdvSecurityObjectListResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdvSecurityObjectListResponseInner model = BinaryData.fromString(
-            "{\"value\":{\"type\":\"npc\",\"entry\":[{\"name\":\"ocohslkevleg\",\"description\":\"fbuhfmvfaxkffe\"},{\"name\":\"ithlvmezyvshxm\",\"description\":\"bbzoggig\"},{\"name\":\"xwburvjxxjns\",\"description\":\"dptkoenkouk\"}]},\"nextLink\":\"udwtiukbl\"}")
+            "{\"value\":{\"type\":\"yuguosvmkfssx\",\"entry\":[{\"name\":\"kkfpl\",\"description\":\"gsxnkjzkdeslpv\"},{\"name\":\"opwi\",\"description\":\"ghxpkdw\"},{\"name\":\"baiuebbaumny\",\"description\":\"ped\"}]},\"nextLink\":\"jn\"}")
             .toObject(AdvSecurityObjectListResponseInner.class);
-        Assertions.assertEquals("npc", model.value().type());
-        Assertions.assertEquals("ocohslkevleg", model.value().entry().get(0).name());
-        Assertions.assertEquals("fbuhfmvfaxkffe", model.value().entry().get(0).description());
-        Assertions.assertEquals("udwtiukbl", model.nextLink());
+        Assertions.assertEquals("yuguosvmkfssx", model.value().type());
+        Assertions.assertEquals("kkfpl", model.value().entry().get(0).name());
+        Assertions.assertEquals("gsxnkjzkdeslpv", model.value().entry().get(0).description());
+        Assertions.assertEquals("jn", model.nextLink());
     }
 }

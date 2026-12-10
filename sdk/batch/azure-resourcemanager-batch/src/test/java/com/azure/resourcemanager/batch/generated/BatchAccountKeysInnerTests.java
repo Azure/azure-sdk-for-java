@@ -11,7 +11,7 @@ public final class BatchAccountKeysInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BatchAccountKeysInner model = BinaryData
-            .fromString("{\"accountName\":\"tbzsgfyccs\",\"primary\":\"wmdwzjeiachboo\",\"secondary\":\"lnrosfqp\"}")
+            .fromString("{\"accountName\":\"dzuhtymwi\",\"primary\":\"kfthwxmntei\",\"secondary\":\"opvkmijcm\"}")
             .toObject(BatchAccountKeysInner.class);
     }
 }

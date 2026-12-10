@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkfunction.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,9 @@ public final class IngestionSourcesPropertiesFormat implements JsonSerializable<
      * @throws IOException If an error occurs while reading the IngestionSourcesPropertiesFormat.
      */
     public static IngestionSourcesPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IngestionSourcesPropertiesFormat deserializedIngestionSourcesPropertiesFormat
-                = new IngestionSourcesPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkfunction.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IngestionSourcesPropertiesFormat::new,
+            (deserializedIngestionSourcesPropertiesFormat, fieldName, reader) -> {
                 if ("sourceType".equals(fieldName)) {
                     deserializedIngestionSourcesPropertiesFormat.sourceType = SourceType.fromString(reader.getString());
                 } else if ("resourceId".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class IngestionSourcesPropertiesFormat implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIngestionSourcesPropertiesFormat;
-        });
+            });
     }
 }

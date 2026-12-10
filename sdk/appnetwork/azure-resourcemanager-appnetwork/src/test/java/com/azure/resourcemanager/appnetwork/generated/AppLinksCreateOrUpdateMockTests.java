@@ -27,7 +27,7 @@ public final class AppLinksCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"identity\":{\"principalId\":\"rqhakauha\",\"tenantId\":\"sfwxosowzxc\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"zceuojgjrw\":{\"principalId\":\"ooxdjebwpuc\",\"clientId\":\"fvovbvmeuecivy\"},\"qwgxhniskx\":{\"principalId\":\"eiotwmcdytdx\",\"clientId\":\"txnrjaw\"},\"btdhxujznbm\":{\"principalId\":\"kpycgklwndnhjd\",\"clientId\":\"whvylw\"},\"hfxobbcswsrtj\":{\"principalId\":\"wuwprzqlv\",\"clientId\":\"alupjm\"}}},\"location\":\"plrbpbewtghf\",\"tags\":{\"wxzvlvqhjkb\":\"c\",\"iebwwaloayqcgwrt\":\"gibtnm\",\"zg\":\"j\"},\"id\":\"yzm\",\"name\":\"txon\",\"type\":\"mtsavjcbpwxqp\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"identity\":{\"principalId\":\"veual\",\"tenantId\":\"j\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"tjrip\":{\"principalId\":\"obbc\",\"clientId\":\"s\"},\"zvlvqhjkbegib\":{\"principalId\":\"bpbewtghfgb\",\"clientId\":\"gw\"},\"tzjuzgwyzmhtxo\":{\"principalId\":\"mxiebw\",\"clientId\":\"loayqcgw\"}}},\"location\":\"mtsavjcbpwxqp\",\"tags\":{\"mdyvxqtayriw\":\"nftguvriuhpr\",\"qbex\":\"ro\",\"nmefqsgzvahapj\":\"mcqibycnojv\"},\"id\":\"zhpvgqzcjrvxd\",\"name\":\"zlmwlxkvugfhz\",\"type\":\"vawjvzunlu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,20 +37,18 @@ public final class AppLinksCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AppLink response = manager.appLinks()
-            .define("g")
-            .withRegion("hhseyv")
-            .withExistingResourceGroup("tcc")
-            .withTags(
-                mapOf("hspkdeemao", "rts", "gkvtmelmqkrhah", "mx", "duala", "ljuahaquhcdh", "rcrgvx", "xqpvfadmw"))
+            .define("fmisg")
+            .withRegion("ovbvmeueciv")
+            .withExistingResourceGroup("vgomz")
+            .withTags(mapOf("ojgjrwjueiotwmc", "ce", "nrjawgqwg", "ytdxwit", "klwndnhjdauwhv", "hniskxfbkpyc"))
             .withProperties(new AppLinkProperties())
-            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                .withUserAssignedIdentities(
-                    mapOf("ca", new UserAssignedIdentity(), "kuwbcrnwb", new UserAssignedIdentity())))
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("ucww", new UserAssignedIdentity())))
             .create();
 
-        Assertions.assertEquals("plrbpbewtghf", response.location());
-        Assertions.assertEquals("c", response.tags().get("wxzvlvqhjkb"));
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("mtsavjcbpwxqp", response.location());
+        Assertions.assertEquals("nftguvriuhpr", response.tags().get("mdyvxqtayriw"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
     }
 
     // Use "Map.of" if available

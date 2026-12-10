@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.management.exception.ManagementError;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -119,12 +118,8 @@ public final class OsPatchingStatus implements JsonSerializable<OsPatchingStatus
      * @throws IOException If an error occurs while reading the OsPatchingStatus.
      */
     public static OsPatchingStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OsPatchingStatus deserializedOsPatchingStatus = new OsPatchingStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OsPatchingStatus::new, (deserializedOsPatchingStatus, fieldName, reader) -> {
                 if ("patchStatus".equals(fieldName)) {
                     deserializedOsPatchingStatus.patchStatus = PatchStatus.fromString(reader.getString());
                 } else if ("latestPatchTime".equals(fieldName)) {
@@ -140,9 +135,6 @@ public final class OsPatchingStatus implements JsonSerializable<OsPatchingStatus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOsPatchingStatus;
-        });
+            });
     }
 }

@@ -12,8 +12,8 @@ public final class UsagesListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsagesListResult model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"dm\",\"name\":{\"value\":\"jfoknubnoitpkp\",\"localizedValue\":\"rgdg\"},\"properties\":{\"currentValue\":1120237125,\"limit\":857070249,\"unit\":\"sw\"}},{\"id\":\"yxp\",\"name\":{\"value\":\"we\",\"localizedValue\":\"l\"},\"properties\":{\"currentValue\":2138297236,\"limit\":588976702,\"unit\":\"z\"}}],\"nextLink\":\"aq\"}")
+            "{\"value\":[{\"id\":\"or\",\"name\":{\"value\":\"tp\",\"localizedValue\":\"tzfjltf\"},\"properties\":{\"currentValue\":435969690,\"limit\":927158776,\"unit\":\"otp\"}},{\"id\":\"pvpbdbzqgqqiheds\",\"name\":{\"value\":\"thmkyib\",\"localizedValue\":\"sihsgqcwdhohsd\"},\"properties\":{\"currentValue\":1603035621,\"limit\":1235671059,\"unit\":\"fcohdxbzlmcmu\"}}],\"nextLink\":\"cvhd\"}")
             .toObject(UsagesListResult.class);
-        Assertions.assertEquals("aq", model.nextLink());
+        Assertions.assertEquals("cvhd", model.nextLink());
     }
 }

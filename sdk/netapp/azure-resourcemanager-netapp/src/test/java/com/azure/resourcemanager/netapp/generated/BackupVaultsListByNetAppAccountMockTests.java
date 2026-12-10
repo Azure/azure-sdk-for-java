@@ -22,7 +22,7 @@ public final class BackupVaultsListByNetAppAccountMockTests {
     @Test
     public void testListByNetAppAccount() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"yrle\"},\"location\":\"cust\",\"tags\":{\"vsgeafgf\":\"qigdx\"},\"id\":\"sehxlzsxezp\",\"name\":\"kkwa\",\"type\":\"es\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"bvjhvefgwbmqj\"},\"location\":\"ntasfaymxbu\",\"tags\":{\"wyvf\":\"ealbmqkyo\",\"jcmmzrrscub\":\"mbtsuahxsg\",\"jxcjrmmuabwib\":\"wsdrnpxqwodif\"},\"id\":\"jogjonmc\",\"name\":\"e\",\"type\":\"oyzbamwineofvf\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,9 +32,9 @@ public final class BackupVaultsListByNetAppAccountMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<BackupVault> response
-            = manager.backupVaults().listByNetAppAccount("lzmb", "syjdeolctae", com.azure.core.util.Context.NONE);
+            = manager.backupVaults().listByNetAppAccount("ryjqgdkf", "ozo", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("cust", response.iterator().next().location());
-        Assertions.assertEquals("qigdx", response.iterator().next().tags().get("vsgeafgf"));
+        Assertions.assertEquals("ntasfaymxbu", response.iterator().next().location());
+        Assertions.assertEquals("ealbmqkyo", response.iterator().next().tags().get("wyvf"));
     }
 }

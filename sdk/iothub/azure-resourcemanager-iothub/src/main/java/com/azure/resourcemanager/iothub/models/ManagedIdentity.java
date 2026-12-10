@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iothub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class ManagedIdentity implements JsonSerializable<ManagedIdentity> 
      * @throws IOException If an error occurs while reading the ManagedIdentity.
      */
     public static ManagedIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedIdentity deserializedManagedIdentity = new ManagedIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedIdentity::new, (deserializedManagedIdentity, fieldName, reader) -> {
                 if ("userAssignedIdentity".equals(fieldName)) {
                     deserializedManagedIdentity.userAssignedIdentity = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedIdentity;
-        });
+            });
     }
 }

@@ -21,7 +21,7 @@ public final class CachesListPeeringPassphrasesWithResponseMockTests {
     @Test
     public void testListPeeringPassphrasesWithResponse() throws Exception {
         String responseStr
-            = "{\"clusterPeeringCommand\":\"ssov\",\"clusterPeeringPassphrase\":\"xpavid\",\"vserverPeeringCommand\":\"ievw\",\"criticalWarning\":\"cvvy\"}";
+            = "{\"clusterPeeringCommand\":\"yay\",\"clusterPeeringPassphrase\":\"mmfz\",\"vserverPeeringCommand\":\"bfw\",\"criticalWarning\":\"zxmdew\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class CachesListPeeringPassphrasesWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PeeringPassphrases response = manager.caches()
-            .listPeeringPassphrasesWithResponse("ajwolxfs", "aghm", "ynwlslrcigtzjcv", "xqlaps",
+            .listPeeringPassphrasesWithResponse("kns", "fwushcdpkupn", "rmgjfbpkuwx", "oiojfizfavkjzwfb",
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ssov", response.clusterPeeringCommand());
-        Assertions.assertEquals("xpavid", response.clusterPeeringPassphrase());
-        Assertions.assertEquals("ievw", response.vserverPeeringCommand());
+        Assertions.assertEquals("yay", response.clusterPeeringCommand());
+        Assertions.assertEquals("mmfz", response.clusterPeeringPassphrase());
+        Assertions.assertEquals("bfw", response.vserverPeeringCommand());
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -79,12 +78,8 @@ public final class StacExtensionSpatialExtent implements JsonSerializable<StacEx
      */
     @Generated
     public static StacExtensionSpatialExtent fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StacExtensionSpatialExtent deserializedStacExtensionSpatialExtent = new StacExtensionSpatialExtent();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.planetarycomputer.implementation.ClientUtils.readObject(jsonReader,
+            StacExtensionSpatialExtent::new, (deserializedStacExtensionSpatialExtent, fieldName, reader) -> {
                 if ("bbox".equals(fieldName)) {
                     List<List<Double>> boundingBox
                         = reader.readArray(reader1 -> reader1.readArray(reader2 -> reader2.getDouble()));
@@ -92,9 +87,6 @@ public final class StacExtensionSpatialExtent implements JsonSerializable<StacEx
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStacExtensionSpatialExtent;
-        });
+            });
     }
 }

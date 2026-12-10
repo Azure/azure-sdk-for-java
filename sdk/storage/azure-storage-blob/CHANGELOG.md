@@ -3,6 +3,7 @@
 ## 12.38.0-beta.2 (Unreleased)
 
 ### Features Added
+- Added support for service version 2026-12-06.
 - Session-based authentication now also applies to Blob GET requests that use structured message content validation
   (`ContentValidationAlgorithm.CRC64` or `AUTO`). Previously, these requests always used bearer token authentication.
 
@@ -24,6 +25,9 @@
 - Added `getMetadata()` and `setMetadata(Map<String, String>)` to `BlobUploadFromUrlOptions`, so that
     `uploadFromUrlWithResponse` on `BlockBlobClient` and `BlockBlobAsyncClient` can set the destination blob's metadata.
     (#51447)
+- Fixed `getContentMd5()` on the `BlobProperties` returned by `downloadToFile`, `openInputStream`, and
+  `openSeekableByteChannelRead`. These downloads use ranged requests, so it reported `null`, or the MD5 of the first
+  downloaded range when range MD5 was requested, instead of the blob's MD5. It now matches `getProperties()`.
 
 ### Other Changes
 

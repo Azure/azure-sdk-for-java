@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -119,12 +118,8 @@ public final class MaxLimitRangeCapability implements JsonSerializable<MaxLimitR
      * @throws IOException If an error occurs while reading the MaxLimitRangeCapability.
      */
     public static MaxLimitRangeCapability fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaxLimitRangeCapability deserializedMaxLimitRangeCapability = new MaxLimitRangeCapability();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaxLimitRangeCapability::new, (deserializedMaxLimitRangeCapability, fieldName, reader) -> {
                 if ("minValue".equals(fieldName)) {
                     deserializedMaxLimitRangeCapability.minValue = reader.getNullable(JsonReader::getLong);
                 } else if ("maxValue".equals(fieldName)) {
@@ -138,9 +133,6 @@ public final class MaxLimitRangeCapability implements JsonSerializable<MaxLimitR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaxLimitRangeCapability;
-        });
+            });
     }
 }

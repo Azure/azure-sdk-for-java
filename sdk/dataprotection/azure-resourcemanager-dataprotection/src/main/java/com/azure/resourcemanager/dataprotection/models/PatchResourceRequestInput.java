@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -119,12 +118,8 @@ public final class PatchResourceRequestInput implements JsonSerializable<PatchRe
      * @throws IOException If an error occurs while reading the PatchResourceRequestInput.
      */
     public static PatchResourceRequestInput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PatchResourceRequestInput deserializedPatchResourceRequestInput = new PatchResourceRequestInput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PatchResourceRequestInput::new, (deserializedPatchResourceRequestInput, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedPatchResourceRequestInput.identity = DppIdentityDetails.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -135,9 +130,6 @@ public final class PatchResourceRequestInput implements JsonSerializable<PatchRe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPatchResourceRequestInput;
-        });
+            });
     }
 }

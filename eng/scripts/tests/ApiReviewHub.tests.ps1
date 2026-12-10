@@ -66,6 +66,48 @@ Describe 'Java API review hub tooling' {
         Should -Invoke mvn -Times 0
     }
 
+    It 'includes tooling sources when staging from a sparse build checkout' {
+        Mock git { $global:LASTEXITCODE = 0; if ($args -contains 'config') { return 'true' } }
+        Mock mvn { $global:LASTEXITCODE = 0 }
+        & $stage -BinOutputDirectory (Join-Path $TestDrive 'sparse-bin') -ExpandSparseCheckout
+        Should -Invoke git -Times 1 -ParameterFilter {
+            $args -contains 'sparse-checkout' -and $args -contains 'sdk/tools/api-review-maven-plugin' -and
+            $args -contains 'sdk/tools/apiview-java-processor' -and $args -contains '.vscode'
+        }
+    }
+
+    It 'does not expand sparse checkout with WhatIf' {
+        Mock git { throw 'Unexpected sparse-checkout mutation.' }
+        & $stage -BinOutputDirectory (Join-Path $TestDrive 'sparse-whatif') -ExpandSparseCheckout -WhatIf
+        Should -Invoke git -Times 0
+        Should -Invoke mvn -Times 0
+    }
+
+    It 'requires confirmation before changing sparse checkout' {
+        $marker = Join-Path $TestDrive 'sparse-checkout-mutated'
+        $command = @"
+function git {
+    `$global:LASTEXITCODE = 0
+    if (`$args -contains 'config') { return 'true' }
+    Set-Content -LiteralPath '$($marker.Replace("'", "''"))' -Value 'expanded'
+}
+function mvn { throw 'Unexpected Maven invocation.' }
+try {
+    & '$($stage.Replace("'", "''"))' -BinOutputDirectory '$($script:Output.Replace("'", "''"))' -ExpandSparseCheckout -Confirm
+}
+catch {
+    `$_.Exception.Message
+    exit 0
+}
+exit 1
+"@
+        $output = & (Get-Process -Id $PID).Path -NoLogo -NoProfile -NonInteractive -Command $command
+
+        $LASTEXITCODE | Should -Be 0
+        $output | Should -Match 'NonInteractive'
+        Test-Path -LiteralPath $marker | Should -BeFalse
+    }
+
     It 'runs the staged generator against a source checkout without engineering files' {
         Mock mvn { $global:LASTEXITCODE = 0 }
         $bin = Join-Path $TestDrive 'staged'
@@ -86,7 +128,42 @@ Describe 'Java API review hub tooling' {
         }
     }
 
-    It 'builds only the selected package reactor when sources are not supplied' {
+    It 'selects the matching Maven group when module names collide' {
+        Set-Content -LiteralPath (Join-Path $package 'pom.xml') -Value (
+            '<project><parent><groupId>com.azure</groupId></parent><artifactId>azure-example</artifactId><version>1.0.0</version></project>'
+        )
+        $otherPackage = Join-Path $root 'sdk' 'test-v2' 'azure-example'
+        New-Item -ItemType Directory -Path $otherPackage -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $otherPackage 'pom.xml') -Value (
+            '<project><groupId>com.azure.v2</groupId><artifactId>azure-example</artifactId><version>2.0.0</version></project>'
+        )
+
+        & $script:GenerateScript -RepositoryRoot $root -PackageName 'com.azure:azure-example' -ToolJar $tool `
+            -SourcesJar $sources -OutputDirectory $script:Output
+
+        Should -Invoke java -Times 1 -ParameterFilter { $args -contains 'sdk/test/azure-example' }
+        {
+            & $script:GenerateScript -RepositoryRoot $root -PackageName azure-example -ToolJar $tool `
+                -SourcesJar $sources -OutputDirectory $script:Output
+        } | Should -Throw '*matches 2 Maven modules*'
+        {
+            & $script:GenerateScript -RepositoryRoot $root -PackageName 'com.other:azure-example' -ToolJar $tool `
+                -SourcesJar $sources -OutputDirectory $script:Output
+        } | Should -Throw '*found 0*'
+    }
+
+    It 'rejects a case mismatch between an unqualified name and the POM artifact ID' {
+        Set-Content -LiteralPath (Join-Path $package 'pom.xml') -Value (
+            '<project><artifactId>Azure-Example</artifactId><version>1.0.0</version></project>'
+        )
+
+        {
+            & $script:GenerateScript -RepositoryRoot $root -PackageName azure-example -ToolJar $tool `
+                -SourcesJar $sources -OutputDirectory $script:Output
+        } | Should -Throw '*expected artifact ID*'
+    }
+
+    It 'builds the selected package reactor with test compilation but without running tests' {
         Mock mvn {
             $target = Join-Path $package 'target'
             New-Item -ItemType Directory -Path $target -Force | Out-Null
@@ -98,7 +175,9 @@ Describe 'Java API review hub tooling' {
             -OutputDirectory $script:Output
 
         Should -Invoke mvn -Times 1 -ParameterFilter {
-            $args -contains '-pl' -and $args -contains 'sdk/test/azure-example' -and $args -contains '-am'
+            $args -contains '-pl' -and $args -contains 'sdk/test/azure-example' -and $args -contains '-am' -and
+            $args -contains '-DskipTests=true' -and
+            $args -notcontains '-Dmaven.test.skip=true' -and $args -notcontains '-DskipTestCompile=true'
         }
     }
 
@@ -119,13 +198,14 @@ Describe 'Java API review hub tooling' {
         Get-Content -LiteralPath (Join-Path $script:Output 'api.metadata.yml') | Should -Be 'previous metadata'
     }
 
-    It 'rejects duplicate package directories before generation' {
+    It 'asks for a full Maven coordinate when a bare name is ambiguous' {
         $other = Join-Path $root 'sdk' 'other' 'azure-example'
         New-Item -ItemType Directory -Path $other -Force | Out-Null
         Copy-Item -LiteralPath (Join-Path $package 'pom.xml') -Destination $other
 
         { & $script:GenerateScript -RepositoryRoot $root -PackageName azure-example -ToolJar $tool `
-            -SourcesJar $sources -OutputDirectory $script:Output } | Should -Throw '*found 2*'
+            -SourcesJar $sources -OutputDirectory $script:Output } |
+            Should -Throw "Package name 'azure-example' matches 2 Maven modules. Specify the full Maven coordinate (groupId:artifactId) with --package-name."
 
         Should -Invoke java -Times 0
     }

@@ -1,10 +1,22 @@
 # Release History
 
-## 1.27.0-beta.21 (Unreleased)
+## 1.27.0-beta.22 (Unreleased)
 
 ### Features Added
 
+- Test proxy playback now rewrites valid absolute HTTP(S) `Operation-Location` and `Azure-AsyncOperation` response
+  headers onto the request host and port. Absolute non-redirect `Location` is rewritten only alongside one of these
+  headers, or when the request context opts in using `TestProxyPlaybackClient.REWRITE_LOCATION_HEADER`, which
+  Location-only LROs, including ARM, need to keep polling on the playback host. Other locations, relative locations,
+  and malformed authorities are preserved. Recorded schemes are retained. Record and live modes are unchanged.
+
 ### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
+## 1.27.0-beta.21 (2026-12-02)
 
 ### Bugs Fixed
 
@@ -17,6 +29,14 @@
   redactions.
 
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to `1.62.0`.
+- Upgraded `azure-core-http-jdk-httpclient` from `1.3.0` to `1.4.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to `1.18.0`.
+- Upgraded `azure-core-http-okhttp` from `1.14.0` to `1.15.0`.
+- Upgraded `azure-core-http-vertx` from `1.3.0` to `1.4.0`.
 
 ## 1.27.0-beta.20 (2026-10-27)
 

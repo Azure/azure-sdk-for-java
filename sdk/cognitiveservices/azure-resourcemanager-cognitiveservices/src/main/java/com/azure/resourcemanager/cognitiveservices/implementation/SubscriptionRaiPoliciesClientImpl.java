@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -25,7 +27,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.SubscriptionRaiPoliciesClient;
@@ -117,6 +118,8 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
             @PathParam("raiPolicyName") String raiPolicyName, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified Content Filters associated with the Subscription.
      * 
@@ -129,11 +132,10 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RaiPolicyInner>> getWithResponseAsync(String raiPolicyName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), raiPolicyName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), raiPolicyName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -153,9 +155,8 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiPolicyInner> getWithResponse(String raiPolicyName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            raiPolicyName, accept, context);
+            raiPolicyName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -177,12 +178,10 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RaiPolicyInner>> createOrUpdateWithResponseAsync(String raiPolicyName,
         RaiPolicyInner raiPolicy) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), raiPolicyName, contentType, accept, raiPolicy, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), raiPolicyName, APPLICATION_JSON, APPLICATION_JSON, raiPolicy, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -205,10 +204,8 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiPolicyInner> createOrUpdateWithResponse(String raiPolicyName, RaiPolicyInner raiPolicy,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), raiPolicyName, contentType, accept, raiPolicy, context);
+            this.client.getSubscriptionId(), raiPolicyName, APPLICATION_JSON, APPLICATION_JSON, raiPolicy, context);
     }
 
     @Override
@@ -228,10 +225,8 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String raiPolicyName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), raiPolicyName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), raiPolicyName, context), () -> this.client.getContext());
     }
 
     /**
