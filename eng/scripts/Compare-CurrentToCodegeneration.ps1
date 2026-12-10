@@ -18,6 +18,9 @@ with a success status.
 .PARAMETER Parallelization
 The number of parallel jobs to run. The default is the number of processors on the machine. If unspecified or
 less than 1, it will default to 1.
+
+.PARAMETER UseJdk17
+Use the Linux agent's JAVA_HOME_17_X64 for TypeSpec generation only.
 #>
 
 param(
@@ -25,7 +28,9 @@ param(
   [string]$ServiceDirectories,
 
   [Parameter(Mandatory = $false)]
-  [int]$Parallelization = [Environment]::ProcessorCount
+  [int]$Parallelization = [Environment]::ProcessorCount,
+
+  [switch]$UseJdk17
 )
 
 $sdkFolder = Join-Path -Path $PSScriptRoot ".." ".." "sdk"
@@ -132,6 +137,20 @@ if ($generationInformations.Count -eq 0) {
   exit 0
 }
 
+$tspClientCommand = 'npx'
+$tspClientArguments = @('--no', '--prefix', $tspClientFolder, 'tsp-client', 'update')
+if ($UseJdk17) {
+  $javaHome = $env:JAVA_HOME_17_X64
+  if (-not $javaHome -or -not (Test-Path -LiteralPath (Join-Path $javaHome 'bin/java') -PathType Leaf)) {
+    throw 'JDK 17 is required for TypeSpec generation. Check JAVA_HOME_17_X64 on the agent.'
+  }
+
+  # Set the emitter's JDK without changing the environment for the Maven snippet update.
+  $javaBin = Join-Path $javaHome 'bin'
+  $tspClientArguments = @("JAVA_HOME=$javaHome", "PATH=${javaBin}:$env:PATH", $tspClientCommand) + $tspClientArguments
+  $tspClientCommand = 'env'
+}
+
 $output = (& npm --prefix "$tspClientFolder" ci 2>&1)
 if ($LASTEXITCODE -ne 0) {
   Write-Error "Error installing @azure-tools/typespec-client-generator-cli`n$output"
@@ -146,7 +165,8 @@ $generateScript = {
     Push-Location $directory
     try {
       try {
-        $generateOutput = (& npx --no --prefix "$using:tspClientFolder" tsp-client update 2>&1)
+        $arguments = $using:tspClientArguments
+        $generateOutput = (& $using:tspClientCommand @arguments 2>&1)
         if ($LastExitCode -ne 0) {
           Write-Host "$separatorBar`nError running TypeSpec regeneration in directory $directory`n$([String]::Join("`n", $generateOutput))`n$separatorBar"
           throw

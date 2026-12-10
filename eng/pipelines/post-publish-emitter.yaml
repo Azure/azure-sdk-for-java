@@ -114,7 +114,7 @@ jobs:
   # Build the emitter dev package (.tgz) from the typespec-azure PR.
   # The run-all filter builds typespec-java and its workspace dependencies. The typespec-java
   # package build invokes its TypeScript build scripts, including build-generator.ts, which needs
-  # JDK 11+ and Maven. Pack separately so the .tgz is next to package.json for sync_emitter.py.
+  # JDK 17 and Maven. Pack separately so the .tgz is next to package.json for sync_emitter.py.
   - task: PowerShell@2
     retryCountOnTaskFailure: 1
     condition: and(succeeded(), eq('${{ parameters.EmitterVersion }}', 'none'))
@@ -123,6 +123,12 @@ jobs:
       pwsh: true
       targetType: 'inline'
       script: |
+        $javaHome = $env:JAVA_HOME_17_X64
+        if (-not $javaHome -or -not (Test-Path -LiteralPath (Join-Path $javaHome 'bin/java') -PathType Leaf)) {
+          throw 'JDK 17 is required to build typespec-java. Check JAVA_HOME_17_X64 on the agent.'
+        }
+        $env:JAVA_HOME = $javaHome
+        $env:PATH = "$(Join-Path $javaHome 'bin'):$env:PATH"
         corepack enable
         pnpm install
         pnpm run-all --filter "@azure-tools/typespec-java..." build
@@ -147,6 +153,7 @@ jobs:
       workingDirectory: $(TypeSpecAzureDirectory)
 
   - script: |
+      export TYPESPEC_JAVA_HOME="${JAVA_HOME_17_X64:?JDK 17 is required for TypeSpec generation}"
       python3 -m pip install "PyYAML~=6.0" &&
       python3 ./eng/pipelines/scripts/sync_emitter.py --sdk-root=$(Build.SourcesDirectory) --emitter-version='${{ parameters.EmitterVersion }}' --package-json-path=$(TypeSpecAzureDirectory)/packages/typespec-java/package.json --upgrade-designated-libraries='${{ parameters.UpgradeDesignatedLibraries }}'
     displayName: 'Generate SDK'

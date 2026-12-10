@@ -439,6 +439,7 @@ jobs:
           filePath: $(Build.SourcesDirectory)/eng/scripts/Compare-CurrentToCodegeneration.ps1
           arguments: >
             -ServiceDirectories '$(PRServiceDirectories)'
+            -UseJdk17
         env:
           npm_config_userconfig: $(Agent.TempDirectory)/analyze-job/.npmrc
 

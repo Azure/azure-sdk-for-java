@@ -438,6 +438,18 @@ def get_generated_folder_from_artifact(module_path: str, artifact: str, type: st
 
 
 def update_sdks():
+    tsp_env = None
+    if java_home := os.environ.get("TYPESPEC_JAVA_HOME"):
+        java_bin = os.path.join(java_home, "bin")
+        java = os.path.join(java_bin, "java.exe" if os.name == "nt" else "java")
+        if not os.path.isfile(java):
+            raise ValueError(f"TypeSpec generation requires a JDK at TYPESPEC_JAVA_HOME: {java_home}")
+        tsp_env = {
+            **os.environ,
+            "JAVA_HOME": java_home,
+            "PATH": java_bin + os.pathsep + os.environ.get("PATH", os.defpath),
+        }
+
     failed_modules = []
     for tsp_location_file in glob.glob(os.path.join(sdk_root, "sdk/*/*/tsp-location.yaml")):
         module_path = os.path.dirname(tsp_location_file)
@@ -483,19 +495,19 @@ def update_sdks():
 
         logging.info(f"Generate for module {artifact}")
         try:
-            subprocess.check_call(["tsp-client", "update"], cwd=module_path)
+            subprocess.check_call(["tsp-client", "update"], cwd=module_path, env=tsp_env)
         except subprocess.CalledProcessError:
             # one retry
             # sometimes customization have intermittent failure
             logging.warning(f"Retry generate for module {artifact}")
             try:
-                subprocess.check_call(["tsp-client", "update", "--debug"], cwd=module_path)
+                subprocess.check_call(["tsp-client", "update", "--debug"], cwd=module_path, env=tsp_env)
             except subprocess.CalledProcessError:
                 logging.error(f"Failed to generate for module {artifact}")
                 failed_modules.append(artifact)
 
         if not arm_module:
-            # run mvn package, as this is what's done in "TypeSpec-Compare-CurrentToCodegeneration.ps1" script
+            # Update snippets using the pipeline's original Maven environment.
             try:
                 subprocess.check_call(
                     ["mvn", "--no-transfer-progress", "codesnippet:update-codesnippet"], cwd=module_path

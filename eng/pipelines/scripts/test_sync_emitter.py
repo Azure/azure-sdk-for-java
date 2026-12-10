@@ -1,7 +1,11 @@
 # Copyright (c) Microsoft Corporation. All rights reserved.
 # Licensed under the MIT License.
 
+import os
+import subprocess
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import sync_emitter
@@ -61,6 +65,47 @@ class DesignatedLibraryTests(unittest.TestCase):
             sync_emitter.add_designated_libraries(True, self.cached)
 
         self.save.assert_not_called()
+
+
+class SdkGenerationTests(unittest.TestCase):
+    def test_uses_emitter_jdk_for_generation_and_retry_only(self):
+        def fail_first_generation(args, **kwargs):
+            if args == ["tsp-client", "update"]:
+                raise subprocess.CalledProcessError(1, "tsp-client")
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            java_home = root / "jdk17"
+            java_bin = java_home / "bin"
+            java_bin.mkdir(parents=True)
+            (java_bin / ("java.exe" if os.name == "nt" else "java")).touch()
+            module = root / "sdk" / "example" / "azure-example"
+            module.mkdir(parents=True)
+            (module / "tsp-location.yaml").touch()
+
+            with (
+                patch.object(sync_emitter, "sdk_root", str(root), create=True),
+                patch.dict(os.environ, {"JAVA_HOME": "build-jdk", "TYPESPEC_JAVA_HOME": str(java_home)}),
+                patch.object(sync_emitter.subprocess, "check_call", side_effect=fail_first_generation) as check_call,
+            ):
+                sync_emitter.update_sdks()
+
+                first, retry, snippets = check_call.call_args_list[:3]
+                self.assertEqual(first.args[0], ["tsp-client", "update"])
+                self.assertEqual(retry.args[0], ["tsp-client", "update", "--debug"])
+                for call in (first, retry):
+                    env = call.kwargs["env"]
+                    self.assertEqual(env["JAVA_HOME"], str(java_home))
+                    self.assertEqual(env["PATH"], str(java_bin) + os.pathsep + os.environ["PATH"])
+                self.assertEqual(snippets.args[0], ["mvn", "--no-transfer-progress", "codesnippet:update-codesnippet"])
+                self.assertIsNone(snippets.kwargs.get("env"))
+                self.assertEqual(os.environ["JAVA_HOME"], "build-jdk")
+
+    def test_rejects_missing_emitter_jdk_before_generation(self):
+        with TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"TYPESPEC_JAVA_HOME": directory}):
+                with self.assertRaisesRegex(ValueError, "TypeSpec generation requires a JDK"):
+                    sync_emitter.update_sdks()
 
 
 if __name__ == "__main__":
