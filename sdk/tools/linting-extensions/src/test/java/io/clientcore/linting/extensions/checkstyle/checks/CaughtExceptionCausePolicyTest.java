@@ -22,7 +22,7 @@ public class CaughtExceptionCausePolicyTest extends AbstractModuleTestSupport {
     public void prepare() throws Exception {
         DefaultConfiguration check = createModuleConfig(ExceptionHandlingCheck.class);
         check.addProperty("checkThrownExceptions", "false");
-        check.addProperty("checkUnthrownExceptions", "false");
+        check.addProperty("checkDiscardedExceptions", "false");
         checker = createChecker(check);
     }
 

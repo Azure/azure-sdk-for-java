@@ -15,7 +15,8 @@
   <suppress files="com.azure.messaging.servicebus.implementation.instrumentation.ServiceBusMeter.java" checks="io.clientcore.linting.extensions.checkstyle.checks.EnforceFinalFieldsCheck" />
   <suppress files="com.azure.messaging.servicebus.implementation.ServiceBusTokenCredentialHttpPolicy.java" checks="io.clientcore.linting.extensions.checkstyle.checks.HttpPipelinePolicyCheck" />
   <suppress files="com.azure.messaging.servicebus.ServiceBusClientBuilder.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ServiceClientBuilderCheck" />
-  <suppress files="com.azure.messaging.servicebus.ServiceBusMessageBatch.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" />
-  <suppress files="com.azure.messaging.servicebus.implementation.instrumentation.ServiceBusReceiverInstrumentation.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" />
-  <suppress files="com.azure.messaging.servicebus.administration.implementation.EntityHelper.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" />
+  <suppress files="com.azure.messaging.servicebus.ServiceBusMessageBatch.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]" />
+  <suppress files="com.azure.messaging.servicebus.implementation.instrumentation.ServiceBusReceiverInstrumentation.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]" />
+  <suppress files="com.azure.messaging.servicebus.ServiceBusMessageBatch.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Caught and thrown exceptions should include the caught exception " />
+  <suppress files="com.azure.messaging.servicebus.administration.implementation.EntityHelper.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Caught and thrown exceptions should include the caught exception " />
 </suppressions>

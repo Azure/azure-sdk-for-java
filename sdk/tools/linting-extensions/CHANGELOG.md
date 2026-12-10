@@ -5,7 +5,7 @@
 ### Features Added
 
 - Added `PublicApiTypeCheck`, combining implementation-type and external-dependency validation.
-- Added `ExceptionHandlingCheck`, combining exception logging, unthrown logging events, and caught-cause validation,
+- Added `ExceptionHandlingCheck`, combining exception logging, discarded logging events, and caught-cause validation,
   with separate Azure Core and ClientCore logging policies.
 
 ### Breaking Changes
@@ -15,7 +15,7 @@
   `ExceptionCreatedButNotThrownCheck`, `ThrowFromClientLoggerCheck`, `RawExceptionThrowCheck`, and
   `UseCaughtExceptionCauseCheck`. Configure `PublicApiTypeCheck` and `ExceptionHandlingCheck` instead.
 - Diagnostics and suppression `checks` selectors now use the merged rule names. Existing suppressions must migrate
-  to `PublicApiTypeCheck` or `ExceptionHandlingCheck` and apply to the entire merged rule.
+  to `PublicApiTypeCheck` or `ExceptionHandlingCheck` and use a `message` selector to retain their original scope.
 
 ### Bugs Fixed
 

@@ -35,7 +35,7 @@ public class AdministrationAsyncClientTest extends ClientTestBase {
             assertNotNull(createdAgent, "Persistent agent should not be null");
             agent = createdAgent;
             assertAgent(createdAgent);
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -55,7 +55,7 @@ public class AdministrationAsyncClientTest extends ClientTestBase {
         StepVerifier.create(administrationAsyncClient.listAgents().take(10).collectList()).assertNext(agents -> {
             assertNotNull(agents, "Agent list should not be null");
             assertTrue(agents != null, "Agent list should not be empty");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -68,7 +68,7 @@ public class AdministrationAsyncClientTest extends ClientTestBase {
             assertAgent(retrievedAgent);
             assertTrue(retrievedAgent.getId().equals(agent.getId()),
                 "Retrieved agent ID should match created agent ID");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -85,7 +85,7 @@ public class AdministrationAsyncClientTest extends ClientTestBase {
             assertTrue(updatedAgent.getInstructions().equals("Updated instructions for the agent"),
                 "Updated agent instructions should match");
             assertTrue(updatedAgent.getId().equals(agent.getId()), "Updated agent ID should match created agent ID");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -94,7 +94,9 @@ public class AdministrationAsyncClientTest extends ClientTestBase {
         setup(httpClient);
         createTestAgent();
 
-        StepVerifier.create(administrationAsyncClient.deleteAgent(agent.getId())).verifyComplete();
+        StepVerifier.create(administrationAsyncClient.deleteAgent(agent.getId()))
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @AfterEach

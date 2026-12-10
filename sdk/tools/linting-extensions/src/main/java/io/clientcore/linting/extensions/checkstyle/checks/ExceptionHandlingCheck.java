@@ -53,7 +53,7 @@ public class ExceptionHandlingCheck extends SdkCheck {
     private final Deque<CaughtException> caughtExceptions = new ArrayDeque<>();
     private boolean azureCore;
     private boolean checkThrownExceptions = true;
-    private boolean checkUnthrownExceptions = true;
+    private boolean checkDiscardedExceptions = true;
     private boolean checkCaughtExceptionCause = true;
 
     /** Creates a check with all ClientCore exception policies enabled. */
@@ -61,7 +61,7 @@ public class ExceptionHandlingCheck extends SdkCheck {
     }
 
     /**
-     * Selects the exception-logging API. Azure Core retains its constructor and static-scope exemptions;
+     * Selects the exception-logging API. Azure Core only checks instance methods in non-static classes;
      * ClientCore retains its immediate-validation exception exemptions.
      *
      * @param loggingApi either {@code clientcore} or {@code azure-core}.
@@ -84,13 +84,13 @@ public class ExceptionHandlingCheck extends SdkCheck {
     }
 
     /**
-     * Sets whether exceptions created through ClientCore throwable logging events must be thrown. Enabled by default.
+     * Sets whether to report exceptions discarded after ClientCore throwable logging events. Enabled by default.
      * This policy does not apply to Azure Core's logging API.
      *
-     * @param checkUnthrownExceptions whether to validate throwable logging events.
+     * @param checkDiscardedExceptions whether to validate throwable logging events.
      */
-    public final void setCheckUnthrownExceptions(boolean checkUnthrownExceptions) {
-        this.checkUnthrownExceptions = checkUnthrownExceptions;
+    public final void setCheckDiscardedExceptions(boolean checkDiscardedExceptions) {
+        this.checkDiscardedExceptions = checkDiscardedExceptions;
     }
 
     /**
@@ -153,9 +153,9 @@ public class ExceptionHandlingCheck extends SdkCheck {
                 break;
 
             case TokenTypes.METHOD_CALL:
-                if (!azureCore && checkUnthrownExceptions) {
+                if (!azureCore && checkDiscardedExceptions) {
                     DetailAST event = SdkCheckUtils.findThrowableLoggingEvent(token);
-                    if (event != null && !isInsideThrow(token)) {
+                    if (event != null && !isThrownOrReturned(token)) {
                         log(event, CREATED_EXCEPTION_NOT_THROWN_MESSAGE);
                     }
                 }
@@ -231,12 +231,27 @@ public class ExceptionHandlingCheck extends SdkCheck {
     }
 
     private void checkAzureCoreThrow(DetailAST token) {
-        if (!isAzureCoreCheckedScope() || containsLogCall(token)) {
+        if (!isAzureCoreCheckedScope()) {
             return;
         }
         DetailAST expression = token.findFirstToken(TokenTypes.EXPR);
-        DetailAST call = expression == null ? null : expression.findFirstToken(TokenTypes.METHOD_CALL);
-        if (call != null) {
+        DetailAST call = expression == null ? null : expression.getFirstChild();
+        while (call != null) {
+            if (call.getType() == TokenTypes.TYPECAST) {
+                call = call.getLastChild();
+            } else if (call.getType() == TokenTypes.LPAREN) {
+                call = call.getNextSibling();
+            } else {
+                break;
+            }
+        }
+        if (call != null && call.getType() == TokenTypes.METHOD_CALL) {
+            DetailAST target = call.getFirstChild();
+            if (target.getType() == TokenTypes.DOT
+                && target.getFirstChild().getType() == TokenTypes.METHOD_CALL
+                && "log".equals(SdkCheckUtils.getCalledMethodName(call))) {
+                return;
+            }
             String name = FullIdent.createFullIdentBelow(call).getText();
             if ("logger.logExceptionAsError".equalsIgnoreCase(name)
                 || "logger.logThrowableAsError".equalsIgnoreCase(name)
@@ -259,37 +274,19 @@ public class ExceptionHandlingCheck extends SdkCheck {
             if (scope.getType() == TokenTypes.METHOD_DEF) {
                 inMethod = true;
             } else {
-                return inMethod;
+                return inMethod && scope.getType() == TokenTypes.CLASS_DEF;
             }
         }
         return false;
     }
 
-    private static boolean containsLogCall(DetailAST token) {
-        if (token.getType() == TokenTypes.METHOD_CALL && "log".equals(SdkCheckUtils.getCalledMethodName(token))) {
-            DetailAST target = token.getFirstChild();
-            if (target != null && target.getType() == TokenTypes.DOT) {
-                return true;
-            }
-        }
-        for (DetailAST child = token.getFirstChild(); child != null; child = child.getNextSibling()) {
-            if (containsLogCall(child)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean isInsideThrow(DetailAST token) {
+    private static boolean isThrownOrReturned(DetailAST token) {
         DetailAST parent = token.getParent();
-        while (parent != null
-            && (parent.getType() == TokenTypes.DOT
-                || parent.getType() == TokenTypes.EXPR
-                || parent.getType() == TokenTypes.TYPECAST
-                || parent.getType() == TokenTypes.METHOD_CALL)) {
+        while (parent != null && (parent.getType() == TokenTypes.EXPR || parent.getType() == TokenTypes.TYPECAST)) {
             parent = parent.getParent();
         }
-        return parent != null && parent.getType() == TokenTypes.LITERAL_THROW;
+        return parent != null
+            && (parent.getType() == TokenTypes.LITERAL_THROW || parent.getType() == TokenTypes.LITERAL_RETURN);
     }
 
     private static void collectAliases(DetailAST catchToken, DetailAST token, CaughtException caught) {

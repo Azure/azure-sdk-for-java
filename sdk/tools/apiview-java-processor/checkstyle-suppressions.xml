@@ -7,7 +7,13 @@
 <suppressions>
   <!-- This command-line tool exposes parser ASTs and uses console output, not client-library logging. -->
   <suppress
-      checks="io\.clientcore\.linting\.extensions\.checkstyle\.checks\.(ExternalDependencyExposedCheck|GoodLoggingCheck|ThrowFromClientLoggerCheck)"
+      checks="io\.clientcore\.linting\.extensions\.checkstyle\.checks\.GoodLoggingCheck"
+      files="[/\\]src[/\\]main[/\\]java[/\\]com[/\\]azure[/\\]tools[/\\]apiview[/\\].*\.java"/>
+  <suppress
+      checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]"
+      files="[/\\]src[/\\]main[/\\]java[/\\]com[/\\]azure[/\\]tools[/\\]apiview[/\\].*\.java"/>
+  <suppress
+      checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]"
       files="[/\\]src[/\\]main[/\\]java[/\\]com[/\\]azure[/\\]tools[/\\]apiview[/\\].*\.java"/>
   <!-- These APIView models are serialized output, not SDK request/response models. -->
   <suppress

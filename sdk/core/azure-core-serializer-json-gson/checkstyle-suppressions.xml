@@ -5,11 +5,11 @@
 <suppressions>
   <suppress files="com.azure.core.serializer.json.gson.implementation.CustomGsonReader.java" checks="FallThroughCheck" />
   <suppress files="com.azure.core.serializer.json.gson.implementation.CustomGsonReader.java" checks="InnerAssignmentCheck" />
-  <suppress files="com.azure.core.serializer.json.gson.GsonJsonProvider.java" checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" />
-  <suppress files="com.azure.core.serializer.json.gson.GsonJsonSerializerBuilder.java" checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" />
-  <suppress files="com.azure.core.serializer.json.gson.models.GsonJsonArray.java" checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" />
-  <suppress files="com.azure.core.serializer.json.gson.models.GsonJsonObject.java" checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" />
-  <suppress files="com.azure.core.serializer.json.gson.implementation.CustomGsonReader.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" />
-  <suppress files="com.azure.core.serializer.json.gson.implementation.JsonSerializableTypeAdapter.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" />
-  <suppress files="com.azure.core.serializer.json.gson.models.GsonJsonElementUtils.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" />
+  <suppress files="com.azure.core.serializer.json.gson.GsonJsonProvider.java" checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]" />
+  <suppress files="com.azure.core.serializer.json.gson.GsonJsonSerializerBuilder.java" checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]" />
+  <suppress files="com.azure.core.serializer.json.gson.models.GsonJsonArray.java" checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]" />
+  <suppress files="com.azure.core.serializer.json.gson.models.GsonJsonObject.java" checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]" />
+  <suppress files="com.azure.core.serializer.json.gson.implementation.CustomGsonReader.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]" />
+  <suppress files="com.azure.core.serializer.json.gson.implementation.JsonSerializableTypeAdapter.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]" />
+  <suppress files="com.azure.core.serializer.json.gson.models.GsonJsonElementUtils.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Caught and thrown exceptions should include the caught exception " />
 </suppressions>

@@ -3,6 +3,7 @@
 
 import importlib.util
 from pathlib import Path
+import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -15,18 +16,32 @@ SPEC.loader.exec_module(generator)
 
 
 class CheckstyleSuppressionTests(unittest.TestCase):
-    def test_merged_rule_diagnostics_generate_rule_name_suppressions(self):
+    def test_merged_rule_diagnostics_generate_message_scoped_suppressions(self):
         prefix = 'io.clientcore.linting.extensions.checkstyle.checks.'
-        rules = [prefix + 'PublicApiTypeCheck', prefix + 'ExceptionHandlingCheck']
-        entries = [('/repo/src/main/java/com/azure/Api.java', rule) for rule in rules for _ in range(2)]
-        entries.append(('/repo/src/main/java/com/azure/Api.java',
-                        'com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocMethodCheck'))
-        text, suppressions = self.generate(entries)
-        self.assertEqual(set(rules + ['JavadocMethodCheck']), {item['checks'] for item in suppressions})
-        self.assertEqual(3, len(suppressions))
+        api_rule = prefix + 'PublicApiTypeCheck'
+        exception_rule = prefix + 'ExceptionHandlingCheck'
+        file = '/repo/src/main/java/com/azure/Api.java'
+        external = "Class 'External', is a class from external dependency. You should not use it as a return type."
+        another_external = external.replace('External', 'Other')
+        internal = '"Internal" is in an implementation package and should not be a return type for public API.'
+        caught = 'Caught and thrown exceptions should include the caught exception as the cause: err.'
+        another_caught = caught.replace('err', 'cause')
+        direct_throw = 'Directly throwing a new exception is disallowed. Use the ClientLogger API instead.'
+        _, suppressions = self.generate([
+            (file, api_rule, external), (file, api_rule, another_external), (file, api_rule, internal),
+            (file, exception_rule, caught), (file, exception_rule, another_caught), (file, exception_rule, direct_throw),
+            (file, 'com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocMethodCheck', 'Missing Javadoc.'),
+        ])
         self.assertTrue(all(item['files'] == 'com.azure.Api.java' for item in suppressions))
-        self.assertTrue(all('id' not in item for item in suppressions))
-        self.assertNotIn(' id=', text)
+        for rule, first, second, other in [(api_rule, external, another_external, internal),
+                                           (exception_rule, caught, another_caught, direct_throw)]:
+            patterns = [item['message'] for item in suppressions if item['checks'] == rule]
+            self.assertCountEqual([[first, second], [other]], [
+                [message for message in (first, second, other) if re.search(pattern, message)]
+                for pattern in patterns
+            ])
+        self.assertEqual([{'files': 'com.azure.Api.java', 'checks': 'JavadocMethodCheck'}],
+                         [item for item in suppressions if item['checks'] not in (api_rule, exception_rule)])
 
     def test_output_is_deterministic(self):
         entries = [('/repo/src/main/java/com/azure/B.java', 'ExampleCheck'),
@@ -50,9 +65,9 @@ class CheckstyleSuppressionTests(unittest.TestCase):
             root = Path(directory)
             (root / 'target').mkdir()
             report = ET.Element('checkstyle')
-            for name, source in entries:
+            for name, source, *message in entries:
                 file = ET.SubElement(report, 'file', name=name)
-                ET.SubElement(file, 'error', source=source)
+                ET.SubElement(file, 'error', source=source, message=message[0] if message else 'Example.')
             ET.ElementTree(report).write(root / 'target/checkstyle-result.xml', encoding='utf-8')
             generator.generate_checkstyle_suppression_file(directory)
             output = root / 'checkstyle-suppressions.xml'
@@ -62,4 +77,3 @@ class CheckstyleSuppressionTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-

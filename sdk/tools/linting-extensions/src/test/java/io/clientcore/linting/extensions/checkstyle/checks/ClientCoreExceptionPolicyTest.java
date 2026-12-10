@@ -16,7 +16,7 @@ public class ClientCoreExceptionPolicyTest extends AbstractModuleTestSupport {
     @BeforeEach
     public void prepare() throws Exception {
         DefaultConfiguration check = createModuleConfig(ExceptionHandlingCheck.class);
-        check.addProperty("checkUnthrownExceptions", "false");
+        check.addProperty("checkDiscardedExceptions", "false");
         check.addProperty("checkCaughtExceptionCause", "false");
         checker = createChecker(check);
     }

@@ -138,10 +138,41 @@ class ConsolidatedChecksTest {
                 "    static void skip() { throw new RuntimeException(); }",
                 "    static class Nested { void skip() { throw new RuntimeException(); } }",
                 "    void checked() { throw new RuntimeException(); }",
-                "    void logged() { throw logger.logExceptionAsError(new RuntimeException()); }", "}"));
+                "    void logged() { throw logger.logExceptionAsError(new RuntimeException()); }", "}",
+                "interface Strategy { default void cancel() { throw new IllegalStateException(); } }",
+                "enum Choice { A; void skip() { throw new IllegalStateException(); } }"));
         assertEquals(1, events.size());
         assertEquals(ExceptionHandlingCheck.class.getName(), events.get(0).getSourceName());
         assertEquals(5, events.get(0).getLine());
+    }
+
+    @Test
+    void returnedThrowableLoggingResultIsNotDiscarded() throws Exception {
+        List<AuditEvent> events = inspect(configuration(false, check(ExceptionHandlingCheck.class)),
+            source("Exceptions.java", "class Exceptions {", "    RuntimeException create() {",
+                "        return logger.throwableAtError().addKeyValue(\"key\", \"value\")",
+                "            .log(\"message\", RuntimeException::new);", "    }",
+                "    void discard() { logger.throwableAtError().log(\"message\", RuntimeException::new); }",
+                "    String message() { return logger.throwableAtError().log(\"message\", RuntimeException::new)"
+                    + ".getMessage(); }",
+                "}"));
+        assertEquals(2, events.size());
+        assertEquals(6, events.get(0).getLine());
+        assertEquals(7, events.get(1).getLine());
+        assertEquals(2, countMessagesContaining(events, ExceptionHandlingCheck.CREATED_EXCEPTION_NOT_THROWN_MESSAGE));
+    }
+
+    @Test
+    void unrelatedLogCallDoesNotExemptAzureCoreThrow() throws Exception {
+        DefaultConfiguration check = check(ExceptionHandlingCheck.class);
+        check.addProperty("loggingApi", "azure-core");
+        List<AuditEvent> events = inspect(configuration(false, check),
+            source("Exceptions.java", "class Exceptions {",
+                "    void invalid() { throw new RuntimeException(String.valueOf(Math.log(2))); }",
+                "    void cast() { throw (RuntimeException) logger.atError().log(new RuntimeException()); }",
+                "    void parenthesized() { throw (logger.atError().log(new RuntimeException())); }", "}"));
+        assertEquals(1, events.size());
+        assertEquals(2, events.get(0).getLine());
     }
 
     @Test
@@ -238,6 +269,29 @@ class ConsolidatedChecksTest {
             events.stream()
                 .filter(event -> ExceptionHandlingCheck.class.getName().equals(event.getSourceName()))
                 .count());
+    }
+
+    @Test
+    void messageSuppressionDoesNotDisableOtherPoliciesInMergedRule() throws Exception {
+        Path suppressionFile = temporaryDirectory.resolve("suppressions.xml");
+        Files.write(suppressionFile,
+            Arrays.asList("<?xml version=\"1.0\"?>",
+                "<!DOCTYPE suppressions PUBLIC \"-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN\" "
+                    + "\"https://checkstyle.org/dtds/suppressions_1_2.dtd\">",
+                "<suppressions>",
+                "<suppress checks=\"ExceptionHandlingCheck\" files=\".*\""
+                    + " message=\"^Directly throwing a new exception is disallowed[.]\"/>",
+                "</suppressions>"),
+            StandardCharsets.UTF_8);
+        DefaultConfiguration configuration = configuration(false, check(ExceptionHandlingCheck.class));
+        DefaultConfiguration filter = check(SuppressionFilter.class);
+        filter.addProperty("file", suppressionFile.toString());
+        configuration.addChild(filter);
+        List<AuditEvent> events = inspect(configuration, source("Exceptions.java", "class Exceptions {",
+            "    void run() { try { work(); } catch (Exception ex) { throw new RuntimeException(); } }", "}"));
+        assertEquals(1, events.size());
+        assertEquals(String.format(ExceptionHandlingCheck.UNUSED_CAUGHT_EXCEPTION_ERROR, "ex"),
+            events.get(0).getMessage());
     }
 
     @Test
