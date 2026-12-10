@@ -17,9 +17,9 @@ import java.util.Objects;
  * resolved at client construction and carried by the acquirer. A nonempty container name and an acquirer are
  * required.
  * <p>
- * This exists so a single provider instance can be asked for a session that is scoped to a
+ * This exists so a single cache instance can be asked for a session that is scoped to a
  * specific container at call time, rather than being permanently bound to one container at construction
- * time - allowing one provider to serve sessions for many containers.
+ * time - allowing one cache to serve sessions for many containers.
  *
  * RESERVED FOR INTERNAL USE.
  */

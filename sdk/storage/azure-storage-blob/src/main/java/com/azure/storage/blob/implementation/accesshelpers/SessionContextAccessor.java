@@ -9,7 +9,7 @@ import com.azure.storage.blob.SessionContext;
 import java.util.function.Supplier;
 
 /**
- * Provides internal access to session acquisition configuration without adding provider types to the public API.
+ * Provides internal access to session acquisition configuration without adding session cache types to the public API.
  */
 public final class SessionContextAccessor {
     private static volatile SessionContextAccessorImpl accessor;
@@ -25,8 +25,8 @@ public final class SessionContextAccessor {
 
         TokenCredential getCredential(SessionContext context);
 
-        <T> T getOrCreateSessionProvider(SessionContext context, Class<T> providerType,
-            Supplier<? extends T> providerFactory);
+        <T> T getOrCreateSessionCache(SessionContext context, Class<T> cacheType,
+            Supplier<? extends T> cacheFactory);
     }
 
     /**
@@ -59,17 +59,17 @@ public final class SessionContextAccessor {
     }
 
     /**
-     * Gets or creates the session provider owned by the context instance.
+     * Gets or creates the session cache owned by the context instance.
      *
      * @param context Session context.
-     * @param providerType Type of the internal session provider.
-     * @param providerFactory Factory used to create the provider once.
-     * @param <T> Internal session provider type.
-     * @return The existing or newly created provider.
+     * @param cacheType Type of the internal session cache.
+     * @param cacheFactory Factory used to create the cache once.
+     * @param <T> Internal session cache type.
+     * @return The existing or newly created cache.
      */
-    public static <T> T getOrCreateSessionProvider(SessionContext context, Class<T> providerType,
-        Supplier<? extends T> providerFactory) {
-        return getAccessor().getOrCreateSessionProvider(context, providerType, providerFactory);
+    public static <T> T getOrCreateSessionCache(SessionContext context, Class<T> cacheType,
+        Supplier<? extends T> cacheFactory) {
+        return getAccessor().getOrCreateSessionCache(context, cacheType, cacheFactory);
     }
 
     private static SessionContextAccessorImpl getAccessor() {

@@ -167,11 +167,11 @@ public final class BuilderHelper {
                 policies.add(bearerPolicy);
             } else {
                 sessionAcquirer = createSessionAcquirer(sessionContext, endpoint, serviceVersion, scope, logger);
-                // The provider owns only the session cache, so every client sharing these options shares sessions.
-                SessionProvider sessionProvider = SessionContextAccessor.getOrCreateSessionProvider(sessionContext,
-                    SessionProvider.class, () -> new ContainerSessionProvider(Clock.systemUTC()));
+                // The cache is owned by the context, so every client sharing the context shares sessions.
+                SessionCache sessionCache = SessionContextAccessor.getOrCreateSessionCache(sessionContext,
+                    SessionCache.class, () -> new TokenCredentialSessionCache(Clock.systemUTC()));
                 policies
-                    .add(new SessionAuthenticationPolicy(bearerPolicy, sessionProvider, sessionAcquirer, sessionMode));
+                    .add(new SessionAuthenticationPolicy(bearerPolicy, sessionCache, sessionAcquirer, sessionMode));
             }
         }
 

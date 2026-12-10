@@ -45,11 +45,11 @@ import java.util.Objects;
  * <p>
  * If session acquisition fails with HTTP 403, 5xx, or HTTP 400 with the {@code FeatureNotEnabled} error code, the
  * container is placed in a five minute cooldown during which requests for that container go straight to bearer
- * authentication. Cooldown state is held by the provider and shared by all clients using that provider.
+ * authentication. Cooldown state is held by the cache and shared by all clients using that cache.
  * Acquisition failures that do not carry one of those status codes fall back to bearer for that request only
  * and do not start a cooldown.
  * <p>
- * Session credentials are cached by a provider that may be shared across clients, but CreateSession requests are
+ * Session credentials are cached by a session cache that may be shared across clients, but CreateSession requests are
  * sent by this policy's {@link SessionAcquirer} through the pipeline that contains this policy. CreateSession
  * requests are never session-eligible, so they reach this policy again and are authenticated with the bearer policy,
  * or with the acquirer's credential override when one is configured. Because CreateSession uses the client's own
@@ -63,7 +63,7 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
     private static final String SESSION_PREFIX = "Session ";
 
     private final StorageBearerTokenChallengeAuthorizationPolicy bearerPolicy;
-    private final SessionProvider sessionProvider;
+    private final SessionCache sessionCache;
     private final SessionAcquirer sessionAcquirer;
     private final SessionMode sessionMode;
     private final Clock clock;
@@ -72,28 +72,28 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
      * Creates a session authentication policy.
      *
      * @param bearerPolicy the bearer token policy used for non-session requests and fallback.
-     * @param sessionProvider the provider used to acquire and manage session credentials.
+     * @param sessionCache the cache used to acquire and manage session credentials.
      * @param sessionAcquirer the acquirer bound to the pipeline that contains this policy.
      * @param sessionMode the resolved session authentication mode.
      */
     SessionAuthenticationPolicy(StorageBearerTokenChallengeAuthorizationPolicy bearerPolicy,
-        SessionProvider sessionProvider, SessionAcquirer sessionAcquirer, SessionMode sessionMode) {
-        this(bearerPolicy, sessionProvider, sessionAcquirer, sessionMode, Clock.systemUTC());
+        SessionCache sessionCache, SessionAcquirer sessionAcquirer, SessionMode sessionMode) {
+        this(bearerPolicy, sessionCache, sessionAcquirer, sessionMode, Clock.systemUTC());
     }
 
     /**
      * Creates a session authentication policy with a clock.
      *
      * @param bearerPolicy the bearer token policy used for non-session requests and fallback.
-     * @param sessionProvider the provider used to acquire and manage session credentials.
+     * @param sessionCache the cache used to acquire and manage session credentials.
      * @param sessionAcquirer the acquirer bound to the pipeline that contains this policy.
      * @param sessionMode the resolved session authentication mode.
      * @param clock the clock used for signing.
      */
     SessionAuthenticationPolicy(StorageBearerTokenChallengeAuthorizationPolicy bearerPolicy,
-        SessionProvider sessionProvider, SessionAcquirer sessionAcquirer, SessionMode sessionMode, Clock clock) {
+        SessionCache sessionCache, SessionAcquirer sessionAcquirer, SessionMode sessionMode, Clock clock) {
         this.bearerPolicy = Objects.requireNonNull(bearerPolicy, "'bearerPolicy' cannot be null.");
-        this.sessionProvider = Objects.requireNonNull(sessionProvider, "'sessionProvider' cannot be null.");
+        this.sessionCache = Objects.requireNonNull(sessionCache, "'sessionCache' cannot be null.");
         this.sessionAcquirer = Objects.requireNonNull(sessionAcquirer, "'sessionAcquirer' cannot be null.");
         this.sessionMode = Objects.requireNonNull(sessionMode, "'sessionMode' cannot be null.");
         this.clock = Objects.requireNonNull(clock, "'clock' cannot be null.");
@@ -109,7 +109,7 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
         HttpPipelineNextPolicy retryNext = next.clone();
         Mono<SessionCredential> sessionMono;
         try {
-            sessionMono = sessionProvider.getSessionAsync(requestContext);
+            sessionMono = sessionCache.getSessionAsync(requestContext);
         } catch (RuntimeException ex) {
             handleSessionAcquisitionFailure();
             return bearerPolicy.process(context, next);
@@ -135,7 +135,7 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
         HttpPipelineNextSyncPolicy retryNext = next.clone();
         SessionCredential session;
         try {
-            session = sessionProvider.getSession(requestContext);
+            session = sessionCache.getSession(requestContext);
         } catch (RuntimeException ex) {
             handleSessionAcquisitionFailure();
             return bearerPolicy.processSync(context, next);
@@ -155,7 +155,7 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
         }
 
         HttpRequest request = getAccountAddressedRequest(context);
-        BlobUrlParts parts = sessionProvider.getEligibleRequestParts(request);
+        BlobUrlParts parts = sessionCache.getEligibleRequestParts(request);
         if (parts == null || !sessionAcquirer.isRequestForSessionEndpoint(request)) {
             return null;
         }
@@ -274,13 +274,13 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
      * request can acquire a new session. A credential already replaced by a concurrent refresh is left unchanged.
      */
     private void handleSessionRejection(SessionRequestContext requestContext, SessionCredential session) {
-        logSessionInvalidation(sessionProvider.invalidateSession(requestContext, session));
+        logSessionInvalidation(sessionCache.invalidateSession(requestContext, session));
     }
 
     private void handleSessionExpiringHeader(HttpResponse response, SessionRequestContext requestContext) {
         String authInfo = response.getHeaderValue(X_MS_AUTH_INFO);
         if (authInfo != null && authInfo.contains(SESSION_EXPIRING)) {
-            sessionProvider.refreshSession(requestContext);
+            sessionCache.refreshSession(requestContext);
         }
     }
 

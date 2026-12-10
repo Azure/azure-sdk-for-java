@@ -33,14 +33,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ContainerSessionApiTests extends BlobTestBase {
+public class TokenCredentialSessionCacheApiTests extends BlobTestBase {
 
     @Test
     public void createSessionReturnsTokenAndKey() {
         AtomicReference<String> requestPath = new AtomicReference<>();
-        ContainerSessionProvider sessionProvider = new ContainerSessionProvider(Clock.systemUTC());
+        TokenCredentialSessionCache sessionCache = new TokenCredentialSessionCache(Clock.systemUTC());
 
-        SessionCredential credential = sessionProvider
+        SessionCredential credential = sessionCache
             .getSession(contextFor(cc.getBlobContainerName(), createOAuthPipeline(new AtomicInteger(), requestPath)));
 
         assertNotNull(credential);
@@ -53,10 +53,10 @@ public class ContainerSessionApiTests extends BlobTestBase {
     @Test
     public void createSessionAsyncReturnsTokenAndKey() {
         AtomicReference<String> requestPath = new AtomicReference<>();
-        ContainerSessionProvider sessionProvider = new ContainerSessionProvider(Clock.systemUTC());
+        TokenCredentialSessionCache sessionCache = new TokenCredentialSessionCache(Clock.systemUTC());
 
         StepVerifier
-            .create(sessionProvider.getSessionAsync(
+            .create(sessionCache.getSessionAsync(
                 contextFor(ccAsync.getBlobContainerName(), createOAuthPipeline(new AtomicInteger(), requestPath))))
             .assertNext(credential -> {
                 assertNotNull(credential);
@@ -71,9 +71,9 @@ public class ContainerSessionApiTests extends BlobTestBase {
     @Test
     public void createSessionSyncUsesProvidedHttpPipeline() {
         AtomicInteger policyInvocationCount = new AtomicInteger();
-        ContainerSessionProvider sessionProvider = new ContainerSessionProvider(Clock.systemUTC());
+        TokenCredentialSessionCache sessionCache = new TokenCredentialSessionCache(Clock.systemUTC());
 
-        SessionCredential credential = sessionProvider
+        SessionCredential credential = sessionCache
             .getSession(contextFor(cc.getBlobContainerName(), createOAuthPipeline(policyInvocationCount)));
 
         assertNotNull(credential);
@@ -88,15 +88,15 @@ public class ContainerSessionApiTests extends BlobTestBase {
     public void actualExpirationCausesSessionReplacement() {
         AtomicInteger policyInvocationCount = new AtomicInteger();
         MutableClock clock = new MutableClock(Instant.now());
-        ContainerSessionProvider sessionProvider = new ContainerSessionProvider(clock);
+        TokenCredentialSessionCache sessionCache = new TokenCredentialSessionCache(clock);
         SessionRequestContext context
             = contextFor(cc.getBlobContainerName(), createOAuthPipeline(policyInvocationCount));
 
-        SessionCredential first = sessionProvider.getSession(context);
+        SessionCredential first = sessionCache.getSession(context);
         assertTrue(first.getExpiresAt().isAfter(OffsetDateTime.now(clock)));
 
         clock.setInstant(first.getExpiresAt().plusSeconds(1).toInstant());
-        SessionCredential replacement = sessionProvider.getSession(context);
+        SessionCredential replacement = sessionCache.getSession(context);
 
         assertNotSame(first, replacement);
         assertEquals(2, policyInvocationCount.get());
@@ -105,10 +105,10 @@ public class ContainerSessionApiTests extends BlobTestBase {
     @Test
     public void createSessionAsyncUsesProvidedHttpPipeline() {
         AtomicInteger policyInvocationCount = new AtomicInteger();
-        ContainerSessionProvider sessionProvider = new ContainerSessionProvider(Clock.systemUTC());
+        TokenCredentialSessionCache sessionCache = new TokenCredentialSessionCache(Clock.systemUTC());
 
         StepVerifier
-            .create(sessionProvider.getSessionAsync(
+            .create(sessionCache.getSessionAsync(
                 contextFor(ccAsync.getBlobContainerName(), createOAuthPipeline(policyInvocationCount))))
             .assertNext(credential -> {
                 assertNotNull(credential);
@@ -132,10 +132,10 @@ public class ContainerSessionApiTests extends BlobTestBase {
 
         BlobContainerClient sasCc = instrument(builder.sasToken(sas)).buildClient();
 
-        ContainerSessionProvider sessionProvider = new ContainerSessionProvider(Clock.systemUTC());
+        TokenCredentialSessionCache sessionCache = new TokenCredentialSessionCache(Clock.systemUTC());
 
         SessionCredential credential
-            = sessionProvider.getSession(contextFor(sasCc.getBlobContainerName(), sasCc.getHttpPipeline()));
+            = sessionCache.getSession(contextFor(sasCc.getBlobContainerName(), sasCc.getHttpPipeline()));
 
         assertNotNull(credential);
         assertNotNull(credential.getSessionToken());
@@ -155,11 +155,11 @@ public class ContainerSessionApiTests extends BlobTestBase {
             = instrument(new BlobContainerClientBuilder().endpoint(oauthCc.getBlobContainerUrl()).sasToken(sas))
                 .buildClient();
 
-        ContainerSessionProvider sessionProvider = new ContainerSessionProvider(Clock.systemUTC());
+        TokenCredentialSessionCache sessionCache = new TokenCredentialSessionCache(Clock.systemUTC());
 
         StepVerifier
             .create(
-                sessionProvider.getSessionAsync(contextFor(ccAsync.getBlobContainerName(), sasCc.getHttpPipeline())))
+                sessionCache.getSessionAsync(contextFor(ccAsync.getBlobContainerName(), sasCc.getHttpPipeline())))
             .assertNext(credential -> {
                 assertNotNull(credential);
                 assertNotNull(credential.getSessionToken());

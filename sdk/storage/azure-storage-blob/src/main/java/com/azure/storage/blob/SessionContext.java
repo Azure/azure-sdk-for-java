@@ -60,8 +60,8 @@ public final class SessionContext {
     private String accountName;
     private final String endpoint;
     private final TokenCredential credential;
-    private final Lock sessionProviderLock = new ReentrantLock();
-    private Object sessionProvider;
+    private final Lock sessionCacheLock = new ReentrantLock();
+    private Object sessionCache;
 
     static {
         SessionContextAccessor.setAccessor(new SessionContextAccessor.SessionContextAccessorImpl() {
@@ -76,9 +76,9 @@ public final class SessionContext {
             }
 
             @Override
-            public <T> T getOrCreateSessionProvider(SessionContext context, Class<T> providerType,
-                Supplier<? extends T> providerFactory) {
-                return context.getOrCreateSessionProvider(providerType, providerFactory);
+            public <T> T getOrCreateSessionCache(SessionContext context, Class<T> cacheType,
+                Supplier<? extends T> cacheFactory) {
+                return context.getOrCreateSessionCache(cacheType, cacheFactory);
             }
         });
     }
@@ -156,19 +156,19 @@ public final class SessionContext {
         return this;
     }
 
-    <T> T getOrCreateSessionProvider(Class<T> providerType, Supplier<? extends T> providerFactory) {
-        sessionProviderLock.lock();
+    <T> T getOrCreateSessionCache(Class<T> cacheType, Supplier<? extends T> cacheFactory) {
+        sessionCacheLock.lock();
         try {
-            if (sessionProvider == null) {
-                sessionProvider = Objects.requireNonNull(providerFactory.get(), "'providerFactory' returned null.");
+            if (sessionCache == null) {
+                sessionCache = Objects.requireNonNull(cacheFactory.get(), "'cacheFactory' returned null.");
             }
-            if (!providerType.isInstance(sessionProvider)) {
+            if (!cacheType.isInstance(sessionCache)) {
                 throw LOGGER.logExceptionAsError(
-                    new IllegalStateException("Session provider was initialized with an incompatible type."));
+                    new IllegalStateException("Session cache was initialized with an incompatible type."));
             }
-            return providerType.cast(sessionProvider);
+            return cacheType.cast(sessionCache);
         } finally {
-            sessionProviderLock.unlock();
+            sessionCacheLock.unlock();
         }
     }
 

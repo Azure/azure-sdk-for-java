@@ -10,7 +10,7 @@ import reactor.core.publisher.Mono;
 /**
  * Internal contract for session credential acquisition and lifecycle management.
  */
-abstract class SessionProvider {
+abstract class SessionCache {
     /**
      * Gets parsed URL parts when the request is eligible for session authentication.
      *
