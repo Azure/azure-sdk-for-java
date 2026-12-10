@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resiliencemanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -138,12 +137,8 @@ public final class ResiliencyProperties implements JsonSerializable<ResiliencyPr
      * @throws IOException If an error occurs while reading the ResiliencyProperties.
      */
     public static ResiliencyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResiliencyProperties deserializedResiliencyProperties = new ResiliencyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResiliencyProperties::new, (deserializedResiliencyProperties, fieldName, reader) -> {
                 if ("goalParticipation".equals(fieldName)) {
                     deserializedResiliencyProperties.goalParticipation = ExclusionState.fromString(reader.getString());
                 } else if ("attestationStatus".equals(fieldName)) {
@@ -158,9 +153,6 @@ public final class ResiliencyProperties implements JsonSerializable<ResiliencyPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResiliencyProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -153,13 +152,9 @@ public final class ExpressRouteLinkFailoverStopApiParameters
      * @throws IOException If an error occurs while reading the ExpressRouteLinkFailoverStopApiParameters.
      */
     public static ExpressRouteLinkFailoverStopApiParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressRouteLinkFailoverStopApiParameters deserializedExpressRouteLinkFailoverStopApiParameters
-                = new ExpressRouteLinkFailoverStopApiParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpressRouteLinkFailoverStopApiParameters::new,
+            (deserializedExpressRouteLinkFailoverStopApiParameters, fieldName, reader) -> {
                 if ("circuitTestCategory".equals(fieldName)) {
                     deserializedExpressRouteLinkFailoverStopApiParameters.circuitTestCategory = reader.getString();
                 } else if ("linkType".equals(fieldName)) {
@@ -173,9 +168,6 @@ public final class ExpressRouteLinkFailoverStopApiParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressRouteLinkFailoverStopApiParameters;
-        });
+            });
     }
 }

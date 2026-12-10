@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -85,12 +84,9 @@ public final class RunStepDeltaCodeInterpreterDetailItemObject
      */
     @Generated
     public static RunStepDeltaCodeInterpreterDetailItemObject fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RunStepDeltaCodeInterpreterDetailItemObject deserializedRunStepDeltaCodeInterpreterDetailItemObject
-                = new RunStepDeltaCodeInterpreterDetailItemObject();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.assistants.implementation.ClientUtils.readObject(jsonReader,
+            RunStepDeltaCodeInterpreterDetailItemObject::new,
+            (deserializedRunStepDeltaCodeInterpreterDetailItemObject, fieldName, reader) -> {
                 if ("input".equals(fieldName)) {
                     deserializedRunStepDeltaCodeInterpreterDetailItemObject.input = reader.getString();
                 } else if ("outputs".equals(fieldName)) {
@@ -100,8 +96,6 @@ public final class RunStepDeltaCodeInterpreterDetailItemObject
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedRunStepDeltaCodeInterpreterDetailItemObject;
-        });
+            });
     }
 }

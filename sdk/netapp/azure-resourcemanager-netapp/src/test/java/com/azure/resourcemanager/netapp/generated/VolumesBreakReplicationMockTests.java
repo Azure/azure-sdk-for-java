@@ -29,7 +29,7 @@ public final class VolumesBreakReplicationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.volumes()
-            .breakReplication("tvo", "kxdxuwsaifmcwn", "s", "zlehgcvkbcknjolg",
+            .breakReplication("rsnewmozqvbubqma", "hsycxhxzgaz", "taboidvmf", "hppubowsepdfgkmt",
                 new BreakReplicationRequest().withForceBreakReplication(true), com.azure.core.util.Context.NONE);
 
     }

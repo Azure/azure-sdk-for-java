@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -155,12 +154,8 @@ public final class FileShare implements JsonSerializable<FileShare> {
      * @throws IOException If an error occurs while reading the FileShare.
      */
     public static FileShare fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileShare deserializedFileShare = new FileShare();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FileShare::new, (deserializedFileShare, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedFileShare.name = reader.getString();
                 } else if ("resourceGroupName".equals(fieldName)) {
@@ -172,9 +167,6 @@ public final class FileShare implements JsonSerializable<FileShare> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFileShare;
-        });
+            });
     }
 }

@@ -12,14 +12,14 @@ public final class PrivateConnectProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateConnectProfile model
-            = BinaryData.fromString("{\"subnetResourceId\":\"kdkexxp\"}").toObject(PrivateConnectProfile.class);
-        Assertions.assertEquals("kdkexxp", model.subnetResourceId());
+            = BinaryData.fromString("{\"subnetResourceId\":\"bqe\"}").toObject(PrivateConnectProfile.class);
+        Assertions.assertEquals("bqe", model.subnetResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PrivateConnectProfile model = new PrivateConnectProfile().withSubnetResourceId("kdkexxp");
+        PrivateConnectProfile model = new PrivateConnectProfile().withSubnetResourceId("bqe");
         model = BinaryData.fromObject(model).toObject(PrivateConnectProfile.class);
-        Assertions.assertEquals("kdkexxp", model.subnetResourceId());
+        Assertions.assertEquals("bqe", model.subnetResourceId());
     }
 }

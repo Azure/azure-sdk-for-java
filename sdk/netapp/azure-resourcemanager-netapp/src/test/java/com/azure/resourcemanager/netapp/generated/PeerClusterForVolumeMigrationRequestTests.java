@@ -12,16 +12,16 @@ import org.junit.jupiter.api.Assertions;
 public final class PeerClusterForVolumeMigrationRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PeerClusterForVolumeMigrationRequest model = BinaryData.fromString("{\"peerIpAddresses\":[\"stkwqqtch\"]}")
+        PeerClusterForVolumeMigrationRequest model = BinaryData.fromString("{\"peerIpAddresses\":[\"wmszkk\"]}")
             .toObject(PeerClusterForVolumeMigrationRequest.class);
-        Assertions.assertEquals("stkwqqtch", model.peerIpAddresses().get(0));
+        Assertions.assertEquals("wmszkk", model.peerIpAddresses().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PeerClusterForVolumeMigrationRequest model
-            = new PeerClusterForVolumeMigrationRequest().withPeerIpAddresses(Arrays.asList("stkwqqtch"));
+            = new PeerClusterForVolumeMigrationRequest().withPeerIpAddresses(Arrays.asList("wmszkk"));
         model = BinaryData.fromObject(model).toObject(PeerClusterForVolumeMigrationRequest.class);
-        Assertions.assertEquals("stkwqqtch", model.peerIpAddresses().get(0));
+        Assertions.assertEquals("wmszkk", model.peerIpAddresses().get(0));
     }
 }

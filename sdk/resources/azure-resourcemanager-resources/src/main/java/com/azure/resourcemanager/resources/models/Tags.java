@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -75,21 +74,14 @@ public final class Tags implements JsonSerializable<Tags> {
      * @throws IOException If an error occurs while reading the Tags.
      */
     public static Tags fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Tags deserializedTags = new Tags();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.readObject(jsonReader, Tags::new,
+            (deserializedTags, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedTags.tags = tags;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTags;
-        });
+            });
     }
 }

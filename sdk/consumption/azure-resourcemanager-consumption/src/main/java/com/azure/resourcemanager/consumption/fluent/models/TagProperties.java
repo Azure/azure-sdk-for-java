@@ -7,7 +7,6 @@ package com.azure.resourcemanager.consumption.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.consumption.models.Tag;
 import java.io.IOException;
@@ -85,12 +84,8 @@ public final class TagProperties implements JsonSerializable<TagProperties> {
      * @throws IOException If an error occurs while reading the TagProperties.
      */
     public static TagProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TagProperties deserializedTagProperties = new TagProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TagProperties::new, (deserializedTagProperties, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     List<Tag> tags = reader.readArray(reader1 -> Tag.fromJson(reader1));
                     deserializedTagProperties.tags = tags;
@@ -101,9 +96,6 @@ public final class TagProperties implements JsonSerializable<TagProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTagProperties;
-        });
+            });
     }
 }
