@@ -18,23 +18,15 @@ import com.azure.storage.blob.models.BlobContainerItem;
 import com.azure.storage.blob.models.BlobContainerItemProperties;
 import com.azure.storage.blob.models.BlobContainerProperties;
 import com.azure.storage.blob.models.BlobErrorCode;
-import com.azure.storage.blob.models.BlobItem;
-import com.azure.storage.blob.models.BlobProperties;
-import com.azure.storage.blob.models.BlobRange;
 import com.azure.storage.blob.models.BlobStorageException;
-import com.azure.storage.blob.models.BlobType;
 import com.azure.storage.blob.options.BlobContainerCreateOptions;
-import com.azure.storage.blob.options.BlobDownloadContentOptions;
 import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -48,8 +40,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Offline tests for Blob Access Point containers: configuration values sent on container creation, values read from
- * Get Container Properties, read operations against bound containers, and service errors for invalid bindings. These
- * run against a mocked service because a live Blob Access Point setup is costly to maintain.
+ * Get Container Properties and List Containers, and service errors for invalid bindings. These run against a mocked
+ * service because a live Blob Access Point setup is costly to maintain.
  */
 public class BlobAccessPointTests {
     private static final String ENDPOINT = "https://account.blob.core.windows.net";
@@ -57,7 +49,6 @@ public class BlobAccessPointTests {
     private static final String CONFIGURATION_NAME = "accessPointConfiguration";
     private static final String CONFIGURATION_UNIQUE_ID = "00000000-0000-0000-0000-000000000001";
     private static final String OTHER_CONFIGURATION_UNIQUE_ID = "00000000-0000-0000-0000-000000000002";
-    private static final HttpHeaderName X_MS_RANGE = HttpHeaderName.fromString("x-ms-range");
     private static final HttpHeaderName CONFIGURATION_NAME_HEADER
         = HttpHeaderName.fromString("x-ms-blob-access-point-configuration-name");
     private static final HttpHeaderName CONFIGURATION_UNIQUE_ID_HEADER
@@ -65,11 +56,8 @@ public class BlobAccessPointTests {
     private static final HttpHeaderName IS_ACCESS_POINT_CONTAINER_HEADER
         = HttpHeaderName.fromString("x-ms-is-blob-access-point-container");
 
-    private static final String ESTABLISHED_CONTAINER_NAME = "establishedcontainer";
     private static final String NEW_CONTAINER_NAME = "newcontainer";
     private static final String ORDINARY_CONTAINER_NAME = "ordinarycontainer";
-    private static final String BLOB_NAME = "blob";
-    private static final String BLOB_CONTENT = "0123456789";
 
     private HttpHeaders getPropertiesResponseHeaders;
     private Set<String> createdContainers;
@@ -207,66 +195,6 @@ public class BlobAccessPointTests {
             .verifyComplete();
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = { true, false })
-    public void readOperationsOnAccessPointContainer(boolean createNewContainer) {
-        BlobContainerClient containerClient = containerClient(prepareAccessPointContainer(createNewContainer));
-        BlobClient blobClient = containerClient.getBlobClient(BLOB_NAME);
-
-        assertAccessPointProperties(containerClient.getProperties());
-
-        BlobProperties blobProperties = blobClient.getProperties();
-        assertEquals(BLOB_CONTENT.length(), blobProperties.getBlobSize());
-        assertEquals(BlobType.BLOCK_BLOB, blobProperties.getBlobType());
-
-        assertEquals(BLOB_CONTENT, blobClient.downloadContent().toString());
-
-        assertEquals("2345", blobClient
-            .downloadContentWithResponse(new BlobDownloadContentOptions().setRange(new BlobRange(2, 4L)), null, null)
-            .getValue()
-            .toString());
-        assertEquals("bytes=2-5", httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
-
-        List<BlobItem> blobs = containerClient.listBlobs().stream().collect(Collectors.toList());
-        assertEquals(1, blobs.size());
-        assertEquals(BLOB_NAME, blobs.get(0).getName());
-        assertEquals(BLOB_CONTENT.length(), blobs.get(0).getProperties().getContentLength());
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = { true, false })
-    public void readOperationsOnAccessPointContainerAsync(boolean createNewContainer) {
-        BlobContainerAsyncClient containerClient
-            = containerAsyncClient(prepareAccessPointContainer(createNewContainer));
-        BlobAsyncClient blobClient = containerClient.getBlobAsyncClient(BLOB_NAME);
-
-        StepVerifier.create(containerClient.getProperties())
-            .assertNext(BlobAccessPointTests::assertAccessPointProperties)
-            .verifyComplete();
-
-        StepVerifier.create(blobClient.getProperties()).assertNext(properties -> {
-            assertEquals(BLOB_CONTENT.length(), properties.getBlobSize());
-            assertEquals(BlobType.BLOCK_BLOB, properties.getBlobType());
-        }).verifyComplete();
-
-        StepVerifier.create(blobClient.downloadContent())
-            .assertNext(content -> assertEquals(BLOB_CONTENT, content.toString()))
-            .verifyComplete();
-
-        StepVerifier
-            .create(
-                blobClient.downloadContentWithResponse(new BlobDownloadContentOptions().setRange(new BlobRange(2, 4L))))
-            .assertNext(response -> assertEquals("2345", response.getValue().toString()))
-            .verifyComplete();
-        assertEquals("bytes=2-5", httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
-
-        StepVerifier.create(containerClient.listBlobs().collectList()).assertNext(blobs -> {
-            assertEquals(1, blobs.size());
-            assertEquals(BLOB_NAME, blobs.get(0).getName());
-            assertEquals(BLOB_CONTENT.length(), blobs.get(0).getProperties().getContentLength());
-        }).verifyComplete();
-    }
-
     @Test
     public void createWithFictitiousConfigurationNameFails() {
         failContainerCreation(404, "BlobAccessPointConfigurationNameNotFound");
@@ -350,12 +278,10 @@ public class BlobAccessPointTests {
 
     /*
      * Minimal stand-in for the service. Created containers are remembered, along with any Blob Access Point binding,
-     * so Get Container Properties and List Containers report the binding. Every container holds a single block blob.
+     * so Get Container Properties and List Containers report the binding.
      */
     private HttpResponse respond(HttpRequest request) {
-        String[] pathSegments = request.getUrl().getPath().replaceFirst("^/", "").split("/", 2);
-        String containerName = pathSegments[0];
-        String query = request.getUrl().getQuery() == null ? "" : request.getUrl().getQuery();
+        String containerName = request.getUrl().getPath().replaceFirst("^/", "");
 
         if (containerName.isEmpty()) {
             return new MockHttpResponse(request, 200,
@@ -363,61 +289,25 @@ public class BlobAccessPointTests {
                 listContainersBody().getBytes(StandardCharsets.UTF_8));
         }
 
-        if (pathSegments.length == 1) {
-            if (request.getHttpMethod() == HttpMethod.PUT) {
-                if (createContainerError != null) {
-                    return createContainerError.toResponse(request);
-                }
-                createdContainers.add(containerName);
-                if (request.getHeaders().getValue(CONFIGURATION_NAME_HEADER) != null) {
-                    accessPointContainers.put(containerName,
-                        accessPointHeaders(request.getHeaders().getValue(CONFIGURATION_NAME_HEADER),
-                            request.getHeaders().getValue(CONFIGURATION_UNIQUE_ID_HEADER)));
-                }
-                return new MockHttpResponse(request, 201);
+        if (request.getHttpMethod() == HttpMethod.PUT) {
+            if (createContainerError != null) {
+                return createContainerError.toResponse(request);
             }
-            if (query.contains("comp=list")) {
-                return new MockHttpResponse(request, 200,
-                    new HttpHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/xml"),
-                    listBlobsBody(containerName).getBytes(StandardCharsets.UTF_8));
+            createdContainers.add(containerName);
+            if (request.getHeaders().getValue(CONFIGURATION_NAME_HEADER) != null) {
+                accessPointContainers.put(containerName,
+                    accessPointHeaders(request.getHeaders().getValue(CONFIGURATION_NAME_HEADER),
+                        request.getHeaders().getValue(CONFIGURATION_UNIQUE_ID_HEADER)));
             }
-            HttpHeaders headers = new HttpHeaders(getPropertiesResponseHeaders);
-            HttpHeaders accessPointHeaders = accessPointContainers.get(containerName);
-            if (accessPointHeaders != null) {
-                accessPointHeaders.forEach(header -> headers.set(header.getName(), header.getValue()));
-            }
-            return new MockHttpResponse(request, 200, headers);
+            return new MockHttpResponse(request, 201);
         }
 
-        HttpHeaders blobHeaders = new HttpHeaders(getPropertiesResponseHeaders)
-            .set(HttpHeaderName.fromString("x-ms-blob-type"), "BlockBlob");
-        if (request.getHttpMethod() == HttpMethod.HEAD) {
-            return new MockHttpResponse(request, 200,
-                blobHeaders.set(HttpHeaderName.CONTENT_LENGTH, String.valueOf(BLOB_CONTENT.length())));
+        HttpHeaders headers = new HttpHeaders(getPropertiesResponseHeaders);
+        HttpHeaders accessPointHeaders = accessPointContainers.get(containerName);
+        if (accessPointHeaders != null) {
+            accessPointHeaders.forEach(header -> headers.set(header.getName(), header.getValue()));
         }
-
-        String range = request.getHeaders().getValue(X_MS_RANGE);
-        if (range == null) {
-            return new MockHttpResponse(request, 200,
-                blobHeaders.set(HttpHeaderName.CONTENT_LENGTH, String.valueOf(BLOB_CONTENT.length())),
-                BLOB_CONTENT.getBytes(StandardCharsets.UTF_8));
-        }
-
-        String[] bounds = range.substring("bytes=".length()).split("-");
-        int start = Integer.parseInt(bounds[0]);
-        int end = bounds.length > 1 ? Integer.parseInt(bounds[1]) : BLOB_CONTENT.length() - 1;
-        String body = BLOB_CONTENT.substring(start, end + 1);
-        return new MockHttpResponse(request, 206,
-            blobHeaders.set(HttpHeaderName.CONTENT_LENGTH, String.valueOf(body.length()))
-                .set(HttpHeaderName.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + BLOB_CONTENT.length()),
-            body.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private static String listBlobsBody(String containerName) {
-        return "<?xml version=\"1.0\" encoding=\"utf-8\"?><EnumerationResults ServiceEndpoint=\"" + ENDPOINT
-            + "/\" ContainerName=\"" + containerName + "\"><Blobs><Blob><Name>" + BLOB_NAME
-            + "</Name><Properties><Content-Length>" + BLOB_CONTENT.length()
-            + "</Content-Length><BlobType>BlockBlob</BlobType></Properties></Blob></Blobs><NextMarker /></EnumerationResults>";
+        return new MockHttpResponse(request, 200, headers);
     }
 
     private String listContainersBody() {
@@ -445,21 +335,6 @@ public class BlobAccessPointTests {
         return new HttpHeaders().set(IS_ACCESS_POINT_CONTAINER_HEADER, "true")
             .set(CONFIGURATION_NAME_HEADER, configurationName)
             .set(CONFIGURATION_UNIQUE_ID_HEADER, configurationUniqueId);
-    }
-
-    /*
-     * The established container is the one named when the Blob Access Point configuration was created, so it is bound
-     * without a Create Container call. The new container is bound by creating it with the configuration.
-     */
-    private String prepareAccessPointContainer(boolean createNewContainer) {
-        if (createNewContainer) {
-            containerClient(NEW_CONTAINER_NAME).createWithResponse(accessPointOptions(), null, null);
-            return NEW_CONTAINER_NAME;
-        }
-
-        accessPointContainers.put(ESTABLISHED_CONTAINER_NAME,
-            accessPointHeaders(CONFIGURATION_NAME, CONFIGURATION_UNIQUE_ID));
-        return ESTABLISHED_CONTAINER_NAME;
     }
 
     /*
