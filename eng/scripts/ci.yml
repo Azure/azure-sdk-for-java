@@ -16,6 +16,8 @@ trigger:
       - eng/pipelines/scripts/Get-Troubleshooting-Artifacts.ps1
       - eng/pipelines/scripts/Invoke-Sparse-Checkout.ps1
       - eng/pipelines/templates/*
+      - sdk/spring/tests.cosmos.yml
+      - sdk/spring/pipeline/cosmos-emulator-matrix.json
     exclude:
       - eng/scripts/typespec
 
@@ -35,6 +37,8 @@ pr:
       - eng/pipelines/scripts/Get-Troubleshooting-Artifacts.ps1
       - eng/pipelines/scripts/Invoke-Sparse-Checkout.ps1
       - eng/pipelines/templates/*
+      - sdk/spring/tests.cosmos.yml
+      - sdk/spring/pipeline/cosmos-emulator-matrix.json
 
 extends:
   template: /eng/common/pipelines/templates/stages/archetype-sdk-tool-pwsh.yml

@@ -2,7 +2,7 @@
 This instruction is guideline for building and code contribution.
 
 ## Prequisites
-- JDK 1.8 and above
+- JDK 17 and above
 - [Maven](https://maven.apache.org/) 3.0 and above
 
 ## Build from source
@@ -56,6 +56,11 @@ mvn clean install -Dgpg.skip
      mvnw -P integration-test-emulator install
      ```
 
+     The `tests.cosmos.yml` pipeline runs the classic Windows emulator suite on Java 17 and 21,
+     using `clean verify -Pintegration-test-emulator` for `com.azure:azure-spring-data-cosmos`.
+     Both account configurations above point to the local emulator with its well-known emulator key.
+     The existing emulator profile exclusions remain in effect. VNext emulator coverage is not enabled;
+     the integration tests currently use direct-mode clients.
 
 - Skip tests execution
 ```bash

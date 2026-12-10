@@ -11,7 +11,7 @@ trigger:
     include:
       - sdk/spring/tests.cosmos.yml
       - sdk/spring/azure-spring-data-cosmos/
-      - eng/pipelines/templates/stages/cosmos-emulator-matrix.json
+      - sdk/spring/pipeline/cosmos-emulator-matrix.json
       - eng/pipelines/templates/stages/cosmos-sdk-client.yml
 pr:
   branches:
@@ -24,7 +24,7 @@ pr:
     include:
       - sdk/spring/tests.cosmos.yml
       - sdk/spring/azure-spring-data-cosmos/
-      - eng/pipelines/templates/stages/cosmos-emulator-matrix.json
+      - sdk/spring/pipeline/cosmos-emulator-matrix.json
       - eng/pipelines/templates/stages/cosmos-sdk-client.yml
 
 extends:
@@ -46,8 +46,9 @@ extends:
         skipPublishDocMs: true
     MatrixFilters:
       - JavaTestVersion=^(?!1.8|1.11).*
-    LanguageFilter:
-      - Language=.*(Spring).*
+    EmulatorMatrixPath: sdk/spring/pipeline/cosmos-emulator-matrix.json
+    # Spring's integration tests use direct mode; VNext requires separate compatibility work.
+    VnextEmulatorModes: []
     AdditionalModules:
       - name: azure-spring-data-cosmos
         groupId: com.azure
