@@ -15,7 +15,7 @@ import reactor.core.publisher.Mono;
 /**
  * Sample demonstrating CRUD operations on Skills using the asynchronous SkillsAsyncClient.
  *
- * <p>Skills are a preview feature. Before running, set the following environment variable:
+ * <p>Before running, set the following environment variable:
  * <ul>
  *   <li>{@code FOUNDRY_PROJECT_ENDPOINT} - the Azure AI Foundry project endpoint.</li>
  * </ul>
@@ -26,7 +26,7 @@ public class SkillsAsyncSample {
         = new AIProjectClientBuilder()
             .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
             .credential(new DefaultAzureCredentialBuilder().build())
-            .allowPreview(true).buildSkillsAsyncClient();
+            .buildSkillsAsyncClient();
 
     public static void main(String[] args) {
         // Using block() to wait for the async operations to complete in the sample

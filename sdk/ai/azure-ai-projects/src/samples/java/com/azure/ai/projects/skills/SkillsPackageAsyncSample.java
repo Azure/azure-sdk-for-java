@@ -27,7 +27,7 @@ import java.util.zip.ZipOutputStream;
 /**
  * Sample demonstrating uploading and downloading a skill package using the asynchronous SkillsAsyncClient.
  *
- * <p>Skills are a preview feature. Before running, set the following environment variable:</p>
+ * <p>Before running, set the following environment variable:</p>
  * <ul>
  *   <li>{@code FOUNDRY_PROJECT_ENDPOINT} - the Azure AI Foundry project endpoint.</li>
  * </ul>
@@ -38,7 +38,7 @@ public class SkillsPackageAsyncSample {
     private static final SkillsAsyncClient SKILLS_ASYNC_CLIENT = new AIProjectClientBuilder()
         .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
         .credential(new DefaultAzureCredentialBuilder().build())
-        .allowPreview(true).buildSkillsAsyncClient();
+        .buildSkillsAsyncClient();
 
     public static void main(String[] args) throws IOException {
         AtomicReference<String> skillNameRef = new AtomicReference<>(SKILL_NAME);
@@ -89,7 +89,7 @@ public class SkillsPackageAsyncSample {
 
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         try (ZipOutputStream zipOutputStream = new ZipOutputStream(outputStream)) {
-            zipOutputStream.putNextEntry(new ZipEntry(SKILL_NAME + "/SKILL.md"));
+            zipOutputStream.putNextEntry(new ZipEntry("SKILL.md"));
             zipOutputStream.write(skillMarkdown.getBytes(StandardCharsets.UTF_8));
             zipOutputStream.closeEntry();
         } catch (IOException e) {

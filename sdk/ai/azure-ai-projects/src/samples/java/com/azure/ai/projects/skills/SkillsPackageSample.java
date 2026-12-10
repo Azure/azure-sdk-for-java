@@ -25,7 +25,7 @@ import java.util.zip.ZipOutputStream;
 /**
  * Sample demonstrating uploading and downloading a skill package using the synchronous SkillsClient.
  *
- * <p>Skills are a preview feature. Before running, set the following environment variable:</p>
+ * <p>Before running, set the following environment variable:</p>
  * <ul>
  *   <li>{@code FOUNDRY_PROJECT_ENDPOINT} - the Azure AI Foundry project endpoint.</li>
  * </ul>
@@ -36,7 +36,7 @@ public class SkillsPackageSample {
     private static final SkillsClient SKILLS_CLIENT = new AIProjectClientBuilder()
         .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
         .credential(new DefaultAzureCredentialBuilder().build())
-        .allowPreview(true).buildSkillsClient();
+        .buildSkillsClient();
 
     public static void main(String[] args) throws IOException {
         try {
