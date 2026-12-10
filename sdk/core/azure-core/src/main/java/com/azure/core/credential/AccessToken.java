@@ -144,7 +144,7 @@ public class AccessToken {
     /**
      * Gets the TLS client certificate this token is bound to, for mutual TLS (mTLS) proof-of-possession.
      * <p>
-     * A token bound to a certificate must only be sent over a TLS connection that presents that certificate.
+     * A token bound to a certificate must only be sent over a TLS connection set up to present that certificate.
      *
      * @return The client certificate this token is bound to, or null if the token isn't bound to a certificate, as
      * with bearer tokens and proof-of-possession tokens signed over a request.

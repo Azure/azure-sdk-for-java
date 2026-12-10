@@ -49,19 +49,21 @@ public interface HttpClient {
      * A request carries a {@link com.azure.core.credential.ClientCertificateBinding} in its {@link Context} when its
      * access token is bound to a client certificate (see
      * {@link com.azure.core.util.Contexts#getClientCertificateBinding()}). The {@link HttpPipeline} fails such a
-     * request without sending it if this method returns false, so that the token is never sent without its
-     * certificate, and {@link com.azure.core.http.policy.RetryPolicy} doesn't retry it.
+     * request without sending it if this method returns false, so that the token is never sent over a connection that
+     * can't present its certificate, and {@link com.azure.core.http.policy.RetryPolicy} doesn't retry it.
      * <p>
-     * A client that returns true must send each bound request only over a TLS connection that presents the binding's
-     * certificate:
+     * A client that returns true must send each bound request only over a TLS connection set up to present the
+     * binding's certificate. The server may ask for the certificate during the TLS handshake or after reading the
+     * request, so the connection doesn't need to have presented it before the request is sent:
      * <ul>
      * <li>Build the TLS context from {@link com.azure.core.credential.ClientCertificateBinding#getKeyManager()}, using
      * the JDK's TLS implementation, since the private key may only be usable through the Java Cryptography
      * Architecture.</li>
      * <li>Never share a connection between requests bound to different certificates, or between bound and unbound
-     * requests.</li>
-     * <li>Where the client can inspect the TLS connection before sending, fail the request without sending it unless
-     * the connection presented the binding's certificate.</li>
+     * requests. If a bound request can get a connection from a pool shared with other requests, check which
+     * certificate the connection was set up for before sending the request over it.</li>
+     * <li>Where the client can inspect the TLS connection before sending, fail the request without sending it if the
+     * connection presented a different certificate.</li>
      * <li>Don't follow redirects automatically for bound requests.</li>
      * </ul>
      * A client that wraps another client should return the wrapped client's value.

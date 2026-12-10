@@ -61,8 +61,8 @@ public final class Contexts {
      * <p>
      * HTTP clients that support certificate binding, as reported by
      * {@link com.azure.core.http.HttpClient#supportsClientCertificateBinding()}, send the request only over a TLS
-     * connection that presents this certificate. The HTTP pipeline fails the request without sending it when its HTTP
-     * client doesn't support certificate binding.
+     * connection set up to present this certificate. The HTTP pipeline fails the request without sending it when its
+     * HTTP client doesn't support certificate binding.
      *
      * @param clientCertificateBinding The client certificate binding, or null to clear one added earlier.
      * @return Itself.

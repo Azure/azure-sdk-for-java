@@ -38,6 +38,7 @@ import io.netty.handler.ssl.SslHandler;
 import io.netty.handler.stream.ChunkedNioFile;
 import io.netty.handler.stream.ChunkedStream;
 import io.netty.handler.stream.ChunkedWriteHandler;
+import io.netty.util.AttributeKey;
 import org.reactivestreams.Publisher;
 import reactor.core.Exceptions;
 import reactor.core.publisher.Flux;
@@ -108,6 +109,12 @@ class NettyAsyncHttpClient implements HttpClient {
     // to learn whether the service engaged in the "Expect: 100-continue" handshake: the caller places a holder under
     // this key before sending and reads it afterward. Callers must use this same key string.
     private static final String EXPECT_CONTINUE_RECEIVED_KEY = "azure-http-client-expect-continue-received";
+
+    // The key ID of the client certificate a connection was set up to present, set when a client bound to a
+    // certificate creates the connection. Connection pools can be shared, so this tells which certificate a pooled
+    // connection presents before a bound request is sent over it.
+    static final AttributeKey<String> CLIENT_CERTIFICATE_KEY_ID
+        = AttributeKey.valueOf("azure-client-certificate-key-id");
 
     final boolean disableBufferCopy;
     final boolean addProxyHandler;
@@ -254,9 +261,9 @@ class NettyAsyncHttpClient implements HttpClient {
         bodySendDelegate(final HttpRequest restRequest, final ClientCertificateBinding binding) {
         return (reactorNettyRequest, reactorNettyOutbound) -> {
             if (binding != null) {
-                // Nothing has been written yet, so failing here sends nothing over a connection that didn't present
-                // the certificate, and the connection stays usable. Don't mark it as non-persistent: Reactor Netty
-                // only fails the response with this error while the connection is persistent.
+                // Nothing has been written yet, so failing here sends nothing over a connection that can't present the
+                // certificate, and the connection stays usable. Don't mark it as non-persistent: Reactor Netty only
+                // fails the response with this error while the connection is persistent.
                 AtomicReference<RuntimeException> mismatch = new AtomicReference<>();
                 reactorNettyOutbound.withConnection(
                     connection -> mismatch.set(checkClientCertificate(connection, binding, restRequest)));
@@ -302,37 +309,63 @@ class NettyAsyncHttpClient implements HttpClient {
     }
 
     /*
-     * Checks that the connection's TLS session presented the client certificate the request's access token is bound
-     * to. Returns the error to fail the request with, or null if the request can be sent.
+     * Checks that a request bound to a client certificate can go over the connection: a TLS connection set up to present
+     * that certificate, which hasn't presented a different one. The connection doesn't need to have presented the
+     * certificate yet, since some servers only ask for it after reading the request. Returns the error to fail the
+     * request with, or null if the request can be sent.
      */
     private static RuntimeException checkClientCertificate(Connection connection, ClientCertificateBinding binding,
         HttpRequest request) {
-        Certificate presented = getPresentedClientCertificate(connection.channel());
-        if (binding.getCertificate().equals(presented)) {
-            return null;
+        Channel channel = connection.channel();
+        SslHandler sslHandler = getSslHandler(channel);
+        String problem;
+        if (sslHandler == null) {
+            problem = "doesn't use TLS";
+        } else if (!binding.getKeyId().equals(getClientCertificateKeyId(channel))) {
+            problem = "was set up for another client certificate or none";
+        } else {
+            Certificate presented = getPresentedClientCertificate(sslHandler);
+            if (presented == null || binding.getCertificate().equals(presented)) {
+                return null;
+            }
+
+            problem = "presented a different client certificate";
         }
 
-        String problem
-            = presented == null ? "didn't present a client certificate" : "presented a different client certificate";
         return LOGGER.logExceptionAsError(
             new ClientCertificateBindingException("The connection to '" + request.getUrl().getHost() + "' " + problem
                 + ", but the request's access token is bound to the client certificate with key ID '"
                 + binding.getKeyId() + "', so the request wasn't sent."));
     }
 
-    // Gets the client certificate the connection's TLS session presented. A resumed session keeps the certificate
-    // presented when the session was created, since the client doesn't present it again. With HTTP/2, the TLS handler
-    // is on the parent connection of the stream.
-    private static Certificate getPresentedClientCertificate(Channel channel) {
+    // With HTTP/2, the TLS handler and the connection's attributes are on the parent connection of the stream.
+    private static SslHandler getSslHandler(Channel channel) {
         for (Channel current = channel; current != null; current = current.parent()) {
             SslHandler sslHandler = current.pipeline().get(SslHandler.class);
             if (sslHandler != null) {
-                Certificate[] certificates = sslHandler.engine().getSession().getLocalCertificates();
-                return certificates == null || certificates.length == 0 ? null : certificates[0];
+                return sslHandler;
             }
         }
 
         return null;
+    }
+
+    private static String getClientCertificateKeyId(Channel channel) {
+        for (Channel current = channel; current != null; current = current.parent()) {
+            if (current.hasAttr(CLIENT_CERTIFICATE_KEY_ID)) {
+                return current.attr(CLIENT_CERTIFICATE_KEY_ID).get();
+            }
+        }
+
+        return null;
+    }
+
+    // Gets the client certificate the connection's TLS session presented, or null if the server hasn't asked for one
+    // yet. A resumed session keeps the certificate presented when the session was created, since the client doesn't
+    // present it again.
+    private static Certificate getPresentedClientCertificate(SslHandler sslHandler) {
+        Certificate[] certificates = sslHandler.engine().getSession().getLocalCertificates();
+        return certificates == null || certificates.length == 0 ? null : certificates[0];
     }
 
     private static NettyOutbound sendFile(HttpRequest restRequest, NettyOutbound reactorNettyOutbound,
