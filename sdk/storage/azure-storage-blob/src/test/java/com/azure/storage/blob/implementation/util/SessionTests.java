@@ -101,6 +101,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 public class SessionTests {
@@ -122,8 +123,6 @@ public class SessionTests {
         }
         sessionCache = mock(SessionCache.class);
         bearerPolicy = mock(StorageBearerTokenChallengeAuthorizationPolicy.class);
-        when(sessionCache.getEligibleRequestParts(any()))
-            .thenReturn(BlobUrlParts.parse("https://testaccount.blob.core.windows.net/mycontainer/myblob"));
 
         // Default mock behavior: bearer policy delegates to next policy in the pipeline.
         when(bearerPolicy.process(any(), any())).thenAnswer(invocation -> {
@@ -164,7 +163,6 @@ public class SessionTests {
             .assertNext(response -> assertEquals(200, response.getStatusCode()))
             .verifyComplete();
 
-        verify(sessionCache, times(sessionsEnabled ? 1 : 0)).getEligibleRequestParts(any());
         verify(sessionCache, times(sessionsEnabled ? 1 : 0)).getSessionAsync(any());
         verify(bearerPolicy, times(sessionsEnabled ? 0 : 1)).process(any(), any());
     }
@@ -185,7 +183,6 @@ public class SessionTests {
             assertEquals(200, response.getStatusCode());
         }
 
-        verify(sessionCache, times(sessionsEnabled ? 1 : 0)).getEligibleRequestParts(any());
         verify(sessionCache, times(sessionsEnabled ? 1 : 0)).getSession(any());
         verify(bearerPolicy, times(sessionsEnabled ? 0 : 1)).processSync(any(), any());
     }
@@ -345,7 +342,7 @@ public class SessionTests {
             .verifyComplete();
 
         assertTrue(isSessionAuthenticated(request), "Expected the routed request to be session-authenticated.");
-        verify(sessionCache).getEligibleRequestParts(argThat(this::isAddressedToAccount));
+        verify(sessionCache).getSessionAsync(argThat(context -> "mycontainer".equals(context.getContainerName())));
         verify(bearerPolicy, never()).process(any(), any());
         assertRoutedRequestUnchanged(request);
     }
@@ -365,7 +362,7 @@ public class SessionTests {
         }
 
         assertTrue(isSessionAuthenticated(request), "Expected the routed request to be session-authenticated.");
-        verify(sessionCache).getEligibleRequestParts(argThat(this::isAddressedToAccount));
+        verify(sessionCache).getSession(argThat(ctx -> "mycontainer".equals(ctx.getContainerName())));
         verify(bearerPolicy, never()).processSync(any(), any());
         assertRoutedRequestUnchanged(request);
     }
@@ -395,6 +392,40 @@ public class SessionTests {
 
         assertFalse(isSessionAuthenticated(request));
         verify(sessionCache, never()).getSessionAsync(any());
+        verify(bearerPolicy).process(any(), any());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "GET,https://testaccount.blob.core.windows.net/mycontainer/myblob,true",
+        "GET,https://testaccount.blob.core.windows.net/mycontainer/dir/myblob?snapshot=2026-01-01,true",
+        "HEAD,https://testaccount.blob.core.windows.net/mycontainer/myblob,false",
+        "PUT,https://testaccount.blob.core.windows.net/mycontainer/myblob,false",
+        "GET,https://testaccount.blob.core.windows.net,false",
+        "GET,https://testaccount.blob.core.windows.net/mycontainer,false",
+        "GET,https://testaccount.blob.core.windows.net/mycontainer/myblob?comp=tags,false",
+        "GET,https://testaccount.blob.core.windows.net/mycontainer?restype=container&comp=list,false" })
+    public void policyDecidesRequestEligibility(String method, String url, boolean eligible) {
+        BlobUrlParts parts
+            = SessionAuthenticationPolicy.getEligibleRequestParts(new HttpRequest(HttpMethod.valueOf(method), url));
+
+        assertEquals(eligible, parts != null);
+        if (eligible) {
+            assertEquals("mycontainer", parts.getBlobContainerName());
+        }
+    }
+
+    @Test
+    public void ineligibleRequestNeverReachesSessionCache() {
+        HttpRequest request
+            = new HttpRequest(HttpMethod.GET, "https://testaccount.blob.core.windows.net/mycontainer?comp=metadata");
+
+        StepVerifier.create(buildPipeline(successTransport()).send(request))
+            .assertNext(r -> assertEquals(200, r.getStatusCode()))
+            .verifyComplete();
+
+        assertFalse(isSessionAuthenticated(request));
+        verifyNoInteractions(sessionCache);
         verify(bearerPolicy).process(any(), any());
     }
 
@@ -862,7 +893,6 @@ public class SessionTests {
         for (Context context : new Context[] { acquisition, Context.NONE }) {
             HttpRequest request = new HttpRequest(HttpMethod.POST,
                 "https://testaccount.blob.core.windows.net/mycontainer?restype=container&comp=session");
-            when(sessionCache.getEligibleRequestParts(any())).thenReturn(null);
             if (sync) {
                 try (HttpResponse response = pipeline.sendSync(request, context)) {
                     assertEquals(200, response.getStatusCode());
@@ -1556,10 +1586,6 @@ public class SessionTests {
         private void advance(Duration duration) {
             instant = instant.plus(duration);
         }
-    }
-
-    private boolean isAddressedToAccount(HttpRequest request) {
-        return ACCOUNT_AUTHORITY.equals(request.getUrl().getAuthority());
     }
 
     private static void assertRoutedRequestUnchanged(HttpRequest request) {

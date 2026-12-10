@@ -4,6 +4,7 @@
 package com.azure.storage.blob.implementation.util;
 
 import com.azure.core.http.HttpHeaderName;
+import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpPipelineCallContext;
 import com.azure.core.http.HttpPipelineNextPolicy;
 import com.azure.core.http.HttpPipelineNextSyncPolicy;
@@ -155,12 +156,41 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
         }
 
         HttpRequest request = getAccountAddressedRequest(context);
-        BlobUrlParts parts = sessionCache.getEligibleRequestParts(request);
+        BlobUrlParts parts = getEligibleRequestParts(request);
         if (parts == null || !sessionAcquirer.isRequestForSessionEndpoint(request)) {
             return null;
         }
 
         return new SessionRequestContext(parts.getBlobContainerName(), sessionAcquirer, context.getContext());
+    }
+
+    /**
+     * Gets the parsed URL parts of a request that is eligible for session authentication: a GET of a blob, without a
+     * {@code comp} or {@code restype} query parameter.
+     *
+     * @param request The request to evaluate.
+     * @return The parsed URL parts if the request is eligible; otherwise, {@code null}.
+     */
+    static BlobUrlParts getEligibleRequestParts(HttpRequest request) {
+        if (request == null || request.getHttpMethod() != HttpMethod.GET) {
+            return null;
+        }
+
+        BlobUrlParts parts;
+        try {
+            parts = BlobUrlParts.parse(request.getUrl());
+        } catch (RuntimeException ex) {
+            return null;
+        }
+
+        if (CoreUtils.isNullOrEmpty(parts.getBlobContainerName())
+            || CoreUtils.isNullOrEmpty(parts.getBlobName())
+            || parts.getUnparsedParameters().containsKey("comp")
+            || parts.getUnparsedParameters().containsKey("restype")) {
+            return null;
+        }
+
+        return parts;
     }
 
     /**

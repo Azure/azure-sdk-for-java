@@ -4,13 +4,10 @@
 package com.azure.storage.blob.implementation.util;
 
 import com.azure.core.exception.HttpResponseException;
-import com.azure.core.http.HttpMethod;
-import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.http.rest.Response;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.storage.blob.BlobUrlParts;
 import com.azure.storage.blob.implementation.models.CreateSessionResponse;
 import com.azure.storage.blob.implementation.models.SessionCredentials;
 import com.azure.storage.common.implementation.util.AutoRefreshingCache;
@@ -50,29 +47,6 @@ final class TokenCredentialSessionCache extends SessionCache {
 
     TokenCredentialSessionCache(Clock clock) {
         this.clock = Objects.requireNonNull(clock, "'clock' cannot be null.");
-    }
-
-    @Override
-    BlobUrlParts getEligibleRequestParts(HttpRequest request) {
-        if (request == null || request.getHttpMethod() != HttpMethod.GET) {
-            return null;
-        }
-
-        BlobUrlParts parts;
-        try {
-            parts = BlobUrlParts.parse(request.getUrl());
-        } catch (RuntimeException ex) {
-            return null;
-        }
-
-        if (CoreUtils.isNullOrEmpty(parts.getBlobContainerName())
-            || CoreUtils.isNullOrEmpty(parts.getBlobName())
-            || parts.getUnparsedParameters().containsKey("comp")
-            || parts.getUnparsedParameters().containsKey("restype")) {
-            return null;
-        }
-
-        return parts;
     }
 
     @Override
