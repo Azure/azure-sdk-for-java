@@ -76,8 +76,11 @@ public final class DataLakeFileSystemCreateOptions {
     }
 
     /**
-     * Sets the name of the Blob Access Point configuration to bind to the file system at creation. If the unique ID is
-     * not set, the service resolves and stores it. The binding cannot be changed after the file system is created.
+     * Sets the name of the Blob Access Point configuration to bind to the file system at creation. Must be set together
+     * with {@link #setBlobAccessPointConfigurationUniqueId(String) the configuration's unique ID}; the service rejects a
+     * request that sets only one of them with error code {@code MissingRequiredHeader}, and a name that matches no
+     * configuration with {@code BlobAccessPointConfigurationNameNotFound}. The binding cannot be changed after the file
+     * system is created.
      *
      * @param blobAccessPointConfigurationName The name of the Blob Access Point configuration to bind to the file
      * system.
@@ -99,9 +102,10 @@ public final class DataLakeFileSystemCreateOptions {
     }
 
     /**
-     * Sets the unique ID of the Blob Access Point configuration to bind to the file system at creation. When set along
-     * with {@link #setBlobAccessPointConfigurationName(String) the configuration name}, the service validates that
-     * both identify the same configuration.
+     * Sets the unique ID of the Blob Access Point configuration to bind to the file system at creation. Must be set
+     * together with {@link #setBlobAccessPointConfigurationName(String) the configuration name}; the service validates
+     * that both identify the same configuration and rejects a mismatch with error code
+     * {@code BlobAccessPointConfigurationUniqueIdMismatch}.
      *
      * @param blobAccessPointConfigurationUniqueId The unique ID of the Blob Access Point configuration to bind to the
      * file system.

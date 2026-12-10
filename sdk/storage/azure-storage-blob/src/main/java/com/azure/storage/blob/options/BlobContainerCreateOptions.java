@@ -4,6 +4,7 @@
 package com.azure.storage.blob.options;
 
 import com.azure.core.annotation.Fluent;
+import com.azure.storage.blob.models.BlobErrorCode;
 import com.azure.storage.blob.models.PublicAccessType;
 
 import java.util.Map;
@@ -74,8 +75,11 @@ public class BlobContainerCreateOptions {
     }
 
     /**
-     * Sets the name of the Blob Access Point configuration to bind to the container at creation. If the unique ID is
-     * not set, the service resolves and stores it. The binding cannot be changed after the container is created.
+     * Sets the name of the Blob Access Point configuration to bind to the container at creation. Must be set together
+     * with {@link #setBlobAccessPointConfigurationUniqueId(String) the configuration's unique ID}; the service rejects a
+     * request that sets only one of them with {@link BlobErrorCode#MISSING_REQUIRED_HEADER}, and a name that matches no
+     * configuration with {@link BlobErrorCode#BLOB_ACCESS_POINT_CONFIGURATION_NAME_NOT_FOUND}. The binding cannot be
+     * changed after the container is created.
      *
      * @param blobAccessPointConfigurationName The name of the Blob Access Point configuration to bind to the
      * container.
@@ -96,9 +100,10 @@ public class BlobContainerCreateOptions {
     }
 
     /**
-     * Sets the unique ID of the Blob Access Point configuration to bind to the container at creation. When set along
-     * with {@link #setBlobAccessPointConfigurationName(String) the configuration name}, the service validates that
-     * both identify the same configuration.
+     * Sets the unique ID of the Blob Access Point configuration to bind to the container at creation. Must be set
+     * together with {@link #setBlobAccessPointConfigurationName(String) the configuration name}; the service validates
+     * that both identify the same configuration and rejects a mismatch with
+     * {@link BlobErrorCode#BLOB_ACCESS_POINT_CONFIGURATION_UNIQUE_ID_MISMATCH}.
      *
      * @param blobAccessPointConfigurationUniqueId The unique ID of the Blob Access Point configuration to bind to the
      * container.
