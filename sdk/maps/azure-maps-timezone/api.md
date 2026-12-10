@@ -1,7 +1,7 @@
 ```java
 maven {
     parent : com.azure:azure-client-sdk-parent:1.7.0
-    properties : com.azure:azure-maps-timezone:1.0.0-beta.2
+    properties : com.azure:azure-maps-timezone:1.0.0
     configuration {
         jacoco {
             min-line-coverage : 0.4
@@ -12,9 +12,9 @@ maven {
     description : This package contains Microsoft Azure SDK for Timezone Management SDK. For documentation on how to use this package, please see https://aka.ms/azsdk/java/mgmt. Azure Maps Time Zone REST APIs. Package tag 1.0-preview.
     dependencies {
         // compile scope
-        com.azure:azure-json 1.3.0
-        com.azure:azure-core 1.54.1
-        com.azure:azure-core-http-netty 1.15.7
+        com.azure:azure-json 1.5.1
+        com.azure:azure-core 1.62.0
+        com.azure:azure-core-http-netty 1.18.0
     }
 }
 module com.azure.maps.timezone {
@@ -59,6 +59,8 @@ package com.azure.maps.timezone {
         public Response<TimeZoneResult> getTimezoneByIdWithResponse(TimeZoneIdOptions options, Context context)
         public List<TimeZoneWindows> getWindowsTimezoneIds()
         public Response<List<TimeZoneWindows>> getWindowsTimezoneIdsWithResponse(Context context)
+        // Non-Service Methods:
+        public TimeZoneResult getTimezoneById(String timezoneId)
     }
     @ServiceClientBuilder(serviceClients = { TimeZoneClient, TimeZoneAsyncClient })
     public final class TimeZoneClientBuilder implements AzureKeyCredentialTrait<TimeZoneClientBuilder> , AzureSasCredentialTrait<TimeZoneClientBuilder> , TokenCredentialTrait<TimeZoneClientBuilder> , HttpTrait<TimeZoneClientBuilder> , ConfigurationTrait<TimeZoneClientBuilder> , EndpointTrait<TimeZoneClientBuilder> {
@@ -90,37 +92,37 @@ package com.azure.maps.timezone.models {
     @Immutable
     public final class CountryRecord implements JsonSerializable<CountryRecord> {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
-        public String getCode()
-        public String getName()
+        @Generated public String getCode()
+        @Generated public String getName()
     }
     @Immutable
     public final class IanaId implements JsonSerializable<IanaId> {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
-        public String getAlias()
-        public Boolean isAlias()
-        public Boolean getHasZone1970Location()
-        public String getId()
+        @Generated public String getAlias()
+        @Generated public Boolean isAlias()
+        @Generated public Boolean getHasZone1970Location()
+        @Generated public String getId()
     }
     @Immutable
     public final class ReferenceTime implements JsonSerializable<ReferenceTime> {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
-        public ZoneOffset getDaylightSavings()
-        public String getPosixTz()
-        public Integer getPosixTzValidYear()
-        public ZoneOffset getStandardOffset()
-        public OffsetDateTime getSunrise()
-        public OffsetDateTime getSunset()
-        public String getTag()
-        public OffsetDateTime getWallTime()
+        @Generated public ZoneOffset getDaylightSavings()
+        @Generated public String getPosixTz()
+        @Generated public Integer getPosixTzValidYear()
+        @Generated public ZoneOffset getStandardOffset()
+        @Generated public OffsetDateTime getSunrise()
+        @Generated public OffsetDateTime getSunset()
+        @Generated public String getTag()
+        @Generated public OffsetDateTime getWallTime()
     }
     @Immutable
     public final class TimeTransition implements JsonSerializable<TimeTransition> {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
-        public ZoneOffset getDaylightSavings()
-        public ZoneOffset getStandardOffset()
-        public String getTag()
-        public OffsetDateTime getUtcEnd()
-        public OffsetDateTime getUtcStart()
+        @Generated public ZoneOffset getDaylightSavings()
+        @Generated public ZoneOffset getStandardOffset()
+        @Generated public String getTag()
+        @Generated public OffsetDateTime getUtcEnd()
+        @Generated public OffsetDateTime getUtcStart()
     }
     public final class TimeZoneCoordinateOptions {
         public TimeZoneCoordinateOptions(GeoPosition coordinates)
@@ -140,19 +142,19 @@ package com.azure.maps.timezone.models {
     @Immutable
     public final class TimeZoneIanaVersionResult implements JsonSerializable<TimeZoneIanaVersionResult> {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
-        public String getVersion()
+        @Generated public String getVersion()
     }
     @Fluent
     public final class TimeZoneId implements JsonSerializable<TimeZoneId> {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
-        public List<String> getAliases()
-        public List<CountryRecord> getCountries()
-        public String getId()
-        public TimeZoneNames getNames()
-        public TimeZoneId setNames(TimeZoneNames names)
-        public ReferenceTime getReferenceTime()
-        public GeoPosition getRepresentativePoint()
-        public List<TimeTransition> getTimeTransitions()
+        @Generated public List<String> getAliases()
+        @Generated public List<CountryRecord> getCountries()
+        @Generated public String getId()
+        @Generated public TimeZoneNames getNames()
+        @Generated public TimeZoneId setNames(TimeZoneNames names)
+        @Generated public ReferenceTime getReferenceTime()
+        @Generated public GeoPosition getRepresentativePoint()
+        @Generated public List<TimeTransition> getTimeTransitions()
     }
     public final class TimeZoneIdOptions {
         public TimeZoneIdOptions(String timezoneId)
@@ -172,33 +174,33 @@ package com.azure.maps.timezone.models {
     @Immutable
     public final class TimeZoneNames implements JsonSerializable<TimeZoneNames> {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
-        public String getDaylight()
-        public String getGeneric()
-        public String getISO6391LanguageCode()
-        public String getStandard()
+        @Generated public String getDaylight()
+        @Generated public String getGeneric()
+        @Generated public String getISO6391LanguageCode()
+        @Generated public String getStandard()
     }
     public final class TimeZoneOptions extends ExpandableStringEnum<TimeZoneOptions> {
-        public static final TimeZoneOptions NONE = fromString("none");
-        public static final TimeZoneOptions ZONE_INFO = fromString("zoneInfo");
-        public static final TimeZoneOptions TRANSITIONS = fromString("transitions");
-        public static final TimeZoneOptions ALL = fromString("all");
-        @Deprecated public TimeZoneOptions()
-        public static TimeZoneOptions fromString(String name)
-        public static Collection<TimeZoneOptions> values()
+        @Generated public static final TimeZoneOptions NONE = fromString("none");
+        @Generated public static final TimeZoneOptions ZONE_INFO = fromString("zoneInfo");
+        @Generated public static final TimeZoneOptions TRANSITIONS = fromString("transitions");
+        @Generated public static final TimeZoneOptions ALL = fromString("all");
+        @Deprecated @Generated public TimeZoneOptions()
+        @Generated public static TimeZoneOptions fromString(String name)
+        @Generated public static Collection<TimeZoneOptions> values()
     }
     @Immutable
     public final class TimeZoneResult implements JsonSerializable<TimeZoneResult> {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
-        public OffsetDateTime getReferenceUtcTimestamp()
-        public List<TimeZoneId> getTimeZones()
-        public String getVersion()
+        @Generated public OffsetDateTime getReferenceUtcTimestamp()
+        @Generated public List<TimeZoneId> getTimeZones()
+        @Generated public String getVersion()
     }
     @Fluent
     public final class TimeZoneWindows implements JsonSerializable<TimeZoneWindows> {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
-        public List<String> getIanaIds()
-        public String getTerritory()
-        public String getWindowsId()
+        @Generated public List<String> getIanaIds()
+        @Generated public String getTerritory()
+        @Generated public String getWindowsId()
     }
 }
 ```
