@@ -32,6 +32,10 @@ import static com.azure.storage.common.implementation.Constants.HeaderConstants.
  * The cache never owns a pipeline: CreateSession requests are sent by the {@link SessionAcquirer} carried in each
  * {@link SessionRequestContext}, which is bound to the pipeline of the client that made the request. Background and
  * forced refreshes use the acquirer of the most recent caller for that container.
+ * <p>
+ * If CreateSession fails with HTTP 403, 5xx, or HTTP 400 with the {@code FeatureNotEnabled} error code, the container
+ * is placed in a five minute cooldown during which {@link #getSessionAsync(SessionRequestContext)} completes empty.
+ * Any other acquisition failure is emitted as an error and does not start a cooldown.
  */
 final class TokenCredentialSessionCache extends SessionCache {
 

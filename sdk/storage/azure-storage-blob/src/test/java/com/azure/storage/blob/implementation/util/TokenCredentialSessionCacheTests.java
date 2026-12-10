@@ -19,6 +19,7 @@ import com.azure.storage.blob.BlobServiceVersion;
 import com.azure.storage.blob.BlobServiceClientBuilder;
 import com.azure.storage.blob.implementation.accesshelpers.SessionContextAccessor;
 import com.azure.storage.blob.SessionContext;
+import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.common.policy.RequestRetryOptions;
 import com.azure.storage.common.policy.RetryPolicyType;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,6 +67,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -274,18 +276,21 @@ public class TokenCredentialSessionCacheTests {
 
     @ParameterizedTest
     @CsvSource({ "400,", "401,", "404,", "429,", "600,", "400,OtherError" })
-    public void otherAcquisitionFailuresDoNotStartCooldownSync(int status, String errorCode) {
+    public void otherAcquisitionFailuresArePropagatedWithoutCooldownSync(int status, String errorCode) {
         enqueueCooldown(status, errorCode);
-        assertSyncToken(independentClientPipeline(), CONTAINER_A, null);
+        BlobStorageException error = assertThrows(BlobStorageException.class,
+            () -> independentClientPipeline().sendSync(dataRequest(CONTAINER_A), Context.NONE));
+        assertEquals(status, error.getStatusCode());
         assertSyncToken(independentClientPipeline(), CONTAINER_A, SECOND_TOKEN);
         assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
     }
 
     @ParameterizedTest
     @CsvSource({ "400,", "401,", "404,", "429,", "600,", "400,OtherError" })
-    public void otherAcquisitionFailuresDoNotStartCooldownAsync(int status, String errorCode) {
+    public void otherAcquisitionFailuresArePropagatedWithoutCooldownAsync(int status, String errorCode) {
         enqueueCooldown(status, errorCode);
-        assertAsyncToken(independentAsyncClientPipeline(), CONTAINER_A, null);
+        StepVerifier.create(independentAsyncClientPipeline().send(dataRequest(CONTAINER_A)))
+            .verifyErrorSatisfies(error -> assertEquals(status, ((BlobStorageException) error).getStatusCode()));
         assertAsyncToken(independentAsyncClientPipeline(), CONTAINER_A, SECOND_TOKEN);
         assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
     }

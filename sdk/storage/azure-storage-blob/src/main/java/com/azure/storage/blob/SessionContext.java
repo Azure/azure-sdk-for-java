@@ -18,10 +18,11 @@ import java.util.function.Supplier;
  * The context is applied when a client builder constructs a pipeline with a {@link TokenCredential}; a supplied
  * {@link com.azure.core.http.HttpPipeline} is used unchanged. The default mode is {@link SessionMode#AUTO}, which
  * currently disables sessions. Set {@link #setSessionMode(SessionMode)} to {@link SessionMode#ENABLED} to enable them.
- * Session authentication applies only to eligible GET blob requests. Other requests, and requests for which session
- * acquisition fails, use bearer token authentication. Session-signed requests rejected with HTTP 401 are retried with
- * bearer token authentication. Data Lake clients use sessions only through their underlying Blob pipeline, not the DFS
- * pipeline.
+ * Session authentication applies only to eligible GET blob requests. Other requests use bearer token authentication,
+ * as do eligible requests for a container whose session acquisition failed with HTTP 403, 5xx, or HTTP 400 with the
+ * {@code FeatureNotEnabled} error code. Other session acquisition failures are thrown to the caller. Session-signed
+ * requests rejected with HTTP 401 are retried with bearer token authentication. Data Lake clients use sessions only
+ * through their underlying Blob pipeline, not the DFS pipeline.
  * <p>
  * Session-enabled clients built with the same context instance share a session cache, including clients built
  * later. Reuse this instance across clients targeting the same endpoint with compatible identity and network

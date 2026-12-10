@@ -44,17 +44,17 @@ import java.util.Objects;
  * Rejections do not start a cooldown;
  * subsequent eligible requests may acquire a new session. Other responses are returned to the caller unchanged.
  * <p>
- * If session acquisition fails with HTTP 403, 5xx, or HTTP 400 with the {@code FeatureNotEnabled} error code, the
- * container is placed in a five minute cooldown during which requests for that container go straight to bearer
- * authentication. Cooldown state is held by the cache and shared by all clients using that cache.
- * Acquisition failures that do not carry one of those status codes fall back to bearer for that request only
- * and do not start a cooldown.
+ * For an eligible request, the {@link SessionCache} has three outcomes. If it returns a session, the request is signed
+ * and sent with session authentication. If it returns no session, the request is sent with bearer authentication.
+ * If it returns an error, the error is propagated to the caller. The cache returns no session while a container is
+ * in cooldown after CreateSession failed with HTTP 403, 5xx, or HTTP 400 with the {@code FeatureNotEnabled} error
+ * code. Cooldown state is held by the cache and shared by all clients using that cache.
  * <p>
- * Session credentials are cached by a session cache that may be shared across clients, but CreateSession requests are
- * sent by this policy's {@link SessionAcquirer} through the pipeline that contains this policy. CreateSession
- * requests are never session-eligible, so they reach this policy again and are authenticated with the bearer policy,
- * or with the acquirer's credential override when one is configured. Because CreateSession uses the client's own
- * pipeline, the client's retry policy runs before an acquisition failure falls back to bearer authentication.
+ * Session credentials are cached by a {@link SessionCache} that may be shared across clients, but CreateSession
+ * requests are sent by this policy's {@link SessionAcquirer} through the pipeline that contains this policy.
+ * CreateSession requests are never session-eligible, so they reach this policy again and are authenticated with the
+ * bearer policy, or with the acquirer's credential override when one is configured. Because CreateSession uses the
+ * client's own pipeline, the client's retry policy runs before an acquisition failure is classified.
  */
 final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
     private static final ClientLogger LOGGER = new ClientLogger(SessionAuthenticationPolicy.class);
@@ -108,18 +108,7 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
         }
 
         HttpPipelineNextPolicy retryNext = next.clone();
-        Mono<SessionCredential> sessionMono;
-        try {
-            sessionMono = sessionCache.getSessionAsync(requestContext);
-        } catch (RuntimeException ex) {
-            handleSessionAcquisitionFailure();
-            return bearerPolicy.process(context, next);
-        }
-
-        return sessionMono.onErrorResume(error -> {
-            handleSessionAcquisitionFailure();
-            return Mono.empty();
-        }).flatMap(session -> {
+        return Mono.defer(() -> sessionCache.getSessionAsync(requestContext)).flatMap(session -> {
             signRequest(context, session);
             return next.process()
                 .flatMap(response -> handleSessionResponse(context, response, session, requestContext, retryNext));
@@ -134,13 +123,7 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
         }
 
         HttpPipelineNextSyncPolicy retryNext = next.clone();
-        SessionCredential session;
-        try {
-            session = sessionCache.getSession(requestContext);
-        } catch (RuntimeException ex) {
-            handleSessionAcquisitionFailure();
-            return bearerPolicy.processSync(context, next);
-        }
+        SessionCredential session = sessionCache.getSession(requestContext);
         if (session == null) {
             return bearerPolicy.processSync(context, next);
         }
@@ -323,9 +306,5 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
                 "Session authentication was rejected with HTTP 401, but the cached session was already invalidated. "
                     + "The request will proceed using bearer token.");
         }
-    }
-
-    private void handleSessionAcquisitionFailure() {
-        LOGGER.warning("Unable to obtain a session credential. Using bearer token.");
     }
 }

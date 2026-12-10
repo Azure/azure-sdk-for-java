@@ -221,61 +221,47 @@ public class SessionTests {
 
     @ParameterizedTest
     @ValueSource(ints = { 400, 401, 403, 404, 429, 500, 503, 599, 600 })
-    public void uncachedAcquisitionFailureFallsBackForCurrentRequestAsync(int statusCode) {
-        BlobStorageException serverFailure
+    public void sessionCacheErrorIsPropagatedAsync(int statusCode) {
+        BlobStorageException failure
             = new BlobStorageException("CreateSession failed.", new MockHttpResponse(null, statusCode), null);
-        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.error(serverFailure));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.error(failure));
+        AtomicInteger sends = new AtomicInteger();
+        HttpPipeline pipeline = buildPipeline(request -> {
+            sends.incrementAndGet();
+            return Mono.just(new MockHttpResponse(request, 200));
+        });
 
-        HttpClient transport = successTransport();
-        HttpPipeline pipeline = buildPipeline(transport);
+        StepVerifier.create(pipeline.send(blobGetRequest())).verifyErrorSatisfies(error -> assertSame(failure, error));
 
-        StepVerifier.create(pipeline.send(blobGetRequest()))
-            .assertNext(r -> assertEquals(200, r.getStatusCode()))
-            .verifyComplete();
-        StepVerifier.create(pipeline.send(blobGetRequest()))
-            .assertNext(r -> assertEquals(200, r.getStatusCode()))
-            .verifyComplete();
-
-        verify(sessionCache, times(2)).getSessionAsync(any());
-        verify(bearerPolicy, times(2)).process(any(), any());
+        assertEquals(0, sends.get());
+        verify(sessionCache).getSessionAsync(any());
+        verify(bearerPolicy, never()).process(any(), any());
     }
 
     @ParameterizedTest
     @ValueSource(ints = { 400, 401, 403, 404, 429, 500, 503, 599, 600 })
-    public void uncachedAcquisitionFailureFallsBackForCurrentRequestSync(int statusCode) {
+    public void sessionCacheErrorIsPropagatedSync(int statusCode) {
         BlobStorageException failure
             = new BlobStorageException("CreateSession failed.", new MockHttpResponse(null, statusCode), null);
         when(sessionCache.getSession(any())).thenThrow(failure);
         HttpPipelineNextSyncPolicy next = mock(HttpPipelineNextSyncPolicy.class);
-        when(next.processSync()).thenAnswer(invocation -> new MockHttpResponse(null, 200));
 
-        for (int i = 0; i < 2; i++) {
-            try (HttpResponse response = policy.processSync(createContext(), next)) {
-                assertEquals(200, response.getStatusCode());
-            }
-        }
+        assertSame(failure, assertThrows(BlobStorageException.class, () -> policy.processSync(createContext(), next)));
 
-        verify(sessionCache, times(2)).getSession(any());
-        verify(bearerPolicy, times(2)).processSync(any(), any());
+        verify(next, never()).processSync();
+        verify(sessionCache).getSession(any());
+        verify(bearerPolicy, never()).processSync(any(), any());
     }
 
     @Test
-    public void policyDoesNotCacheFeatureNotEnabledFailures() {
-        HttpHeaders headers
-            = new HttpHeaders().set(Constants.HeaderConstants.ERROR_CODE_HEADER_NAME, "FeatureNotEnabled");
-        BlobStorageException failure
-            = new BlobStorageException("CreateSession failed.", new MockHttpResponse(null, 400, headers), null);
-        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.error(failure));
+    public void sessionCacheThrowingInsteadOfReturningErrorIsPropagatedAsync() {
+        IllegalStateException failure = new IllegalStateException("Session acquisition failed.");
+        when(sessionCache.getSessionAsync(any())).thenThrow(failure);
 
-        HttpPipeline pipeline = buildPipeline(successTransport());
-        for (int i = 0; i < 2; i++) {
-            StepVerifier.create(pipeline.send(blobGetRequest()))
-                .assertNext(r -> assertEquals(200, r.getStatusCode()))
-                .verifyComplete();
-        }
+        StepVerifier.create(buildPipeline(successTransport()).send(blobGetRequest()))
+            .verifyErrorSatisfies(error -> assertSame(failure, error));
 
-        verify(sessionCache, times(2)).getSessionAsync(any());
-        verify(bearerPolicy, times(2)).process(any(), any());
+        verify(bearerPolicy, never()).process(any(), any());
     }
 
     @Test
@@ -774,16 +760,18 @@ public class SessionTests {
     }
 
     @Test
-    public void syncPolicyFallsBackWhenDefaultGetSessionFails() {
+    public void syncPolicyPropagatesDefaultGetSessionFailure() {
+        IllegalStateException failure = new IllegalStateException("Session acquisition failed.");
         when(sessionCache.getSession(any())).thenCallRealMethod();
-        when(sessionCache.getSessionAsync(any()))
-            .thenReturn(Mono.error(new IllegalStateException("Session acquisition failed.")));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.error(failure));
+        HttpPipelineNextSyncPolicy next = mock(HttpPipelineNextSyncPolicy.class);
 
-        sendSessionResponseSync(blobGetRequest(), 200);
+        assertSame(failure,
+            assertThrows(IllegalStateException.class, () -> policy.processSync(createContext(), next)));
 
         verify(sessionCache).getSession(any());
         verify(sessionCache).getSessionAsync(any());
-        verify(bearerPolicy).processSync(any(), any());
+        verify(bearerPolicy, never()).processSync(any(), any());
     }
 
     @Test
