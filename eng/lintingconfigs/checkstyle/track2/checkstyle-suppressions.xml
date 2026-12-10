@@ -47,7 +47,7 @@
   <suppress checks="IllegalImport" files=".*[/\\]com[/\\]azure[/\\]spring[/\\]cloud[/\\]autoconfigure[/\\]monitor[/\\]*"/>
 
   <!-- Suppress external dependency Checkstyle on Event Hubs Stress Test packages as it use spring framework and may directly use external dependencies -->
-  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExternalDependencyExposedCheck"
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]"
             files="com.azure.messaging.eventhubs.stress.*\.java"/>
   <suppress checks="MissingJavadocMethod" files="com.azure.messaging.eventhubs.stress.*\.java"/>
 
@@ -62,7 +62,7 @@
   <suppress checks="PackageName" files="com.azure.spring.cloud.autoconfigure.implementation.redis.*" />
 
   <!-- Suppress external dependency Checkstyle on Service Bus Stress Test packages as it use spring framework and may directly use external dependencies -->
-  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExternalDependencyExposedCheck"
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]"
             files="com.azure.messaging.servicebus.stress.*\.java"/>
   <suppress checks="MissingJavadocMethod" files="com.azure.messaging.servicebus.stress.*\.java"/>
 
@@ -86,21 +86,29 @@
   <suppress checks="com.puppycrawl.tools.checkstyle.checks.naming.ConstantNameCheck" files="[/\\]azure-cosmos-test[/\\]"/>
   <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.GoodLoggingCheck"
             files="com.azure.cosmos.CosmosResponseDiagnostics"/>
-  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ThrowFromClientLoggerCheck"
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]"
             files=".*[/\\]cosmos[/\\]((?!(CosmosClient|CosmosScripts|CosmosAsyncDatabase|PartitionKeyDefinition
             |JsonSerializable|CosmosContainer|DatabaseAccount|CosmosContainerProperties|UniqueKeyPolicy|IncludedPath
             |CosmosConflictProperties|CosmosDatabase|ConnectionPolicy|ThrottlingRetryOptions|ClientSideRequestStatistics)).*)"/>
-  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.(GoodLoggingCheck|ExternalDependencyExposedCheck)"
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.GoodLoggingCheck"
+            files="com.azure.cosmos.JsonSerializable"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]"
             files="com.azure.cosmos.JsonSerializable"/>  <!-- exposes logger from slf4j-->
   <suppress checks="javadoc" files="com.azure.cosmos.CompositePathSortOrder"/>
   <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.EnforceFinalFieldsCheck" files="com.azure.cosmos.PartitionKey"/>
   <suppress
-      checks="io.clientcore.linting.extensions.checkstyle.checks.(EnforceFinalFieldsCheck|ExternalDependencyExposedCheck|NoImplInPublicAPI)"
+      checks="io.clientcore.linting.extensions.checkstyle.checks.EnforceFinalFieldsCheck"
+      files="com.azure.cosmos.ClientSideRequestStatistics"/>
+  <suppress
+      checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]"
+      files="com.azure.cosmos.ClientSideRequestStatistics"/>
+  <suppress
+      checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^.* is in an implementation package and should not be "
       files="com.azure.cosmos.ClientSideRequestStatistics"/>
   <suppress checks="(ConstantName|EnforceFinalFields)" files="com.azure.spring.cloud.config.AppConfigurationPropertySourceLocator"/>
   <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.GoodLoggingCheck" files="[/\\]azure-cosmos-kafka-connect[/\\]"/>
-  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExternalDependencyExposedCheck" files="com.azure.cosmos.kafka.connect.CosmosSourceConnector"/>
-  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExternalDependencyExposedCheck" files="com.azure.cosmos.kafka.connect.CosmosSinkConnector"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]" files="com.azure.cosmos.kafka.connect.CosmosSourceConnector"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]" files="com.azure.cosmos.kafka.connect.CosmosSinkConnector"/>
 
   <!-- Checkstyle suppressions for resource manager package -->
   <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ServiceClientCheck" files="com.azure.resourcemanager.*"/>
@@ -125,14 +133,16 @@
   <!-- The constant name is public static. -->
   <suppress checks="ConstantName" files="com.azure.spring.cloud.config.properties.AppConfigurationProviderProperties"/>
 
-  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.NoImplInPublicAPI" files="com.azure.spring.messaging.(eventhubs|servicebus|storage.queue).core.properties.*"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^.* is in an implementation package and should not be " files="com.azure.spring.messaging.(eventhubs|servicebus|storage.queue).core.properties.*"/>
 
   <!-- TODO: (https://github.com/Azure/azure-sdk-for-java/issues/18291)  -->
   <!-- GoodLoggingCheck: Spring as a framework, will not directly use ClientLogger-->
-  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.(GoodLoggingCheck|ThrowFromClientLoggerCheck|UseCaughtExceptionCauseCheck)" files=".*[/\\]com[/\\]azure[/\\]spring[/\\].*"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.GoodLoggingCheck" files=".*[/\\]com[/\\]azure[/\\]spring[/\\].*"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]" files=".*[/\\]com[/\\]azure[/\\]spring[/\\].*"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Caught and thrown exceptions should include the caught exception " files=".*[/\\]com[/\\]azure[/\\]spring[/\\].*"/>
 
   <!-- ExternalDependencyExposedCheck: Spring will directly use classes from spring dependencies in methods-->
-  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExternalDependencyExposedCheck" files=".*[/\\]com[/\\]azure[/\\]spring[/\\].*"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]" files=".*[/\\]com[/\\]azure[/\\]spring[/\\].*"/>
 
   <!-- Suppress package name warning: b2c is the product name. -->
   <suppress checks="PackageName" files="com.azure.spring.cloud.autoconfigure.implementation.aadb2c.*" />
@@ -153,18 +163,23 @@
   <!-- ### end: Spring related suppression -->
 
   <!-- Suppress checks for Core Perf package. -->
-  <suppress checks="(ExternalDependencyExposed|GoodLogging|Javadoc|ThrowFromClientLoggerCheck)" files=".*[/\\]azure-core-perf[/\\].*\.java"/>
+  <suppress checks="(GoodLogging|Javadoc)" files=".*[/\\]azure-core-perf[/\\].*\.java"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]" files=".*[/\\]azure-core-perf[/\\].*\.java"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]" files=".*[/\\]azure-core-perf[/\\].*\.java"/>
 
   <!-- Suppress checks for stress packages. -->
-  <suppress checks="ExternalDependencyExposed" files=".*[/\\]azure-template-stress[/\\].*\.java"/>
-  <suppress checks="(EnforceFinalFields|IllegalImport|ThrowFromClientLogger)" files="com.azure.*.stress"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]" files=".*[/\\]azure-template-stress[/\\].*\.java"/>
+  <suppress checks="(EnforceFinalFields|IllegalImport)" files="com.azure.*.stress"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]" files="com.azure.*.stress"/>
 
   <!-- The build tool plugin checkstyle exceptions -->
-  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.(ExternalDependencyExposedCheck|ThrowFromClientLoggerCheck)"
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]"
+            files="com.azure.sdk.build.tool.*\.java"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]"
             files="com.azure.sdk.build.tool.*\.java"/>
   <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.GoodLoggingCheck" files="ConsoleLogger.java"/>
 
-  <suppress checks="ExternalDependencyExposed" files=".*[/\\]http-stress[/\\].*\.java"/>
+  <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.PublicApiTypeCheck" message="^Class .* is a class from external dependency[.]" files=".*[/\\]http-stress[/\\].*\.java"/>
 
   <suppress checks="io.clientcore.linting.extensions.checkstyle.checks.DenyListedWordsCheck"
             files="com.azure.resourcemanager.oep.fluent.OpenEnergyPlatformManagementServiceAPIs.java"/>

@@ -11,6 +11,6 @@
       files="[/\\]apireviewplugin[/\\]GenerateMojo\.java"/>
   <!-- Tool failures use Maven exceptions or propagate to the CLI's error handler. -->
   <suppress
-      checks="io\.clientcore\.linting\.extensions\.checkstyle\.checks\.ThrowFromClientLoggerCheck"
+      checks="io.clientcore.linting.extensions.checkstyle.checks.ExceptionHandlingCheck" message="^Directly throwing an exception is disallowed[.]"
       files="[/\\]apireviewplugin[/\\](GenerateMojo|ReviewBundleWriter)\.java"/>
 </suppressions>

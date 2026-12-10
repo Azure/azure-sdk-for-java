@@ -81,7 +81,7 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
         StepVerifier.create(createVectorStore(vectorStoreName)).assertNext(vectorStore -> {
             assertNotNull(vectorStore, "Vector store should not be null");
             assertEquals(vectorStoreName, vectorStore.getName(), "Vector store name should match");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -97,7 +97,8 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
                 assertNotNull(retrievedVectorStore, "Retrieved vector store should not be null");
                 assertEquals(vectorStoreName, retrievedVectorStore.getName(), "Vector store names should match");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -119,7 +120,8 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
                 assertEquals("test", modifiedVectorStore.getMetadata().get("environment"),
                     "Metadata environment value should match");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -135,7 +137,8 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
                 assertNotNull(vectorStoreList, "Vector store list should not be null");
                 assertTrue(vectorStoreList.size() > 0, "Vector store list should not be empty");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -147,7 +150,7 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
         StepVerifier.create(createVectorStore(vectorStoreName).flatMap(createdStore -> {
             vectorStores.remove(createdStore);
             return vectorStoresAsyncClient.deleteVectorStore(createdStore.getId());
-        })).verifyComplete();
+        })).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     // Test uploading a vector store file.
@@ -163,7 +166,8 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
             .assertNext(vectorStoreFile -> {
                 assertNotNull(vectorStoreFile.getId(), "Vector store file ID should not be null");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     // Test retrieving a vector store file.
@@ -180,7 +184,8 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
             .assertNext(retrievedFile -> {
                 assertNotNull(retrievedFile, "Retrieved vector store file should not be null");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     // Test listing vector store files.
@@ -200,7 +205,8 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
                 assertNotNull(files, "Vector store files list should not be null");
                 assertTrue(!files.isEmpty(), "There should be at least one vector store file");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     // Test deleting a vector store file.
@@ -214,7 +220,8 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
                 .flatMap(uploadedFile -> createVectorStoreFile(store.getId(), uploadedFile.getId()))
                 .flatMap(vectorStoreFile -> vectorStoresAsyncClient.deleteVectorStoreFile(store.getId(),
                     vectorStoreFile.getId()))))
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     // Test creation of a vector store file batch
@@ -231,7 +238,7 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
                 return vectorStoresAsyncClient.createVectorStoreFileBatch(vectorStore.getId(), fileIds, null, null);
             }))).assertNext(createdBatch -> {
                 assertNotNull(createdBatch.getId(), "Vector store file batch ID should not be null");
-            }).verifyComplete();
+            }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     // Test retrieval of a vector store file batch
@@ -254,7 +261,8 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
                 assertNotNull(retrievedBatch, "Retrieved file batch should not be null");
                 assertEquals(batchIdRef.get(), retrievedBatch.getId(), "File batch IDs should match");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -276,7 +284,8 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
                 assertNotNull(files, "Vector store batch files list should not be null");
                 // Files might not be processed yet, so we don't assert count
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -295,7 +304,8 @@ public class VectorStoresAsyncClientTest extends ClientTestBase {
             .assertNext(cancelledBatch -> {
                 assertNotNull(cancelledBatch, "Cancelled batch should not be null");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @AfterEach

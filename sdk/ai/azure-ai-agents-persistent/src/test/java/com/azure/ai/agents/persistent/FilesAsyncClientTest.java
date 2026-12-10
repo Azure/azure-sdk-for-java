@@ -60,7 +60,7 @@ public class FilesAsyncClientTest extends ClientTestBase {
         StepVerifier.create(uploadFile(fileName)).assertNext(uploadedFile -> {
             assertNotNull(uploadedFile, "Uploaded file should not be null");
             assertEquals(fileName, uploadedFile.getFilename(), "File name should match");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -76,7 +76,7 @@ public class FilesAsyncClientTest extends ClientTestBase {
         })).assertNext(fileInfo -> {
             assertNotNull(fileInfo, "FileInfo should not be null");
             assertEquals(fileName, fileInfo.getFilename(), "Retrieved file name should match");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -89,7 +89,7 @@ public class FilesAsyncClientTest extends ClientTestBase {
         StepVerifier.create(uploadFile(fileName).flatMap(uploadedFile -> {
             String fileId = uploadedFile.getId();
             return filesAsyncClient.deleteFile(fileId);
-        })).verifyComplete();
+        })).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
 
         // Remove the file from our tracking list since it's been deleted
         uploadedFiles.clear();
@@ -107,7 +107,8 @@ public class FilesAsyncClientTest extends ClientTestBase {
                 assertNotNull(fileInfos, "File list should not be null");
                 assertTrue(!fileInfos.isEmpty(), "File list should not be empty");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @AfterEach

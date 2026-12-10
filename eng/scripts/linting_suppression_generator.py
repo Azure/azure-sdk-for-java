@@ -19,12 +19,40 @@
 
 import argparse
 import os
+import re
 import subprocess
 from typing import Dict, List, Set, Tuple
 import xml.etree.ElementTree as ET
+from xml.sax.saxutils import quoteattr
 
 # From this file get to the root path of the repo.
 root_path = os.path.normpath(os.path.abspath(__file__) + '/../../../')
+
+CHECK_PACKAGE = 'io.clientcore.linting.extensions.checkstyle.checks.'
+MERGED_CHECK_MESSAGES = {
+    CHECK_PACKAGE + 'ExceptionHandlingCheck': (
+        r'^Directly throwing an exception is disallowed[.]',
+        r'^Directly throwing a new exception is disallowed[.]',
+        r'^An exception is created and logged, but not thrown[.]',
+        r'^Caught and thrown exceptions should include the caught exception ',
+    ),
+    CHECK_PACKAGE + 'PublicApiTypeCheck': (
+        r'^Class .* is a class from external dependency[.]',
+        r'^.* is in an implementation package and should not be ',
+    ),
+}
+
+
+def checkstyle_message_pattern(source: str, message: str) -> str:
+    patterns = MERGED_CHECK_MESSAGES.get(source)
+    if patterns is None:
+        return ''
+    for pattern in patterns:
+        if re.match(pattern, message):
+            return pattern
+    # A new diagnostic must not suppress unrelated policies under the same check name.
+    return '^' + re.escape(message) + '$'
+
 
 def generate_suppression_files(project_folder: str):
     project_folder = os.path.join(root_path, project_folder)
@@ -68,12 +96,12 @@ def generate_checkstyle_suppression_file(project_folder: str):
     #
     # Parsing the violations will be stored in the following structure:
     #
-    # Dict(source, Set(classname))
+    # Dict((source, message pattern), Set(classname))
     #
     # Where the file_name will be turned into the Java file path (ex: /src/main/java/com/azure/.../MyClass.java -> com.azure...MyClass.java),
-    # the message will be left as is, and the source will clean the built-in checks to just their name
+    # merged checks also match the message, and built-in checks use just their name
     # (ex: com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocMethodCheck -> MissingJavadocMethodCheck).
-    violations: Dict[str, Set[str]] = dict()
+    violations: Dict[Tuple[str, str], Set[str]] = {}
 
     tree: ET.ElementTree = ET.parse(checkstyle_violations_file)
     # root will be the <checkstyle> element.
@@ -102,10 +130,8 @@ def generate_checkstyle_suppression_file(project_folder: str):
             if source.startswith('com.puppycrawl'):
                 source = source[source.rfind('.') + 1:]
 
-            if source not in violations:
-                violations[source] = set()
-
-            violations[source].add(file_name)
+            message = checkstyle_message_pattern(source, error.attrib['message'])
+            violations.setdefault((source, message), set()).add(file_name)
 
     # Now that we have the violations, we can generate the suppression file.
     # The format of the suppression file is as follows:
@@ -122,10 +148,11 @@ def generate_checkstyle_suppression_file(project_folder: str):
 
         checkstyle_suppressions.write('<suppressions>\n')
 
-        for violation in sorted(violations.items(), key=lambda x: x[0]):
-            files = sorted(violation[1])
-            for file in files:
-                checkstyle_suppressions.write(f'  <suppress files="{file}" checks="{violation[0]}" />\n')
+        for (source, message), files in sorted(violations.items()):
+            message_attr = f' message={quoteattr(message)}' if message else ''
+            for file in sorted(files):
+                checkstyle_suppressions.write(
+                    f'  <suppress files={quoteattr(file)} checks={quoteattr(source)}{message_attr} />\n')
 
         checkstyle_suppressions.write('</suppressions>\n')
 

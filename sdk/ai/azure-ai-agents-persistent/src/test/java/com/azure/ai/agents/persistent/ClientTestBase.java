@@ -14,10 +14,7 @@ import com.azure.core.test.models.TestProxySanitizerType;
 import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.Configuration;
 import com.azure.identity.DefaultAzureCredentialBuilder;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import reactor.core.publisher.Mono;
-import reactor.test.StepVerifier;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,18 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public class ClientTestBase extends TestProxyTestBase {
+    static final Duration STEP_VERIFIER_TIMEOUT = Duration.ofMinutes(5);
 
     private boolean sanitizersRemoved = false;
-
-    @BeforeAll
-    protected static void beforeAll() {
-        StepVerifier.setDefaultTimeout(Duration.ofMinutes(5));
-    }
-
-    @AfterAll
-    protected static void afterAll() {
-        StepVerifier.resetDefaultTimeout();
-    }
 
     protected PersistentAgentsClientBuilder getClientBuilder(HttpClient httpClient) {
 

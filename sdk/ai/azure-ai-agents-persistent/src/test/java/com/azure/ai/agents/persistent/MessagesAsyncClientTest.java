@@ -45,12 +45,12 @@ public class MessagesAsyncClientTest extends ClientTestBase {
         StepVerifier.create(administrationAsyncClient.createAgent(options)).assertNext(createdAgent -> {
             assertNotNull(createdAgent, "Persistent agent should not be null");
             agent = createdAgent;
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
 
         StepVerifier.create(threadsAsyncClient.createThread()).assertNext(createdThread -> {
             assertNotNull(createdThread, "Thread should not be null");
             thread = createdThread;
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @Disabled
@@ -75,9 +75,11 @@ public class MessagesAsyncClientTest extends ClientTestBase {
                         assertNotNull(retrievedMessage, "Retrieved message should not be null");
                         assertEquals(createdMessage.getId(), retrievedMessage.getId(), "Message IDs should match");
                     })
-                    .verifyComplete();
+                    .expectComplete()
+                    .verify(STEP_VERIFIER_TIMEOUT);
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -99,7 +101,8 @@ public class MessagesAsyncClientTest extends ClientTestBase {
                 assertEquals("high", messageWithMetadata.getMetadata().get("priority"),
                     "Metadata priority should match");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -116,7 +119,8 @@ public class MessagesAsyncClientTest extends ClientTestBase {
                 messageRef[0] = createdMessage;
                 assertNotNull(createdMessage, "Created message should not be null");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
 
         // Update message metadata
         Map<String, String> updatedMetadata = new HashMap<>();
@@ -130,7 +134,8 @@ public class MessagesAsyncClientTest extends ClientTestBase {
                 assertEquals("true", updatedMessage.getMetadata().get("updated"),
                     "Metadata updated flag should be true");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -144,17 +149,19 @@ public class MessagesAsyncClientTest extends ClientTestBase {
 
         StepVerifier.create(messagesAsyncClient.createMessage(thread.getId(), MessageRole.USER, content1))
             .assertNext(message -> assertNotNull(message, "First message should not be null"))
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
 
         StepVerifier.create(messagesAsyncClient.createMessage(thread.getId(), MessageRole.USER, content2))
             .assertNext(message -> assertNotNull(message, "Second message should not be null"))
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
 
         // List messages and verify
         StepVerifier.create(messagesAsyncClient.listMessages(thread.getId()).collectList()).assertNext(messagesList -> {
             assertNotNull(messagesList, "Messages list should not be null");
             assertTrue(messagesList.size() >= 2, "There should be at least 2 messages");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -168,7 +175,8 @@ public class MessagesAsyncClientTest extends ClientTestBase {
 
             StepVerifier.create(messagesAsyncClient.createMessage(thread.getId(), MessageRole.USER, content))
                 .assertNext(message -> assertNotNull(message, "Created message should not be null"))
-                .verifyComplete();
+                .expectComplete()
+                .verify(STEP_VERIFIER_TIMEOUT);
         }
 
         // List with parameters and verify
@@ -177,7 +185,8 @@ public class MessagesAsyncClientTest extends ClientTestBase {
                 assertNotNull(filteredMessages, "Filtered messages should not be null");
                 assertTrue(filteredMessages.size() <= 10, "Messages list should have at most 10 messages");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @AfterEach

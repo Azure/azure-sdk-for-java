@@ -45,12 +45,12 @@ public class RunsAsyncClientTest extends ClientTestBase {
         StepVerifier.create(administrationAsyncClient.createAgent(options)).assertNext(createdAgent -> {
             assertNotNull(createdAgent, "Persistent agent should not be null");
             agent = createdAgent;
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
 
         StepVerifier.create(threadsAsyncClient.createThread()).assertNext(createdThread -> {
             assertNotNull(createdThread, "Thread should not be null");
             thread = createdThread;
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     private Mono<ThreadRun> createRunAndWaitForCompletion() {
@@ -76,8 +76,8 @@ public class RunsAsyncClientTest extends ClientTestBase {
             StepVerifier.create(runsAsyncClient.getRun(thread.getId(), run.getId())).assertNext(retrievedRun -> {
                 assertNotNull(retrievedRun, "Retrieved run should not be null");
                 assertEquals(run.getId(), retrievedRun.getId(), "Run IDs should match");
-            }).verifyComplete();
-        }).verifyComplete();
+            }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -94,7 +94,7 @@ public class RunsAsyncClientTest extends ClientTestBase {
             assertNotNull(run, "Run with metadata should not be null");
             assertNotNull(run.getMetadata(), "Run metadata should not be null");
             assertEquals("high", run.getMetadata().get("priority"), "Metadata priority should match");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @Disabled
@@ -116,8 +116,9 @@ public class RunsAsyncClientTest extends ClientTestBase {
                     assertNotNull(updatedRun.getMetadata(), "Updated metadata should not be null");
                     assertEquals("true", updatedRun.getMetadata().get("updated"), "Updated flag should match");
                 })
-                .verifyComplete();
-        }).verifyComplete();
+                .expectComplete()
+                .verify(STEP_VERIFIER_TIMEOUT);
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -128,17 +129,19 @@ public class RunsAsyncClientTest extends ClientTestBase {
         // Create multiple runs
         StepVerifier.create(createRunAndWaitForCompletion())
             .assertNext(run -> assertNotNull(run, "First run should not be null"))
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
 
         StepVerifier.create(createRunAndWaitForCompletion())
             .assertNext(run -> assertNotNull(run, "Second run should not be null"))
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
 
         // List runs and verify
         StepVerifier.create(runsAsyncClient.listRuns(thread.getId()).collectList()).assertNext(runsList -> {
             assertNotNull(runsList, "Runs list should not be null");
             assertTrue(runsList.size() >= 2, "There should be at least 2 runs");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -157,7 +160,8 @@ public class RunsAsyncClientTest extends ClientTestBase {
                 assertNotNull(filteredRuns, "Filtered runs should not be null");
                 assertTrue(filteredRuns.size() <= 5, "Run list should have at most 5 runs");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @Disabled
@@ -173,8 +177,8 @@ public class RunsAsyncClientTest extends ClientTestBase {
             StepVerifier.create(runsAsyncClient.cancelRun(thread.getId(), run.getId())).assertNext(cancelledRun -> {
                 assertNotNull(cancelledRun, "Cancelled run should not be null");
                 // Note: The run might complete before we can cancel it, so we don't assert on status
-            }).verifyComplete();
-        }).verifyComplete();
+            }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @AfterEach

@@ -50,7 +50,7 @@ public class ThreadsAsyncClientTest extends ClientTestBase {
             assertNotNull(createdThread, "Thread should not be null");
             assertNotNull(createdThread.getId(), "Thread ID should not be null");
             thread = createdThread;
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -65,7 +65,7 @@ public class ThreadsAsyncClientTest extends ClientTestBase {
         StepVerifier.create(threadsAsyncClient.listThreads().take(10).collectList()).assertNext(threads -> {
             assertNotNull(threads, "Thread list should not be null");
             assertTrue(!threads.isEmpty(), "Thread list should not be empty");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -80,7 +80,7 @@ public class ThreadsAsyncClientTest extends ClientTestBase {
         StepVerifier.create(threadsAsyncClient.getThread(thread.getId())).assertNext(retrievedThread -> {
             assertNotNull(retrievedThread, "Retrieved thread should not be null");
             assertTrue(thread.getId().equals(retrievedThread.getId()), "Thread ID should match");
-        }).verifyComplete();
+        }).expectComplete().verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -101,7 +101,8 @@ public class ThreadsAsyncClientTest extends ClientTestBase {
                 assertTrue("testValue".equals(updatedThread.getMetadata().get("testKey")),
                     "Updated metadata should match");
             })
-            .verifyComplete();
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -113,7 +114,9 @@ public class ThreadsAsyncClientTest extends ClientTestBase {
         thread = threadsAsyncClient.createThread().block();
         assertNotNull(thread, "Thread should not be null");
 
-        StepVerifier.create(threadsAsyncClient.deleteThread(thread.getId())).verifyComplete();
+        StepVerifier.create(threadsAsyncClient.deleteThread(thread.getId()))
+            .expectComplete()
+            .verify(STEP_VERIFIER_TIMEOUT);
     }
 
     @AfterEach
