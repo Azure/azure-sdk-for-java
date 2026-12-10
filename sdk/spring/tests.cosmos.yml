@@ -12,7 +12,7 @@ trigger:
       - sdk/spring/tests.cosmos.yml
       - sdk/spring/azure-spring-data-cosmos/
       - sdk/spring/pipeline/cosmos-emulator-matrix.json
-      - eng/pipelines/templates/stages/cosmos-sdk-client.yml
+      - eng/pipelines/templates/steps/cosmos-emulator-setup.yml
 pr:
   branches:
     include:
@@ -25,30 +25,41 @@ pr:
       - sdk/spring/tests.cosmos.yml
       - sdk/spring/azure-spring-data-cosmos/
       - sdk/spring/pipeline/cosmos-emulator-matrix.json
-      - eng/pipelines/templates/stages/cosmos-sdk-client.yml
+      - eng/pipelines/templates/steps/cosmos-emulator-setup.yml
 
 extends:
-  # NOTE: This is for running spring data cosmos emulator tests
-  # Note: skipPublishDevFeed needs to be done for this library because this
-  # pipeline also runs scheduled, nightly builds but because azure-spring-data-cosmos
-  # is published to the dev feed in spring's ci.yml file and shouln't be published here.
-  # Ditto with the skipPublishDocMs. That'll be taken care of in spring's pipeline as well.
-  template: /eng/pipelines/templates/stages/cosmos-sdk-client.yml #NOTE: Non-standard template.
+  template: /eng/pipelines/templates/stages/1es-redirect.yml
   parameters:
-    ServiceDirectory: spring
-    SDKType: client
-    Artifacts:
-      - name: azure-spring-data-cosmos
-        groupId: com.azure
-        safeName: azurespringdatacosmos
-        releaseInBatch: true
-        skipPublishDevFeed: true
-        skipPublishDocMs: true
-    MatrixFilters:
-      - JavaTestVersion=^(?!1.8|1.11).*
-    EmulatorMatrixPath: sdk/spring/pipeline/cosmos-emulator-matrix.json
-    # Spring's integration tests use direct mode; VNext requires separate compatibility work.
-    VnextEmulatorModes: []
-    AdditionalModules:
-      - name: azure-spring-data-cosmos
-        groupId: com.azure
+    stages:
+      - stage: TestEmulator
+        displayName: Test Spring Data Cosmos Emulator
+        variables:
+          - template: /eng/pipelines/templates/variables/globals.yml
+          - template: /eng/pipelines/templates/variables/image.yml
+          - name: ArtifactsJson
+            value: '[{"name":"azure-spring-data-cosmos","groupId":"com.azure"}]'
+          - name: AdditionalModulesJson
+            value: '[]'
+        jobs:
+          - template: /eng/common/pipelines/templates/jobs/generate-job-matrix.yml
+            parameters:
+              JobTemplatePath: /eng/pipelines/templates/jobs/live.tests.yml
+              MatrixConfigs:
+                - Name: Spring_Cosmos_emulator_integration
+                  Path: sdk/spring/pipeline/cosmos-emulator-matrix.json
+                  Selection: all
+                  GenerateVMJobs: true
+              Pools:
+                - name: Windows
+                  filter: .*Windows.*Pool$
+                  os: windows
+              AdditionalParameters:
+                BuildParallelization: 2
+                BuildOptions: '$(BuildOptions)'
+                DisableAzureResourceCreation: true
+                ServiceDirectory: spring
+                TimeoutInMinutes: 120
+                TestGoals: '$(TestGoals)'
+                TestOptions: '$(ProfileFlag) $(AdditionalArgs)'
+                PreSteps:
+                  - template: /eng/pipelines/templates/steps/cosmos-emulator-setup.yml

@@ -12,8 +12,9 @@
     "EmulatorConfig": {
       "Spring Data Cosmos Integration": {
         "ProfileFlag": "-Pintegration-test-emulator",
-        "AdditionalArgs": "-DfailIfNoTests=true",
+        "AdditionalArgs": "-DfailIfNoTests=true -DadditionalSurefireArgLine=-DCOSMOS.AZURE_COSMOS_DISABLE_NON_STREAMING_ORDER_BY=true",
         "BuildOptions": "",
+        "TestFromSource": false,
         "ProjectListOverride": "com.azure:azure-spring-data-cosmos",
         "ACCOUNT_HOST": "https://localhost:8081/",
         "ACCOUNT_KEY": "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==",

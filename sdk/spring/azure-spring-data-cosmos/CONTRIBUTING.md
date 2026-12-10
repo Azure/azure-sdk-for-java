@@ -58,6 +58,12 @@ mvn clean install -Dgpg.skip
 
      The `tests.cosmos.yml` pipeline runs the classic Windows emulator suite on Java 17 and 21,
      using `clean verify -Pintegration-test-emulator` for `com.azure:azure-spring-data-cosmos`.
+     It is test-only: publishing, signing, and release stages remain in the main Spring CI pipeline.
+     `TestFromSource=false` uses the targeted reactor build (`install -DskipTests -pl ... -am`)
+     before running tests on the Spring module, rather than rewriting versions and generating a
+     broader `ClientFromSourcePom.xml` reactor.
+     The non-streaming ORDER BY compatibility flag is passed through `additionalSurefireArgLine`,
+     which is inherited by Failsafe without replacing the module-access JVM arguments.
      Both account configurations above point to the local emulator with its well-known emulator key.
      The existing emulator profile exclusions remain in effect. VNext emulator coverage is not enabled;
      the integration tests currently use direct-mode clients.
