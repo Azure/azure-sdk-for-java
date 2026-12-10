@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -25,6 +24,11 @@ public final class VirtualMachineScaleSetIpTag implements JsonSerializable<Virtu
      * IP tag associated with the public IP. Example: SQL, Storage etc.
      */
     private String tag;
+
+    /*
+     * The first party service tag resource identifier associated with the public IP address.
+     */
+    private String firstPartyServiceTagId;
 
     /**
      * Creates an instance of VirtualMachineScaleSetIpTag class.
@@ -73,6 +77,28 @@ public final class VirtualMachineScaleSetIpTag implements JsonSerializable<Virtu
     }
 
     /**
+     * Get the firstPartyServiceTagId property: The first party service tag resource identifier associated with the
+     * public IP address.
+     * 
+     * @return the firstPartyServiceTagId value.
+     */
+    public String firstPartyServiceTagId() {
+        return this.firstPartyServiceTagId;
+    }
+
+    /**
+     * Set the firstPartyServiceTagId property: The first party service tag resource identifier associated with the
+     * public IP address.
+     * 
+     * @param firstPartyServiceTagId the firstPartyServiceTagId value to set.
+     * @return the VirtualMachineScaleSetIpTag object itself.
+     */
+    public VirtualMachineScaleSetIpTag withFirstPartyServiceTagId(String firstPartyServiceTagId) {
+        this.firstPartyServiceTagId = firstPartyServiceTagId;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -88,6 +114,7 @@ public final class VirtualMachineScaleSetIpTag implements JsonSerializable<Virtu
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("ipTagType", this.ipTagType);
         jsonWriter.writeStringField("tag", this.tag);
+        jsonWriter.writeStringField("firstPartyServiceTagId", this.firstPartyServiceTagId);
         return jsonWriter.writeEndObject();
     }
 
@@ -100,22 +127,17 @@ public final class VirtualMachineScaleSetIpTag implements JsonSerializable<Virtu
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetIpTag.
      */
     public static VirtualMachineScaleSetIpTag fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineScaleSetIpTag deserializedVirtualMachineScaleSetIpTag = new VirtualMachineScaleSetIpTag();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineScaleSetIpTag::new, (deserializedVirtualMachineScaleSetIpTag, fieldName, reader) -> {
                 if ("ipTagType".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetIpTag.ipTagType = reader.getString();
                 } else if ("tag".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetIpTag.tag = reader.getString();
+                } else if ("firstPartyServiceTagId".equals(fieldName)) {
+                    deserializedVirtualMachineScaleSetIpTag.firstPartyServiceTagId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineScaleSetIpTag;
-        });
+            });
     }
 }

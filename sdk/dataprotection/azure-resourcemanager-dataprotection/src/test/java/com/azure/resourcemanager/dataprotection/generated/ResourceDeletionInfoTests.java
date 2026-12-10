@@ -11,7 +11,7 @@ public final class ResourceDeletionInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceDeletionInfo model = BinaryData.fromString(
-            "{\"deletionTime\":\"2021-02-17T21:18:15Z\",\"scheduledPurgeTime\":\"2021-02-21T04:56:22Z\",\"deleteActivityId\":\"u\"}")
+            "{\"deletionTime\":\"2021-03-21T08:01:48Z\",\"scheduledPurgeTime\":\"2021-03-28T00:35:09Z\",\"deleteActivityId\":\"ph\"}")
             .toObject(ResourceDeletionInfo.class);
     }
 }

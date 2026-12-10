@@ -11,20 +11,19 @@ import org.junit.jupiter.api.Assertions;
 public final class ResourceGuardOperationDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ResourceGuardOperationDetail model = BinaryData
-            .fromString("{\"vaultCriticalOperation\":\"raufactkahzova\",\"defaultResourceRequest\":\"ziuxxpshnee\"}")
-            .toObject(ResourceGuardOperationDetail.class);
-        Assertions.assertEquals("raufactkahzova", model.vaultCriticalOperation());
-        Assertions.assertEquals("ziuxxpshnee", model.defaultResourceRequest());
+        ResourceGuardOperationDetail model
+            = BinaryData.fromString("{\"vaultCriticalOperation\":\"fi\",\"defaultResourceRequest\":\"dieuzaofj\"}")
+                .toObject(ResourceGuardOperationDetail.class);
+        Assertions.assertEquals("fi", model.vaultCriticalOperation());
+        Assertions.assertEquals("dieuzaofj", model.defaultResourceRequest());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceGuardOperationDetail model
-            = new ResourceGuardOperationDetail().withVaultCriticalOperation("raufactkahzova")
-                .withDefaultResourceRequest("ziuxxpshnee");
+        ResourceGuardOperationDetail model = new ResourceGuardOperationDetail().withVaultCriticalOperation("fi")
+            .withDefaultResourceRequest("dieuzaofj");
         model = BinaryData.fromObject(model).toObject(ResourceGuardOperationDetail.class);
-        Assertions.assertEquals("raufactkahzova", model.vaultCriticalOperation());
-        Assertions.assertEquals("ziuxxpshnee", model.defaultResourceRequest());
+        Assertions.assertEquals("fi", model.vaultCriticalOperation());
+        Assertions.assertEquals("dieuzaofj", model.defaultResourceRequest());
     }
 }

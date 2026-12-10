@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,11 +23,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.compute.fluent.SharedGalleryImagesClient;
 import com.azure.resourcemanager.compute.fluent.models.SharedGalleryImageInner;
 import com.azure.resourcemanager.compute.implementation.models.SharedGalleryImageList;
@@ -90,47 +92,42 @@ public final class SharedGalleryImagesClientImpl implements SharedGalleryImagesC
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get a shared gallery image by subscription id or tenant id.
-     * 
-     * @param location The name of the Azure region.
-     * @param galleryUniqueName The unique name of the Shared Gallery.
-     * @param galleryImageName The name of the Shared Gallery Image Definition from which the Image Versions are to be
-     * listed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a shared gallery image by subscription id or tenant id along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE = "2026-03-03";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SharedGalleryImageInner>> getWithResponseAsync(String location, String galleryUniqueName,
         String galleryImageName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryUniqueName, "galleryUniqueName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryUniqueName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryUniqueName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-12-03";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                location, galleryUniqueName, galleryImageName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), location, galleryUniqueName, galleryImageName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -150,81 +147,39 @@ public final class SharedGalleryImagesClientImpl implements SharedGalleryImagesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedGalleryImageInner>> getWithResponseAsync(String location, String galleryUniqueName,
         String galleryImageName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryUniqueName, "galleryUniqueName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryUniqueName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryUniqueName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-12-03";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
-            galleryUniqueName, galleryImageName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), location, galleryUniqueName, galleryImageName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a shared gallery image by subscription id or tenant id.
-     * 
-     * @param location The name of the Azure region.
-     * @param galleryUniqueName The unique name of the Shared Gallery.
-     * @param galleryImageName The name of the Shared Gallery Image Definition from which the Image Versions are to be
-     * listed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a shared gallery image by subscription id or tenant id on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SharedGalleryImageInner> getAsync(String location, String galleryUniqueName, String galleryImageName) {
         return getWithResponseAsync(location, galleryUniqueName, galleryImageName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a shared gallery image by subscription id or tenant id.
-     * 
-     * @param location The name of the Azure region.
-     * @param galleryUniqueName The unique name of the Shared Gallery.
-     * @param galleryImageName The name of the Shared Gallery Image Definition from which the Image Versions are to be
-     * listed.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a shared gallery image by subscription id or tenant id along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedGalleryImageInner> getWithResponse(String location, String galleryUniqueName,
         String galleryImageName, Context context) {
         return getWithResponseAsync(location, galleryUniqueName, galleryImageName, context).block();
     }
 
-    /**
-     * Get a shared gallery image by subscription id or tenant id.
-     * 
-     * @param location The name of the Azure region.
-     * @param galleryUniqueName The unique name of the Shared Gallery.
-     * @param galleryImageName The name of the Shared Gallery Image Definition from which the Image Versions are to be
-     * listed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a shared gallery image by subscription id or tenant id.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedGalleryImageInner get(String location, String galleryUniqueName, String galleryImageName) {
         return getWithResponse(location, galleryUniqueName, galleryImageName, Context.NONE).getValue();
@@ -245,29 +200,22 @@ public final class SharedGalleryImagesClientImpl implements SharedGalleryImagesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedGalleryImageInner>> listSinglePageAsync(String location, String galleryUniqueName,
         SharedToValues sharedTo) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryUniqueName, "galleryUniqueName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryUniqueName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryUniqueName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-12-03";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                location, galleryUniqueName, sharedTo, accept, context))
-            .<PagedResponse<SharedGalleryImageInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+                    this.client.getSubscriptionId(), location, galleryUniqueName, sharedTo, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -286,42 +234,24 @@ public final class SharedGalleryImagesClientImpl implements SharedGalleryImagesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedGalleryImageInner>> listSinglePageAsync(String location, String galleryUniqueName,
         SharedToValues sharedTo, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryUniqueName, "galleryUniqueName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryUniqueName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryUniqueName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-12-03";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location, galleryUniqueName,
-                sharedTo, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE, this.client.getSubscriptionId(),
+                location, galleryUniqueName, sharedTo, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * List shared gallery images by subscription id or tenant id.
-     * 
-     * @param location The name of the Azure region.
-     * @param galleryUniqueName The unique name of the Shared Gallery.
-     * @param sharedTo The query parameter to decide what shared galleries to fetch when doing listing operations.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Shared Gallery Images operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<SharedGalleryImageInner> listAsync(String location, String galleryUniqueName,
         SharedToValues sharedTo) {
@@ -329,16 +259,7 @@ public final class SharedGalleryImagesClientImpl implements SharedGalleryImagesC
             nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * List shared gallery images by subscription id or tenant id.
-     * 
-     * @param location The name of the Azure region.
-     * @param galleryUniqueName The unique name of the Shared Gallery.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Shared Gallery Images operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<SharedGalleryImageInner> listAsync(String location, String galleryUniqueName) {
         final SharedToValues sharedTo = null;
@@ -365,34 +286,14 @@ public final class SharedGalleryImagesClientImpl implements SharedGalleryImagesC
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List shared gallery images by subscription id or tenant id.
-     * 
-     * @param location The name of the Azure region.
-     * @param galleryUniqueName The unique name of the Shared Gallery.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Shared Gallery Images operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SharedGalleryImageInner> list(String location, String galleryUniqueName) {
         final SharedToValues sharedTo = null;
         return new PagedIterable<>(listAsync(location, galleryUniqueName, sharedTo));
     }
 
-    /**
-     * List shared gallery images by subscription id or tenant id.
-     * 
-     * @param location The name of the Azure region.
-     * @param galleryUniqueName The unique name of the Shared Gallery.
-     * @param sharedTo The query parameter to decide what shared galleries to fetch when doing listing operations.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Shared Gallery Images operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SharedGalleryImageInner> list(String location, String galleryUniqueName,
         SharedToValues sharedTo, Context context) {
@@ -411,18 +312,17 @@ public final class SharedGalleryImagesClientImpl implements SharedGalleryImagesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedGalleryImageInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SharedGalleryImageInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -438,17 +338,15 @@ public final class SharedGalleryImagesClientImpl implements SharedGalleryImagesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedGalleryImageInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

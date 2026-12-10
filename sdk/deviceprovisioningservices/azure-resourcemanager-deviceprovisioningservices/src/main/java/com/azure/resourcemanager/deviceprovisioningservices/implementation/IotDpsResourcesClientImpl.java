@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.deviceprovisioningservices.implementation;
 
+import static com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.deviceprovisioningservices.fluent.IotDpsResourcesClient;
@@ -486,6 +487,8 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the status of a long running operation, such as create, update or delete a provisioning service.
      * 
@@ -503,12 +506,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AsyncOperationResultInner>> getOperationResultWithResponseAsync(String operationId,
         String resourceGroupName, String provisioningServiceName, String asyncinfo) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getOperationResult(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, operationId, asyncinfo,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getOperationResult(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, operationId, asyncinfo,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -532,43 +532,16 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the status of a long running operation, such as create, update or delete a provisioning service.
-     * 
-     * @param operationId Operation id corresponding to long running operation. Use this to poll for the status.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param asyncinfo Async header used to poll on the status of the operation, obtained while creating the long
-     * running operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of a long running operation, such as create, update or delete a provisioning service along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AsyncOperationResultInner> getOperationResultWithResponse(String operationId,
         String resourceGroupName, String provisioningServiceName, String asyncinfo, Context context) {
-        final String accept = "application/json";
         return service.getOperationResultSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, operationId, asyncinfo, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, operationId, asyncinfo,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the status of a long running operation, such as create, update or delete a provisioning service.
-     * 
-     * @param operationId Operation id corresponding to long running operation. Use this to poll for the status.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param asyncinfo Async header used to poll on the status of the operation, obtained while creating the long
-     * running operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of a long running operation, such as create, update or delete a provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AsyncOperationResultInner getOperationResult(String operationId, String resourceGroupName,
         String provisioningServiceName, String asyncinfo) {
@@ -579,8 +552,8 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     /**
      * Get the metadata of the provisioning service without SAS keys.
      * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -589,64 +562,43 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProvisioningServiceDescriptionInner>>
-        getByResourceGroupWithResponseAsync(String provisioningServiceName, String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        getByResourceGroupWithResponseAsync(String resourceGroupName, String provisioningServiceName) {
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
      * Get the metadata of the provisioning service without SAS keys.
      * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the metadata of the provisioning service without SAS keys on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<ProvisioningServiceDescriptionInner> getByResourceGroupAsync(String provisioningServiceName,
-        String resourceGroupName) {
-        return getByResourceGroupWithResponseAsync(provisioningServiceName, resourceGroupName)
+    private Mono<ProvisioningServiceDescriptionInner> getByResourceGroupAsync(String resourceGroupName,
+        String provisioningServiceName) {
+        return getByResourceGroupWithResponseAsync(resourceGroupName, provisioningServiceName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the metadata of the provisioning service without SAS keys.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the metadata of the provisioning service without SAS keys along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<ProvisioningServiceDescriptionInner> getByResourceGroupWithResponse(String provisioningServiceName,
-        String resourceGroupName, Context context) {
-        final String accept = "application/json";
+    public Response<ProvisioningServiceDescriptionInner> getByResourceGroupWithResponse(String resourceGroupName,
+        String provisioningServiceName, Context context) {
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the metadata of the provisioning service without SAS keys.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the metadata of the provisioning service without SAS keys.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ProvisioningServiceDescriptionInner getByResourceGroup(String provisioningServiceName,
-        String resourceGroupName) {
-        return getByResourceGroupWithResponse(provisioningServiceName, resourceGroupName, Context.NONE).getValue();
+    public ProvisioningServiceDescriptionInner getByResourceGroup(String resourceGroupName,
+        String provisioningServiceName) {
+        return getByResourceGroupWithResponse(resourceGroupName, provisioningServiceName, Context.NONE).getValue();
     }
 
     /**
@@ -666,13 +618,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String provisioningServiceName, ProvisioningServiceDescriptionInner iotDpsDescription) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, contentType, accept,
-                iotDpsDescription, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, APPLICATION_JSON,
+            APPLICATION_JSON, iotDpsDescription, context), () -> this.client.getContext());
     }
 
     /**
@@ -691,11 +639,7 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String provisioningServiceName,
         ProvisioningServiceDescriptionInner iotDpsDescription) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, contentType, accept,
-            iotDpsDescription, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, provisioningServiceName, iotDpsDescription, Context.NONE);
     }
 
     /**
@@ -715,11 +659,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String provisioningServiceName,
         ProvisioningServiceDescriptionInner iotDpsDescription, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, contentType, accept,
-            iotDpsDescription, context);
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, APPLICATION_JSON,
+            APPLICATION_JSON, iotDpsDescription, context);
     }
 
     /**
@@ -746,44 +688,15 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             ProvisioningServiceDescriptionInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update the metadata of the provisioning service. The usual pattern to modify a property is to retrieve
-     * the provisioning service metadata and security metadata, and then combine them with the modified values in a new
-     * body to update the provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param iotDpsDescription Description of the provisioning service to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the description of the provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProvisioningServiceDescriptionInner>, ProvisioningServiceDescriptionInner>
         beginCreateOrUpdate(String resourceGroupName, String provisioningServiceName,
             ProvisioningServiceDescriptionInner iotDpsDescription) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, provisioningServiceName, iotDpsDescription);
-        return this.client.<ProvisioningServiceDescriptionInner, ProvisioningServiceDescriptionInner>getLroResult(
-            response, ProvisioningServiceDescriptionInner.class, ProvisioningServiceDescriptionInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, provisioningServiceName, iotDpsDescription, Context.NONE);
     }
 
-    /**
-     * Create or update the metadata of the provisioning service. The usual pattern to modify a property is to retrieve
-     * the provisioning service metadata and security metadata, and then combine them with the modified values in a new
-     * body to update the provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param iotDpsDescription Description of the provisioning service to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the description of the provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProvisioningServiceDescriptionInner>, ProvisioningServiceDescriptionInner>
         beginCreateOrUpdate(String resourceGroupName, String provisioningServiceName,
@@ -814,44 +727,19 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update the metadata of the provisioning service. The usual pattern to modify a property is to retrieve
-     * the provisioning service metadata and security metadata, and then combine them with the modified values in a new
-     * body to update the provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param iotDpsDescription Description of the provisioning service to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the description of the provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProvisioningServiceDescriptionInner createOrUpdate(String resourceGroupName, String provisioningServiceName,
         ProvisioningServiceDescriptionInner iotDpsDescription) {
-        return beginCreateOrUpdate(resourceGroupName, provisioningServiceName, iotDpsDescription).getFinalResult();
+        return createOrUpdate(resourceGroupName, provisioningServiceName, iotDpsDescription, Context.NONE);
     }
 
-    /**
-     * Create or update the metadata of the provisioning service. The usual pattern to modify a property is to retrieve
-     * the provisioning service metadata and security metadata, and then combine them with the modified values in a new
-     * body to update the provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param iotDpsDescription Description of the provisioning service to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the description of the provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProvisioningServiceDescriptionInner createOrUpdate(String resourceGroupName, String provisioningServiceName,
         ProvisioningServiceDescriptionInner iotDpsDescription, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, provisioningServiceName, iotDpsDescription, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, provisioningServiceName, iotDpsDescription, context));
     }
 
     /**
@@ -869,13 +757,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String provisioningServiceName, TagsResource provisioningServiceTags) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, contentType, accept,
-                provisioningServiceTags, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, APPLICATION_JSON,
+            APPLICATION_JSON, provisioningServiceTags, context), () -> this.client.getContext());
     }
 
     /**
@@ -892,11 +776,7 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String provisioningServiceName,
         TagsResource provisioningServiceTags) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, contentType, accept,
-            provisioningServiceTags, Context.NONE);
+        return updateWithResponse(resourceGroupName, provisioningServiceName, provisioningServiceTags, Context.NONE);
     }
 
     /**
@@ -914,11 +794,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String provisioningServiceName,
         TagsResource provisioningServiceTags, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, contentType, accept,
-            provisioningServiceTags, context);
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, APPLICATION_JSON,
+            APPLICATION_JSON, provisioningServiceTags, context);
     }
 
     /**
@@ -943,39 +821,14 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             ProvisioningServiceDescriptionInner.class, this.client.getContext());
     }
 
-    /**
-     * Update an existing provisioning service's tags. to update other fields use the CreateOrUpdate method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param provisioningServiceTags Updated tag information to set into the provisioning service instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the description of the provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProvisioningServiceDescriptionInner>, ProvisioningServiceDescriptionInner>
         beginUpdate(String resourceGroupName, String provisioningServiceName, TagsResource provisioningServiceTags) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, provisioningServiceName, provisioningServiceTags);
-        return this.client.<ProvisioningServiceDescriptionInner, ProvisioningServiceDescriptionInner>getLroResult(
-            response, ProvisioningServiceDescriptionInner.class, ProvisioningServiceDescriptionInner.class,
-            Context.NONE);
+        return beginUpdate(resourceGroupName, provisioningServiceName, provisioningServiceTags, Context.NONE);
     }
 
-    /**
-     * Update an existing provisioning service's tags. to update other fields use the CreateOrUpdate method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param provisioningServiceTags Updated tag information to set into the provisioning service instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the description of the provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProvisioningServiceDescriptionInner>, ProvisioningServiceDescriptionInner> beginUpdate(
         String resourceGroupName, String provisioningServiceName, TagsResource provisioningServiceTags,
@@ -1004,82 +857,60 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update an existing provisioning service's tags. to update other fields use the CreateOrUpdate method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param provisioningServiceTags Updated tag information to set into the provisioning service instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the description of the provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProvisioningServiceDescriptionInner update(String resourceGroupName, String provisioningServiceName,
         TagsResource provisioningServiceTags) {
-        return beginUpdate(resourceGroupName, provisioningServiceName, provisioningServiceTags).getFinalResult();
+        return update(resourceGroupName, provisioningServiceName, provisioningServiceTags, Context.NONE);
     }
 
-    /**
-     * Update an existing provisioning service's tags. to update other fields use the CreateOrUpdate method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param provisioningServiceTags Updated tag information to set into the provisioning service instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the description of the provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProvisioningServiceDescriptionInner update(String resourceGroupName, String provisioningServiceName,
         TagsResource provisioningServiceTags, Context context) {
-        return beginUpdate(resourceGroupName, provisioningServiceName, provisioningServiceTags, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, provisioningServiceName, provisioningServiceTags, context));
     }
 
     /**
      * Deletes the Provisioning Service.
      * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String provisioningServiceName,
-        String resourceGroupName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+    private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
+        String provisioningServiceName) {
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, context),
+            () -> this.client.getContext());
     }
 
     /**
      * Deletes the Provisioning Service.
      * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the response body along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Response<BinaryData> deleteWithResponse(String provisioningServiceName, String resourceGroupName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, Context.NONE);
+    private Response<BinaryData> deleteWithResponse(String resourceGroupName, String provisioningServiceName) {
+        return deleteWithResponse(resourceGroupName, provisioningServiceName, Context.NONE);
     }
 
     /**
      * Deletes the Provisioning Service.
      * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
@@ -1087,7 +918,7 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      * @return the response body along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Response<BinaryData> deleteWithResponse(String provisioningServiceName, String resourceGroupName,
+    private Response<BinaryData> deleteWithResponse(String resourceGroupName, String provisioningServiceName,
         Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, context);
@@ -1096,98 +927,61 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     /**
      * Deletes the Provisioning Service.
      * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the {@link PollerFlux} for polling of long-running operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String provisioningServiceName,
-        String resourceGroupName) {
-        Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(provisioningServiceName, resourceGroupName);
+    private PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName,
+        String provisioningServiceName) {
+        Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, provisioningServiceName);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
     }
 
-    /**
-     * Deletes the Provisioning Service.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String provisioningServiceName, String resourceGroupName) {
-        Response<BinaryData> response = deleteWithResponse(provisioningServiceName, resourceGroupName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String provisioningServiceName) {
+        return beginDelete(resourceGroupName, provisioningServiceName, Context.NONE);
     }
 
-    /**
-     * Deletes the Provisioning Service.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String provisioningServiceName, String resourceGroupName,
+    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String provisioningServiceName,
         Context context) {
-        Response<BinaryData> response = deleteWithResponse(provisioningServiceName, resourceGroupName, context);
+        Response<BinaryData> response = deleteWithResponse(resourceGroupName, provisioningServiceName, context);
         return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
     }
 
     /**
      * Deletes the Provisioning Service.
      * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Void> deleteAsync(String provisioningServiceName, String resourceGroupName) {
-        return beginDeleteAsync(provisioningServiceName, resourceGroupName).last()
+    private Mono<Void> deleteAsync(String resourceGroupName, String provisioningServiceName) {
+        return beginDeleteAsync(resourceGroupName, provisioningServiceName).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the Provisioning Service.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void delete(String provisioningServiceName, String resourceGroupName) {
-        beginDelete(provisioningServiceName, resourceGroupName).getFinalResult();
+    public void delete(String resourceGroupName, String provisioningServiceName) {
+        delete(resourceGroupName, provisioningServiceName, Context.NONE);
     }
 
-    /**
-     * Deletes the Provisioning Service.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void delete(String provisioningServiceName, String resourceGroupName, Context context) {
-        beginDelete(provisioningServiceName, resourceGroupName, context).getFinalResult();
+    public void delete(String resourceGroupName, String provisioningServiceName, Context context) {
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, provisioningServiceName, context));
     }
 
     /**
@@ -1203,13 +997,12 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProvisioningServiceDescriptionInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ProvisioningServiceDescriptionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1232,25 +1025,6 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      * Get a list of all provisioning services in the given resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all provisioning services in the given resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ProvisioningServiceDescriptionInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<ProvisioningServiceDescriptionListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get a list of all provisioning services in the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
@@ -1260,41 +1034,19 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProvisioningServiceDescriptionInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<ProvisioningServiceDescriptionListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get a list of all provisioning services in the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all provisioning services in the given resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProvisioningServiceDescriptionInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Get a list of all provisioning services in the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all provisioning services in the given resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProvisioningServiceDescriptionInner> listByResourceGroup(String resourceGroupName,
         Context context) {
@@ -1312,13 +1064,12 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProvisioningServiceDescriptionInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ProvisioningServiceDescriptionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1338,22 +1089,6 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     /**
      * List all the provisioning services for a given subscription id.
      * 
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ProvisioningServiceDescription list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ProvisioningServiceDescriptionInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<ProvisioningServiceDescriptionListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all the provisioning services for a given subscription id.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
@@ -1362,36 +1097,18 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProvisioningServiceDescriptionInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ProvisioningServiceDescriptionListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all the provisioning services for a given subscription id.
-     * 
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ProvisioningServiceDescription list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProvisioningServiceDescriptionInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List all the provisioning services for a given subscription id.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ProvisioningServiceDescription list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProvisioningServiceDescriptionInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1412,13 +1129,12 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IotDpsSkuDefinitionInner>> listValidSkusSinglePageAsync(String provisioningServiceName,
         String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listValidSkus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, accept, context))
-            .<PagedResponse<IotDpsSkuDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listValidSkus(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, provisioningServiceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1443,27 +1159,6 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      * 
      * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of valid SKUs and tiers for a provisioning service along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<IotDpsSkuDefinitionInner> listValidSkusSinglePage(String provisioningServiceName,
-        String resourceGroupName) {
-        final String accept = "application/json";
-        Response<IotDpsSkuDefinitionListResult> res
-            = service.listValidSkusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the list of valid SKUs and tiers for a provisioning service.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
@@ -1473,44 +1168,20 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IotDpsSkuDefinitionInner> listValidSkusSinglePage(String provisioningServiceName,
         String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<IotDpsSkuDefinitionListResult> res
             = service.listValidSkusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the list of valid SKUs and tiers for a provisioning service.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of valid SKUs and tiers for a provisioning service as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IotDpsSkuDefinitionInner> listValidSkus(String provisioningServiceName,
         String resourceGroupName) {
-        return new PagedIterable<>(() -> listValidSkusSinglePage(provisioningServiceName, resourceGroupName),
-            nextLink -> listValidSkusNextSinglePage(nextLink));
+        return listValidSkus(provisioningServiceName, resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Gets the list of valid SKUs and tiers for a provisioning service.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of valid SKUs and tiers for a provisioning service as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IotDpsSkuDefinitionInner> listValidSkus(String provisioningServiceName,
         String resourceGroupName, Context context) {
@@ -1531,14 +1202,12 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedAccessSignatureAuthorizationRuleInner>>
         listKeysSinglePageAsync(String provisioningServiceName, String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listKeys(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, accept, context))
-            .<PagedResponse<SharedAccessSignatureAuthorizationRuleInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listKeys(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, provisioningServiceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1563,27 +1232,6 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      * 
      * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of shared access keys along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SharedAccessSignatureAuthorizationRuleInner>
-        listKeysSinglePage(String provisioningServiceName, String resourceGroupName) {
-        final String accept = "application/json";
-        Response<SharedAccessSignatureAuthorizationRuleListResult> res
-            = service.listKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List the primary and secondary keys for a provisioning service.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
@@ -1593,42 +1241,20 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedAccessSignatureAuthorizationRuleInner>
         listKeysSinglePage(String provisioningServiceName, String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<SharedAccessSignatureAuthorizationRuleListResult> res
             = service.listKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List the primary and secondary keys for a provisioning service.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of shared access keys as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SharedAccessSignatureAuthorizationRuleInner> listKeys(String provisioningServiceName,
         String resourceGroupName) {
-        return new PagedIterable<>(() -> listKeysSinglePage(provisioningServiceName, resourceGroupName),
-            nextLink -> listKeysNextSinglePage(nextLink));
+        return listKeys(provisioningServiceName, resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List the primary and secondary keys for a provisioning service.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of shared access keys as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SharedAccessSignatureAuthorizationRuleInner> listKeys(String provisioningServiceName,
         String resourceGroupName, Context context) {
@@ -1651,11 +1277,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedAccessSignatureAuthorizationRuleInner>>
         listKeysForKeyNameWithResponseAsync(String provisioningServiceName, String keyName, String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listKeysForKeyName(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, keyName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listKeysForKeyName(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, keyName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1676,37 +1300,16 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * List primary and secondary keys for a specific key name.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param keyName Logical key name to get key-values for.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of the shared access key along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedAccessSignatureAuthorizationRuleInner> listKeysForKeyNameWithResponse(
         String provisioningServiceName, String keyName, String resourceGroupName, Context context) {
-        final String accept = "application/json";
         return service.listKeysForKeyNameSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, keyName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, keyName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * List primary and secondary keys for a specific key name.
-     * 
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param keyName Logical key name to get key-values for.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of the shared access key.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedAccessSignatureAuthorizationRuleInner listKeysForKeyName(String provisioningServiceName,
         String keyName, String resourceGroupName) {
@@ -1729,12 +1332,10 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GroupIdInformationInner>> getPrivateLinkResourcesWithResponseAsync(String resourceGroupName,
         String resourceName, String groupId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getPrivateLinkResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, resourceName, groupId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getPrivateLinkResources(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, groupId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1756,37 +1357,15 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the specified private link resource for the given provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param groupId The name of the private link resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified private link resource for the given provisioning service along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GroupIdInformationInner> getPrivateLinkResourcesWithResponse(String resourceGroupName,
         String resourceName, String groupId, Context context) {
-        final String accept = "application/json";
         return service.getPrivateLinkResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, groupId, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, groupId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the specified private link resource for the given provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param groupId The name of the private link resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified private link resource for the given provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GroupIdInformationInner getPrivateLinkResources(String resourceGroupName, String resourceName,
         String groupId) {
@@ -1807,14 +1386,12 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GroupIdInformationInner>>
         listPrivateLinkResourcesSinglePageAsync(String resourceGroupName, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listPrivateLinkResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .<PagedResponse<GroupIdInformationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), null, null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listPrivateLinkResources(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), null, null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1839,27 +1416,6 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceName Name of the provisioning service to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the available private link resources for a provisioning service along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<GroupIdInformationInner> listPrivateLinkResourcesSinglePage(String resourceGroupName,
-        String resourceName) {
-        final String accept = "application/json";
-        Response<PrivateLinkResources> res
-            = service.listPrivateLinkResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            null, null);
-    }
-
-    /**
-     * List private link resources for the given provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
@@ -1869,43 +1425,20 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GroupIdInformationInner> listPrivateLinkResourcesSinglePage(String resourceGroupName,
         String resourceName, Context context) {
-        final String accept = "application/json";
         Response<PrivateLinkResources> res
             = service.listPrivateLinkResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            null, null);
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), null, null);
     }
 
-    /**
-     * List private link resources for the given provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the available private link resources for a provisioning service as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GroupIdInformationInner> listPrivateLinkResources(String resourceGroupName,
         String resourceName) {
-        return new PagedIterable<>(() -> listPrivateLinkResourcesSinglePage(resourceGroupName, resourceName));
+        return listPrivateLinkResources(resourceGroupName, resourceName, Context.NONE);
     }
 
-    /**
-     * List private link resources for the given provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the available private link resources for a provisioning service as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GroupIdInformationInner> listPrivateLinkResources(String resourceGroupName,
         String resourceName, Context context) {
@@ -1927,12 +1460,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PrivateEndpointConnectionInner>> getPrivateEndpointConnectionWithResponseAsync(
         String resourceGroupName, String resourceName, String privateEndpointConnectionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getPrivateEndpointConnection(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
-                privateEndpointConnectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getPrivateEndpointConnection(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
+            privateEndpointConnectionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1953,38 +1483,16 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             privateEndpointConnectionName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get private endpoint connection properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param privateEndpointConnectionName The name of the private endpoint connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return private endpoint connection properties along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PrivateEndpointConnectionInner> getPrivateEndpointConnectionWithResponse(String resourceGroupName,
         String resourceName, String privateEndpointConnectionName, Context context) {
-        final String accept = "application/json";
         return service.getPrivateEndpointConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, privateEndpointConnectionName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, privateEndpointConnectionName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get private endpoint connection properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param privateEndpointConnectionName The name of the private endpoint connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return private endpoint connection properties.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PrivateEndpointConnectionInner getPrivateEndpointConnection(String resourceGroupName, String resourceName,
         String privateEndpointConnectionName) {
@@ -2009,13 +1517,11 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdatePrivateEndpointConnectionWithResponseAsync(
         String resourceGroupName, String resourceName, String privateEndpointConnectionName,
         PrivateEndpointConnectionInner privateEndpointConnection) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdatePrivateEndpointConnection(this.client.getEndpoint(),
+        return withContext(
+            context -> service.createOrUpdatePrivateEndpointConnection(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
-                privateEndpointConnectionName, contentType, accept, privateEndpointConnection, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                privateEndpointConnectionName, APPLICATION_JSON, APPLICATION_JSON, privateEndpointConnection, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2034,11 +1540,8 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     private Response<BinaryData> createOrUpdatePrivateEndpointConnectionWithResponse(String resourceGroupName,
         String resourceName, String privateEndpointConnectionName,
         PrivateEndpointConnectionInner privateEndpointConnection) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdatePrivateEndpointConnectionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
-            privateEndpointConnectionName, contentType, accept, privateEndpointConnection, Context.NONE);
+        return createOrUpdatePrivateEndpointConnectionWithResponse(resourceGroupName, resourceName,
+            privateEndpointConnectionName, privateEndpointConnection, Context.NONE);
     }
 
     /**
@@ -2058,11 +1561,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     private Response<BinaryData> createOrUpdatePrivateEndpointConnectionWithResponse(String resourceGroupName,
         String resourceName, String privateEndpointConnectionName,
         PrivateEndpointConnectionInner privateEndpointConnection, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdatePrivateEndpointConnectionSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
-            privateEndpointConnectionName, contentType, accept, privateEndpointConnection, context);
+            privateEndpointConnectionName, APPLICATION_JSON, APPLICATION_JSON, privateEndpointConnection, context);
     }
 
     /**
@@ -2088,41 +1589,16 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             this.client.getContext());
     }
 
-    /**
-     * Create or update the status of a private endpoint connection with the specified name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param privateEndpointConnectionName The name of the private endpoint connection.
-     * @param privateEndpointConnection The private endpoint connection with updated properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the private endpoint connection of a provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PrivateEndpointConnectionInner>, PrivateEndpointConnectionInner>
         beginCreateOrUpdatePrivateEndpointConnection(String resourceGroupName, String resourceName,
             String privateEndpointConnectionName, PrivateEndpointConnectionInner privateEndpointConnection) {
-        Response<BinaryData> response = createOrUpdatePrivateEndpointConnectionWithResponse(resourceGroupName,
-            resourceName, privateEndpointConnectionName, privateEndpointConnection);
-        return this.client.<PrivateEndpointConnectionInner, PrivateEndpointConnectionInner>getLroResult(response,
-            PrivateEndpointConnectionInner.class, PrivateEndpointConnectionInner.class, Context.NONE);
+        return beginCreateOrUpdatePrivateEndpointConnection(resourceGroupName, resourceName,
+            privateEndpointConnectionName, privateEndpointConnection, Context.NONE);
     }
 
-    /**
-     * Create or update the status of a private endpoint connection with the specified name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param privateEndpointConnectionName The name of the private endpoint connection.
-     * @param privateEndpointConnection The private endpoint connection with updated properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the private endpoint connection of a provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PrivateEndpointConnectionInner>, PrivateEndpointConnectionInner>
         beginCreateOrUpdatePrivateEndpointConnection(String resourceGroupName, String resourceName,
@@ -2155,45 +1631,22 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
                 .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update the status of a private endpoint connection with the specified name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param privateEndpointConnectionName The name of the private endpoint connection.
-     * @param privateEndpointConnection The private endpoint connection with updated properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the private endpoint connection of a provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PrivateEndpointConnectionInner createOrUpdatePrivateEndpointConnection(String resourceGroupName,
         String resourceName, String privateEndpointConnectionName,
         PrivateEndpointConnectionInner privateEndpointConnection) {
-        return beginCreateOrUpdatePrivateEndpointConnection(resourceGroupName, resourceName,
-            privateEndpointConnectionName, privateEndpointConnection).getFinalResult();
+        return createOrUpdatePrivateEndpointConnection(resourceGroupName, resourceName, privateEndpointConnectionName,
+            privateEndpointConnection, Context.NONE);
     }
 
-    /**
-     * Create or update the status of a private endpoint connection with the specified name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param privateEndpointConnectionName The name of the private endpoint connection.
-     * @param privateEndpointConnection The private endpoint connection with updated properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the private endpoint connection of a provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PrivateEndpointConnectionInner createOrUpdatePrivateEndpointConnection(String resourceGroupName,
         String resourceName, String privateEndpointConnectionName,
         PrivateEndpointConnectionInner privateEndpointConnection, Context context) {
-        return beginCreateOrUpdatePrivateEndpointConnection(resourceGroupName, resourceName,
-            privateEndpointConnectionName, privateEndpointConnection, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdatePrivateEndpointConnection(resourceGroupName,
+            resourceName, privateEndpointConnectionName, privateEndpointConnection, context));
     }
 
     /**
@@ -2211,12 +1664,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deletePrivateEndpointConnectionWithResponseAsync(String resourceGroupName,
         String resourceName, String privateEndpointConnectionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.deletePrivateEndpointConnection(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
-                privateEndpointConnectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deletePrivateEndpointConnection(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
+            privateEndpointConnectionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2233,10 +1683,8 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deletePrivateEndpointConnectionWithResponse(String resourceGroupName,
         String resourceName, String privateEndpointConnectionName) {
-        final String accept = "application/json";
-        return service.deletePrivateEndpointConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, privateEndpointConnectionName, accept,
-            Context.NONE);
+        return deletePrivateEndpointConnectionWithResponse(resourceGroupName, resourceName,
+            privateEndpointConnectionName, Context.NONE);
     }
 
     /**
@@ -2254,10 +1702,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deletePrivateEndpointConnectionWithResponse(String resourceGroupName,
         String resourceName, String privateEndpointConnectionName, Context context) {
-        final String accept = "application/json";
         return service.deletePrivateEndpointConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, privateEndpointConnectionName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, privateEndpointConnectionName,
+            APPLICATION_JSON, context);
     }
 
     /**
@@ -2280,37 +1727,15 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete private endpoint connection with the specified name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param privateEndpointConnectionName The name of the private endpoint connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the private endpoint connection of a provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeletePrivateEndpointConnection(String resourceGroupName,
         String resourceName, String privateEndpointConnectionName) {
-        Response<BinaryData> response = deletePrivateEndpointConnectionWithResponse(resourceGroupName, resourceName,
-            privateEndpointConnectionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDeletePrivateEndpointConnection(resourceGroupName, resourceName, privateEndpointConnectionName,
+            Context.NONE);
     }
 
-    /**
-     * Delete private endpoint connection with the specified name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param privateEndpointConnectionName The name of the private endpoint connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the private endpoint connection of a provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeletePrivateEndpointConnection(String resourceGroupName,
         String resourceName, String privateEndpointConnectionName, Context context) {
@@ -2338,39 +1763,19 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete private endpoint connection with the specified name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param privateEndpointConnectionName The name of the private endpoint connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deletePrivateEndpointConnection(String resourceGroupName, String resourceName,
         String privateEndpointConnectionName) {
-        beginDeletePrivateEndpointConnection(resourceGroupName, resourceName, privateEndpointConnectionName)
-            .getFinalResult();
+        deletePrivateEndpointConnection(resourceGroupName, resourceName, privateEndpointConnectionName, Context.NONE);
     }
 
-    /**
-     * Delete private endpoint connection with the specified name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param privateEndpointConnectionName The name of the private endpoint connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deletePrivateEndpointConnection(String resourceGroupName, String resourceName,
         String privateEndpointConnectionName, Context context) {
-        beginDeletePrivateEndpointConnection(resourceGroupName, resourceName, privateEndpointConnectionName, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(beginDeletePrivateEndpointConnection(resourceGroupName, resourceName,
+            privateEndpointConnectionName, context));
     }
 
     /**
@@ -2387,12 +1792,10 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<PrivateEndpointConnectionInner>>>
         listPrivateEndpointConnectionsWithResponseAsync(String resourceGroupName, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listPrivateEndpointConnections(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listPrivateEndpointConnections(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2412,35 +1815,15 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * List private endpoint connection properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a list of private endpoint connections along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<PrivateEndpointConnectionInner>>
         listPrivateEndpointConnectionsWithResponse(String resourceGroupName, String resourceName, Context context) {
-        final String accept = "application/json";
         return service.listPrivateEndpointConnectionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * List private endpoint connection properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName Name of the provisioning service to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a list of private endpoint connections.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<PrivateEndpointConnectionInner> listPrivateEndpointConnections(String resourceGroupName,
         String resourceName) {
@@ -2462,12 +1845,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NameAvailabilityInfoInner>>
         checkProvisioningServiceNameAvailabilityWithResponseAsync(OperationInputs arguments) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkProvisioningServiceNameAvailability(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), contentType, accept, arguments, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkProvisioningServiceNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, arguments,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -2488,40 +1868,16 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check if a provisioning service name is available.
-     * 
-     * Check if a provisioning service name is available. This will validate if the name is syntactically valid and if
-     * the name is usable.
-     * 
-     * @param arguments The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of name availability along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NameAvailabilityInfoInner>
         checkProvisioningServiceNameAvailabilityWithResponse(OperationInputs arguments, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkProvisioningServiceNameAvailabilitySync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), contentType, accept, arguments, context);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, arguments,
+            context);
     }
 
-    /**
-     * Check if a provisioning service name is available.
-     * 
-     * Check if a provisioning service name is available. This will validate if the name is syntactically valid and if
-     * the name is usable.
-     * 
-     * @param arguments The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of name availability.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NameAvailabilityInfoInner checkProvisioningServiceNameAvailability(OperationInputs arguments) {
         return checkProvisioningServiceNameAvailabilityWithResponse(arguments, Context.NONE).getValue();
@@ -2540,13 +1896,10 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProvisioningServiceDescriptionInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProvisioningServiceDescriptionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2560,11 +1913,7 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProvisioningServiceDescriptionInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ProvisioningServiceDescriptionListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2580,11 +1929,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProvisioningServiceDescriptionInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ProvisioningServiceDescriptionListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2600,13 +1947,10 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProvisioningServiceDescriptionInner>>
         listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProvisioningServiceDescriptionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2620,11 +1964,7 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProvisioningServiceDescriptionInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ProvisioningServiceDescriptionListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2640,11 +1980,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProvisioningServiceDescriptionInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ProvisioningServiceDescriptionListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2659,12 +1997,10 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IotDpsSkuDefinitionInner>> listValidSkusNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listValidSkusNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IotDpsSkuDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listValidSkusNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2678,11 +2014,7 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IotDpsSkuDefinitionInner> listValidSkusNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<IotDpsSkuDefinitionListResult> res
-            = service.listValidSkusNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listValidSkusNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2697,11 +2029,9 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IotDpsSkuDefinitionInner> listValidSkusNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<IotDpsSkuDefinitionListResult> res
-            = service.listValidSkusNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listValidSkusNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2716,13 +2046,10 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedAccessSignatureAuthorizationRuleInner>>
         listKeysNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listKeysNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SharedAccessSignatureAuthorizationRuleInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listKeysNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2736,11 +2063,7 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedAccessSignatureAuthorizationRuleInner> listKeysNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SharedAccessSignatureAuthorizationRuleListResult> res
-            = service.listKeysNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listKeysNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2756,10 +2079,8 @@ public final class IotDpsResourcesClientImpl implements IotDpsResourcesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedAccessSignatureAuthorizationRuleInner> listKeysNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<SharedAccessSignatureAuthorizationRuleListResult> res
-            = service.listKeysNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listKeysNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

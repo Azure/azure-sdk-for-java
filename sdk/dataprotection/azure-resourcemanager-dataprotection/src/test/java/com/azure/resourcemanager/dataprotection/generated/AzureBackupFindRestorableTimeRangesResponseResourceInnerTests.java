@@ -12,11 +12,11 @@ public final class AzureBackupFindRestorableTimeRangesResponseResourceInnerTests
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupFindRestorableTimeRangesResponseResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"restorableTimeRanges\":[{\"startTime\":\"vwitqscyw\",\"endTime\":\"ggwoluhczb\",\"objectType\":\"mhairsbrgzdwmsw\"},{\"startTime\":\"ypqwdxggiccc\",\"endTime\":\"xqhuexm\",\"objectType\":\"tlstvlzywem\"},{\"startTime\":\"zrncsdt\",\"endTime\":\"lusiy\",\"objectType\":\"sfgytguslfead\"},{\"startTime\":\"ygqukyhejh\",\"endTime\":\"isxgfp\",\"objectType\":\"olppvksrpqvujz\"}],\"objectType\":\"ehtwdwrft\"},\"id\":\"iby\",\"name\":\"dl\",\"type\":\"shfwpracstwity\"}")
+            "{\"properties\":{\"restorableTimeRanges\":[{\"startTime\":\"psvuoymgc\",\"endTime\":\"elvezrypq\",\"objectType\":\"feo\"},{\"startTime\":\"erqwkyhkobopg\",\"endTime\":\"edkowepbqpcrfk\",\"objectType\":\"ccsnjvcdwxlpq\"},{\"startTime\":\"kftnkhtjsyin\",\"endTime\":\"wfqatmtd\",\"objectType\":\"mdvy\"}],\"objectType\":\"ikdgszywkbir\"},\"id\":\"uzhlhkjoqrv\",\"name\":\"aatjinrvgoupmfi\",\"type\":\"fggjioolvr\"}")
             .toObject(AzureBackupFindRestorableTimeRangesResponseResourceInner.class);
-        Assertions.assertEquals("vwitqscyw", model.properties().restorableTimeRanges().get(0).startTime());
-        Assertions.assertEquals("ggwoluhczb", model.properties().restorableTimeRanges().get(0).endTime());
-        Assertions.assertEquals("mhairsbrgzdwmsw", model.properties().restorableTimeRanges().get(0).objectType());
-        Assertions.assertEquals("ehtwdwrft", model.properties().objectType());
+        Assertions.assertEquals("psvuoymgc", model.properties().restorableTimeRanges().get(0).startTime());
+        Assertions.assertEquals("elvezrypq", model.properties().restorableTimeRanges().get(0).endTime());
+        Assertions.assertEquals("feo", model.properties().restorableTimeRanges().get(0).objectType());
+        Assertions.assertEquals("ikdgszywkbir", model.properties().objectType());
     }
 }

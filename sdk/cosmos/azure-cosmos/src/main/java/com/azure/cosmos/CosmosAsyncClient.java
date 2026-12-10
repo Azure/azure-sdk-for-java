@@ -20,6 +20,7 @@ import com.azure.cosmos.implementation.QueryFeedOperationState;
 import com.azure.cosmos.implementation.RequestOptions;
 import com.azure.cosmos.implementation.ResourceType;
 import com.azure.cosmos.implementation.Strings;
+import com.azure.cosmos.implementation.UserAgentFeatureFlags;
 import com.azure.cosmos.implementation.Utils;
 import com.azure.cosmos.implementation.WriteRetryPolicy;
 import com.azure.cosmos.implementation.clienttelemetry.ClientMetricsDiagnosticsHandler;
@@ -31,6 +32,7 @@ import com.azure.cosmos.implementation.clienttelemetry.TagName;
 import com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdMetrics;
 import com.azure.cosmos.implementation.faultinjection.IFaultInjectorProvider;
 import com.azure.cosmos.implementation.interceptor.ITransportClientInterceptor;
+import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PerPartitionCircuitBreakerMetrics;
 import com.azure.cosmos.implementation.throughputControl.sdk.config.SDKThroughputControlGroupInternal;
 import com.azure.cosmos.implementation.throughputControl.server.config.ServerThroughputControlGroup;
 import com.azure.cosmos.models.CosmosAuthorizationTokenResolver;
@@ -229,6 +231,15 @@ public final class CosmosAsyncClient implements Closeable {
         );
 
         if (this.clientMetricRegistrySnapshot != null) {
+            if (this.asyncDocumentClient.getGlobalPartitionEndpointManagerForCircuitBreaker() != null) {
+                this.asyncDocumentClient.getGlobalPartitionEndpointManagerForCircuitBreaker().setMetrics(
+                    new PerPartitionCircuitBreakerMetrics(
+                        this.clientMetricRegistrySnapshot,
+                        this.clientCorrelationTag,
+                        this.accountTagValue,
+                        this.asyncDocumentClient.getCollectionCache(),
+                        effectiveTelemetryConfig));
+            }
             clientTelemetryConfigAccessor().setClientCorrelationTag(
                 effectiveTelemetryConfig,
                 this.clientCorrelationTag );
@@ -336,7 +347,7 @@ public final class CosmosAsyncClient implements Closeable {
      * Create a Database if it does not already exist on the service.
      * <br/>
      * The throughputProperties will only be used if the specified database
-     * does not exist and therefor a new database will be created with throughputProperties.
+     * does not exist and therefore a new database will be created with throughputProperties.
      * <br/>
      * The {@link Mono} upon successful completion will contain a single cosmos database response with the
      * created or existing database.
@@ -562,10 +573,13 @@ public final class CosmosAsyncClient implements Closeable {
      */
     @Override
     public void close() {
-        if (this.clientMetricRegistrySnapshot != null) {
-            ClientTelemetryMetrics.remove(this.clientMetricRegistrySnapshot);
+        try {
+            asyncDocumentClient.close();
+        } finally {
+            if (this.clientMetricRegistrySnapshot != null) {
+                ClientTelemetryMetrics.remove(this.clientMetricRegistrySnapshot);
+            }
         }
-        asyncDocumentClient.close();
     }
 
     DiagnosticsProvider getDiagnosticsProvider() {
@@ -907,6 +921,16 @@ public final class CosmosAsyncClient implements Closeable {
                 @Override
                 public String getUserAgent(CosmosAsyncClient client) {
                     return client.getUserAgent();
+                }
+
+                @Override
+                public void appendUserAgentSuffix(CosmosAsyncClient client, String suffix) {
+                    client.asyncDocumentClient.appendUserAgentSuffix(suffix);
+                }
+
+                @Override
+                public void addUserAgentFeatureFlag(CosmosAsyncClient client, UserAgentFeatureFlags userAgentFeatureFlag) {
+                    client.asyncDocumentClient.addUserAgentFeatureFlag(userAgentFeatureFlag);
                 }
 
                 @Override

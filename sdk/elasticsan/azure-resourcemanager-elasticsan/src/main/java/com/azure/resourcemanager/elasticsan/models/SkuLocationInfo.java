@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -26,6 +25,11 @@ public final class SkuLocationInfo implements JsonSerializable<SkuLocationInfo> 
      * The zones.
      */
     private List<String> zones;
+
+    /*
+     * Details of capabilities available in each zone.
+     */
+    private List<SkuZoneDetails> zoneDetails;
 
     /**
      * Creates an instance of SkuLocationInfo class.
@@ -52,11 +56,23 @@ public final class SkuLocationInfo implements JsonSerializable<SkuLocationInfo> 
     }
 
     /**
+     * Get the zoneDetails property: Details of capabilities available in each zone.
+     * 
+     * @return the zoneDetails value.
+     */
+    public List<SkuZoneDetails> zoneDetails() {
+        return this.zoneDetails;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
      */
     public void validate() {
+        if (zoneDetails() != null) {
+            zoneDetails().forEach(e -> e.validate());
+        }
     }
 
     /**
@@ -77,23 +93,19 @@ public final class SkuLocationInfo implements JsonSerializable<SkuLocationInfo> 
      * @throws IOException If an error occurs while reading the SkuLocationInfo.
      */
     public static SkuLocationInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SkuLocationInfo deserializedSkuLocationInfo = new SkuLocationInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SkuLocationInfo::new, (deserializedSkuLocationInfo, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedSkuLocationInfo.location = reader.getString();
                 } else if ("zones".equals(fieldName)) {
                     List<String> zones = reader.readArray(reader1 -> reader1.getString());
                     deserializedSkuLocationInfo.zones = zones;
+                } else if ("zoneDetails".equals(fieldName)) {
+                    List<SkuZoneDetails> zoneDetails = reader.readArray(reader1 -> SkuZoneDetails.fromJson(reader1));
+                    deserializedSkuLocationInfo.zoneDetails = zoneDetails;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSkuLocationInfo;
-        });
+            });
     }
 }

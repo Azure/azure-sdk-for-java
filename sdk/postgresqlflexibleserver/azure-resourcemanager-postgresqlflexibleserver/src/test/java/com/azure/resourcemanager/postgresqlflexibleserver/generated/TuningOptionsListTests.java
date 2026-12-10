@@ -12,8 +12,8 @@ public final class TuningOptionsListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TuningOptionsList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"state\":\"swpchwahfbousn\"},\"id\":\"pgfewetwlyx\",\"name\":\"ncxykxhdjhlimm\",\"type\":\"cxfhbcporxv\"}],\"nextLink\":\"jzh\"}")
+            "{\"value\":[{\"properties\":{\"state\":\"uubw\"},\"id\":\"qsfapaqt\",\"name\":\"e\",\"type\":\"rqwexjkmfxapjwog\"},{\"properties\":{\"state\":\"o\"},\"id\":\"udcdabtqwpwyawb\",\"name\":\"asqbucljgkyex\",\"type\":\"oguyaip\"},{\"properties\":{\"state\":\"daultxijjumfq\"},\"id\":\"z\",\"name\":\"nqnm\",\"type\":\"jng\"},{\"properties\":{\"state\":\"qxtbjwgnyf\"},\"id\":\"fzsvtuikzh\",\"name\":\"jqg\",\"type\":\"cfhmlrqryxyn\"}],\"nextLink\":\"zrdpsovwxznptgoe\"}")
             .toObject(TuningOptionsList.class);
-        Assertions.assertEquals("jzh", model.nextLink());
+        Assertions.assertEquals("zrdpsovwxznptgoe", model.nextLink());
     }
 }

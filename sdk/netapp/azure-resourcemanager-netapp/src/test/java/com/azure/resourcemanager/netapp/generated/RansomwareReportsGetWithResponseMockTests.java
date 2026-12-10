@@ -20,7 +20,7 @@ public final class RansomwareReportsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"eventTime\":\"2020-12-21T22:06:42Z\",\"state\":\"Resolved\",\"severity\":\"None\",\"clearedCount\":303307328,\"reportedCount\":1541422170,\"suspects\":[{\"extension\":\"xzujksrlsm\",\"resolution\":\"FalsePositive\",\"fileCount\":1111002496,\"suspectFiles\":[{},{},{}]}],\"provisioningState\":\"mjc\"},\"id\":\"ewbidyvteowxv\",\"name\":\"piudeugfsxzecpa\",\"type\":\"wkufykhvuhxepm\"}";
+            = "{\"properties\":{\"eventTime\":\"2021-04-12T13:07:20Z\",\"state\":\"Resolved\",\"severity\":\"Moderate\",\"clearedCount\":233795392,\"reportedCount\":1169031426,\"suspects\":[{\"extension\":\"wmtxkyctwwgz\",\"resolution\":\"PotentialThreat\",\"fileCount\":2009094826,\"suspectFiles\":[{},{},{}]},{\"extension\":\"og\",\"resolution\":\"FalsePositive\",\"fileCount\":589869693,\"suspectFiles\":[{},{},{},{}]}],\"provisioningState\":\"zaifghtmoqqtlff\"},\"id\":\"bkrkjj\",\"name\":\"avfqnvhnqoewdogi\",\"type\":\"etesypvidbztjhqt\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class RansomwareReportsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RansomwareReport response = manager.ransomwareReports()
-            .getWithResponse("tmhdroznnhdr", "ktgj", "sggux", "eml", "ywaeeczgf", com.azure.core.util.Context.NONE)
+            .getWithResponse("bnxwc", "ommpvfqaw", "fgbrtt", "iac", "kiexhajlfnthiq", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

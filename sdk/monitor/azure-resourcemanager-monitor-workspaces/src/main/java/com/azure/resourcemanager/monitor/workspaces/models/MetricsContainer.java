@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.workspaces.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -20,6 +19,11 @@ public final class MetricsContainer implements JsonSerializable<MetricsContainer
      * The provisioning state of the metrics container.
      */
     private ResourceProvisioningState provisioningState;
+
+    /*
+     * Metrics limits.
+     */
+    private MetricsLimits limits;
 
     /*
      * The version of Metrics Query Service that this AMW will use for all metric queries.
@@ -39,6 +43,26 @@ public final class MetricsContainer implements JsonSerializable<MetricsContainer
      */
     public ResourceProvisioningState provisioningState() {
         return this.provisioningState;
+    }
+
+    /**
+     * Get the limits property: Metrics limits.
+     * 
+     * @return the limits value.
+     */
+    public MetricsLimits limits() {
+        return this.limits;
+    }
+
+    /**
+     * Set the limits property: Metrics limits.
+     * 
+     * @param limits the limits value to set.
+     * @return the MetricsContainer object itself.
+     */
+    public MetricsContainer withLimits(MetricsLimits limits) {
+        this.limits = limits;
+        return this;
     }
 
     /**
@@ -67,6 +91,7 @@ public final class MetricsContainer implements JsonSerializable<MetricsContainer
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
+        jsonWriter.writeJsonField("limits", this.limits);
         jsonWriter.writeStringField("version", this.version);
         return jsonWriter.writeEndObject();
     }
@@ -80,23 +105,18 @@ public final class MetricsContainer implements JsonSerializable<MetricsContainer
      * @throws IOException If an error occurs while reading the MetricsContainer.
      */
     public static MetricsContainer fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetricsContainer deserializedMetricsContainer = new MetricsContainer();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MetricsContainer::new, (deserializedMetricsContainer, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedMetricsContainer.provisioningState
                         = ResourceProvisioningState.fromString(reader.getString());
+                } else if ("limits".equals(fieldName)) {
+                    deserializedMetricsContainer.limits = MetricsLimits.fromJson(reader);
                 } else if ("version".equals(fieldName)) {
                     deserializedMetricsContainer.version = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetricsContainer;
-        });
+            });
     }
 }

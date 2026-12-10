@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.azurestackhci.fluent.OffersClient;
 import com.azure.resourcemanager.azurestackhci.fluent.models.OfferInner;
 import com.azure.resourcemanager.azurestackhci.implementation.models.OfferList;
@@ -148,6 +149,8 @@ public final class OffersClientImpl implements OffersClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get Offer resource details within a publisher of HCI Cluster.
      * 
@@ -166,12 +169,9 @@ public final class OffersClientImpl implements OffersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OfferInner>> getWithResponseAsync(String resourceGroupName, String clusterName,
         String publisherName, String offerName, String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, offerName, expand,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, offerName, expand,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -194,41 +194,15 @@ public final class OffersClientImpl implements OffersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get Offer resource details within a publisher of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param publisherName The name of the publisher available within HCI cluster.
-     * @param offerName The name of the offer available within HCI cluster.
-     * @param expand Specify $expand=content,contentVersion to populate additional fields related to the marketplace
-     * offer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return offer resource details within a publisher of HCI Cluster along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OfferInner> getWithResponse(String resourceGroupName, String clusterName, String publisherName,
         String offerName, String expand, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, publisherName, offerName, expand, accept, context);
+            resourceGroupName, clusterName, publisherName, offerName, expand, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get Offer resource details within a publisher of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param publisherName The name of the publisher available within HCI cluster.
-     * @param offerName The name of the offer available within HCI cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return offer resource details within a publisher of HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OfferInner get(String resourceGroupName, String clusterName, String publisherName, String offerName) {
         final String expand = null;
@@ -253,14 +227,11 @@ public final class OffersClientImpl implements OffersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OfferInner>> listByPublisherSinglePageAsync(String resourceGroupName, String clusterName,
         String publisherName, String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByPublisher(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, expand, accept,
-                context))
-            .<PagedResponse<OfferInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listByPublisher(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, clusterName, publisherName, expand, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -302,30 +273,6 @@ public final class OffersClientImpl implements OffersClient {
         return new PagedFlux<>(
             () -> listByPublisherSinglePageAsync(resourceGroupName, clusterName, publisherName, expand),
             nextLink -> listByPublisherNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * List Offers available for a publisher within the HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param publisherName The name of the publisher available within HCI cluster.
-     * @param expand Specify $expand=content,contentVersion to populate additional fields related to the marketplace
-     * offer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Offer proxy resources for the HCI cluster along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OfferInner> listByPublisherSinglePage(String resourceGroupName, String clusterName,
-        String publisherName, String expand) {
-        final String accept = "application/json";
-        Response<OfferList> res = service.listByPublisherSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, expand, accept,
-            Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -345,47 +292,21 @@ public final class OffersClientImpl implements OffersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OfferInner> listByPublisherSinglePage(String resourceGroupName, String clusterName,
         String publisherName, String expand, Context context) {
-        final String accept = "application/json";
         Response<OfferList> res = service.listByPublisherSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, expand, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, expand, APPLICATION_JSON,
+            context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Offers available for a publisher within the HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param publisherName The name of the publisher available within HCI cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Offer proxy resources for the HCI cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OfferInner> listByPublisher(String resourceGroupName, String clusterName,
         String publisherName) {
         final String expand = null;
-        return new PagedIterable<>(
-            () -> listByPublisherSinglePage(resourceGroupName, clusterName, publisherName, expand),
-            nextLink -> listByPublisherNextSinglePage(nextLink));
+        return listByPublisher(resourceGroupName, clusterName, publisherName, expand, Context.NONE);
     }
 
-    /**
-     * List Offers available for a publisher within the HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param publisherName The name of the publisher available within HCI cluster.
-     * @param expand Specify $expand=content,contentVersion to populate additional fields related to the marketplace
-     * offer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Offer proxy resources for the HCI cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OfferInner> listByPublisher(String resourceGroupName, String clusterName, String publisherName,
         String expand, Context context) {
@@ -410,13 +331,12 @@ public final class OffersClientImpl implements OffersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OfferInner>> listByClusterSinglePageAsync(String resourceGroupName, String clusterName,
         String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCluster(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, expand, accept, context))
-            .<PagedResponse<OfferInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCluster(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, clusterName, expand, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -461,28 +381,6 @@ public final class OffersClientImpl implements OffersClient {
      * @param clusterName The name of the cluster.
      * @param expand Specify $expand=content,contentVersion to populate additional fields related to the marketplace
      * offer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Offer proxy resources for the HCI cluster along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OfferInner> listByClusterSinglePage(String resourceGroupName, String clusterName,
-        String expand) {
-        final String accept = "application/json";
-        Response<OfferList> res = service.listByClusterSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, expand, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Offers available across publishers for the HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param expand Specify $expand=content,contentVersion to populate additional fields related to the marketplace
-     * offer.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -492,43 +390,19 @@ public final class OffersClientImpl implements OffersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OfferInner> listByClusterSinglePage(String resourceGroupName, String clusterName,
         String expand, Context context) {
-        final String accept = "application/json";
         Response<OfferList> res = service.listByClusterSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, expand, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, expand, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Offers available across publishers for the HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Offer proxy resources for the HCI cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OfferInner> listByCluster(String resourceGroupName, String clusterName) {
         final String expand = null;
-        return new PagedIterable<>(() -> listByClusterSinglePage(resourceGroupName, clusterName, expand),
-            nextLink -> listByClusterNextSinglePage(nextLink));
+        return listByCluster(resourceGroupName, clusterName, expand, Context.NONE);
     }
 
-    /**
-     * List Offers available across publishers for the HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param expand Specify $expand=content,contentVersion to populate additional fields related to the marketplace
-     * offer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Offer proxy resources for the HCI cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OfferInner> listByCluster(String resourceGroupName, String clusterName, String expand,
         Context context) {
@@ -548,12 +422,10 @@ public final class OffersClientImpl implements OffersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OfferInner>> listByPublisherNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByPublisherNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OfferInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByPublisherNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -567,11 +439,7 @@ public final class OffersClientImpl implements OffersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OfferInner> listByPublisherNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<OfferList> res
-            = service.listByPublisherNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByPublisherNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -586,10 +454,9 @@ public final class OffersClientImpl implements OffersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OfferInner> listByPublisherNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<OfferList> res = service.listByPublisherNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<OfferList> res
+            = service.listByPublisherNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -604,12 +471,10 @@ public final class OffersClientImpl implements OffersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OfferInner>> listByClusterNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByClusterNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OfferInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByClusterNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -623,11 +488,7 @@ public final class OffersClientImpl implements OffersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OfferInner> listByClusterNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<OfferList> res
-            = service.listByClusterNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByClusterNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -642,9 +503,8 @@ public final class OffersClientImpl implements OffersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OfferInner> listByClusterNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<OfferList> res = service.listByClusterNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<OfferList> res
+            = service.listByClusterNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

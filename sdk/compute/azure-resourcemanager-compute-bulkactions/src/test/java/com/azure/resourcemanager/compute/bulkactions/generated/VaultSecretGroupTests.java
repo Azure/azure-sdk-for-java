@@ -15,21 +15,24 @@ public final class VaultSecretGroupTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VaultSecretGroup model = BinaryData.fromString(
-            "{\"sourceVault\":{\"id\":\"jyzhpvgq\"},\"vaultCertificates\":[{\"certificateUrl\":\"vxdjzlmwlxkvugf\",\"certificateStore\":\"ovawjvzunlu\"}]}")
+            "{\"sourceVault\":{\"id\":\"mzlfmisgwb\"},\"vaultCertificates\":[{\"certificateUrl\":\"ldawkzbaliourqha\",\"certificateStore\":\"uhashsfwx\"},{\"certificateUrl\":\"owzxcu\",\"certificateStore\":\"cjooxdjebwpucwwf\"},{\"certificateUrl\":\"vbvmeu\",\"certificateStore\":\"ivyhzceuojgjrwju\"},{\"certificateUrl\":\"otwmcdyt\",\"certificateStore\":\"wit\"}]}")
             .toObject(VaultSecretGroup.class);
-        Assertions.assertEquals("jyzhpvgq", model.sourceVault().id());
-        Assertions.assertEquals("vxdjzlmwlxkvugf", model.vaultCertificates().get(0).certificateUrl());
-        Assertions.assertEquals("ovawjvzunlu", model.vaultCertificates().get(0).certificateStore());
+        Assertions.assertEquals("mzlfmisgwb", model.sourceVault().id());
+        Assertions.assertEquals("ldawkzbaliourqha", model.vaultCertificates().get(0).certificateUrl());
+        Assertions.assertEquals("uhashsfwx", model.vaultCertificates().get(0).certificateStore());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VaultSecretGroup model = new VaultSecretGroup().withSourceVault(new SubResource().withId("jyzhpvgq"))
+        VaultSecretGroup model = new VaultSecretGroup().withSourceVault(new SubResource().withId("mzlfmisgwb"))
             .withVaultCertificates(Arrays.asList(
-                new VaultCertificate().withCertificateUrl("vxdjzlmwlxkvugf").withCertificateStore("ovawjvzunlu")));
+                new VaultCertificate().withCertificateUrl("ldawkzbaliourqha").withCertificateStore("uhashsfwx"),
+                new VaultCertificate().withCertificateUrl("owzxcu").withCertificateStore("cjooxdjebwpucwwf"),
+                new VaultCertificate().withCertificateUrl("vbvmeu").withCertificateStore("ivyhzceuojgjrwju"),
+                new VaultCertificate().withCertificateUrl("otwmcdyt").withCertificateStore("wit")));
         model = BinaryData.fromObject(model).toObject(VaultSecretGroup.class);
-        Assertions.assertEquals("jyzhpvgq", model.sourceVault().id());
-        Assertions.assertEquals("vxdjzlmwlxkvugf", model.vaultCertificates().get(0).certificateUrl());
-        Assertions.assertEquals("ovawjvzunlu", model.vaultCertificates().get(0).certificateStore());
+        Assertions.assertEquals("mzlfmisgwb", model.sourceVault().id());
+        Assertions.assertEquals("ldawkzbaliourqha", model.vaultCertificates().get(0).certificateUrl());
+        Assertions.assertEquals("uhashsfwx", model.vaultCertificates().get(0).certificateStore());
     }
 }

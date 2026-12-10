@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +27,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.VirtualMachineExtensionsClient;
@@ -117,47 +119,38 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             @QueryParam("$expand") String expand, @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * The operation to get the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param expand The expand expression to apply on the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE = "2026-04-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualMachineExtensionInner>> getWithResponseAsync(String resourceGroupName, String vmName,
         String vmExtensionName, String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmExtensionName, "vmExtensionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmExtensionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmExtensionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, vmName, vmExtensionName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, vmExtensionName, expand, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -177,43 +170,26 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualMachineExtensionInner>> getWithResponseAsync(String resourceGroupName, String vmName,
         String vmExtensionName, String expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmExtensionName, "vmExtensionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmExtensionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmExtensionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            vmName, vmExtensionName, expand, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, vmExtensionName, expand, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * The operation to get the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualMachineExtensionInner> getAsync(String resourceGroupName, String vmName,
         String vmExtensionName) {
@@ -222,91 +198,46 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The operation to get the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param expand The expand expression to apply on the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualMachineExtensionInner> getWithResponse(String resourceGroupName, String vmName,
         String vmExtensionName, String expand, Context context) {
         return getWithResponseAsync(resourceGroupName, vmName, vmExtensionName, expand, context).block();
     }
 
-    /**
-     * The operation to get the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualMachineExtensionInner get(String resourceGroupName, String vmName, String vmExtensionName) {
         final String expand = null;
         return getWithResponse(resourceGroupName, vmName, vmExtensionName, expand, Context.NONE).getValue();
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Create Virtual Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String vmName,
         String vmExtensionName, VirtualMachineExtensionInner extensionParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmExtensionName, "vmExtensionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmExtensionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmExtensionName is required and cannot be null."));
-        }
-        if (extensionParameters == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter extensionParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(extensionParameters, "extensionParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             extensionParameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, vmName, vmExtensionName, contentType, accept,
-                extensionParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, vmName,
+            vmExtensionName, APPLICATION_JSON, APPLICATION_JSON, extensionParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -326,51 +257,31 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String vmName,
         String vmExtensionName, VirtualMachineExtensionInner extensionParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmExtensionName, "vmExtensionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmExtensionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmExtensionName is required and cannot be null."));
-        }
-        if (extensionParameters == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter extensionParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(extensionParameters, "extensionParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             extensionParameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, vmName, vmExtensionName, contentType, accept, extensionParameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, vmExtensionName, APPLICATION_JSON,
+            APPLICATION_JSON, extensionParameters, context);
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Create Virtual Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VirtualMachineExtensionInner>, VirtualMachineExtensionInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String vmName, String vmExtensionName,
@@ -407,18 +318,7 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             context);
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Create Virtual Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualMachineExtensionInner>, VirtualMachineExtensionInner> beginCreateOrUpdate(
         String resourceGroupName, String vmName, String vmExtensionName,
@@ -427,19 +327,7 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             .getSyncPoller();
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Create Virtual Machine Extension operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualMachineExtensionInner>, VirtualMachineExtensionInner> beginCreateOrUpdate(
         String resourceGroupName, String vmName, String vmExtensionName,
@@ -448,18 +336,7 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             .getSyncPoller();
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Create Virtual Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualMachineExtensionInner> createOrUpdateAsync(String resourceGroupName, String vmName,
         String vmExtensionName, VirtualMachineExtensionInner extensionParameters) {
@@ -487,92 +364,45 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Create Virtual Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualMachineExtensionInner createOrUpdate(String resourceGroupName, String vmName, String vmExtensionName,
         VirtualMachineExtensionInner extensionParameters) {
         return createOrUpdateAsync(resourceGroupName, vmName, vmExtensionName, extensionParameters).block();
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Create Virtual Machine Extension operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualMachineExtensionInner createOrUpdate(String resourceGroupName, String vmName, String vmExtensionName,
         VirtualMachineExtensionInner extensionParameters, Context context) {
         return createOrUpdateAsync(resourceGroupName, vmName, vmExtensionName, extensionParameters, context).block();
     }
 
-    /**
-     * The operation to update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Update Virtual Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String vmName,
         String vmExtensionName, VirtualMachineExtensionUpdate extensionParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmExtensionName, "vmExtensionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmExtensionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmExtensionName is required and cannot be null."));
-        }
-        if (extensionParameters == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter extensionParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(extensionParameters, "extensionParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             extensionParameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, vmName, vmExtensionName, contentType, accept, extensionParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, vmExtensionName, APPLICATION_JSON,
+            APPLICATION_JSON, extensionParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -592,51 +422,31 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String vmName,
         String vmExtensionName, VirtualMachineExtensionUpdate extensionParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmExtensionName, "vmExtensionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmExtensionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmExtensionName is required and cannot be null."));
-        }
-        if (extensionParameters == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter extensionParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(extensionParameters, "extensionParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             extensionParameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            vmName, vmExtensionName, contentType, accept, extensionParameters, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, vmExtensionName, APPLICATION_JSON,
+            APPLICATION_JSON, extensionParameters, context);
     }
 
-    /**
-     * The operation to update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Update Virtual Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VirtualMachineExtensionInner>, VirtualMachineExtensionInner> beginUpdateAsync(
         String resourceGroupName, String vmName, String vmExtensionName,
@@ -673,18 +483,7 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             context);
     }
 
-    /**
-     * The operation to update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Update Virtual Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualMachineExtensionInner>, VirtualMachineExtensionInner> beginUpdate(
         String resourceGroupName, String vmName, String vmExtensionName,
@@ -692,19 +491,7 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
         return this.beginUpdateAsync(resourceGroupName, vmName, vmExtensionName, extensionParameters).getSyncPoller();
     }
 
-    /**
-     * The operation to update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Update Virtual Machine Extension operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualMachineExtensionInner>, VirtualMachineExtensionInner> beginUpdate(
         String resourceGroupName, String vmName, String vmExtensionName,
@@ -713,18 +500,7 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             .getSyncPoller();
     }
 
-    /**
-     * The operation to update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Update Virtual Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualMachineExtensionInner> updateAsync(String resourceGroupName, String vmName,
         String vmExtensionName, VirtualMachineExtensionUpdate extensionParameters) {
@@ -752,81 +528,41 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Update Virtual Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualMachineExtensionInner update(String resourceGroupName, String vmName, String vmExtensionName,
         VirtualMachineExtensionUpdate extensionParameters) {
         return updateAsync(resourceGroupName, vmName, vmExtensionName, extensionParameters).block();
     }
 
-    /**
-     * The operation to update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param extensionParameters Parameters supplied to the Update Virtual Machine Extension operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualMachineExtensionInner update(String resourceGroupName, String vmName, String vmExtensionName,
         VirtualMachineExtensionUpdate extensionParameters, Context context) {
         return updateAsync(resourceGroupName, vmName, vmExtensionName, extensionParameters, context).block();
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String vmName,
         String vmExtensionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmExtensionName, "vmExtensionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmExtensionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmExtensionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, vmName, vmExtensionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, vmName, vmExtensionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -844,42 +580,25 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String vmName,
         String vmExtensionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmExtensionName, "vmExtensionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmExtensionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vmExtensionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            vmName, vmExtensionName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, vmExtensionName, context);
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String vmName,
         String vmExtensionName) {
@@ -910,52 +629,21 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             context);
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String vmName,
         String vmExtensionName) {
         return this.beginDeleteAsync(resourceGroupName, vmName, vmExtensionName).getSyncPoller();
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String vmName,
         String vmExtensionName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, vmName, vmExtensionName, context).getSyncPoller();
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String vmName, String vmExtensionName) {
         return beginDeleteAsync(resourceGroupName, vmName, vmExtensionName).last()
@@ -980,73 +668,36 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String vmName, String vmExtensionName) {
         deleteAsync(resourceGroupName, vmName, vmExtensionName).block();
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param vmExtensionName The name of the virtual machine extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String vmName, String vmExtensionName, Context context) {
         deleteAsync(resourceGroupName, vmName, vmExtensionName, context).block();
     }
 
-    /**
-     * The operation to get all extensions of a Virtual Machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param expand The expand expression to apply on the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Extension operation response along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualMachineExtensionsListResultInner>> listWithResponseAsync(String resourceGroupName,
         String vmName, String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, vmName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, vmName, expand, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1065,38 +716,22 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualMachineExtensionsListResultInner>> listWithResponseAsync(String resourceGroupName,
         String vmName, String expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            vmName, expand, accept, context);
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, expand, APPLICATION_JSON, context);
     }
 
-    /**
-     * The operation to get all extensions of a Virtual Machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Extension operation response on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualMachineExtensionsListResultInner> listAsync(String resourceGroupName, String vmName) {
         final String expand = null;
@@ -1104,34 +739,14 @@ public final class VirtualMachineExtensionsClientImpl implements VirtualMachineE
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The operation to get all extensions of a Virtual Machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @param expand The expand expression to apply on the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Extension operation response along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualMachineExtensionsListResultInner> listWithResponse(String resourceGroupName, String vmName,
         String expand, Context context) {
         return listWithResponseAsync(resourceGroupName, vmName, expand, context).block();
     }
 
-    /**
-     * The operation to get all extensions of a Virtual Machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Extension operation response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualMachineExtensionsListResultInner list(String resourceGroupName, String vmName) {
         final String expand = null;

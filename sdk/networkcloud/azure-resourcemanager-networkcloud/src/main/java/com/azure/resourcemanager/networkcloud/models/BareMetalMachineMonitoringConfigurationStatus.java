@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -21,12 +20,12 @@ public final class BareMetalMachineMonitoringConfigurationStatus
     /*
      * The log level for the monitoring configuration status of the bare metal machine.
      */
-    private BareMetalMachineMetricsConfigurationStatusLogLevel logLevel;
+    private BareMetalMachineMonitoringConfigurationStatusLogLevel logLevel;
 
     /*
      * The metrics level for the monitoring configuration status of the bare metal machine.
      */
-    private BareMetalMachineMetricsConfigurationStatusMetricsLevel metricsLevel;
+    private BareMetalMachineMonitoringConfigurationStatusMetricsLevel metricsLevel;
 
     /**
      * Creates an instance of BareMetalMachineMonitoringConfigurationStatus class.
@@ -39,7 +38,7 @@ public final class BareMetalMachineMonitoringConfigurationStatus
      * 
      * @return the logLevel value.
      */
-    public BareMetalMachineMetricsConfigurationStatusLogLevel logLevel() {
+    public BareMetalMachineMonitoringConfigurationStatusLogLevel logLevel() {
         return this.logLevel;
     }
 
@@ -49,7 +48,7 @@ public final class BareMetalMachineMonitoringConfigurationStatus
      * 
      * @return the metricsLevel value.
      */
-    public BareMetalMachineMetricsConfigurationStatusMetricsLevel metricsLevel() {
+    public BareMetalMachineMonitoringConfigurationStatusMetricsLevel metricsLevel() {
         return this.metricsLevel;
     }
 
@@ -73,25 +72,18 @@ public final class BareMetalMachineMonitoringConfigurationStatus
      * @throws IOException If an error occurs while reading the BareMetalMachineMonitoringConfigurationStatus.
      */
     public static BareMetalMachineMonitoringConfigurationStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BareMetalMachineMonitoringConfigurationStatus deserializedBareMetalMachineMonitoringConfigurationStatus
-                = new BareMetalMachineMonitoringConfigurationStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BareMetalMachineMonitoringConfigurationStatus::new,
+            (deserializedBareMetalMachineMonitoringConfigurationStatus, fieldName, reader) -> {
                 if ("logLevel".equals(fieldName)) {
                     deserializedBareMetalMachineMonitoringConfigurationStatus.logLevel
-                        = BareMetalMachineMetricsConfigurationStatusLogLevel.fromString(reader.getString());
+                        = BareMetalMachineMonitoringConfigurationStatusLogLevel.fromString(reader.getString());
                 } else if ("metricsLevel".equals(fieldName)) {
                     deserializedBareMetalMachineMonitoringConfigurationStatus.metricsLevel
-                        = BareMetalMachineMetricsConfigurationStatusMetricsLevel.fromString(reader.getString());
+                        = BareMetalMachineMonitoringConfigurationStatusMetricsLevel.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBareMetalMachineMonitoringConfigurationStatus;
-        });
+            });
     }
 }

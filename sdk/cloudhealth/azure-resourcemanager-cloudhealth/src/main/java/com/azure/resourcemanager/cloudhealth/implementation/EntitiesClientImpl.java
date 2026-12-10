@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cloudhealth.implementation;
 
+import static com.azure.resourcemanager.cloudhealth.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cloudhealth.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cloudhealth.fluent.EntitiesClient;
@@ -303,6 +304,8 @@ public final class EntitiesClientImpl implements EntitiesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Entity.
      * 
@@ -317,11 +320,9 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EntityInner>> getWithResponseAsync(String resourceGroupName, String healthModelName,
         String entityName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -341,37 +342,15 @@ public final class EntitiesClientImpl implements EntitiesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Entity along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EntityInner> getWithResponse(String resourceGroupName, String healthModelName, String entityName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, healthModelName, entityName, accept, context);
+            resourceGroupName, healthModelName, entityName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Entity.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EntityInner get(String resourceGroupName, String healthModelName, String entityName) {
         return getWithResponse(resourceGroupName, healthModelName, entityName, Context.NONE).getValue();
@@ -393,13 +372,9 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String healthModelName, String entityName, EntityInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -417,11 +392,7 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String healthModelName,
         String entityName, EntityInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, healthModelName, entityName, resource, Context.NONE);
     }
 
     /**
@@ -440,11 +411,9 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String healthModelName,
         String entityName, EntityInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -468,40 +437,14 @@ public final class EntitiesClientImpl implements EntitiesClient {
             EntityInner.class, EntityInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a Entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an entity (aka node) of a health model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EntityInner>, EntityInner> beginCreateOrUpdate(String resourceGroupName,
         String healthModelName, String entityName, EntityInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, healthModelName, entityName, resource);
-        return this.client.<EntityInner, EntityInner>getLroResult(response, EntityInner.class, EntityInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, healthModelName, entityName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an entity (aka node) of a health model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EntityInner>, EntityInner> beginCreateOrUpdate(String resourceGroupName,
         String healthModelName, String entityName, EntityInner resource, Context context) {
@@ -530,41 +473,19 @@ public final class EntitiesClientImpl implements EntitiesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a Entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an entity (aka node) of a health model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EntityInner createOrUpdate(String resourceGroupName, String healthModelName, String entityName,
         EntityInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, healthModelName, entityName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, healthModelName, entityName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an entity (aka node) of a health model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EntityInner createOrUpdate(String resourceGroupName, String healthModelName, String entityName,
         EntityInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, healthModelName, entityName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, healthModelName, entityName, resource, context));
     }
 
     /**
@@ -581,10 +502,10 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String healthModelName,
         String entityName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -601,8 +522,7 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String healthModelName,
         String entityName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, healthModelName, entityName, Context.NONE);
     }
 
     /**
@@ -643,36 +563,14 @@ public final class EntitiesClientImpl implements EntitiesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a Entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String healthModelName,
         String entityName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, healthModelName, entityName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, healthModelName, entityName, Context.NONE);
     }
 
-    /**
-     * Delete a Entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String healthModelName,
         String entityName, Context context) {
@@ -697,35 +595,16 @@ public final class EntitiesClientImpl implements EntitiesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String healthModelName, String entityName) {
-        beginDelete(resourceGroupName, healthModelName, entityName).getFinalResult();
+        delete(resourceGroupName, healthModelName, entityName, Context.NONE);
     }
 
-    /**
-     * Delete a Entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String healthModelName, String entityName, Context context) {
-        beginDelete(resourceGroupName, healthModelName, entityName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, healthModelName, entityName, context));
     }
 
     /**
@@ -744,13 +623,11 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EntityInner>> listByHealthModelSinglePageAsync(String resourceGroupName,
         String healthModelName, OffsetDateTime timestamp) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHealthModel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, timestamp, healthModelName, accept, context))
-            .<PagedResponse<EntityInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listByHealthModel(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, timestamp, healthModelName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -796,29 +673,6 @@ public final class EntitiesClientImpl implements EntitiesClient {
      * @param healthModelName Name of health model resource.
      * @param timestamp Timestamp to use for the operation. When specified, the version of the resource at this point in
      * time is retrieved. If not specified, the latest version is used.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Entity list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EntityInner> listByHealthModelSinglePage(String resourceGroupName, String healthModelName,
-        OffsetDateTime timestamp) {
-        final String accept = "application/json";
-        Response<EntityListResult> res
-            = service.listByHealthModelSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, timestamp, healthModelName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Entity resources by HealthModel.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param timestamp Timestamp to use for the operation. When specified, the version of the resource at this point in
-     * time is retrieved. If not specified, the latest version is used.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -828,44 +682,20 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EntityInner> listByHealthModelSinglePage(String resourceGroupName, String healthModelName,
         OffsetDateTime timestamp, Context context) {
-        final String accept = "application/json";
-        Response<EntityListResult> res
-            = service.listByHealthModelSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, timestamp, healthModelName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<EntityListResult> res = service.listByHealthModelSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, timestamp, healthModelName,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Entity resources by HealthModel.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Entity list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EntityInner> listByHealthModel(String resourceGroupName, String healthModelName) {
         final OffsetDateTime timestamp = null;
-        return new PagedIterable<>(() -> listByHealthModelSinglePage(resourceGroupName, healthModelName, timestamp),
-            nextLink -> listByHealthModelNextSinglePage(nextLink));
+        return listByHealthModel(resourceGroupName, healthModelName, timestamp, Context.NONE);
     }
 
-    /**
-     * List Entity resources by HealthModel.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param timestamp Timestamp to use for the operation. When specified, the version of the resource at this point in
-     * time is retrieved. If not specified, the latest version is used.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Entity list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EntityInner> listByHealthModel(String resourceGroupName, String healthModelName,
         OffsetDateTime timestamp, Context context) {
@@ -890,13 +720,9 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EntityHistoryResponseInner>> getHistoryWithResponseAsync(String resourceGroupName,
         String healthModelName, String entityName, EntityHistoryRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getHistory(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getHistory(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -918,41 +744,16 @@ public final class EntitiesClientImpl implements EntitiesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieve the health state transition history for an entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing entity health state transitions along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EntityHistoryResponseInner> getHistoryWithResponse(String resourceGroupName, String healthModelName,
         String entityName, EntityHistoryRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getHistorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Retrieve the health state transition history for an entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing entity health state transitions.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EntityHistoryResponseInner getHistory(String resourceGroupName, String healthModelName, String entityName,
         EntityHistoryRequest body) {
@@ -974,13 +775,9 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SignalHistoryResponseInner>> getSignalHistoryWithResponseAsync(String resourceGroupName,
         String healthModelName, String entityName, SignalHistoryRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getSignalHistory(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getSignalHistory(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1002,41 +799,16 @@ public final class EntitiesClientImpl implements EntitiesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieve the time series history for a signal on an entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing signal history along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SignalHistoryResponseInner> getSignalHistoryWithResponse(String resourceGroupName,
         String healthModelName, String entityName, SignalHistoryRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getSignalHistorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Retrieve the time series history for a signal on an entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing signal history.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SignalHistoryResponseInner getSignalHistory(String resourceGroupName, String healthModelName,
         String entityName, SignalHistoryRequest body) {
@@ -1059,12 +831,9 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> ingestHealthReportWithResponseAsync(String resourceGroupName, String healthModelName,
         String entityName, HealthReportRequest body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.ingestHealthReport(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.ingestHealthReport(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1086,39 +855,16 @@ public final class EntitiesClientImpl implements EntitiesClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Ingest a health report for a specific signal on an entity (the entity must already exist).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> ingestHealthReportWithResponse(String resourceGroupName, String healthModelName,
         String entityName, HealthReportRequest body, Context context) {
-        final String contentType = "application/json";
         return service.ingestHealthReportSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, body,
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON, body,
             context);
     }
 
-    /**
-     * Ingest a health report for a specific signal on an entity (the entity must already exist).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void ingestHealthReport(String resourceGroupName, String healthModelName, String entityName,
         HealthReportRequest body) {
@@ -1141,13 +887,9 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DataAnnotationInner>> addDataAnnotationWithResponseAsync(String resourceGroupName,
         String healthModelName, String entityName, AddDataAnnotationRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.addDataAnnotation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.addDataAnnotation(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1169,41 +911,16 @@ public final class EntitiesClientImpl implements EntitiesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Add a data annotation to an entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a single data annotation on an entity along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DataAnnotationInner> addDataAnnotationWithResponse(String resourceGroupName, String healthModelName,
         String entityName, AddDataAnnotationRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.addDataAnnotationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Add a data annotation to an entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a single data annotation on an entity.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DataAnnotationInner addDataAnnotation(String resourceGroupName, String healthModelName, String entityName,
         AddDataAnnotationRequest body) {
@@ -1227,13 +944,9 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetDataAnnotationsResponseInner>> getDataAnnotationsWithResponseAsync(
         String resourceGroupName, String healthModelName, String entityName, GetDataAnnotationsRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDataAnnotations(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDataAnnotations(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1255,41 +968,16 @@ public final class EntitiesClientImpl implements EntitiesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieve data annotations for an entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing data annotations for an entity along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetDataAnnotationsResponseInner> getDataAnnotationsWithResponse(String resourceGroupName,
         String healthModelName, String entityName, GetDataAnnotationsRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getDataAnnotationsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Retrieve data annotations for an entity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing data annotations for an entity.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GetDataAnnotationsResponseInner getDataAnnotations(String resourceGroupName, String healthModelName,
         String entityName, GetDataAnnotationsRequest body) {
@@ -1313,12 +1001,9 @@ public final class EntitiesClientImpl implements EntitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetSignalRecommendationsResponseInner>>
         getSignalRecommendationsWithResponseAsync(String resourceGroupName, String healthModelName, String entityName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getSignalRecommendations(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getSignalRecommendations(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, healthModelName,
+            entityName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1341,41 +1026,15 @@ public final class EntitiesClientImpl implements EntitiesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get recommended signal configurations for a given Entity (only applicable for Entities representing Azure
-     * resources).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return recommended signal configurations for a given Entity (only applicable for Entities representing Azure
-     * resources) along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetSignalRecommendationsResponseInner> getSignalRecommendationsWithResponse(
         String resourceGroupName, String healthModelName, String entityName, Context context) {
-        final String accept = "application/json";
         return service.getSignalRecommendationsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, healthModelName, entityName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get recommended signal configurations for a given Entity (only applicable for Entities representing Azure
-     * resources).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param healthModelName Name of health model resource.
-     * @param entityName Name of the entity. Must be unique within a health model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return recommended signal configurations for a given Entity (only applicable for Entities representing Azure
-     * resources).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GetSignalRecommendationsResponseInner getSignalRecommendations(String resourceGroupName,
         String healthModelName, String entityName) {
@@ -1395,12 +1054,10 @@ public final class EntitiesClientImpl implements EntitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EntityInner>> listByHealthModelNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHealthModelNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EntityInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByHealthModelNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1414,11 +1071,7 @@ public final class EntitiesClientImpl implements EntitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EntityInner> listByHealthModelNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EntityListResult> res
-            = service.listByHealthModelNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByHealthModelNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1433,10 +1086,8 @@ public final class EntitiesClientImpl implements EntitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EntityInner> listByHealthModelNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<EntityListResult> res
-            = service.listByHealthModelNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByHealthModelNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

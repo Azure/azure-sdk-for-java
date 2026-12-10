@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.datafactory.fluent.ChangeDataCapturesClient;
 import com.azure.resourcemanager.datafactory.fluent.models.ChangeDataCaptureResourceInner;
 import com.azure.resourcemanager.datafactory.implementation.models.ChangeDataCaptureListResponse;
@@ -215,6 +216,8 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a change data capture.
      * 
@@ -231,12 +234,9 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ChangeDataCaptureResourceInner>> getWithResponseAsync(String resourceGroupName,
         String factoryName, String changeDataCaptureName, String ifNoneMatch) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, ifNoneMatch,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, ifNoneMatch,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -258,39 +258,15 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @param ifNoneMatch ETag of the change data capture entity. Should only be specified for get. If the ETag matches
-     * the existing entity tag, or if * was provided, then no content will be returned.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a change data capture along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ChangeDataCaptureResourceInner> getWithResponse(String resourceGroupName, String factoryName,
         String changeDataCaptureName, String ifNoneMatch, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, factoryName, changeDataCaptureName, ifNoneMatch, accept, context);
+            resourceGroupName, factoryName, changeDataCaptureName, ifNoneMatch, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a change data capture.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ChangeDataCaptureResourceInner get(String resourceGroupName, String factoryName,
         String changeDataCaptureName) {
@@ -317,13 +293,9 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
     private Mono<Response<ChangeDataCaptureResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String factoryName, String changeDataCaptureName, ChangeDataCaptureResourceInner changeDataCapture,
         String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, ifMatch,
-                contentType, accept, changeDataCapture, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, changeDataCapture, context), () -> this.client.getContext());
     }
 
     /**
@@ -346,44 +318,17 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
             ifMatch).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a change data capture resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @param changeDataCapture Change data capture resource definition.
-     * @param ifMatch ETag of the change data capture entity. Should only be specified for update, for which it should
-     * match existing entity or can be * for unconditional update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return change data capture resource type along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ChangeDataCaptureResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String factoryName, String changeDataCaptureName, ChangeDataCaptureResourceInner changeDataCapture,
         String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, ifMatch,
-            contentType, accept, changeDataCapture, context);
+            APPLICATION_JSON, APPLICATION_JSON, changeDataCapture, context);
     }
 
-    /**
-     * Creates or updates a change data capture resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @param changeDataCapture Change data capture resource definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return change data capture resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ChangeDataCaptureResourceInner createOrUpdate(String resourceGroupName, String factoryName,
         String changeDataCaptureName, ChangeDataCaptureResourceInner changeDataCapture) {
@@ -406,10 +351,10 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String factoryName,
         String changeDataCaptureName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -429,18 +374,7 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String factoryName, String changeDataCaptureName,
         Context context) {
@@ -448,16 +382,7 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
             this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, context);
     }
 
-    /**
-     * Deletes a change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String factoryName, String changeDataCaptureName) {
         deleteWithResponse(resourceGroupName, factoryName, changeDataCaptureName, Context.NONE);
@@ -477,13 +402,12 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ChangeDataCaptureResourceInner>> listByFactorySinglePageAsync(String resourceGroupName,
         String factoryName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFactory(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, accept, context))
-            .<PagedResponse<ChangeDataCaptureResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFactory(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, factoryName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -507,27 +431,6 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param factoryName The factory name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of change data capture resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ChangeDataCaptureResourceInner> listByFactorySinglePage(String resourceGroupName,
-        String factoryName) {
-        final String accept = "application/json";
-        Response<ChangeDataCaptureListResponse> res
-            = service.listByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all resources of type change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -537,41 +440,19 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ChangeDataCaptureResourceInner> listByFactorySinglePage(String resourceGroupName,
         String factoryName, Context context) {
-        final String accept = "application/json";
         Response<ChangeDataCaptureListResponse> res
             = service.listByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all resources of type change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of change data capture resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ChangeDataCaptureResourceInner> listByFactory(String resourceGroupName, String factoryName) {
-        return new PagedIterable<>(() -> listByFactorySinglePage(resourceGroupName, factoryName),
-            nextLink -> listByFactoryNextSinglePage(nextLink));
+        return listByFactory(resourceGroupName, factoryName, Context.NONE);
     }
 
-    /**
-     * Lists all resources of type change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of change data capture resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ChangeDataCaptureResourceInner> listByFactory(String resourceGroupName, String factoryName,
         Context context) {
@@ -593,10 +474,10 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> startWithResponseAsync(String resourceGroupName, String factoryName,
         String changeDataCaptureName) {
-        return FluxUtil
-            .withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -616,18 +497,7 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Starts a change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> startWithResponse(String resourceGroupName, String factoryName, String changeDataCaptureName,
         Context context) {
@@ -635,16 +505,7 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
             this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, context);
     }
 
-    /**
-     * Starts a change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String resourceGroupName, String factoryName, String changeDataCaptureName) {
         startWithResponse(resourceGroupName, factoryName, changeDataCaptureName, Context.NONE);
@@ -664,10 +525,10 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> stopWithResponseAsync(String resourceGroupName, String factoryName,
         String changeDataCaptureName) {
-        return FluxUtil
-            .withContext(context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -687,18 +548,7 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Stops a change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> stopWithResponse(String resourceGroupName, String factoryName, String changeDataCaptureName,
         Context context) {
@@ -706,16 +556,7 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
             resourceGroupName, factoryName, changeDataCaptureName, context);
     }
 
-    /**
-     * Stops a change data capture.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stop(String resourceGroupName, String factoryName, String changeDataCaptureName) {
         stopWithResponse(resourceGroupName, factoryName, changeDataCaptureName, Context.NONE);
@@ -736,10 +577,9 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<String>> statusWithResponseAsync(String resourceGroupName, String factoryName,
         String changeDataCaptureName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.status(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.status(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -759,37 +599,16 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the current status for the change data capture resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the current status for the change data capture resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<String> statusWithResponse(String resourceGroupName, String factoryName,
         String changeDataCaptureName, Context context) {
-        final String accept = "application/json";
         return service.statusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, changeDataCaptureName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Gets the current status for the change data capture resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param changeDataCaptureName The change data capture name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the current status for the change data capture resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public String status(String resourceGroupName, String factoryName, String changeDataCaptureName) {
         return statusWithResponse(resourceGroupName, factoryName, changeDataCaptureName, Context.NONE).getValue();
@@ -807,12 +626,10 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ChangeDataCaptureResourceInner>> listByFactoryNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFactoryNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ChangeDataCaptureResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFactoryNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -826,11 +643,7 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ChangeDataCaptureResourceInner> listByFactoryNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ChangeDataCaptureListResponse> res
-            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByFactoryNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -846,10 +659,8 @@ public final class ChangeDataCapturesClientImpl implements ChangeDataCapturesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ChangeDataCaptureResourceInner> listByFactoryNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ChangeDataCaptureListResponse> res
-            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

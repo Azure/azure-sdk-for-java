@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,18 +28,18 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.NetworkWatchersClient;
 import com.azure.resourcemanager.network.fluent.models.AvailableProvidersListInner;
 import com.azure.resourcemanager.network.fluent.models.AzureReachabilityReportInner;
+import com.azure.resourcemanager.network.fluent.models.ConnectionAnalyzerInner;
+import com.azure.resourcemanager.network.fluent.models.ConnectionAnalyzerQueryStatusResultInner;
 import com.azure.resourcemanager.network.fluent.models.ConnectivityInformationInner;
 import com.azure.resourcemanager.network.fluent.models.FlowLogInformationInner;
 import com.azure.resourcemanager.network.fluent.models.NetworkConfigurationDiagnosticResponseInner;
@@ -45,6 +49,7 @@ import com.azure.resourcemanager.network.fluent.models.SecurityGroupViewResultIn
 import com.azure.resourcemanager.network.fluent.models.TopologyInner;
 import com.azure.resourcemanager.network.fluent.models.TroubleshootingResultInner;
 import com.azure.resourcemanager.network.fluent.models.VerificationIpFlowResultInner;
+import com.azure.resourcemanager.network.implementation.models.ConnectionAnalyzerListResult;
 import com.azure.resourcemanager.network.implementation.models.NetworkWatcherListResult;
 import com.azure.resourcemanager.network.models.AvailableProvidersListParameters;
 import com.azure.resourcemanager.network.models.AzureReachabilityReportParameters;
@@ -274,6 +279,70 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             @HeaderParam("Accept") String accept,
             @BodyParam("application/json") NetworkConfigurationDiagnosticParameters parameters, Context context);
 
+        @Put("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkWatchers/{networkWatcherName}/connectionAnalyzers/{connectionAnalyzerName}")
+        @ExpectedResponses({ 200, 201 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> connectionAnalyzersCreate(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("networkWatcherName") String networkWatcherName,
+            @PathParam("connectionAnalyzerName") String connectionAnalyzerName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") ConnectionAnalyzerInner body, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkWatchers/{networkWatcherName}/connectionAnalyzers/{connectionAnalyzerName}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<ConnectionAnalyzerInner>> connectionAnalyzersGet(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("networkWatcherName") String networkWatcherName,
+            @PathParam("connectionAnalyzerName") String connectionAnalyzerName, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Accept: application/json;q=0.9", "Content-Type: application/json" })
+        @Delete("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkWatchers/{networkWatcherName}/connectionAnalyzers/{connectionAnalyzerName}")
+        @ExpectedResponses({ 202, 204 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> connectionAnalyzersDelete(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("networkWatcherName") String networkWatcherName,
+            @PathParam("connectionAnalyzerName") String connectionAnalyzerName, Context context);
+
+        @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkWatchers/{networkWatcherName}/connectionAnalyzers/{connectionAnalyzerName}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<ConnectionAnalyzerInner>> connectionAnalyzersUpdateTags(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("networkWatcherName") String networkWatcherName,
+            @PathParam("connectionAnalyzerName") String connectionAnalyzerName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") TagsObject body, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkWatchers/{networkWatcherName}/connectionAnalyzers")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<ConnectionAnalyzerListResult>> connectionAnalyzersList(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("networkWatcherName") String networkWatcherName, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkWatchers/{networkWatcherName}/connectionAnalyzers/{connectionAnalyzerName}/query")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> connectionAnalyzersQuery(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("networkWatcherName") String networkWatcherName,
+            @PathParam("connectionAnalyzerName") String connectionAnalyzerName, @HeaderParam("Accept") String accept,
+            Context context);
+
         @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
@@ -289,44 +358,50 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
         Mono<Response<NetworkWatcherListResult>> listAllNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<ConnectionAnalyzerListResult>> connectionAnalyzersListNext(
+            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
+            @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the specified network watcher by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified network watcher by resource group along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkWatcherInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String networkWatcherName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -344,120 +419,63 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkWatcherInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String networkWatcherName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, accept, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified network watcher by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified network watcher by resource group on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkWatcherInner> getByResourceGroupAsync(String resourceGroupName, String networkWatcherName) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, networkWatcherName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified network watcher by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified network watcher by resource group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkWatcherInner> getByResourceGroupWithResponse(String resourceGroupName,
         String networkWatcherName, Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, networkWatcherName, context).block();
     }
 
-    /**
-     * Gets the specified network watcher by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified network watcher by resource group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkWatcherInner getByResourceGroup(String resourceGroupName, String networkWatcherName) {
         return getByResourceGroupWithResponse(resourceGroupName, networkWatcherName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates or updates a network watcher in the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the network watcher resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network watcher in a resource group along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkWatcherInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkWatcherName, NetworkWatcherInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -475,46 +493,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkWatcherInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkWatcherName, NetworkWatcherInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Creates or updates a network watcher in the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the network watcher resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network watcher in a resource group on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkWatcherInner> createOrUpdateAsync(String resourceGroupName, String networkWatcherName,
         NetworkWatcherInner parameters) {
@@ -522,84 +522,42 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a network watcher in the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the network watcher resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network watcher in a resource group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkWatcherInner> createOrUpdateWithResponse(String resourceGroupName, String networkWatcherName,
         NetworkWatcherInner parameters, Context context) {
         return createOrUpdateWithResponseAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Creates or updates a network watcher in the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the network watcher resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network watcher in a resource group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkWatcherInner createOrUpdate(String resourceGroupName, String networkWatcherName,
         NetworkWatcherInner parameters) {
         return createOrUpdateWithResponse(resourceGroupName, networkWatcherName, parameters, Context.NONE).getValue();
     }
 
-    /**
-     * Updates a network watcher tags.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters supplied to update network watcher tags.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network watcher in a resource group along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkWatcherInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String networkWatcherName, TagsObject parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, networkWatcherName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -617,46 +575,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkWatcherInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String networkWatcherName, TagsObject parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Updates a network watcher tags.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters supplied to update network watcher tags.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network watcher in a resource group on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkWatcherInner> updateTagsAsync(String resourceGroupName, String networkWatcherName,
         TagsObject parameters) {
@@ -664,74 +604,37 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates a network watcher tags.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters supplied to update network watcher tags.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network watcher in a resource group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkWatcherInner> updateTagsWithResponse(String resourceGroupName, String networkWatcherName,
         TagsObject parameters, Context context) {
         return updateTagsWithResponseAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Updates a network watcher tags.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters supplied to update network watcher tags.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network watcher in a resource group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkWatcherInner updateTags(String resourceGroupName, String networkWatcherName, TagsObject parameters) {
         return updateTagsWithResponse(resourceGroupName, networkWatcherName, parameters, Context.NONE).getValue();
     }
 
-    /**
-     * Deletes the specified network watcher resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkWatcherName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -748,38 +651,22 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkWatcherName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            networkWatcherName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, context);
     }
 
-    /**
-     * Deletes the specified network watcher resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String networkWatcherName) {
         Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, networkWatcherName);
@@ -807,48 +694,20 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             context);
     }
 
-    /**
-     * Deletes the specified network watcher resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkWatcherName) {
         return this.beginDeleteAsync(resourceGroupName, networkWatcherName).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified network watcher resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkWatcherName,
         Context context) {
         return this.beginDeleteAsync(resourceGroupName, networkWatcherName, context).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified network watcher resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String networkWatcherName) {
         return beginDeleteAsync(resourceGroupName, networkWatcherName).last()
@@ -872,30 +731,13 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified network watcher resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkWatcherName) {
         deleteAsync(resourceGroupName, networkWatcherName).block();
     }
 
-    /**
-     * Deletes the specified network watcher resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkWatcherName, Context context) {
         deleteAsync(resourceGroupName, networkWatcherName, context).block();
@@ -913,26 +755,19 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkWatcherInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<NetworkWatcherInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -949,37 +784,21 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkWatcherInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets all network watchers by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all network watchers by resource group as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<NetworkWatcherInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
@@ -1002,30 +821,13 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets all network watchers by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all network watchers by resource group as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkWatcherInner> listByResourceGroup(String resourceGroupName) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
     }
 
-    /**
-     * Gets all network watchers by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all network watchers by resource group as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkWatcherInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
@@ -1041,22 +843,16 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkWatcherInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<NetworkWatcherInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1071,29 +867,18 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkWatcherInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets all network watchers by subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all network watchers by subscription as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<NetworkWatcherInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listAllNextSinglePageAsync(nextLink));
@@ -1114,76 +899,40 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             nextLink -> listAllNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets all network watchers by subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all network watchers by subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkWatcherInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * Gets all network watchers by subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all network watchers by subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkWatcherInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
     }
 
-    /**
-     * Gets the current network topology by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the representation of topology.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the current network topology by resource group along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<TopologyInner>> getTopologyWithResponseAsync(String resourceGroupName,
         String networkWatcherName, TopologyParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getTopology(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, networkWatcherName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getTopology(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1202,46 +951,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TopologyInner>> getTopologyWithResponseAsync(String resourceGroupName,
         String networkWatcherName, TopologyParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getTopology(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.getTopology(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Gets the current network topology by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the representation of topology.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the current network topology by resource group on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TopologyInner> getTopologyAsync(String resourceGroupName, String networkWatcherName,
         TopologyParameters parameters) {
@@ -1249,85 +980,42 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the current network topology by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the representation of topology.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the current network topology by resource group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TopologyInner> getTopologyWithResponse(String resourceGroupName, String networkWatcherName,
         TopologyParameters parameters, Context context) {
         return getTopologyWithResponseAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Gets the current network topology by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the representation of topology.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the current network topology by resource group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TopologyInner getTopology(String resourceGroupName, String networkWatcherName,
         TopologyParameters parameters) {
         return getTopologyWithResponse(resourceGroupName, networkWatcherName, parameters, Context.NONE).getValue();
     }
 
-    /**
-     * Verify IP flow from the specified VM to a location given the currently configured NSG rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the IP flow to be verified.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of IP flow verification on the target resource along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> verifyIpFlowWithResponseAsync(String resourceGroupName,
         String networkWatcherName, VerificationIpFlowParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.verifyIpFlow(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, networkWatcherName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.verifyIpFlow(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1346,46 +1034,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> verifyIpFlowWithResponseAsync(String resourceGroupName,
         String networkWatcherName, VerificationIpFlowParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.verifyIpFlow(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.verifyIpFlow(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Verify IP flow from the specified VM to a location given the currently configured NSG rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the IP flow to be verified.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of results of IP flow verification on the target resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VerificationIpFlowResultInner>, VerificationIpFlowResultInner> beginVerifyIpFlowAsync(
         String resourceGroupName, String networkWatcherName, VerificationIpFlowParameters parameters) {
@@ -1419,52 +1089,21 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             context);
     }
 
-    /**
-     * Verify IP flow from the specified VM to a location given the currently configured NSG rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the IP flow to be verified.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of IP flow verification on the target resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VerificationIpFlowResultInner>, VerificationIpFlowResultInner> beginVerifyIpFlow(
         String resourceGroupName, String networkWatcherName, VerificationIpFlowParameters parameters) {
         return this.beginVerifyIpFlowAsync(resourceGroupName, networkWatcherName, parameters).getSyncPoller();
     }
 
-    /**
-     * Verify IP flow from the specified VM to a location given the currently configured NSG rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the IP flow to be verified.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of IP flow verification on the target resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VerificationIpFlowResultInner>, VerificationIpFlowResultInner> beginVerifyIpFlow(
         String resourceGroupName, String networkWatcherName, VerificationIpFlowParameters parameters, Context context) {
         return this.beginVerifyIpFlowAsync(resourceGroupName, networkWatcherName, parameters, context).getSyncPoller();
     }
 
-    /**
-     * Verify IP flow from the specified VM to a location given the currently configured NSG rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the IP flow to be verified.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of IP flow verification on the target resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VerificationIpFlowResultInner> verifyIpFlowAsync(String resourceGroupName, String networkWatcherName,
         VerificationIpFlowParameters parameters) {
@@ -1491,84 +1130,42 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Verify IP flow from the specified VM to a location given the currently configured NSG rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the IP flow to be verified.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of IP flow verification on the target resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VerificationIpFlowResultInner verifyIpFlow(String resourceGroupName, String networkWatcherName,
         VerificationIpFlowParameters parameters) {
         return verifyIpFlowAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * Verify IP flow from the specified VM to a location given the currently configured NSG rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the IP flow to be verified.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of IP flow verification on the target resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VerificationIpFlowResultInner verifyIpFlow(String resourceGroupName, String networkWatcherName,
         VerificationIpFlowParameters parameters, Context context) {
         return verifyIpFlowAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Gets the next hop from the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the source and destination endpoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the next hop from the specified VM along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getNextHopWithResponseAsync(String resourceGroupName,
         String networkWatcherName, NextHopParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getNextHop(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, networkWatcherName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getNextHop(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1586,46 +1183,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getNextHopWithResponseAsync(String resourceGroupName,
         String networkWatcherName, NextHopParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getNextHop(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.getNextHop(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Gets the next hop from the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the source and destination endpoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of the next hop from the specified VM.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<NextHopResultInner>, NextHopResultInner> beginGetNextHopAsync(String resourceGroupName,
         String networkWatcherName, NextHopParameters parameters) {
@@ -1657,52 +1236,21 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             NextHopResultInner.class, NextHopResultInner.class, context);
     }
 
-    /**
-     * Gets the next hop from the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the source and destination endpoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the next hop from the specified VM.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NextHopResultInner>, NextHopResultInner> beginGetNextHop(String resourceGroupName,
         String networkWatcherName, NextHopParameters parameters) {
         return this.beginGetNextHopAsync(resourceGroupName, networkWatcherName, parameters).getSyncPoller();
     }
 
-    /**
-     * Gets the next hop from the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the source and destination endpoint.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the next hop from the specified VM.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NextHopResultInner>, NextHopResultInner> beginGetNextHop(String resourceGroupName,
         String networkWatcherName, NextHopParameters parameters, Context context) {
         return this.beginGetNextHopAsync(resourceGroupName, networkWatcherName, parameters, context).getSyncPoller();
     }
 
-    /**
-     * Gets the next hop from the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the source and destination endpoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the next hop from the specified VM on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NextHopResultInner> getNextHopAsync(String resourceGroupName, String networkWatcherName,
         NextHopParameters parameters) {
@@ -1729,85 +1277,42 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Gets the next hop from the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the source and destination endpoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the next hop from the specified VM.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NextHopResultInner getNextHop(String resourceGroupName, String networkWatcherName,
         NextHopParameters parameters) {
         return getNextHopAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * Gets the next hop from the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the source and destination endpoint.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the next hop from the specified VM.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NextHopResultInner getNextHop(String resourceGroupName, String networkWatcherName,
         NextHopParameters parameters, Context context) {
         return getNextHopAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Gets the configured and effective security group rules on the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the VM to check security groups for.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the configured and effective security group rules on the specified VM along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getVMSecurityRulesWithResponseAsync(String resourceGroupName,
         String networkWatcherName, SecurityGroupViewParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getVMSecurityRules(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getVMSecurityRules(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1826,47 +1331,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getVMSecurityRulesWithResponseAsync(String resourceGroupName,
         String networkWatcherName, SecurityGroupViewParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getVMSecurityRules(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.getVMSecurityRules(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Gets the configured and effective security group rules on the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the VM to check security groups for.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of the configured and effective security group rules on the specified
-     * VM.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<SecurityGroupViewResultInner>, SecurityGroupViewResultInner>
         beginGetVMSecurityRulesAsync(String resourceGroupName, String networkWatcherName,
@@ -1903,37 +1389,14 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             context);
     }
 
-    /**
-     * Gets the configured and effective security group rules on the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the VM to check security groups for.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the configured and effective security group rules on the specified
-     * VM.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SecurityGroupViewResultInner>, SecurityGroupViewResultInner> beginGetVMSecurityRules(
         String resourceGroupName, String networkWatcherName, SecurityGroupViewParameters parameters) {
         return this.beginGetVMSecurityRulesAsync(resourceGroupName, networkWatcherName, parameters).getSyncPoller();
     }
 
-    /**
-     * Gets the configured and effective security group rules on the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the VM to check security groups for.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the configured and effective security group rules on the specified
-     * VM.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SecurityGroupViewResultInner>, SecurityGroupViewResultInner> beginGetVMSecurityRules(
         String resourceGroupName, String networkWatcherName, SecurityGroupViewParameters parameters, Context context) {
@@ -1941,18 +1404,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * Gets the configured and effective security group rules on the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the VM to check security groups for.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the configured and effective security group rules on the specified VM on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SecurityGroupViewResultInner> getVMSecurityRulesAsync(String resourceGroupName,
         String networkWatcherName, SecurityGroupViewParameters parameters) {
@@ -1980,85 +1432,42 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Gets the configured and effective security group rules on the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the VM to check security groups for.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the configured and effective security group rules on the specified VM.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityGroupViewResultInner getVMSecurityRules(String resourceGroupName, String networkWatcherName,
         SecurityGroupViewParameters parameters) {
         return getVMSecurityRulesAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * Gets the configured and effective security group rules on the specified VM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the VM to check security groups for.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the configured and effective security group rules on the specified VM.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityGroupViewResultInner getVMSecurityRules(String resourceGroupName, String networkWatcherName,
         SecurityGroupViewParameters parameters, Context context) {
         return getVMSecurityRulesAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Initiate troubleshooting on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to troubleshoot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return troubleshooting information gained from specified resource along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getTroubleshootingWithResponseAsync(String resourceGroupName,
         String networkWatcherName, TroubleshootingParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getTroubleshooting(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getTroubleshooting(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -2077,46 +1486,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getTroubleshootingWithResponseAsync(String resourceGroupName,
         String networkWatcherName, TroubleshootingParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getTroubleshooting(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.getTroubleshooting(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Initiate troubleshooting on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to troubleshoot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of troubleshooting information gained from specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<TroubleshootingResultInner>, TroubleshootingResultInner> beginGetTroubleshootingAsync(
         String resourceGroupName, String networkWatcherName, TroubleshootingParameters parameters) {
@@ -2149,35 +1540,14 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             this.client.getHttpPipeline(), TroubleshootingResultInner.class, TroubleshootingResultInner.class, context);
     }
 
-    /**
-     * Initiate troubleshooting on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to troubleshoot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of troubleshooting information gained from specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TroubleshootingResultInner>, TroubleshootingResultInner> beginGetTroubleshooting(
         String resourceGroupName, String networkWatcherName, TroubleshootingParameters parameters) {
         return this.beginGetTroubleshootingAsync(resourceGroupName, networkWatcherName, parameters).getSyncPoller();
     }
 
-    /**
-     * Initiate troubleshooting on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to troubleshoot.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of troubleshooting information gained from specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TroubleshootingResultInner>, TroubleshootingResultInner> beginGetTroubleshooting(
         String resourceGroupName, String networkWatcherName, TroubleshootingParameters parameters, Context context) {
@@ -2185,17 +1555,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * Initiate troubleshooting on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to troubleshoot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return troubleshooting information gained from specified resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TroubleshootingResultInner> getTroubleshootingAsync(String resourceGroupName, String networkWatcherName,
         TroubleshootingParameters parameters) {
@@ -2222,85 +1582,42 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Initiate troubleshooting on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to troubleshoot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return troubleshooting information gained from specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TroubleshootingResultInner getTroubleshooting(String resourceGroupName, String networkWatcherName,
         TroubleshootingParameters parameters) {
         return getTroubleshootingAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * Initiate troubleshooting on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to troubleshoot.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return troubleshooting information gained from specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TroubleshootingResultInner getTroubleshooting(String resourceGroupName, String networkWatcherName,
         TroubleshootingParameters parameters, Context context) {
         return getTroubleshootingAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Get the last completed troubleshooting result on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to query the troubleshooting result.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the last completed troubleshooting result on a specified resource along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getTroubleshootingResultWithResponseAsync(String resourceGroupName,
         String networkWatcherName, QueryTroubleshootingParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getTroubleshootingResult(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getTroubleshootingResult(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -2319,46 +1636,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getTroubleshootingResultWithResponseAsync(String resourceGroupName,
         String networkWatcherName, QueryTroubleshootingParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getTroubleshootingResult(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.getTroubleshootingResult(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Get the last completed troubleshooting result on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to query the troubleshooting result.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of the last completed troubleshooting result on a specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<TroubleshootingResultInner>, TroubleshootingResultInner>
         beginGetTroubleshootingResultAsync(String resourceGroupName, String networkWatcherName,
@@ -2393,17 +1692,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             this.client.getHttpPipeline(), TroubleshootingResultInner.class, TroubleshootingResultInner.class, context);
     }
 
-    /**
-     * Get the last completed troubleshooting result on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to query the troubleshooting result.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the last completed troubleshooting result on a specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TroubleshootingResultInner>, TroubleshootingResultInner> beginGetTroubleshootingResult(
         String resourceGroupName, String networkWatcherName, QueryTroubleshootingParameters parameters) {
@@ -2411,18 +1700,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * Get the last completed troubleshooting result on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to query the troubleshooting result.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the last completed troubleshooting result on a specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TroubleshootingResultInner>, TroubleshootingResultInner> beginGetTroubleshootingResult(
         String resourceGroupName, String networkWatcherName, QueryTroubleshootingParameters parameters,
@@ -2431,18 +1709,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * Get the last completed troubleshooting result on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to query the troubleshooting result.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the last completed troubleshooting result on a specified resource on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TroubleshootingResultInner> getTroubleshootingResultAsync(String resourceGroupName,
         String networkWatcherName, QueryTroubleshootingParameters parameters) {
@@ -2470,85 +1737,42 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Get the last completed troubleshooting result on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to query the troubleshooting result.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the last completed troubleshooting result on a specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TroubleshootingResultInner getTroubleshootingResult(String resourceGroupName, String networkWatcherName,
         QueryTroubleshootingParameters parameters) {
         return getTroubleshootingResultAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * Get the last completed troubleshooting result on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the resource to query the troubleshooting result.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the last completed troubleshooting result on a specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TroubleshootingResultInner getTroubleshootingResult(String resourceGroupName, String networkWatcherName,
         QueryTroubleshootingParameters parameters, Context context) {
         return getTroubleshootingResultAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Configures flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the configuration of flow log.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the configuration of flow log and traffic analytics (optional) along with {@link Response}
-     * on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> setFlowLogConfigurationWithResponseAsync(String resourceGroupName,
         String networkWatcherName, FlowLogInformationInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setFlowLogConfiguration(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.setFlowLogConfiguration(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -2567,47 +1791,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> setFlowLogConfigurationWithResponseAsync(String resourceGroupName,
         String networkWatcherName, FlowLogInformationInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.setFlowLogConfiguration(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.setFlowLogConfiguration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Configures flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the configuration of flow log.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of information on the configuration of flow log and traffic analytics
-     * (optional).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<FlowLogInformationInner>, FlowLogInformationInner> beginSetFlowLogConfigurationAsync(
         String resourceGroupName, String networkWatcherName, FlowLogInformationInner parameters) {
@@ -2641,18 +1846,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             this.client.getHttpPipeline(), FlowLogInformationInner.class, FlowLogInformationInner.class, context);
     }
 
-    /**
-     * Configures flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the configuration of flow log.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of information on the configuration of flow log and traffic analytics
-     * (optional).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FlowLogInformationInner>, FlowLogInformationInner> beginSetFlowLogConfiguration(
         String resourceGroupName, String networkWatcherName, FlowLogInformationInner parameters) {
@@ -2660,19 +1854,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * Configures flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the configuration of flow log.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of information on the configuration of flow log and traffic analytics
-     * (optional).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FlowLogInformationInner>, FlowLogInformationInner> beginSetFlowLogConfiguration(
         String resourceGroupName, String networkWatcherName, FlowLogInformationInner parameters, Context context) {
@@ -2680,18 +1862,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * Configures flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the configuration of flow log.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the configuration of flow log and traffic analytics (optional) on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<FlowLogInformationInner> setFlowLogConfigurationAsync(String resourceGroupName,
         String networkWatcherName, FlowLogInformationInner parameters) {
@@ -2719,85 +1890,42 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Configures flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the configuration of flow log.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the configuration of flow log and traffic analytics (optional).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FlowLogInformationInner setFlowLogConfiguration(String resourceGroupName, String networkWatcherName,
         FlowLogInformationInner parameters) {
         return setFlowLogConfigurationAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * Configures flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define the configuration of flow log.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the configuration of flow log and traffic analytics (optional).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FlowLogInformationInner setFlowLogConfiguration(String resourceGroupName, String networkWatcherName,
         FlowLogInformationInner parameters, Context context) {
         return setFlowLogConfigurationAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Queries status of flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define a resource to query flow log and traffic analytics (optional) status.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the configuration of flow log and traffic analytics (optional) along with {@link Response}
-     * on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getFlowLogStatusWithResponseAsync(String resourceGroupName,
         String networkWatcherName, FlowLogStatusParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getFlowLogStatus(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getFlowLogStatus(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -2816,47 +1944,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getFlowLogStatusWithResponseAsync(String resourceGroupName,
         String networkWatcherName, FlowLogStatusParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getFlowLogStatus(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.getFlowLogStatus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Queries status of flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define a resource to query flow log and traffic analytics (optional) status.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of information on the configuration of flow log and traffic analytics
-     * (optional).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<FlowLogInformationInner>, FlowLogInformationInner> beginGetFlowLogStatusAsync(
         String resourceGroupName, String networkWatcherName, FlowLogStatusParameters parameters) {
@@ -2890,37 +1999,14 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             this.client.getHttpPipeline(), FlowLogInformationInner.class, FlowLogInformationInner.class, context);
     }
 
-    /**
-     * Queries status of flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define a resource to query flow log and traffic analytics (optional) status.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of information on the configuration of flow log and traffic analytics
-     * (optional).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FlowLogInformationInner>, FlowLogInformationInner>
         beginGetFlowLogStatus(String resourceGroupName, String networkWatcherName, FlowLogStatusParameters parameters) {
         return this.beginGetFlowLogStatusAsync(resourceGroupName, networkWatcherName, parameters).getSyncPoller();
     }
 
-    /**
-     * Queries status of flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define a resource to query flow log and traffic analytics (optional) status.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of information on the configuration of flow log and traffic analytics
-     * (optional).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FlowLogInformationInner>, FlowLogInformationInner> beginGetFlowLogStatus(
         String resourceGroupName, String networkWatcherName, FlowLogStatusParameters parameters, Context context) {
@@ -2928,18 +2014,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * Queries status of flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define a resource to query flow log and traffic analytics (optional) status.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the configuration of flow log and traffic analytics (optional) on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<FlowLogInformationInner> getFlowLogStatusAsync(String resourceGroupName, String networkWatcherName,
         FlowLogStatusParameters parameters) {
@@ -2967,86 +2042,42 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Queries status of flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define a resource to query flow log and traffic analytics (optional) status.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the configuration of flow log and traffic analytics (optional).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FlowLogInformationInner getFlowLogStatus(String resourceGroupName, String networkWatcherName,
         FlowLogStatusParameters parameters) {
         return getFlowLogStatusAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * Queries status of flow log and traffic analytics (optional) on a specified resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that define a resource to query flow log and traffic analytics (optional) status.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the configuration of flow log and traffic analytics (optional).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FlowLogInformationInner getFlowLogStatus(String resourceGroupName, String networkWatcherName,
         FlowLogStatusParameters parameters, Context context) {
         return getFlowLogStatusAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Verifies the possibility of establishing a direct TCP connection from a virtual machine to a given endpoint
-     * including another VM or an arbitrary remote server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine how the connectivity check will be performed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the connectivity status along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> checkConnectivityWithResponseAsync(String resourceGroupName,
         String networkWatcherName, ConnectivityParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkConnectivity(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkConnectivity(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -3066,47 +2097,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> checkConnectivityWithResponseAsync(String resourceGroupName,
         String networkWatcherName, ConnectivityParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.checkConnectivity(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.checkConnectivity(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Verifies the possibility of establishing a direct TCP connection from a virtual machine to a given endpoint
-     * including another VM or an arbitrary remote server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine how the connectivity check will be performed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of information on the connectivity status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<ConnectivityInformationInner>, ConnectivityInformationInner>
         beginCheckConnectivityAsync(String resourceGroupName, String networkWatcherName,
@@ -3143,37 +2155,14 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             context);
     }
 
-    /**
-     * Verifies the possibility of establishing a direct TCP connection from a virtual machine to a given endpoint
-     * including another VM or an arbitrary remote server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine how the connectivity check will be performed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of information on the connectivity status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ConnectivityInformationInner>, ConnectivityInformationInner>
         beginCheckConnectivity(String resourceGroupName, String networkWatcherName, ConnectivityParameters parameters) {
         return this.beginCheckConnectivityAsync(resourceGroupName, networkWatcherName, parameters).getSyncPoller();
     }
 
-    /**
-     * Verifies the possibility of establishing a direct TCP connection from a virtual machine to a given endpoint
-     * including another VM or an arbitrary remote server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine how the connectivity check will be performed.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of information on the connectivity status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ConnectivityInformationInner>, ConnectivityInformationInner> beginCheckConnectivity(
         String resourceGroupName, String networkWatcherName, ConnectivityParameters parameters, Context context) {
@@ -3181,18 +2170,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * Verifies the possibility of establishing a direct TCP connection from a virtual machine to a given endpoint
-     * including another VM or an arbitrary remote server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine how the connectivity check will be performed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the connectivity status on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ConnectivityInformationInner> checkConnectivityAsync(String resourceGroupName,
         String networkWatcherName, ConnectivityParameters parameters) {
@@ -3220,87 +2198,44 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Verifies the possibility of establishing a direct TCP connection from a virtual machine to a given endpoint
-     * including another VM or an arbitrary remote server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine how the connectivity check will be performed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the connectivity status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectivityInformationInner checkConnectivity(String resourceGroupName, String networkWatcherName,
         ConnectivityParameters parameters) {
         return checkConnectivityAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * Verifies the possibility of establishing a direct TCP connection from a virtual machine to a given endpoint
-     * including another VM or an arbitrary remote server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine how the connectivity check will be performed.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information on the connectivity status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectivityInformationInner checkConnectivity(String resourceGroupName, String networkWatcherName,
         ConnectivityParameters parameters, Context context) {
         return checkConnectivityAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Gets the relative latency score
-     * for internet service providers from a specified location to Azure regions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine Azure reachability report configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azure reachability report details along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getAzureReachabilityReportWithResponseAsync(String resourceGroupName,
         String networkWatcherName, AzureReachabilityReportParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAzureReachabilityReport(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getAzureReachabilityReport(this.client.getEndpoint(),
+                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3319,48 +2254,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getAzureReachabilityReportWithResponseAsync(String resourceGroupName,
         String networkWatcherName, AzureReachabilityReportParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getAzureReachabilityReport(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-            context);
+        return service.getAzureReachabilityReport(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Gets the relative latency score
-     * for internet service providers from a specified location to Azure regions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine Azure reachability report configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of azure reachability report details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<AzureReachabilityReportInner>, AzureReachabilityReportInner>
         beginGetAzureReachabilityReportAsync(String resourceGroupName, String networkWatcherName,
@@ -3397,18 +2312,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             context);
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Gets the relative latency score
-     * for internet service providers from a specified location to Azure regions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine Azure reachability report configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of azure reachability report details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AzureReachabilityReportInner>, AzureReachabilityReportInner>
         beginGetAzureReachabilityReport(String resourceGroupName, String networkWatcherName,
@@ -3417,19 +2321,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Gets the relative latency score
-     * for internet service providers from a specified location to Azure regions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine Azure reachability report configuration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of azure reachability report details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AzureReachabilityReportInner>, AzureReachabilityReportInner>
         beginGetAzureReachabilityReport(String resourceGroupName, String networkWatcherName,
@@ -3438,18 +2330,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Gets the relative latency score
-     * for internet service providers from a specified location to Azure regions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine Azure reachability report configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azure reachability report details on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AzureReachabilityReportInner> getAzureReachabilityReportAsync(String resourceGroupName,
         String networkWatcherName, AzureReachabilityReportParameters parameters) {
@@ -3477,88 +2358,42 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Gets the relative latency score
-     * for internet service providers from a specified location to Azure regions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine Azure reachability report configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azure reachability report details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AzureReachabilityReportInner getAzureReachabilityReport(String resourceGroupName, String networkWatcherName,
         AzureReachabilityReportParameters parameters) {
         return getAzureReachabilityReportAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Gets the relative latency score
-     * for internet service providers from a specified location to Azure regions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that determine Azure reachability report configuration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azure reachability report details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AzureReachabilityReportInner getAzureReachabilityReport(String resourceGroupName, String networkWatcherName,
         AzureReachabilityReportParameters parameters, Context context) {
         return getAzureReachabilityReportAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Lists all available internet
-     * service providers for a specified Azure region.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that scope the list of available providers.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of available countries with details along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> listAvailableProvidersWithResponseAsync(String resourceGroupName,
         String networkWatcherName, AvailableProvidersListParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAvailableProviders(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAvailableProviders(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -3578,47 +2413,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> listAvailableProvidersWithResponseAsync(String resourceGroupName,
         String networkWatcherName, AvailableProvidersListParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAvailableProviders(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkWatcherName, contentType, accept, parameters, context);
+        return service.listAvailableProviders(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Lists all available internet
-     * service providers for a specified Azure region.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that scope the list of available providers.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of list of available countries with details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<AvailableProvidersListInner>, AvailableProvidersListInner>
         beginListAvailableProvidersAsync(String resourceGroupName, String networkWatcherName,
@@ -3655,37 +2471,14 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             context);
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Lists all available internet
-     * service providers for a specified Azure region.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that scope the list of available providers.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of list of available countries with details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AvailableProvidersListInner>, AvailableProvidersListInner> beginListAvailableProviders(
         String resourceGroupName, String networkWatcherName, AvailableProvidersListParameters parameters) {
         return this.beginListAvailableProvidersAsync(resourceGroupName, networkWatcherName, parameters).getSyncPoller();
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Lists all available internet
-     * service providers for a specified Azure region.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that scope the list of available providers.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of list of available countries with details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AvailableProvidersListInner>, AvailableProvidersListInner> beginListAvailableProviders(
         String resourceGroupName, String networkWatcherName, AvailableProvidersListParameters parameters,
@@ -3694,18 +2487,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Lists all available internet
-     * service providers for a specified Azure region.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that scope the list of available providers.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of available countries with details on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AvailableProvidersListInner> listAvailableProvidersAsync(String resourceGroupName,
         String networkWatcherName, AvailableProvidersListParameters parameters) {
@@ -3733,90 +2515,44 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Lists all available internet
-     * service providers for a specified Azure region.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that scope the list of available providers.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of available countries with details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AvailableProvidersListInner listAvailableProviders(String resourceGroupName, String networkWatcherName,
         AvailableProvidersListParameters parameters) {
         return listAvailableProvidersAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * NOTE: This feature is currently in preview and still being tested for stability. Lists all available internet
-     * service providers for a specified Azure region.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters that scope the list of available providers.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of available countries with details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AvailableProvidersListInner listAvailableProviders(String resourceGroupName, String networkWatcherName,
         AvailableProvidersListParameters parameters, Context context) {
         return listAvailableProvidersAsync(resourceGroupName, networkWatcherName, parameters, context).block();
     }
 
-    /**
-     * Gets Network Configuration Diagnostic data to help customers understand and debug network behavior. It provides
-     * detailed information on what security rules were applied to a specified traffic flow and the result of evaluating
-     * these rules. Customers must provide details of a flow like source, destination, protocol, etc. The API returns
-     * whether traffic was allowed or denied, the rules evaluated for the specified flow and the evaluation results.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters to get network configuration diagnostic.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network Configuration Diagnostic data to help customers understand and debug network behavior along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getNetworkConfigurationDiagnosticWithResponseAsync(String resourceGroupName,
         String networkWatcherName, NetworkConfigurationDiagnosticParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getNetworkConfigurationDiagnostic(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getNetworkConfigurationDiagnostic(this.client.getEndpoint(),
+                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                networkWatcherName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3839,51 +2575,28 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
     private Mono<Response<Flux<ByteBuffer>>> getNetworkConfigurationDiagnosticWithResponseAsync(
         String resourceGroupName, String networkWatcherName, NetworkConfigurationDiagnosticParameters parameters,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkWatcherName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkWatcherName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getNetworkConfigurationDiagnostic(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, contentType, accept, parameters,
-            context);
+        return service.getNetworkConfigurationDiagnostic(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Gets Network Configuration Diagnostic data to help customers understand and debug network behavior. It provides
-     * detailed information on what security rules were applied to a specified traffic flow and the result of evaluating
-     * these rules. Customers must provide details of a flow like source, destination, protocol, etc. The API returns
-     * whether traffic was allowed or denied, the rules evaluated for the specified flow and the evaluation results.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters to get network configuration diagnostic.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of network Configuration Diagnostic data to help customers understand
-     * and debug network behavior.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         PollerFlux<PollResult<NetworkConfigurationDiagnosticResponseInner>, NetworkConfigurationDiagnosticResponseInner>
@@ -3927,21 +2640,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
                 NetworkConfigurationDiagnosticResponseInner.class, context);
     }
 
-    /**
-     * Gets Network Configuration Diagnostic data to help customers understand and debug network behavior. It provides
-     * detailed information on what security rules were applied to a specified traffic flow and the result of evaluating
-     * these rules. Customers must provide details of a flow like source, destination, protocol, etc. The API returns
-     * whether traffic was allowed or denied, the rules evaluated for the specified flow and the evaluation results.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters to get network configuration diagnostic.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of network Configuration Diagnostic data to help customers understand
-     * and debug network behavior.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<NetworkConfigurationDiagnosticResponseInner>, NetworkConfigurationDiagnosticResponseInner>
@@ -3951,22 +2650,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * Gets Network Configuration Diagnostic data to help customers understand and debug network behavior. It provides
-     * detailed information on what security rules were applied to a specified traffic flow and the result of evaluating
-     * these rules. Customers must provide details of a flow like source, destination, protocol, etc. The API returns
-     * whether traffic was allowed or denied, the rules evaluated for the specified flow and the evaluation results.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters to get network configuration diagnostic.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of network Configuration Diagnostic data to help customers understand
-     * and debug network behavior.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<NetworkConfigurationDiagnosticResponseInner>, NetworkConfigurationDiagnosticResponseInner>
@@ -3977,21 +2661,7 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .getSyncPoller();
     }
 
-    /**
-     * Gets Network Configuration Diagnostic data to help customers understand and debug network behavior. It provides
-     * detailed information on what security rules were applied to a specified traffic flow and the result of evaluating
-     * these rules. Customers must provide details of a flow like source, destination, protocol, etc. The API returns
-     * whether traffic was allowed or denied, the rules evaluated for the specified flow and the evaluation results.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters to get network configuration diagnostic.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network Configuration Diagnostic data to help customers understand and debug network behavior on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkConfigurationDiagnosticResponseInner> getNetworkConfigurationDiagnosticAsync(
         String resourceGroupName, String networkWatcherName, NetworkConfigurationDiagnosticParameters parameters) {
@@ -4024,45 +2694,770 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Gets Network Configuration Diagnostic data to help customers understand and debug network behavior. It provides
-     * detailed information on what security rules were applied to a specified traffic flow and the result of evaluating
-     * these rules. Customers must provide details of a flow like source, destination, protocol, etc. The API returns
-     * whether traffic was allowed or denied, the rules evaluated for the specified flow and the evaluation results.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters to get network configuration diagnostic.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network Configuration Diagnostic data to help customers understand and debug network behavior.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkConfigurationDiagnosticResponseInner getNetworkConfigurationDiagnostic(String resourceGroupName,
         String networkWatcherName, NetworkConfigurationDiagnosticParameters parameters) {
         return getNetworkConfigurationDiagnosticAsync(resourceGroupName, networkWatcherName, parameters).block();
     }
 
-    /**
-     * Gets Network Configuration Diagnostic data to help customers understand and debug network behavior. It provides
-     * detailed information on what security rules were applied to a specified traffic flow and the result of evaluating
-     * these rules. Customers must provide details of a flow like source, destination, protocol, etc. The API returns
-     * whether traffic was allowed or denied, the rules evaluated for the specified flow and the evaluation results.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkWatcherName The name of the network watcher.
-     * @param parameters Parameters to get network configuration diagnostic.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network Configuration Diagnostic data to help customers understand and debug network behavior.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkConfigurationDiagnosticResponseInner getNetworkConfigurationDiagnostic(String resourceGroupName,
         String networkWatcherName, NetworkConfigurationDiagnosticParameters parameters, Context context) {
         return getNetworkConfigurationDiagnosticAsync(resourceGroupName, networkWatcherName, parameters, context)
+            .block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> connectionAnalyzersCreateWithResponseAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, ConnectionAnalyzerInner body) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(connectionAnalyzerName, "connectionAnalyzerName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
+        } else {
+            body.validate();
+        }
+        return withContext(context -> service.connectionAnalyzersCreate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            connectionAnalyzerName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Creates or updates a connection analyzer in the specified network watcher.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param body Parameters that define the operation to create a connection analyzer.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return defines a connection analyzer resource along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> connectionAnalyzersCreateWithResponseAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, ConnectionAnalyzerInner body, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(connectionAnalyzerName, "connectionAnalyzerName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
+        } else {
+            body.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.connectionAnalyzersCreate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, connectionAnalyzerName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<ConnectionAnalyzerInner>, ConnectionAnalyzerInner> beginConnectionAnalyzersCreateAsync(
+        String resourceGroupName, String networkWatcherName, String connectionAnalyzerName,
+        ConnectionAnalyzerInner body) {
+        Mono<Response<Flux<ByteBuffer>>> mono = connectionAnalyzersCreateWithResponseAsync(resourceGroupName,
+            networkWatcherName, connectionAnalyzerName, body);
+        return this.client.<ConnectionAnalyzerInner, ConnectionAnalyzerInner>getLroResult(mono,
+            this.client.getHttpPipeline(), ConnectionAnalyzerInner.class, ConnectionAnalyzerInner.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Creates or updates a connection analyzer in the specified network watcher.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param body Parameters that define the operation to create a connection analyzer.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of defines a connection analyzer resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<ConnectionAnalyzerInner>, ConnectionAnalyzerInner>
+        beginConnectionAnalyzersCreateAsync(String resourceGroupName, String networkWatcherName,
+            String connectionAnalyzerName, ConnectionAnalyzerInner body, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono = connectionAnalyzersCreateWithResponseAsync(resourceGroupName,
+            networkWatcherName, connectionAnalyzerName, body, context);
+        return this.client.<ConnectionAnalyzerInner, ConnectionAnalyzerInner>getLroResult(mono,
+            this.client.getHttpPipeline(), ConnectionAnalyzerInner.class, ConnectionAnalyzerInner.class, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ConnectionAnalyzerInner>, ConnectionAnalyzerInner> beginConnectionAnalyzersCreate(
+        String resourceGroupName, String networkWatcherName, String connectionAnalyzerName,
+        ConnectionAnalyzerInner body) {
+        return this
+            .beginConnectionAnalyzersCreateAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName, body)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ConnectionAnalyzerInner>, ConnectionAnalyzerInner> beginConnectionAnalyzersCreate(
+        String resourceGroupName, String networkWatcherName, String connectionAnalyzerName,
+        ConnectionAnalyzerInner body, Context context) {
+        return this
+            .beginConnectionAnalyzersCreateAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName, body,
+                context)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<ConnectionAnalyzerInner> connectionAnalyzersCreateAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, ConnectionAnalyzerInner body) {
+        return beginConnectionAnalyzersCreateAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName, body)
+            .last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Creates or updates a connection analyzer in the specified network watcher.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param body Parameters that define the operation to create a connection analyzer.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return defines a connection analyzer resource on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<ConnectionAnalyzerInner> connectionAnalyzersCreateAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, ConnectionAnalyzerInner body, Context context) {
+        return beginConnectionAnalyzersCreateAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName, body,
+            context).last().flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ConnectionAnalyzerInner connectionAnalyzersCreate(String resourceGroupName, String networkWatcherName,
+        String connectionAnalyzerName, ConnectionAnalyzerInner body) {
+        return connectionAnalyzersCreateAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName, body)
+            .block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ConnectionAnalyzerInner connectionAnalyzersCreate(String resourceGroupName, String networkWatcherName,
+        String connectionAnalyzerName, ConnectionAnalyzerInner body, Context context) {
+        return connectionAnalyzersCreateAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName, body,
+            context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<ConnectionAnalyzerInner>> connectionAnalyzersGetWithResponseAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(connectionAnalyzerName, "connectionAnalyzerName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(context -> service.connectionAnalyzersGet(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            connectionAnalyzerName, APPLICATION_JSON, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Gets the specified connection analyzer by name.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified connection analyzer by name along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<ConnectionAnalyzerInner>> connectionAnalyzersGetWithResponseAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(connectionAnalyzerName, "connectionAnalyzerName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service.connectionAnalyzersGet(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, connectionAnalyzerName,
+            APPLICATION_JSON, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<ConnectionAnalyzerInner> connectionAnalyzersGetAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName) {
+        return connectionAnalyzersGetWithResponseAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<ConnectionAnalyzerInner> connectionAnalyzersGetWithResponse(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, Context context) {
+        return connectionAnalyzersGetWithResponseAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName,
+            context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ConnectionAnalyzerInner connectionAnalyzersGet(String resourceGroupName, String networkWatcherName,
+        String connectionAnalyzerName) {
+        return connectionAnalyzersGetWithResponse(resourceGroupName, networkWatcherName, connectionAnalyzerName,
+            Context.NONE).getValue();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> connectionAnalyzersDeleteWithResponseAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(connectionAnalyzerName, "connectionAnalyzerName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(context -> service.connectionAnalyzersDelete(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            connectionAnalyzerName, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Deletes the specified connection analyzer.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> connectionAnalyzersDeleteWithResponseAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(connectionAnalyzerName, "connectionAnalyzerName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service.connectionAnalyzersDelete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, connectionAnalyzerName, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<Void>, Void> beginConnectionAnalyzersDeleteAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = connectionAnalyzersDeleteWithResponseAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Deletes the specified connection analyzer.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginConnectionAnalyzersDeleteAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono = connectionAnalyzersDeleteWithResponseAsync(resourceGroupName,
+            networkWatcherName, connectionAnalyzerName, context);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginConnectionAnalyzersDelete(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName) {
+        return this.beginConnectionAnalyzersDeleteAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginConnectionAnalyzersDelete(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, Context context) {
+        return this
+            .beginConnectionAnalyzersDeleteAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName, context)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> connectionAnalyzersDeleteAsync(String resourceGroupName, String networkWatcherName,
+        String connectionAnalyzerName) {
+        return beginConnectionAnalyzersDeleteAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Deletes the specified connection analyzer.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> connectionAnalyzersDeleteAsync(String resourceGroupName, String networkWatcherName,
+        String connectionAnalyzerName, Context context) {
+        return beginConnectionAnalyzersDeleteAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName,
+            context).last().flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void connectionAnalyzersDelete(String resourceGroupName, String networkWatcherName,
+        String connectionAnalyzerName) {
+        connectionAnalyzersDeleteAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void connectionAnalyzersDelete(String resourceGroupName, String networkWatcherName,
+        String connectionAnalyzerName, Context context) {
+        connectionAnalyzersDeleteAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<ConnectionAnalyzerInner>> connectionAnalyzersUpdateTagsWithResponseAsync(
+        String resourceGroupName, String networkWatcherName, String connectionAnalyzerName, TagsObject body) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(connectionAnalyzerName, "connectionAnalyzerName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
+        } else {
+            body.validate();
+        }
+        return withContext(
+            context -> service.connectionAnalyzersUpdateTags(this.client.getEndpoint(),
+                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                networkWatcherName, connectionAnalyzerName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Updates the tags of the specified connection analyzer.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param body Parameters supplied to update connection analyzer tags.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return defines a connection analyzer resource along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<ConnectionAnalyzerInner>> connectionAnalyzersUpdateTagsWithResponseAsync(
+        String resourceGroupName, String networkWatcherName, String connectionAnalyzerName, TagsObject body,
+        Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(connectionAnalyzerName, "connectionAnalyzerName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
+        } else {
+            body.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.connectionAnalyzersUpdateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, connectionAnalyzerName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<ConnectionAnalyzerInner> connectionAnalyzersUpdateTagsAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, TagsObject body) {
+        return connectionAnalyzersUpdateTagsWithResponseAsync(resourceGroupName, networkWatcherName,
+            connectionAnalyzerName, body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<ConnectionAnalyzerInner> connectionAnalyzersUpdateTagsWithResponse(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, TagsObject body, Context context) {
+        return connectionAnalyzersUpdateTagsWithResponseAsync(resourceGroupName, networkWatcherName,
+            connectionAnalyzerName, body, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ConnectionAnalyzerInner connectionAnalyzersUpdateTags(String resourceGroupName, String networkWatcherName,
+        String connectionAnalyzerName, TagsObject body) {
+        return connectionAnalyzersUpdateTagsWithResponse(resourceGroupName, networkWatcherName, connectionAnalyzerName,
+            body, Context.NONE).getValue();
+    }
+
+    /**
+     * Lists all connection analyzers in the specified network watcher.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of connection analyzers along with {@link PagedResponse} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<ConnectionAnalyzerInner>>
+        connectionAnalyzersListSinglePageAsync(String resourceGroupName, String networkWatcherName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service
+                .connectionAnalyzersList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Lists all connection analyzers in the specified network watcher.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of connection analyzers along with {@link PagedResponse} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<ConnectionAnalyzerInner>>
+        connectionAnalyzersListSinglePageAsync(String resourceGroupName, String networkWatcherName, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service
+            .connectionAnalyzersList(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<ConnectionAnalyzerInner> connectionAnalyzersListAsync(String resourceGroupName,
+        String networkWatcherName) {
+        return new PagedFlux<>(() -> connectionAnalyzersListSinglePageAsync(resourceGroupName, networkWatcherName),
+            nextLink -> connectionAnalyzersListNextSinglePageAsync(nextLink));
+    }
+
+    /**
+     * Lists all connection analyzers in the specified network watcher.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of connection analyzers as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    private PagedFlux<ConnectionAnalyzerInner> connectionAnalyzersListAsync(String resourceGroupName,
+        String networkWatcherName, Context context) {
+        return new PagedFlux<>(
+            () -> connectionAnalyzersListSinglePageAsync(resourceGroupName, networkWatcherName, context),
+            nextLink -> connectionAnalyzersListNextSinglePageAsync(nextLink, context));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<ConnectionAnalyzerInner> connectionAnalyzersList(String resourceGroupName,
+        String networkWatcherName) {
+        return new PagedIterable<>(connectionAnalyzersListAsync(resourceGroupName, networkWatcherName));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<ConnectionAnalyzerInner> connectionAnalyzersList(String resourceGroupName,
+        String networkWatcherName, Context context) {
+        return new PagedIterable<>(connectionAnalyzersListAsync(resourceGroupName, networkWatcherName, context));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> connectionAnalyzersQueryWithResponseAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(connectionAnalyzerName, "connectionAnalyzerName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(context -> service.connectionAnalyzersQuery(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkWatcherName,
+            connectionAnalyzerName, APPLICATION_JSON, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Queries the specified connection analyzer for diagnostic results.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return status result returned when querying a connection analyzer for its diagnostic results along with
+     * {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> connectionAnalyzersQueryWithResponseAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkWatcherName, "networkWatcherName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(connectionAnalyzerName, "connectionAnalyzerName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service.connectionAnalyzersQuery(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkWatcherName, connectionAnalyzerName,
+            APPLICATION_JSON, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<ConnectionAnalyzerQueryStatusResultInner>, ConnectionAnalyzerQueryStatusResultInner>
+        beginConnectionAnalyzersQueryAsync(String resourceGroupName, String networkWatcherName,
+            String connectionAnalyzerName) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = connectionAnalyzersQueryWithResponseAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName);
+        return this.client
+            .<ConnectionAnalyzerQueryStatusResultInner, ConnectionAnalyzerQueryStatusResultInner>getLroResult(mono,
+                this.client.getHttpPipeline(), ConnectionAnalyzerQueryStatusResultInner.class,
+                ConnectionAnalyzerQueryStatusResultInner.class, this.client.getContext());
+    }
+
+    /**
+     * Queries the specified connection analyzer for diagnostic results.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of status result returned when querying a connection analyzer for its
+     * diagnostic results.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<ConnectionAnalyzerQueryStatusResultInner>, ConnectionAnalyzerQueryStatusResultInner>
+        beginConnectionAnalyzersQueryAsync(String resourceGroupName, String networkWatcherName,
+            String connectionAnalyzerName, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono = connectionAnalyzersQueryWithResponseAsync(resourceGroupName,
+            networkWatcherName, connectionAnalyzerName, context);
+        return this.client
+            .<ConnectionAnalyzerQueryStatusResultInner, ConnectionAnalyzerQueryStatusResultInner>getLroResult(mono,
+                this.client.getHttpPipeline(), ConnectionAnalyzerQueryStatusResultInner.class,
+                ConnectionAnalyzerQueryStatusResultInner.class, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ConnectionAnalyzerQueryStatusResultInner>, ConnectionAnalyzerQueryStatusResultInner>
+        beginConnectionAnalyzersQuery(String resourceGroupName, String networkWatcherName,
+            String connectionAnalyzerName) {
+        return this.beginConnectionAnalyzersQueryAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ConnectionAnalyzerQueryStatusResultInner>, ConnectionAnalyzerQueryStatusResultInner>
+        beginConnectionAnalyzersQuery(String resourceGroupName, String networkWatcherName,
+            String connectionAnalyzerName, Context context) {
+        return this
+            .beginConnectionAnalyzersQueryAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName, context)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<ConnectionAnalyzerQueryStatusResultInner> connectionAnalyzersQueryAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName) {
+        return beginConnectionAnalyzersQueryAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Queries the specified connection analyzer for diagnostic results.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkWatcherName The name of the network watcher.
+     * @param connectionAnalyzerName The name of the connection analyzer.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return status result returned when querying a connection analyzer for its diagnostic results on successful
+     * completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<ConnectionAnalyzerQueryStatusResultInner> connectionAnalyzersQueryAsync(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, Context context) {
+        return beginConnectionAnalyzersQueryAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName,
+            context).last().flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ConnectionAnalyzerQueryStatusResultInner connectionAnalyzersQuery(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName) {
+        return connectionAnalyzersQueryAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ConnectionAnalyzerQueryStatusResultInner connectionAnalyzersQuery(String resourceGroupName,
+        String networkWatcherName, String connectionAnalyzerName, Context context) {
+        return connectionAnalyzersQueryAsync(resourceGroupName, networkWatcherName, connectionAnalyzerName, context)
             .block();
     }
 
@@ -4078,18 +3473,17 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkWatcherInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkWatcherInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4105,18 +3499,16 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkWatcherInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -4131,19 +3523,17 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkWatcherInner>> listAllNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAllNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkWatcherInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAllNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4159,17 +3549,65 @@ public final class NetworkWatchersClientImpl implements InnerSupportsGet<Network
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkWatcherInner>> listAllNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAllNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listAllNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of connection analyzers along with {@link PagedResponse} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<ConnectionAnalyzerInner>> connectionAnalyzersListNextSinglePageAsync(String nextLink) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service
+                .connectionAnalyzersListNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of connection analyzers along with {@link PagedResponse} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<ConnectionAnalyzerInner>> connectionAnalyzersListNextSinglePageAsync(String nextLink,
+        Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service.connectionAnalyzersListNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

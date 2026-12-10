@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.durabletask.implementation;
 
+import static com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.durabletask.fluent.TaskHubsClient;
@@ -161,6 +162,8 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Task Hub.
      * 
@@ -175,11 +178,9 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TaskHubInner>> getWithResponseAsync(String resourceGroupName, String schedulerName,
         String taskHubName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -199,37 +200,15 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Task Hub along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TaskHubInner> getWithResponse(String resourceGroupName, String schedulerName, String taskHubName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, schedulerName, taskHubName, accept, context);
+            resourceGroupName, schedulerName, taskHubName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Task Hub.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TaskHubInner get(String resourceGroupName, String schedulerName, String taskHubName) {
         return getWithResponse(resourceGroupName, schedulerName, taskHubName, Context.NONE).getValue();
@@ -251,13 +230,9 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String schedulerName, String taskHubName, TaskHubInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -275,11 +250,7 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String schedulerName,
         String taskHubName, TaskHubInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, schedulerName, taskHubName, resource, Context.NONE);
     }
 
     /**
@@ -298,11 +269,9 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String schedulerName,
         String taskHubName, TaskHubInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -326,40 +295,14 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
             TaskHubInner.class, TaskHubInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or Update a Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Task Hub resource belonging to the scheduler.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TaskHubInner>, TaskHubInner> beginCreateOrUpdate(String resourceGroupName,
         String schedulerName, String taskHubName, TaskHubInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, schedulerName, taskHubName, resource);
-        return this.client.<TaskHubInner, TaskHubInner>getLroResult(response, TaskHubInner.class, TaskHubInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, schedulerName, taskHubName, resource, Context.NONE);
     }
 
-    /**
-     * Create or Update a Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Task Hub resource belonging to the scheduler.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TaskHubInner>, TaskHubInner> beginCreateOrUpdate(String resourceGroupName,
         String schedulerName, String taskHubName, TaskHubInner resource, Context context) {
@@ -388,41 +331,19 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or Update a Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Task Hub resource belonging to the scheduler.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TaskHubInner createOrUpdate(String resourceGroupName, String schedulerName, String taskHubName,
         TaskHubInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, schedulerName, taskHubName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, schedulerName, taskHubName, resource, Context.NONE);
     }
 
-    /**
-     * Create or Update a Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Task Hub resource belonging to the scheduler.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TaskHubInner createOrUpdate(String resourceGroupName, String schedulerName, String taskHubName,
         TaskHubInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, schedulerName, taskHubName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, schedulerName, taskHubName, resource, context));
     }
 
     /**
@@ -439,10 +360,10 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String schedulerName,
         String taskHubName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -459,8 +380,7 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String schedulerName,
         String taskHubName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, schedulerName, taskHubName, Context.NONE);
     }
 
     /**
@@ -501,36 +421,14 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String schedulerName,
         String taskHubName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, schedulerName, taskHubName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, schedulerName, taskHubName, Context.NONE);
     }
 
-    /**
-     * Delete a Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String schedulerName,
         String taskHubName, Context context) {
@@ -555,35 +453,16 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String schedulerName, String taskHubName) {
-        beginDelete(resourceGroupName, schedulerName, taskHubName).getFinalResult();
+        delete(resourceGroupName, schedulerName, taskHubName, Context.NONE);
     }
 
-    /**
-     * Delete a Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String schedulerName, String taskHubName, Context context) {
-        beginDelete(resourceGroupName, schedulerName, taskHubName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, schedulerName, taskHubName, context));
     }
 
     /**
@@ -600,13 +479,12 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TaskHubInner>> listBySchedulerSinglePageAsync(String resourceGroupName,
         String schedulerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByScheduler(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept, context))
-            .<PagedResponse<TaskHubInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByScheduler(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -630,26 +508,6 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param schedulerName The name of the Scheduler.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TaskHub list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TaskHubInner> listBySchedulerSinglePage(String resourceGroupName, String schedulerName) {
-        final String accept = "application/json";
-        Response<TaskHubListResult> res
-            = service.listBySchedulerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Task Hubs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -659,41 +517,19 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TaskHubInner> listBySchedulerSinglePage(String resourceGroupName, String schedulerName,
         Context context) {
-        final String accept = "application/json";
         Response<TaskHubListResult> res
             = service.listBySchedulerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Task Hubs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TaskHub list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TaskHubInner> listByScheduler(String resourceGroupName, String schedulerName) {
-        return new PagedIterable<>(() -> listBySchedulerSinglePage(resourceGroupName, schedulerName),
-            nextLink -> listBySchedulerNextSinglePage(nextLink));
+        return listByScheduler(resourceGroupName, schedulerName, Context.NONE);
     }
 
-    /**
-     * List Task Hubs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TaskHub list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TaskHubInner> listByScheduler(String resourceGroupName, String schedulerName,
         Context context) {
@@ -713,12 +549,10 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TaskHubInner>> listBySchedulerNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySchedulerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TaskHubInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySchedulerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -732,11 +566,7 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TaskHubInner> listBySchedulerNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<TaskHubListResult> res
-            = service.listBySchedulerNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySchedulerNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -751,10 +581,8 @@ public final class TaskHubsClientImpl implements TaskHubsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TaskHubInner> listBySchedulerNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<TaskHubListResult> res
-            = service.listBySchedulerNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySchedulerNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

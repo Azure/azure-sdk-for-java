@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.paloaltonetworks.ngfw.implementation;
 
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.FqdnListGlobalRulestacksClient;
@@ -154,6 +155,8 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a FqdnListGlobalRulestackResource.
      * 
@@ -167,11 +170,8 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FqdnListGlobalRulestackResourceInner>> getWithResponseAsync(String globalRulestackName,
         String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, name, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -189,35 +189,15 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
         return getWithResponseAsync(globalRulestackName, name).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a FqdnListGlobalRulestackResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param name fqdn list name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a FqdnListGlobalRulestackResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FqdnListGlobalRulestackResourceInner> getWithResponse(String globalRulestackName, String name,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName, name,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a FqdnListGlobalRulestackResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param name fqdn list name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a FqdnListGlobalRulestackResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FqdnListGlobalRulestackResourceInner get(String globalRulestackName, String name) {
         return getWithResponse(globalRulestackName, name, Context.NONE).getValue();
@@ -237,12 +217,10 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String globalRulestackName, String name,
         FqdnListGlobalRulestackResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, name, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                globalRulestackName, name, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -259,10 +237,7 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String globalRulestackName, String name,
         FqdnListGlobalRulestackResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            name, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(globalRulestackName, name, resource, Context.NONE);
     }
 
     /**
@@ -280,10 +255,8 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String globalRulestackName, String name,
         FqdnListGlobalRulestackResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            name, contentType, accept, resource, context);
+            name, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -307,38 +280,14 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
             FqdnListGlobalRulestackResourceInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a FqdnListGlobalRulestackResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param name fqdn list name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of globalRulestack fqdnList.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FqdnListGlobalRulestackResourceInner>, FqdnListGlobalRulestackResourceInner>
         beginCreateOrUpdate(String globalRulestackName, String name, FqdnListGlobalRulestackResourceInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(globalRulestackName, name, resource);
-        return this.client.<FqdnListGlobalRulestackResourceInner, FqdnListGlobalRulestackResourceInner>getLroResult(
-            response, FqdnListGlobalRulestackResourceInner.class, FqdnListGlobalRulestackResourceInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(globalRulestackName, name, resource, Context.NONE);
     }
 
-    /**
-     * Create a FqdnListGlobalRulestackResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param name fqdn list name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of globalRulestack fqdnList.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FqdnListGlobalRulestackResourceInner>, FqdnListGlobalRulestackResourceInner>
         beginCreateOrUpdate(String globalRulestackName, String name, FqdnListGlobalRulestackResourceInner resource,
@@ -366,39 +315,18 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a FqdnListGlobalRulestackResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param name fqdn list name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return globalRulestack fqdnList.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FqdnListGlobalRulestackResourceInner createOrUpdate(String globalRulestackName, String name,
         FqdnListGlobalRulestackResourceInner resource) {
-        return beginCreateOrUpdate(globalRulestackName, name, resource).getFinalResult();
+        return createOrUpdate(globalRulestackName, name, resource, Context.NONE);
     }
 
-    /**
-     * Create a FqdnListGlobalRulestackResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param name fqdn list name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return globalRulestack fqdnList.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FqdnListGlobalRulestackResourceInner createOrUpdate(String globalRulestackName, String name,
         FqdnListGlobalRulestackResourceInner resource, Context context) {
-        return beginCreateOrUpdate(globalRulestackName, name, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(globalRulestackName, name, resource, context));
     }
 
     /**
@@ -413,10 +341,8 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String globalRulestackName, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, name, context), () -> this.client.getContext());
     }
 
     /**
@@ -431,8 +357,7 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String globalRulestackName, String name) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName, name,
-            Context.NONE);
+        return deleteWithResponse(globalRulestackName, name, Context.NONE);
     }
 
     /**
@@ -469,33 +394,13 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
             this.client.getContext());
     }
 
-    /**
-     * Delete a FqdnListGlobalRulestackResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param name fqdn list name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String globalRulestackName, String name) {
-        Response<BinaryData> response = deleteWithResponse(globalRulestackName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(globalRulestackName, name, Context.NONE);
     }
 
-    /**
-     * Delete a FqdnListGlobalRulestackResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param name fqdn list name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String globalRulestackName, String name, Context context) {
         Response<BinaryData> response = deleteWithResponse(globalRulestackName, name, context);
@@ -517,33 +422,16 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
         return beginDeleteAsync(globalRulestackName, name).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a FqdnListGlobalRulestackResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param name fqdn list name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String globalRulestackName, String name) {
-        beginDelete(globalRulestackName, name).getFinalResult();
+        delete(globalRulestackName, name, Context.NONE);
     }
 
-    /**
-     * Delete a FqdnListGlobalRulestackResource.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param name fqdn list name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String globalRulestackName, String name, Context context) {
-        beginDelete(globalRulestackName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(globalRulestackName, name, context));
     }
 
     /**
@@ -558,13 +446,12 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FqdnListGlobalRulestackResourceInner>> listSinglePageAsync(String globalRulestackName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, accept, context))
-            .<PagedResponse<FqdnListGlobalRulestackResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -587,24 +474,6 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
      * List FqdnListGlobalRulestackResource resources by Tenant.
      * 
      * @param globalRulestackName GlobalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FqdnListGlobalRulestackResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<FqdnListGlobalRulestackResourceInner> listSinglePage(String globalRulestackName) {
-        final String accept = "application/json";
-        Response<FqdnListGlobalRulestackResourceListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), globalRulestackName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List FqdnListGlobalRulestackResource resources by Tenant.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -614,39 +483,18 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FqdnListGlobalRulestackResourceInner> listSinglePage(String globalRulestackName,
         Context context) {
-        final String accept = "application/json";
         Response<FqdnListGlobalRulestackResourceListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), globalRulestackName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), globalRulestackName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List FqdnListGlobalRulestackResource resources by Tenant.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FqdnListGlobalRulestackResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FqdnListGlobalRulestackResourceInner> list(String globalRulestackName) {
-        return new PagedIterable<>(() -> listSinglePage(globalRulestackName), nextLink -> listNextSinglePage(nextLink));
+        return list(globalRulestackName, Context.NONE);
     }
 
-    /**
-     * List FqdnListGlobalRulestackResource resources by Tenant.
-     * 
-     * @param globalRulestackName GlobalRulestack resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FqdnListGlobalRulestackResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FqdnListGlobalRulestackResourceInner> list(String globalRulestackName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(globalRulestackName, context),
@@ -665,11 +513,10 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FqdnListGlobalRulestackResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<FqdnListGlobalRulestackResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -683,11 +530,7 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FqdnListGlobalRulestackResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<FqdnListGlobalRulestackResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -702,10 +545,8 @@ public final class FqdnListGlobalRulestacksClientImpl implements FqdnListGlobalR
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FqdnListGlobalRulestackResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<FqdnListGlobalRulestackResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

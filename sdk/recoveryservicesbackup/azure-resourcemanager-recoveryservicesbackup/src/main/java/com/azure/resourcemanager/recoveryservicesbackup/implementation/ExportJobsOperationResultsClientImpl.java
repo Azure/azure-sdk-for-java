@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ExportJobsOperationResultsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.OperationResultInfoBaseResourceInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class ExportJobsOperationResultsClientImpl implements ExportJobsOpe
             @PathParam("operationId") String operationId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the operation result of operation triggered by Export Jobs API. If the operation is successful, then it also
      * contains URL of a Blob and a SAS key to access the same. The blob contains exported jobs in JSON serialized
@@ -93,11 +96,10 @@ public final class ExportJobsOperationResultsClientImpl implements ExportJobsOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationResultInfoBaseResourceInner>> getWithResponseAsync(String vaultName,
         String resourceGroupName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -120,41 +122,15 @@ public final class ExportJobsOperationResultsClientImpl implements ExportJobsOpe
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the operation result of operation triggered by Export Jobs API. If the operation is successful, then it also
-     * contains URL of a Blob and a SAS key to access the same. The blob contains exported jobs in JSON serialized
-     * format.
-     * 
-     * @param vaultName vaults.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param operationId The name of the JobResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the operation result of operation triggered by Export Jobs API along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationResultInfoBaseResourceInner> getWithResponse(String vaultName, String resourceGroupName,
         String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, operationId, accept, context);
+            resourceGroupName, vaultName, operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the operation result of operation triggered by Export Jobs API. If the operation is successful, then it also
-     * contains URL of a Blob and a SAS key to access the same. The blob contains exported jobs in JSON serialized
-     * format.
-     * 
-     * @param vaultName vaults.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param operationId The name of the JobResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the operation result of operation triggered by Export Jobs API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationResultInfoBaseResourceInner get(String vaultName, String resourceGroupName, String operationId) {
         return getWithResponse(vaultName, resourceGroupName, operationId, Context.NONE).getValue();

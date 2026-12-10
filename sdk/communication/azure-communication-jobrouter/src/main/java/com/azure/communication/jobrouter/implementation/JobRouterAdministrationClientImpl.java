@@ -4,6 +4,8 @@
 
 package com.azure.communication.jobrouter.implementation;
 
+import static com.azure.communication.jobrouter.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.communication.jobrouter.JobRouterServiceVersion;
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
@@ -30,7 +32,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -234,8 +235,8 @@ public final class JobRouterAdministrationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteDistributionPolicy(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion,
-            @PathParam("distributionPolicyId") String distributionPolicyId, @HeaderParam("Accept") String accept,
-            RequestOptions requestOptions, Context context);
+            @PathParam("distributionPolicyId") String distributionPolicyId, RequestOptions requestOptions,
+            Context context);
 
         @Delete("/routing/distributionPolicies/{distributionPolicyId}")
         @ExpectedResponses({ 204 })
@@ -245,8 +246,8 @@ public final class JobRouterAdministrationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteDistributionPolicySync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion,
-            @PathParam("distributionPolicyId") String distributionPolicyId, @HeaderParam("Accept") String accept,
-            RequestOptions requestOptions, Context context);
+            @PathParam("distributionPolicyId") String distributionPolicyId, RequestOptions requestOptions,
+            Context context);
 
         @Patch("/routing/classificationPolicies/{classificationPolicyId}")
         @ExpectedResponses({ 200, 201 })
@@ -324,8 +325,8 @@ public final class JobRouterAdministrationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteClassificationPolicy(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion,
-            @PathParam("classificationPolicyId") String classificationPolicyId, @HeaderParam("Accept") String accept,
-            RequestOptions requestOptions, Context context);
+            @PathParam("classificationPolicyId") String classificationPolicyId, RequestOptions requestOptions,
+            Context context);
 
         @Delete("/routing/classificationPolicies/{classificationPolicyId}")
         @ExpectedResponses({ 204 })
@@ -335,8 +336,8 @@ public final class JobRouterAdministrationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteClassificationPolicySync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion,
-            @PathParam("classificationPolicyId") String classificationPolicyId, @HeaderParam("Accept") String accept,
-            RequestOptions requestOptions, Context context);
+            @PathParam("classificationPolicyId") String classificationPolicyId, RequestOptions requestOptions,
+            Context context);
 
         @Patch("/routing/exceptionPolicies/{exceptionPolicyId}")
         @ExpectedResponses({ 200, 201 })
@@ -410,7 +411,7 @@ public final class JobRouterAdministrationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteExceptionPolicy(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("exceptionPolicyId") String exceptionPolicyId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            RequestOptions requestOptions, Context context);
 
         @Delete("/routing/exceptionPolicies/{exceptionPolicyId}")
         @ExpectedResponses({ 204 })
@@ -420,7 +421,7 @@ public final class JobRouterAdministrationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteExceptionPolicySync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("exceptionPolicyId") String exceptionPolicyId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            RequestOptions requestOptions, Context context);
 
         @Patch("/routing/queues/{queueId}")
         @ExpectedResponses({ 200, 201 })
@@ -494,7 +495,7 @@ public final class JobRouterAdministrationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteQueue(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("queueId") String queueId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            RequestOptions requestOptions, Context context);
 
         @Delete("/routing/queues/{queueId}")
         @ExpectedResponses({ 204 })
@@ -504,7 +505,7 @@ public final class JobRouterAdministrationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteQueueSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("queueId") String queueId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            RequestOptions requestOptions, Context context);
 
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
@@ -587,6 +588,10 @@ public final class JobRouterAdministrationClientImpl {
             Context context);
     }
 
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Creates or updates a distribution policy.
      * <p><strong>Header Parameters</strong></p>
@@ -636,6 +641,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * }
      * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
      * 
      * @param distributionPolicyId Id of a distribution policy.
      * @param resource The resource instance.
@@ -650,11 +663,9 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> upsertDistributionPolicyWithResponseAsync(String distributionPolicyId,
         BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.upsertDistributionPolicy(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                distributionPolicyId, contentType, accept, resource, requestOptions, context));
+        return FluxUtil.withContext(context -> service.upsertDistributionPolicy(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), distributionPolicyId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON,
+            resource, requestOptions, context));
     }
 
     /**
@@ -707,6 +718,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * </pre>
      * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
+     * 
      * @param distributionPolicyId Id of a distribution policy.
      * @param resource The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -719,10 +738,9 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> upsertDistributionPolicyWithResponse(String distributionPolicyId, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.upsertDistributionPolicySync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            distributionPolicyId, contentType, accept, resource, requestOptions, Context.NONE);
+            distributionPolicyId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -745,6 +763,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * }
      * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
      * 
      * @param distributionPolicyId Id of a distribution policy.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -758,9 +784,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDistributionPolicyWithResponseAsync(String distributionPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getDistributionPolicy(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), distributionPolicyId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), distributionPolicyId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -784,6 +809,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * </pre>
      * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
+     * 
      * @param distributionPolicyId Id of a distribution policy.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -795,9 +828,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDistributionPolicyWithResponse(String distributionPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getDistributionPolicySync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            distributionPolicyId, accept, requestOptions, Context.NONE);
+            distributionPolicyId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -838,12 +870,11 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDistributionPoliciesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDistributionPolicies(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -947,11 +978,10 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDistributionPoliciesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listDistributionPoliciesSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1032,9 +1062,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteDistributionPolicyWithResponseAsync(String distributionPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteDistributionPolicy(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), distributionPolicyId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), distributionPolicyId, requestOptions, context));
     }
 
     /**
@@ -1051,9 +1080,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteDistributionPolicyWithResponse(String distributionPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteDistributionPolicySync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            distributionPolicyId, accept, requestOptions, Context.NONE);
+            distributionPolicyId, requestOptions, Context.NONE);
     }
 
     /**
@@ -1119,6 +1147,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * }
      * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
      * 
      * @param classificationPolicyId Id of a classification policy.
      * @param resource The resource instance.
@@ -1133,11 +1169,9 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> upsertClassificationPolicyWithResponseAsync(String classificationPolicyId,
         BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.upsertClassificationPolicy(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                classificationPolicyId, contentType, accept, resource, requestOptions, context));
+        return FluxUtil.withContext(context -> service.upsertClassificationPolicy(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), classificationPolicyId, APPLICATION_MERGE_PATCH_JSON,
+            APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -1204,6 +1238,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * </pre>
      * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
+     * 
      * @param classificationPolicyId Id of a classification policy.
      * @param resource The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1216,10 +1258,9 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> upsertClassificationPolicyWithResponse(String classificationPolicyId,
         BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.upsertClassificationPolicySync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            classificationPolicyId, contentType, accept, resource, requestOptions, Context.NONE);
+            classificationPolicyId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1249,6 +1290,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * }
      * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
      * 
      * @param classificationPolicyId Id of a classification policy.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1262,9 +1311,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getClassificationPolicyWithResponseAsync(String classificationPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getClassificationPolicy(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), classificationPolicyId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), classificationPolicyId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1295,6 +1343,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * </pre>
      * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
+     * 
      * @param classificationPolicyId Id of a classification policy.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -1306,9 +1362,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getClassificationPolicyWithResponse(String classificationPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getClassificationPolicySync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            classificationPolicyId, accept, requestOptions, Context.NONE);
+            classificationPolicyId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1356,12 +1411,11 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listClassificationPoliciesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listClassificationPolicies(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1479,11 +1533,10 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listClassificationPoliciesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listClassificationPoliciesSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1571,9 +1624,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteClassificationPolicyWithResponseAsync(String classificationPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteClassificationPolicy(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), classificationPolicyId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), classificationPolicyId, requestOptions, context));
     }
 
     /**
@@ -1590,9 +1642,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteClassificationPolicyWithResponse(String classificationPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteClassificationPolicySync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            classificationPolicyId, accept, requestOptions, Context.NONE);
+            classificationPolicyId, requestOptions, Context.NONE);
     }
 
     /**
@@ -1658,6 +1709,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * }
      * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
      * 
      * @param exceptionPolicyId Id of an exception policy.
      * @param resource The resource instance.
@@ -1672,11 +1731,9 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> upsertExceptionPolicyWithResponseAsync(String exceptionPolicyId,
         BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.upsertExceptionPolicy(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                exceptionPolicyId, contentType, accept, resource, requestOptions, context));
+                exceptionPolicyId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -1743,6 +1800,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * </pre>
      * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
+     * 
      * @param exceptionPolicyId Id of an exception policy.
      * @param resource The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1755,10 +1820,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> upsertExceptionPolicyWithResponse(String exceptionPolicyId, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.upsertExceptionPolicySync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            exceptionPolicyId, contentType, accept, resource, requestOptions, Context.NONE);
+            exceptionPolicyId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
     }
 
     /**
@@ -1788,6 +1851,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * }
      * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
      * 
      * @param exceptionPolicyId Id of an exception policy.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1801,9 +1872,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getExceptionPolicyWithResponseAsync(String exceptionPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getExceptionPolicy(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), exceptionPolicyId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), exceptionPolicyId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1834,6 +1904,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * </pre>
      * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
+     * 
      * @param exceptionPolicyId Id of an exception policy.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -1845,9 +1923,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getExceptionPolicyWithResponse(String exceptionPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getExceptionPolicySync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            exceptionPolicyId, accept, requestOptions, Context.NONE);
+            exceptionPolicyId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1895,12 +1972,11 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listExceptionPoliciesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listExceptionPolicies(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2018,11 +2094,10 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listExceptionPoliciesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listExceptionPoliciesSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2110,9 +2185,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteExceptionPolicyWithResponseAsync(String exceptionPolicyId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteExceptionPolicy(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), exceptionPolicyId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), exceptionPolicyId, requestOptions, context));
     }
 
     /**
@@ -2128,9 +2202,8 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteExceptionPolicyWithResponse(String exceptionPolicyId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteExceptionPolicySync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            exceptionPolicyId, accept, requestOptions, Context.NONE);
+            exceptionPolicyId, requestOptions, Context.NONE);
     }
 
     /**
@@ -2178,6 +2251,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * }
      * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
      * 
      * @param queueId Id of a queue.
      * @param resource The resource instance.
@@ -2192,10 +2273,9 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> upsertQueueWithResponseAsync(String queueId, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.upsertQueue(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), queueId, contentType, accept, resource, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.upsertQueue(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                queueId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -2244,6 +2324,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * </pre>
      * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
+     * 
      * @param queueId Id of a queue.
      * @param resource The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -2256,10 +2344,8 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> upsertQueueWithResponse(String queueId, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return service.upsertQueueSync(this.getEndpoint(), this.getServiceVersion().getVersion(), queueId, contentType,
-            accept, resource, requestOptions, Context.NONE);
+        return service.upsertQueueSync(this.getEndpoint(), this.getServiceVersion().getVersion(), queueId,
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
     }
 
     /**
@@ -2280,6 +2366,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * }
      * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
      * 
      * @param queueId Id of a queue.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -2292,9 +2386,8 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getQueueWithResponseAsync(String queueId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getQueue(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), queueId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), queueId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2316,6 +2409,14 @@ public final class JobRouterAdministrationClientImpl {
      * }
      * </pre>
      * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
+     * </table>
+     * 
      * @param queueId Id of a queue.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -2326,9 +2427,8 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getQueueWithResponse(String queueId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getQueueSync(this.getEndpoint(), this.getServiceVersion().getVersion(), queueId, accept,
-            requestOptions, Context.NONE);
+        return service.getQueueSync(this.getEndpoint(), this.getServiceVersion().getVersion(), queueId,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2367,12 +2467,11 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listQueuesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listQueues(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2472,11 +2571,10 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listQueuesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listQueuesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2554,9 +2652,8 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteQueueWithResponseAsync(String queueId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteQueue(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), queueId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), queueId, requestOptions, context));
     }
 
     /**
@@ -2572,8 +2669,7 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteQueueWithResponse(String queueId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteQueueSync(this.getEndpoint(), this.getServiceVersion().getVersion(), queueId, accept,
+        return service.deleteQueueSync(this.getEndpoint(), this.getServiceVersion().getVersion(), queueId,
             requestOptions, Context.NONE);
     }
 
@@ -2612,12 +2708,11 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDistributionPoliciesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listDistributionPoliciesNext(nextLink, this.getEndpoint(), accept,
+            .withContext(context -> service.listDistributionPoliciesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
                 requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2654,11 +2749,10 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDistributionPoliciesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listDistributionPoliciesNextSync(nextLink, this.getEndpoint(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listDistributionPoliciesNextSync(nextLink, this.getEndpoint(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2703,12 +2797,11 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listClassificationPoliciesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listClassificationPoliciesNext(nextLink, this.getEndpoint(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listClassificationPoliciesNext(nextLink, this.getEndpoint(),
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2752,11 +2845,10 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listClassificationPoliciesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listClassificationPoliciesNextSync(nextLink, this.getEndpoint(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listClassificationPoliciesNextSync(nextLink, this.getEndpoint(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2801,11 +2893,11 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listExceptionPoliciesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listExceptionPoliciesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listExceptionPoliciesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2849,11 +2941,10 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listExceptionPoliciesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listExceptionPoliciesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listExceptionPoliciesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2889,12 +2980,10 @@ public final class JobRouterAdministrationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listQueuesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listQueuesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listQueuesNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2928,11 +3017,10 @@ public final class JobRouterAdministrationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listQueuesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listQueuesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listQueuesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

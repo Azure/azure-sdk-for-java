@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -36,6 +35,18 @@ public final class VirtualApplianceNicProperties implements JsonSerializable<Vir
      * Private IP address.
      */
     private String privateIpAddress;
+
+    /*
+     * Public IPv6 address. Populated for dual-stack NVAs, including on additional-NIC configurations when the NVA is
+     * dual-stack.
+     */
+    private String publicIpAddressV6;
+
+    /*
+     * Private IPv6 address. Populated for dual-stack NVAs, including on additional-NIC configurations when the NVA is
+     * dual-stack.
+     */
+    private String privateIpAddressV6;
 
     /*
      * Instance on which nic is attached.
@@ -86,6 +97,26 @@ public final class VirtualApplianceNicProperties implements JsonSerializable<Vir
     }
 
     /**
+     * Get the publicIpAddressV6 property: Public IPv6 address. Populated for dual-stack NVAs, including on
+     * additional-NIC configurations when the NVA is dual-stack.
+     * 
+     * @return the publicIpAddressV6 value.
+     */
+    public String publicIpAddressV6() {
+        return this.publicIpAddressV6;
+    }
+
+    /**
+     * Get the privateIpAddressV6 property: Private IPv6 address. Populated for dual-stack NVAs, including on
+     * additional-NIC configurations when the NVA is dual-stack.
+     * 
+     * @return the privateIpAddressV6 value.
+     */
+    public String privateIpAddressV6() {
+        return this.privateIpAddressV6;
+    }
+
+    /**
      * Get the instanceName property: Instance on which nic is attached.
      * 
      * @return the instanceName value.
@@ -120,13 +151,8 @@ public final class VirtualApplianceNicProperties implements JsonSerializable<Vir
      * @throws IOException If an error occurs while reading the VirtualApplianceNicProperties.
      */
     public static VirtualApplianceNicProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualApplianceNicProperties deserializedVirtualApplianceNicProperties
-                = new VirtualApplianceNicProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualApplianceNicProperties::new, (deserializedVirtualApplianceNicProperties, fieldName, reader) -> {
                 if ("nicType".equals(fieldName)) {
                     deserializedVirtualApplianceNicProperties.nicType
                         = NicTypeInResponse.fromString(reader.getString());
@@ -136,14 +162,15 @@ public final class VirtualApplianceNicProperties implements JsonSerializable<Vir
                     deserializedVirtualApplianceNicProperties.publicIpAddress = reader.getString();
                 } else if ("privateIpAddress".equals(fieldName)) {
                     deserializedVirtualApplianceNicProperties.privateIpAddress = reader.getString();
+                } else if ("publicIpAddressV6".equals(fieldName)) {
+                    deserializedVirtualApplianceNicProperties.publicIpAddressV6 = reader.getString();
+                } else if ("privateIpAddressV6".equals(fieldName)) {
+                    deserializedVirtualApplianceNicProperties.privateIpAddressV6 = reader.getString();
                 } else if ("instanceName".equals(fieldName)) {
                     deserializedVirtualApplianceNicProperties.instanceName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualApplianceNicProperties;
-        });
+            });
     }
 }

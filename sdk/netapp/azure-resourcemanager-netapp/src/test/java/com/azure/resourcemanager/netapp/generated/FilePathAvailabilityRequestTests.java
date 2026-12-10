@@ -11,22 +11,22 @@ import org.junit.jupiter.api.Assertions;
 public final class FilePathAvailabilityRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        FilePathAvailabilityRequest model
-            = BinaryData.fromString("{\"name\":\"n\",\"subnetId\":\"zhajoylhjlmuo\",\"availabilityZone\":\"primr\"}")
-                .toObject(FilePathAvailabilityRequest.class);
-        Assertions.assertEquals("n", model.name());
-        Assertions.assertEquals("zhajoylhjlmuo", model.subnetId());
-        Assertions.assertEquals("primr", model.availabilityZone());
+        FilePathAvailabilityRequest model = BinaryData
+            .fromString("{\"name\":\"mkyoqufdvruzsl\",\"subnetId\":\"ojhp\",\"availabilityZone\":\"fnmdxotn\"}")
+            .toObject(FilePathAvailabilityRequest.class);
+        Assertions.assertEquals("mkyoqufdvruzsl", model.name());
+        Assertions.assertEquals("ojhp", model.subnetId());
+        Assertions.assertEquals("fnmdxotn", model.availabilityZone());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FilePathAvailabilityRequest model = new FilePathAvailabilityRequest().withName("n")
-            .withSubnetId("zhajoylhjlmuo")
-            .withAvailabilityZone("primr");
+        FilePathAvailabilityRequest model = new FilePathAvailabilityRequest().withName("mkyoqufdvruzsl")
+            .withSubnetId("ojhp")
+            .withAvailabilityZone("fnmdxotn");
         model = BinaryData.fromObject(model).toObject(FilePathAvailabilityRequest.class);
-        Assertions.assertEquals("n", model.name());
-        Assertions.assertEquals("zhajoylhjlmuo", model.subnetId());
-        Assertions.assertEquals("primr", model.availabilityZone());
+        Assertions.assertEquals("mkyoqufdvruzsl", model.name());
+        Assertions.assertEquals("ojhp", model.subnetId());
+        Assertions.assertEquals("fnmdxotn", model.availabilityZone());
     }
 }

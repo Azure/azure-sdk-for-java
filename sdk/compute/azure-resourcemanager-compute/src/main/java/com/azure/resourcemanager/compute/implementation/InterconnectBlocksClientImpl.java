@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.InterconnectBlocksClient;
@@ -151,45 +153,39 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Retrieves information about an Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param expand The expand expression to apply on the operation. 'instanceView' retrieves a snapshot of the runtime
-     * properties of the Interconnect Block that is managed by the platform and can change outside of control plane
-     * operations.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE = "2026-04-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<InterconnectBlockInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String interconnectBlockName, InterconnectBlockExpandTypes expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(interconnectBlockName, "interconnectBlockName")) != null) {
+            return Mono.error(validationError);
         }
-        if (interconnectBlockName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter interconnectBlockName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, interconnectBlockName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            interconnectBlockName, expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -210,39 +206,23 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<InterconnectBlockInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String interconnectBlockName, InterconnectBlockExpandTypes expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(interconnectBlockName, "interconnectBlockName")) != null) {
+            return Mono.error(validationError);
         }
-        if (interconnectBlockName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter interconnectBlockName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, interconnectBlockName, expand, accept, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, interconnectBlockName, expand, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Retrieves information about an Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<InterconnectBlockInner> getByResourceGroupAsync(String resourceGroupName,
         String interconnectBlockName) {
@@ -251,36 +231,14 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves information about an Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param expand The expand expression to apply on the operation. 'instanceView' retrieves a snapshot of the runtime
-     * properties of the Interconnect Block that is managed by the platform and can change outside of control plane
-     * operations.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<InterconnectBlockInner> getByResourceGroupWithResponse(String resourceGroupName,
         String interconnectBlockName, InterconnectBlockExpandTypes expand, Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, interconnectBlockName, expand, context).block();
     }
 
-    /**
-     * Retrieves information about an Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public InterconnectBlockInner getByResourceGroup(String resourceGroupName, String interconnectBlockName) {
         final InterconnectBlockExpandTypes expand = null;
@@ -288,51 +246,29 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             .getValue();
     }
 
-    /**
-     * Creates or updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be
-     * modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param resource Parameters supplied to the Create Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String interconnectBlockName, InterconnectBlockInner resource) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(interconnectBlockName, "interconnectBlockName")) != null) {
+            return Mono.error(validationError);
         }
-        if (interconnectBlockName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter interconnectBlockName is required and cannot be null."));
-        }
-        if (resource == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
+        if ((validationError = validateNotNull(resource, "resource")) != null) {
+            return Mono.error(validationError);
         } else {
             resource.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, interconnectBlockName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            interconnectBlockName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -352,47 +288,28 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String interconnectBlockName, InterconnectBlockInner resource, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(interconnectBlockName, "interconnectBlockName")) != null) {
+            return Mono.error(validationError);
         }
-        if (interconnectBlockName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter interconnectBlockName is required and cannot be null."));
-        }
-        if (resource == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
+        if ((validationError = validateNotNull(resource, "resource")) != null) {
+            return Mono.error(validationError);
         } else {
             resource.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, interconnectBlockName, contentType, accept, resource, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, interconnectBlockName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
-    /**
-     * Creates or updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be
-     * modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param resource Parameters supplied to the Create Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<InterconnectBlockInner>, InterconnectBlockInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String interconnectBlockName, InterconnectBlockInner resource) {
@@ -426,37 +343,14 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             this.client.getHttpPipeline(), InterconnectBlockInner.class, InterconnectBlockInner.class, context);
     }
 
-    /**
-     * Creates or updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be
-     * modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param resource Parameters supplied to the Create Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<InterconnectBlockInner>, InterconnectBlockInner>
         beginCreateOrUpdate(String resourceGroupName, String interconnectBlockName, InterconnectBlockInner resource) {
         return this.beginCreateOrUpdateAsync(resourceGroupName, interconnectBlockName, resource).getSyncPoller();
     }
 
-    /**
-     * Creates or updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be
-     * modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param resource Parameters supplied to the Create Interconnect Block.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<InterconnectBlockInner>, InterconnectBlockInner> beginCreateOrUpdate(
         String resourceGroupName, String interconnectBlockName, InterconnectBlockInner resource, Context context) {
@@ -464,18 +358,7 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be
-     * modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param resource Parameters supplied to the Create Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<InterconnectBlockInner> createOrUpdateAsync(String resourceGroupName, String interconnectBlockName,
         InterconnectBlockInner resource) {
@@ -503,87 +386,42 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be
-     * modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param resource Parameters supplied to the Create Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public InterconnectBlockInner createOrUpdate(String resourceGroupName, String interconnectBlockName,
         InterconnectBlockInner resource) {
         return createOrUpdateAsync(resourceGroupName, interconnectBlockName, resource).block();
     }
 
-    /**
-     * Creates or updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be
-     * modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param resource Parameters supplied to the Create Interconnect Block.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public InterconnectBlockInner createOrUpdate(String resourceGroupName, String interconnectBlockName,
         InterconnectBlockInner resource, Context context) {
         return createOrUpdateAsync(resourceGroupName, interconnectBlockName, resource, context).block();
     }
 
-    /**
-     * Updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param properties Parameters supplied to the Update Interconnect Block operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String interconnectBlockName, InterconnectBlockUpdate properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(interconnectBlockName, "interconnectBlockName")) != null) {
+            return Mono.error(validationError);
         }
-        if (interconnectBlockName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter interconnectBlockName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, interconnectBlockName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, interconnectBlockName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -602,46 +440,28 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String interconnectBlockName, InterconnectBlockUpdate properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(interconnectBlockName, "interconnectBlockName")) != null) {
+            return Mono.error(validationError);
         }
-        if (interconnectBlockName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter interconnectBlockName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            interconnectBlockName, contentType, accept, properties, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, interconnectBlockName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param properties Parameters supplied to the Update Interconnect Block operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<InterconnectBlockInner>, InterconnectBlockInner>
         beginUpdateAsync(String resourceGroupName, String interconnectBlockName, InterconnectBlockUpdate properties) {
@@ -674,52 +494,21 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             this.client.getHttpPipeline(), InterconnectBlockInner.class, InterconnectBlockInner.class, context);
     }
 
-    /**
-     * Updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param properties Parameters supplied to the Update Interconnect Block operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<InterconnectBlockInner>, InterconnectBlockInner> beginUpdate(String resourceGroupName,
         String interconnectBlockName, InterconnectBlockUpdate properties) {
         return this.beginUpdateAsync(resourceGroupName, interconnectBlockName, properties).getSyncPoller();
     }
 
-    /**
-     * Updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param properties Parameters supplied to the Update Interconnect Block operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<InterconnectBlockInner>, InterconnectBlockInner> beginUpdate(String resourceGroupName,
         String interconnectBlockName, InterconnectBlockUpdate properties, Context context) {
         return this.beginUpdateAsync(resourceGroupName, interconnectBlockName, properties, context).getSyncPoller();
     }
 
-    /**
-     * Updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param properties Parameters supplied to the Update Interconnect Block operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<InterconnectBlockInner> updateAsync(String resourceGroupName, String interconnectBlockName,
         InterconnectBlockUpdate properties) {
@@ -746,76 +535,38 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param properties Parameters supplied to the Update Interconnect Block operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public InterconnectBlockInner update(String resourceGroupName, String interconnectBlockName,
         InterconnectBlockUpdate properties) {
         return updateAsync(resourceGroupName, interconnectBlockName, properties).block();
     }
 
-    /**
-     * Updates an Interconnect Block. When updating an Interconnect Block, only tags and sku.capacity may be modified.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param properties Parameters supplied to the Update Interconnect Block operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the Interconnect Block.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public InterconnectBlockInner update(String resourceGroupName, String interconnectBlockName,
         InterconnectBlockUpdate properties, Context context) {
         return updateAsync(resourceGroupName, interconnectBlockName, properties, context).block();
     }
 
-    /**
-     * Deletes an Interconnect Block. The operation is only allowed when there are no virtual machines or VMSS VM
-     * instances associated with the Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String interconnectBlockName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(interconnectBlockName, "interconnectBlockName")) != null) {
+            return Mono.error(validationError);
         }
-        if (interconnectBlockName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter interconnectBlockName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, interconnectBlockName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, interconnectBlockName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -833,39 +584,22 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String interconnectBlockName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(interconnectBlockName, "interconnectBlockName")) != null) {
+            return Mono.error(validationError);
         }
-        if (interconnectBlockName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter interconnectBlockName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            interconnectBlockName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, interconnectBlockName, context);
     }
 
-    /**
-     * Deletes an Interconnect Block. The operation is only allowed when there are no virtual machines or VMSS VM
-     * instances associated with the Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String interconnectBlockName) {
         Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, interconnectBlockName);
@@ -895,51 +629,20 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             context);
     }
 
-    /**
-     * Deletes an Interconnect Block. The operation is only allowed when there are no virtual machines or VMSS VM
-     * instances associated with the Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String interconnectBlockName) {
         return this.beginDeleteAsync(resourceGroupName, interconnectBlockName).getSyncPoller();
     }
 
-    /**
-     * Deletes an Interconnect Block. The operation is only allowed when there are no virtual machines or VMSS VM
-     * instances associated with the Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String interconnectBlockName,
         Context context) {
         return this.beginDeleteAsync(resourceGroupName, interconnectBlockName, context).getSyncPoller();
     }
 
-    /**
-     * Deletes an Interconnect Block. The operation is only allowed when there are no virtual machines or VMSS VM
-     * instances associated with the Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String interconnectBlockName) {
         return beginDeleteAsync(resourceGroupName, interconnectBlockName).last()
@@ -964,32 +667,13 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes an Interconnect Block. The operation is only allowed when there are no virtual machines or VMSS VM
-     * instances associated with the Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String interconnectBlockName) {
         deleteAsync(resourceGroupName, interconnectBlockName).block();
     }
 
-    /**
-     * Deletes an Interconnect Block. The operation is only allowed when there are no virtual machines or VMSS VM
-     * instances associated with the Interconnect Block.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param interconnectBlockName The name of the Interconnect Block.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String interconnectBlockName, Context context) {
         deleteAsync(resourceGroupName, interconnectBlockName, context).block();
@@ -1008,26 +692,19 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InterconnectBlockInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<InterconnectBlockInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1045,38 +722,21 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InterconnectBlockInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all of the Interconnect Blocks in the specified resource group. Use the nextLink property in the response
-     * to get the next page of Interconnect Blocks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list Interconnect Block operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<InterconnectBlockInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
@@ -1100,32 +760,13 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all of the Interconnect Blocks in the specified resource group. Use the nextLink property in the response
-     * to get the next page of Interconnect Blocks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list Interconnect Block operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<InterconnectBlockInner> listByResourceGroup(String resourceGroupName) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
     }
 
-    /**
-     * Lists all of the Interconnect Blocks in the specified resource group. Use the nextLink property in the response
-     * to get the next page of Interconnect Blocks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list Interconnect Block operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<InterconnectBlockInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
@@ -1142,22 +783,16 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InterconnectBlockInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<InterconnectBlockInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1173,30 +808,18 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InterconnectBlockInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(),
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all of the Interconnect Blocks in the subscription. Use the nextLink property in the response to get the
-     * next page of Interconnect Blocks.
-     * 
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list Interconnect Block operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<InterconnectBlockInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(),
@@ -1219,29 +842,13 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
             nextLink -> listBySubscriptionNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all of the Interconnect Blocks in the subscription. Use the nextLink property in the response to get the
-     * next page of Interconnect Blocks.
-     * 
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list Interconnect Block operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<InterconnectBlockInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * Lists all of the Interconnect Blocks in the subscription. Use the nextLink property in the response to get the
-     * next page of Interconnect Blocks.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list Interconnect Block operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<InterconnectBlockInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -1259,20 +866,17 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InterconnectBlockInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<InterconnectBlockInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1289,18 +893,16 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InterconnectBlockInner>> listByResourceGroupNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1315,20 +917,17 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InterconnectBlockInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<InterconnectBlockInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1345,17 +944,15 @@ public final class InterconnectBlocksClientImpl implements InnerSupportsGet<Inte
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InterconnectBlockInner>> listBySubscriptionNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -19,68 +19,85 @@ public final class AzureRetentionRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureRetentionRule model = BinaryData.fromString(
-            "{\"objectType\":\"AzureRetentionRule\",\"isDefault\":false,\"lifecycles\":[{\"deleteAfter\":{\"objectType\":\"DeleteOption\",\"duration\":\"tpuqujmq\"},\"sourceDataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"kfbtndoaongbjc\"},\"targetDataStoreCopySettings\":[{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"i\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"jed\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"wwa\"}}]},{\"deleteAfter\":{\"objectType\":\"DeleteOption\",\"duration\":\"zkoj\"},\"sourceDataStore\":{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"c\"},\"targetDataStoreCopySettings\":[{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"VaultStore\",\"objectType\":\"qouicybxarzgsz\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"oxciqopidoamcio\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"khazxkhnzbonlwn\"}}]},{\"deleteAfter\":{\"objectType\":\"DeleteOption\",\"duration\":\"oegokdwbwh\"},\"sourceDataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"z\"},\"targetDataStoreCopySettings\":[{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"vexztvbtqgs\"}}]}],\"name\":\"ra\"}")
+            "{\"objectType\":\"AzureRetentionRule\",\"isDefault\":true,\"lifecycles\":[{\"deleteAfter\":{\"objectType\":\"DeleteOption\",\"duration\":\"p\"},\"sourceDataStore\":{\"dataStoreType\":\"VaultStore\",\"objectType\":\"cstwity\"},\"targetDataStoreCopySettings\":[{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"xccedcpnmdyodn\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"xltjcvnhltiu\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"xnavvwxq\"}}]},{\"deleteAfter\":{\"objectType\":\"DeleteOption\",\"duration\":\"byqunyow\"},\"sourceDataStore\":{\"dataStoreType\":\"VaultStore\",\"objectType\":\"lmdjrkvfgbvfvpdb\"},\"targetDataStoreCopySettings\":[{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"VaultStore\",\"objectType\":\"izsjqlhkrr\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"deibqip\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"ghvxndzwmkrefa\"}}]},{\"deleteAfter\":{\"objectType\":\"DeleteOption\",\"duration\":\"pjorwkqnyhg\"},\"sourceDataStore\":{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"j\"},\"targetDataStoreCopySettings\":[{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"fxzsjabibsyst\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"VaultStore\",\"objectType\":\"fsdjpvkvp\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"VaultStore\",\"objectType\":\"xbkzbzkdvncj\"}},{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"udurgkakmokz\"}}]},{\"deleteAfter\":{\"objectType\":\"DeleteOption\",\"duration\":\"jjklff\"},\"sourceDataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"ouw\"},\"targetDataStoreCopySettings\":[{\"copyAfter\":{\"objectType\":\"CopyOption\"},\"dataStore\":{\"dataStoreType\":\"VaultStore\",\"objectType\":\"rfzeey\"}}]}],\"name\":\"bizikayuhq\"}")
             .toObject(AzureRetentionRule.class);
-        Assertions.assertEquals("ra", model.name());
-        Assertions.assertFalse(model.isDefault());
-        Assertions.assertEquals("tpuqujmq", model.lifecycles().get(0).deleteAfter().duration());
-        Assertions.assertEquals(DataStoreTypes.OPERATIONAL_STORE,
+        Assertions.assertEquals("bizikayuhq", model.name());
+        Assertions.assertTrue(model.isDefault());
+        Assertions.assertEquals("p", model.lifecycles().get(0).deleteAfter().duration());
+        Assertions.assertEquals(DataStoreTypes.VAULT_STORE,
             model.lifecycles().get(0).sourceDataStore().dataStoreType());
-        Assertions.assertEquals("kfbtndoaongbjc", model.lifecycles().get(0).sourceDataStore().objectType());
+        Assertions.assertEquals("cstwity", model.lifecycles().get(0).sourceDataStore().objectType());
         Assertions.assertEquals(DataStoreTypes.OPERATIONAL_STORE,
             model.lifecycles().get(0).targetDataStoreCopySettings().get(0).dataStore().dataStoreType());
-        Assertions.assertEquals("i",
+        Assertions.assertEquals("xccedcpnmdyodn",
             model.lifecycles().get(0).targetDataStoreCopySettings().get(0).dataStore().objectType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AzureRetentionRule model = new AzureRetentionRule().withName("ra")
-            .withIsDefault(false)
+        AzureRetentionRule model = new AzureRetentionRule().withName("bizikayuhq")
+            .withIsDefault(true)
             .withLifecycles(Arrays.asList(
-                new SourceLifeCycle().withDeleteAfter(new DeleteOption().withDuration("tpuqujmq"))
-                    .withSourceDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.OPERATIONAL_STORE)
-                        .withObjectType("kfbtndoaongbjc"))
+                new SourceLifeCycle().withDeleteAfter(new DeleteOption().withDuration("p"))
+                    .withSourceDataStore(
+                        new DataStoreInfoBase().withDataStoreType(DataStoreTypes.VAULT_STORE).withObjectType("cstwity"))
                     .withTargetDataStoreCopySettings(Arrays.asList(
                         new TargetCopySetting().withCopyAfter(new CopyOption())
+                            .withDataStore(new DataStoreInfoBase()
+                                .withDataStoreType(DataStoreTypes.OPERATIONAL_STORE)
+                                .withObjectType("xccedcpnmdyodn")),
+                        new TargetCopySetting().withCopyAfter(new CopyOption())
                             .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.OPERATIONAL_STORE)
-                                .withObjectType("i")),
+                                .withObjectType("xltjcvnhltiu")),
                         new TargetCopySetting().withCopyAfter(new CopyOption())
                             .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.ARCHIVE_STORE)
-                                .withObjectType("jed")),
-                        new TargetCopySetting().withCopyAfter(new CopyOption())
-                            .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.OPERATIONAL_STORE)
-                                .withObjectType("wwa")))),
-                new SourceLifeCycle().withDeleteAfter(new DeleteOption().withDuration("zkoj"))
-                    .withSourceDataStore(
-                        new DataStoreInfoBase().withDataStoreType(DataStoreTypes.ARCHIVE_STORE).withObjectType("c"))
+                                .withObjectType("xnavvwxq")))),
+                new SourceLifeCycle().withDeleteAfter(new DeleteOption().withDuration("byqunyow"))
+                    .withSourceDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.VAULT_STORE)
+                        .withObjectType("lmdjrkvfgbvfvpdb"))
                     .withTargetDataStoreCopySettings(Arrays.asList(
                         new TargetCopySetting().withCopyAfter(new CopyOption())
                             .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.VAULT_STORE)
-                                .withObjectType("qouicybxarzgsz")),
+                                .withObjectType("izsjqlhkrr")),
                         new TargetCopySetting().withCopyAfter(new CopyOption())
                             .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.ARCHIVE_STORE)
-                                .withObjectType("oxciqopidoamcio")),
+                                .withObjectType("deibqip")),
                         new TargetCopySetting().withCopyAfter(new CopyOption())
                             .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.ARCHIVE_STORE)
-                                .withObjectType("khazxkhnzbonlwn")))),
-                new SourceLifeCycle().withDeleteAfter(new DeleteOption().withDuration("oegokdwbwh"))
+                                .withObjectType("ghvxndzwmkrefa")))),
+                new SourceLifeCycle().withDeleteAfter(new DeleteOption().withDuration("pjorwkqnyhg"))
                     .withSourceDataStore(
-                        new DataStoreInfoBase().withDataStoreType(DataStoreTypes.OPERATIONAL_STORE).withObjectType("z"))
+                        new DataStoreInfoBase().withDataStoreType(DataStoreTypes.ARCHIVE_STORE).withObjectType("j"))
+                    .withTargetDataStoreCopySettings(Arrays.asList(
+                        new TargetCopySetting().withCopyAfter(new CopyOption())
+                            .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.OPERATIONAL_STORE)
+                                .withObjectType("fxzsjabibsyst")),
+                        new TargetCopySetting().withCopyAfter(new CopyOption())
+                            .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.VAULT_STORE)
+                                .withObjectType("fsdjpvkvp")),
+                        new TargetCopySetting().withCopyAfter(new CopyOption())
+                            .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.VAULT_STORE)
+                                .withObjectType("xbkzbzkdvncj")),
+                        new TargetCopySetting().withCopyAfter(new CopyOption())
+                            .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.OPERATIONAL_STORE)
+                                .withObjectType("udurgkakmokz")))),
+                new SourceLifeCycle().withDeleteAfter(new DeleteOption().withDuration("jjklff"))
+                    .withSourceDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.OPERATIONAL_STORE)
+                        .withObjectType("ouw"))
                     .withTargetDataStoreCopySettings(
                         Arrays.asList(new TargetCopySetting().withCopyAfter(new CopyOption())
-                            .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.OPERATIONAL_STORE)
-                                .withObjectType("vexztvbtqgs"))))));
+                            .withDataStore(new DataStoreInfoBase().withDataStoreType(DataStoreTypes.VAULT_STORE)
+                                .withObjectType("rfzeey"))))));
         model = BinaryData.fromObject(model).toObject(AzureRetentionRule.class);
-        Assertions.assertEquals("ra", model.name());
-        Assertions.assertFalse(model.isDefault());
-        Assertions.assertEquals("tpuqujmq", model.lifecycles().get(0).deleteAfter().duration());
-        Assertions.assertEquals(DataStoreTypes.OPERATIONAL_STORE,
+        Assertions.assertEquals("bizikayuhq", model.name());
+        Assertions.assertTrue(model.isDefault());
+        Assertions.assertEquals("p", model.lifecycles().get(0).deleteAfter().duration());
+        Assertions.assertEquals(DataStoreTypes.VAULT_STORE,
             model.lifecycles().get(0).sourceDataStore().dataStoreType());
-        Assertions.assertEquals("kfbtndoaongbjc", model.lifecycles().get(0).sourceDataStore().objectType());
+        Assertions.assertEquals("cstwity", model.lifecycles().get(0).sourceDataStore().objectType());
         Assertions.assertEquals(DataStoreTypes.OPERATIONAL_STORE,
             model.lifecycles().get(0).targetDataStoreCopySettings().get(0).dataStore().dataStoreType());
-        Assertions.assertEquals("i",
+        Assertions.assertEquals("xccedcpnmdyodn",
             model.lifecycles().get(0).targetDataStoreCopySettings().get(0).dataStore().objectType());
     }
 }

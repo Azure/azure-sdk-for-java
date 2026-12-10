@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hardwaresecuritymodules.implementation;
 
+import static com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hardwaresecuritymodules.fluent.PaymentHsmClustersClient;
@@ -218,6 +219,8 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified Payment HSM Cluster.
      * 
@@ -232,11 +235,10 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PaymentHsmClusterInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String paymentHsmClusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -257,37 +259,15 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified Payment HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Payment HSM Cluster along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PaymentHsmClusterInner> getByResourceGroupWithResponse(String resourceGroupName,
         String paymentHsmClusterName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified Payment HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Payment HSM Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PaymentHsmClusterInner getByResourceGroup(String resourceGroupName, String paymentHsmClusterName) {
         return getByResourceGroupWithResponse(resourceGroupName, paymentHsmClusterName, Context.NONE).getValue();
@@ -309,13 +289,9 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String paymentHsmClusterName, PaymentHsmClusterInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -333,11 +309,7 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String paymentHsmClusterName,
         PaymentHsmClusterInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, contentType, accept, body,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, paymentHsmClusterName, body, Context.NONE);
     }
 
     /**
@@ -356,11 +328,9 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String paymentHsmClusterName,
         PaymentHsmClusterInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -385,39 +355,14 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
             this.client.getContext());
     }
 
-    /**
-     * Create or Update a Payment HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Payment HSM Cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PaymentHsmClusterInner>, PaymentHsmClusterInner>
         beginCreateOrUpdate(String resourceGroupName, String paymentHsmClusterName, PaymentHsmClusterInner body) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, paymentHsmClusterName, body);
-        return this.client.<PaymentHsmClusterInner, PaymentHsmClusterInner>getLroResult(response,
-            PaymentHsmClusterInner.class, PaymentHsmClusterInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, paymentHsmClusterName, body, Context.NONE);
     }
 
-    /**
-     * Create or Update a Payment HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Payment HSM Cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PaymentHsmClusterInner>, PaymentHsmClusterInner> beginCreateOrUpdate(
         String resourceGroupName, String paymentHsmClusterName, PaymentHsmClusterInner body, Context context) {
@@ -446,41 +391,19 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or Update a Payment HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Payment HSM Cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PaymentHsmClusterInner createOrUpdate(String resourceGroupName, String paymentHsmClusterName,
         PaymentHsmClusterInner body) {
-        return beginCreateOrUpdate(resourceGroupName, paymentHsmClusterName, body).getFinalResult();
+        return createOrUpdate(resourceGroupName, paymentHsmClusterName, body, Context.NONE);
     }
 
-    /**
-     * Create or Update a Payment HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Payment HSM Cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PaymentHsmClusterInner createOrUpdate(String resourceGroupName, String paymentHsmClusterName,
         PaymentHsmClusterInner body, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, paymentHsmClusterName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, paymentHsmClusterName, body, context));
     }
 
     /**
@@ -499,13 +422,9 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String paymentHsmClusterName, PaymentHsmClusterPatchParameters body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -523,11 +442,7 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String paymentHsmClusterName,
         PaymentHsmClusterPatchParameters body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, contentType, accept, body,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, paymentHsmClusterName, body, Context.NONE);
     }
 
     /**
@@ -546,11 +461,9 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String paymentHsmClusterName,
         PaymentHsmClusterPatchParameters body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -574,39 +487,14 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
             this.client.getContext());
     }
 
-    /**
-     * Update a Payment HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Payment HSM Cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PaymentHsmClusterInner>, PaymentHsmClusterInner> beginUpdate(String resourceGroupName,
         String paymentHsmClusterName, PaymentHsmClusterPatchParameters body) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, paymentHsmClusterName, body);
-        return this.client.<PaymentHsmClusterInner, PaymentHsmClusterInner>getLroResult(response,
-            PaymentHsmClusterInner.class, PaymentHsmClusterInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, paymentHsmClusterName, body, Context.NONE);
     }
 
-    /**
-     * Update a Payment HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Payment HSM Cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PaymentHsmClusterInner>, PaymentHsmClusterInner> beginUpdate(String resourceGroupName,
         String paymentHsmClusterName, PaymentHsmClusterPatchParameters body, Context context) {
@@ -634,41 +522,19 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a Payment HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Payment HSM Cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PaymentHsmClusterInner update(String resourceGroupName, String paymentHsmClusterName,
         PaymentHsmClusterPatchParameters body) {
-        return beginUpdate(resourceGroupName, paymentHsmClusterName, body).getFinalResult();
+        return update(resourceGroupName, paymentHsmClusterName, body, Context.NONE);
     }
 
-    /**
-     * Update a Payment HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Payment HSM Cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PaymentHsmClusterInner update(String resourceGroupName, String paymentHsmClusterName,
         PaymentHsmClusterPatchParameters body, Context context) {
-        return beginUpdate(resourceGroupName, paymentHsmClusterName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, paymentHsmClusterName, body, context));
     }
 
     /**
@@ -685,10 +551,10 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String paymentHsmClusterName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -704,8 +570,7 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String paymentHsmClusterName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, paymentHsmClusterName, Context.NONE);
     }
 
     /**
@@ -746,35 +611,13 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified Payment HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String paymentHsmClusterName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, paymentHsmClusterName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, paymentHsmClusterName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Payment HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String paymentHsmClusterName,
         Context context) {
@@ -799,35 +642,16 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified Payment HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String paymentHsmClusterName) {
-        beginDelete(resourceGroupName, paymentHsmClusterName).getFinalResult();
+        delete(resourceGroupName, paymentHsmClusterName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Payment HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String paymentHsmClusterName, Context context) {
-        beginDelete(resourceGroupName, paymentHsmClusterName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, paymentHsmClusterName, context));
     }
 
     /**
@@ -845,13 +669,12 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PaymentHsmClusterInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String skiptoken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, skiptoken, accept, context))
-            .<PagedResponse<PaymentHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, skiptoken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -894,28 +717,6 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PaymentHsmCluster list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PaymentHsmClusterInner> listByResourceGroupSinglePage(String resourceGroupName,
-        String skiptoken) {
-        final String accept = "application/json";
-        Response<PaymentHsmClusterListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, skiptoken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * The List operation gets information about the Payment HSM Clusters associated with the subscription and within
-     * the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -925,43 +726,20 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PaymentHsmClusterInner> listByResourceGroupSinglePage(String resourceGroupName,
         String skiptoken, Context context) {
-        final String accept = "application/json";
         Response<PaymentHsmClusterListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, skiptoken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, skiptoken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * The List operation gets information about the Payment HSM Clusters associated with the subscription and within
-     * the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PaymentHsmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PaymentHsmClusterInner> listByResourceGroup(String resourceGroupName) {
         final String skiptoken = null;
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, skiptoken),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, skiptoken, Context.NONE);
     }
 
-    /**
-     * The List operation gets information about the Payment HSM Clusters associated with the subscription and within
-     * the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PaymentHsmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PaymentHsmClusterInner> listByResourceGroup(String resourceGroupName, String skiptoken,
         Context context) {
@@ -981,13 +759,12 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PaymentHsmClusterInner>> listSinglePageAsync(String skiptoken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), skiptoken, accept, context))
-            .<PagedResponse<PaymentHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    skiptoken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1023,24 +800,6 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      * The List operation gets information about the Payment HSM Clusters associated with the subscription.
      * 
      * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PaymentHsmCluster list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PaymentHsmClusterInner> listSinglePage(String skiptoken) {
-        final String accept = "application/json";
-        Response<PaymentHsmClusterListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), skiptoken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * The List operation gets information about the Payment HSM Clusters associated with the subscription.
-     * 
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1049,37 +808,19 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PaymentHsmClusterInner> listSinglePage(String skiptoken, Context context) {
-        final String accept = "application/json";
         Response<PaymentHsmClusterListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), skiptoken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), skiptoken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * The List operation gets information about the Payment HSM Clusters associated with the subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PaymentHsmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PaymentHsmClusterInner> list() {
         final String skiptoken = null;
-        return new PagedIterable<>(() -> listSinglePage(skiptoken),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(skiptoken, Context.NONE);
     }
 
-    /**
-     * The List operation gets information about the Payment HSM Clusters associated with the subscription.
-     * 
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PaymentHsmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PaymentHsmClusterInner> list(String skiptoken, Context context) {
         return new PagedIterable<>(() -> listSinglePage(skiptoken, context),
@@ -1098,13 +839,10 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PaymentHsmClusterInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PaymentHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1118,11 +856,7 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PaymentHsmClusterInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PaymentHsmClusterListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1137,11 +871,9 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PaymentHsmClusterInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PaymentHsmClusterListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1156,13 +888,10 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PaymentHsmClusterInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PaymentHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1176,11 +905,7 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PaymentHsmClusterInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PaymentHsmClusterListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1195,10 +920,8 @@ public final class PaymentHsmClustersClientImpl implements PaymentHsmClustersCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PaymentHsmClusterInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PaymentHsmClusterListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

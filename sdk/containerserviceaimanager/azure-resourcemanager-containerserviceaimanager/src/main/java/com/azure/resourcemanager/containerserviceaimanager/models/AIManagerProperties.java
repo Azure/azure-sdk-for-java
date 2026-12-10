@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerserviceaimanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -30,6 +29,14 @@ public final class AIManagerProperties implements JsonSerializable<AIManagerProp
      * The name of the managed resource group created by the AI Manager to hold underlying infrastructure resources.
      */
     private String managedResourceGroupName;
+
+    /*
+     * The Azure resource ID of an existing AKS cluster to attach (bring-your-own). When omitted, AI Manager provisions
+     * and manages its own underlying cluster. The referenced cluster must be in the same region as this AI Manager, but
+     * may reside in a different subscription within the same Microsoft Entra tenant. This property is immutable after
+     * creation.
+     */
+    private String clusterResourceId;
 
     /**
      * Creates an instance of AIManagerProperties class.
@@ -77,12 +84,39 @@ public final class AIManagerProperties implements JsonSerializable<AIManagerProp
     }
 
     /**
+     * Get the clusterResourceId property: The Azure resource ID of an existing AKS cluster to attach (bring-your-own).
+     * When omitted, AI Manager provisions and manages its own underlying cluster. The referenced cluster must be in the
+     * same region as this AI Manager, but may reside in a different subscription within the same Microsoft Entra
+     * tenant. This property is immutable after creation.
+     * 
+     * @return the clusterResourceId value.
+     */
+    public String clusterResourceId() {
+        return this.clusterResourceId;
+    }
+
+    /**
+     * Set the clusterResourceId property: The Azure resource ID of an existing AKS cluster to attach (bring-your-own).
+     * When omitted, AI Manager provisions and manages its own underlying cluster. The referenced cluster must be in the
+     * same region as this AI Manager, but may reside in a different subscription within the same Microsoft Entra
+     * tenant. This property is immutable after creation.
+     * 
+     * @param clusterResourceId the clusterResourceId value to set.
+     * @return the AIManagerProperties object itself.
+     */
+    public AIManagerProperties withClusterResourceId(String clusterResourceId) {
+        this.clusterResourceId = clusterResourceId;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("deletePolicy", this.deletePolicy == null ? null : this.deletePolicy.toString());
+        jsonWriter.writeStringField("clusterResourceId", this.clusterResourceId);
         return jsonWriter.writeEndObject();
     }
 
@@ -95,12 +129,8 @@ public final class AIManagerProperties implements JsonSerializable<AIManagerProp
      * @throws IOException If an error occurs while reading the AIManagerProperties.
      */
     public static AIManagerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AIManagerProperties deserializedAIManagerProperties = new AIManagerProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils
+            .readObject(jsonReader, AIManagerProperties::new, (deserializedAIManagerProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedAIManagerProperties.provisioningState
                         = AIManagerProvisioningState.fromString(reader.getString());
@@ -108,12 +138,11 @@ public final class AIManagerProperties implements JsonSerializable<AIManagerProp
                     deserializedAIManagerProperties.deletePolicy = DeletePolicy.fromString(reader.getString());
                 } else if ("managedResourceGroupName".equals(fieldName)) {
                     deserializedAIManagerProperties.managedResourceGroupName = reader.getString();
+                } else if ("clusterResourceId".equals(fieldName)) {
+                    deserializedAIManagerProperties.clusterResourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAIManagerProperties;
-        });
+            });
     }
 }

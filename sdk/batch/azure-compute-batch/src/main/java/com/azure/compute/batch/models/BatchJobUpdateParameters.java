@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -57,7 +56,7 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
      * updated as normal). If omitted, the Job continues to run on its current Pool.
      */
     @Generated
-    private BatchPoolInfo poolInfo;
+    private BatchPoolDetails poolInfo;
 
     /*
      * The action the Batch service should take when all Tasks in the Job are in the completed state. If omitted, the
@@ -208,24 +207,8 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
      * @return the poolInfo value.
      */
     @Generated
-    public BatchPoolInfo getPoolInfo() {
+    public BatchPoolDetails getPoolInfo() {
         return this.poolInfo;
-    }
-
-    /**
-     * Set the poolInfo property: The Pool on which the Batch service runs the Job's Tasks. You may change the Pool for
-     * a Job only when the Job is disabled. The Patch Job call will fail if you include the poolInfo element and the Job
-     * is not disabled. If you specify an autoPoolSpecification in the poolInfo, only the keepAlive property of the
-     * autoPoolSpecification can be updated, and then only if the autoPoolSpecification has a poolLifetimeOption of Job
-     * (other job properties can be updated as normal). If omitted, the Job continues to run on its current Pool.
-     *
-     * @param poolInfo the poolInfo value to set.
-     * @return the BatchJobUpdateParameters object itself.
-     */
-    @Generated
-    public BatchJobUpdateParameters setPoolInfo(BatchPoolInfo poolInfo) {
-        this.poolInfo = poolInfo;
-        return this;
     }
 
     /**
@@ -335,11 +318,8 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
      */
     @Generated
     public static BatchJobUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchJobUpdateParameters deserializedBatchJobUpdateParameters = new BatchJobUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, BatchJobUpdateParameters::new,
+            (deserializedBatchJobUpdateParameters, fieldName, reader) -> {
                 if ("priority".equals(fieldName)) {
                     deserializedBatchJobUpdateParameters.priority = reader.getNullable(JsonReader::getInt);
                 } else if ("allowTaskPreemption".equals(fieldName)) {
@@ -350,7 +330,7 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
                 } else if ("constraints".equals(fieldName)) {
                     deserializedBatchJobUpdateParameters.constraints = BatchJobConstraints.fromJson(reader);
                 } else if ("poolInfo".equals(fieldName)) {
-                    deserializedBatchJobUpdateParameters.poolInfo = BatchPoolInfo.fromJson(reader);
+                    deserializedBatchJobUpdateParameters.poolInfo = BatchPoolDetails.fromJson(reader);
                 } else if ("onAllTasksComplete".equals(fieldName)) {
                     deserializedBatchJobUpdateParameters.allTasksCompleteMode
                         = BatchAllTasksCompleteMode.fromString(reader.getString());
@@ -363,8 +343,22 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchJobUpdateParameters;
-        });
+            });
+    }
+
+    /**
+     * Set the poolInfo property: The Pool on which the Batch service runs the Job's Tasks. You may change the Pool for
+     * a Job only when the Job is disabled. The Patch Job call will fail if you include the poolInfo element and the Job
+     * is not disabled. If you specify an autoPoolSpecification in the poolInfo, only the keepAlive property of the
+     * autoPoolSpecification can be updated, and then only if the autoPoolSpecification has a poolLifetimeOption of Job
+     * (other job properties can be updated as normal). If omitted, the Job continues to run on its current Pool.
+     *
+     * @param poolInfo the poolInfo value to set.
+     * @return the BatchJobUpdateParameters object itself.
+     */
+    @Generated
+    public BatchJobUpdateParameters setPoolInfo(BatchPoolDetails poolInfo) {
+        this.poolInfo = poolInfo;
+        return this;
     }
 }

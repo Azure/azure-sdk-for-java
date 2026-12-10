@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -32,6 +31,12 @@ public final class VirtualMachineScaleSetManagedDiskParameters
      * Specifies the security profile for the managed disk.
      */
     private VMDiskSecurityProfile securityProfile;
+
+    /*
+     * Specifies additional properties for the managed disk that can be set at the time of implicit creation of the
+     * disk. This property is not captured for Restore Points.
+     */
+    private AdditionalDiskProperties additionalDiskProperties;
 
     /**
      * Creates an instance of VirtualMachineScaleSetManagedDiskParameters class.
@@ -105,6 +110,29 @@ public final class VirtualMachineScaleSetManagedDiskParameters
     }
 
     /**
+     * Get the additionalDiskProperties property: Specifies additional properties for the managed disk that can be set
+     * at the time of implicit creation of the disk. This property is not captured for Restore Points.
+     * 
+     * @return the additionalDiskProperties value.
+     */
+    public AdditionalDiskProperties additionalDiskProperties() {
+        return this.additionalDiskProperties;
+    }
+
+    /**
+     * Set the additionalDiskProperties property: Specifies additional properties for the managed disk that can be set
+     * at the time of implicit creation of the disk. This property is not captured for Restore Points.
+     * 
+     * @param additionalDiskProperties the additionalDiskProperties value to set.
+     * @return the VirtualMachineScaleSetManagedDiskParameters object itself.
+     */
+    public VirtualMachineScaleSetManagedDiskParameters
+        withAdditionalDiskProperties(AdditionalDiskProperties additionalDiskProperties) {
+        this.additionalDiskProperties = additionalDiskProperties;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -115,6 +143,9 @@ public final class VirtualMachineScaleSetManagedDiskParameters
         }
         if (securityProfile() != null) {
             securityProfile().validate();
+        }
+        if (additionalDiskProperties() != null) {
+            additionalDiskProperties().validate();
         }
     }
 
@@ -128,6 +159,7 @@ public final class VirtualMachineScaleSetManagedDiskParameters
             this.storageAccountType == null ? null : this.storageAccountType.toString());
         jsonWriter.writeJsonField("diskEncryptionSet", this.diskEncryptionSet);
         jsonWriter.writeJsonField("securityProfile", this.securityProfile);
+        jsonWriter.writeJsonField("additionalDiskProperties", this.additionalDiskProperties);
         return jsonWriter.writeEndObject();
     }
 
@@ -140,13 +172,9 @@ public final class VirtualMachineScaleSetManagedDiskParameters
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetManagedDiskParameters.
      */
     public static VirtualMachineScaleSetManagedDiskParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineScaleSetManagedDiskParameters deserializedVirtualMachineScaleSetManagedDiskParameters
-                = new VirtualMachineScaleSetManagedDiskParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineScaleSetManagedDiskParameters::new,
+            (deserializedVirtualMachineScaleSetManagedDiskParameters, fieldName, reader) -> {
                 if ("storageAccountType".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetManagedDiskParameters.storageAccountType
                         = StorageAccountTypes.fromString(reader.getString());
@@ -156,12 +184,12 @@ public final class VirtualMachineScaleSetManagedDiskParameters
                 } else if ("securityProfile".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetManagedDiskParameters.securityProfile
                         = VMDiskSecurityProfile.fromJson(reader);
+                } else if ("additionalDiskProperties".equals(fieldName)) {
+                    deserializedVirtualMachineScaleSetManagedDiskParameters.additionalDiskProperties
+                        = AdditionalDiskProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineScaleSetManagedDiskParameters;
-        });
+            });
     }
 }

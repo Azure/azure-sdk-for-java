@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import com.azure.resourcemanager.network.models.RoutingConfiguration;
@@ -49,6 +48,11 @@ public final class HubVirtualNetworkConnectionProperties
      * The Routing Configuration indicating the associated and propagated route tables on this connection.
      */
     private RoutingConfiguration routingConfiguration;
+
+    /*
+     * Enable Only IPv6 Peering for this connection.
+     */
+    private Boolean enableOnlyIPv6Peering;
 
     /*
      * The provisioning state of the hub virtual network connection resource.
@@ -187,6 +191,26 @@ public final class HubVirtualNetworkConnectionProperties
     }
 
     /**
+     * Get the enableOnlyIPv6Peering property: Enable Only IPv6 Peering for this connection.
+     * 
+     * @return the enableOnlyIPv6Peering value.
+     */
+    public Boolean enableOnlyIPv6Peering() {
+        return this.enableOnlyIPv6Peering;
+    }
+
+    /**
+     * Set the enableOnlyIPv6Peering property: Enable Only IPv6 Peering for this connection.
+     * 
+     * @param enableOnlyIPv6Peering the enableOnlyIPv6Peering value to set.
+     * @return the HubVirtualNetworkConnectionProperties object itself.
+     */
+    public HubVirtualNetworkConnectionProperties withEnableOnlyIPv6Peering(Boolean enableOnlyIPv6Peering) {
+        this.enableOnlyIPv6Peering = enableOnlyIPv6Peering;
+        return this;
+    }
+
+    /**
      * Get the provisioningState property: The provisioning state of the hub virtual network connection resource.
      * 
      * @return the provisioningState value.
@@ -218,6 +242,7 @@ public final class HubVirtualNetworkConnectionProperties
         jsonWriter.writeJsonField("connectionPolicy", this.connectionPolicy);
         jsonWriter.writeBooleanField("enableInternetSecurity", this.enableInternetSecurity);
         jsonWriter.writeJsonField("routingConfiguration", this.routingConfiguration);
+        jsonWriter.writeBooleanField("enableOnlyIPv6Peering", this.enableOnlyIPv6Peering);
         return jsonWriter.writeEndObject();
     }
 
@@ -230,13 +255,9 @@ public final class HubVirtualNetworkConnectionProperties
      * @throws IOException If an error occurs while reading the HubVirtualNetworkConnectionProperties.
      */
     public static HubVirtualNetworkConnectionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HubVirtualNetworkConnectionProperties deserializedHubVirtualNetworkConnectionProperties
-                = new HubVirtualNetworkConnectionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HubVirtualNetworkConnectionProperties::new,
+            (deserializedHubVirtualNetworkConnectionProperties, fieldName, reader) -> {
                 if ("remoteVirtualNetwork".equals(fieldName)) {
                     deserializedHubVirtualNetworkConnectionProperties.remoteVirtualNetwork
                         = SubResource.fromJson(reader);
@@ -254,15 +275,15 @@ public final class HubVirtualNetworkConnectionProperties
                 } else if ("routingConfiguration".equals(fieldName)) {
                     deserializedHubVirtualNetworkConnectionProperties.routingConfiguration
                         = RoutingConfiguration.fromJson(reader);
+                } else if ("enableOnlyIPv6Peering".equals(fieldName)) {
+                    deserializedHubVirtualNetworkConnectionProperties.enableOnlyIPv6Peering
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedHubVirtualNetworkConnectionProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHubVirtualNetworkConnectionProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.fluent.models.ClusterPatchProperties;
 import java.io.IOException;
@@ -95,7 +94,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * 
      * @return the aggregatorOrSingleRackDefinition value.
      */
-    public RackDefinition aggregatorOrSingleRackDefinition() {
+    public RackDefinitionPatch aggregatorOrSingleRackDefinition() {
         return this.innerProperties() == null ? null : this.innerProperties().aggregatorOrSingleRackDefinition();
     }
 
@@ -107,7 +106,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * @return the ClusterPatchParameters object itself.
      */
     public ClusterPatchParameters
-        withAggregatorOrSingleRackDefinition(RackDefinition aggregatorOrSingleRackDefinition) {
+        withAggregatorOrSingleRackDefinition(RackDefinitionPatch aggregatorOrSingleRackDefinition) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ClusterPatchProperties();
         }
@@ -171,7 +170,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * 
      * @return the clusterServicePrincipal value.
      */
-    public ServicePrincipalInformation clusterServicePrincipal() {
+    public ServicePrincipalInformationPatch clusterServicePrincipal() {
         return this.innerProperties() == null ? null : this.innerProperties().clusterServicePrincipal();
     }
 
@@ -182,7 +181,8 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * @param clusterServicePrincipal the clusterServicePrincipal value to set.
      * @return the ClusterPatchParameters object itself.
      */
-    public ClusterPatchParameters withClusterServicePrincipal(ServicePrincipalInformation clusterServicePrincipal) {
+    public ClusterPatchParameters
+        withClusterServicePrincipal(ServicePrincipalInformationPatch clusterServicePrincipal) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ClusterPatchProperties();
         }
@@ -221,7 +221,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * 
      * @return the computeDeploymentThreshold value.
      */
-    public ValidationThreshold computeDeploymentThreshold() {
+    public ValidationThresholdPatch computeDeploymentThreshold() {
         return this.innerProperties() == null ? null : this.innerProperties().computeDeploymentThreshold();
     }
 
@@ -232,7 +232,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * @param computeDeploymentThreshold the computeDeploymentThreshold value to set.
      * @return the ClusterPatchParameters object itself.
      */
-    public ClusterPatchParameters withComputeDeploymentThreshold(ValidationThreshold computeDeploymentThreshold) {
+    public ClusterPatchParameters withComputeDeploymentThreshold(ValidationThresholdPatch computeDeploymentThreshold) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ClusterPatchProperties();
         }
@@ -246,7 +246,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * 
      * @return the computeRackDefinitions value.
      */
-    public List<RackDefinition> computeRackDefinitions() {
+    public List<RackDefinitionPatch> computeRackDefinitions() {
         return this.innerProperties() == null ? null : this.innerProperties().computeRackDefinitions();
     }
 
@@ -257,7 +257,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * @param computeRackDefinitions the computeRackDefinitions value to set.
      * @return the ClusterPatchParameters object itself.
      */
-    public ClusterPatchParameters withComputeRackDefinitions(List<RackDefinition> computeRackDefinitions) {
+    public ClusterPatchParameters withComputeRackDefinitions(List<RackDefinitionPatch> computeRackDefinitions) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ClusterPatchProperties();
         }
@@ -270,7 +270,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * 
      * @return the runtimeProtectionConfiguration value.
      */
-    public RuntimeProtectionConfiguration runtimeProtectionConfiguration() {
+    public RuntimeProtectionConfigurationPatch runtimeProtectionConfiguration() {
         return this.innerProperties() == null ? null : this.innerProperties().runtimeProtectionConfiguration();
     }
 
@@ -281,7 +281,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * @return the ClusterPatchParameters object itself.
      */
     public ClusterPatchParameters
-        withRuntimeProtectionConfiguration(RuntimeProtectionConfiguration runtimeProtectionConfiguration) {
+        withRuntimeProtectionConfiguration(RuntimeProtectionConfigurationPatch runtimeProtectionConfiguration) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ClusterPatchProperties();
         }
@@ -295,7 +295,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * 
      * @return the secretArchive value.
      */
-    public ClusterSecretArchive secretArchive() {
+    public ClusterSecretArchivePatch secretArchive() {
         return this.innerProperties() == null ? null : this.innerProperties().secretArchive();
     }
 
@@ -306,7 +306,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * @param secretArchive the secretArchive value to set.
      * @return the ClusterPatchParameters object itself.
      */
-    public ClusterPatchParameters withSecretArchive(ClusterSecretArchive secretArchive) {
+    public ClusterPatchParameters withSecretArchive(ClusterSecretArchivePatch secretArchive) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ClusterPatchProperties();
         }
@@ -344,7 +344,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * 
      * @return the updateStrategy value.
      */
-    public ClusterUpdateStrategy updateStrategy() {
+    public ClusterUpdateStrategyPatch updateStrategy() {
         return this.innerProperties() == null ? null : this.innerProperties().updateStrategy();
     }
 
@@ -354,7 +354,7 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * @param updateStrategy the updateStrategy value to set.
      * @return the ClusterPatchParameters object itself.
      */
-    public ClusterPatchParameters withUpdateStrategy(ClusterUpdateStrategy updateStrategy) {
+    public ClusterPatchParameters withUpdateStrategy(ClusterUpdateStrategyPatch updateStrategy) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ClusterPatchProperties();
         }
@@ -409,12 +409,8 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * @throws IOException If an error occurs while reading the ClusterPatchParameters.
      */
     public static ClusterPatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterPatchParameters deserializedClusterPatchParameters = new ClusterPatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterPatchParameters::new, (deserializedClusterPatchParameters, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedClusterPatchParameters.identity = ManagedServiceIdentity.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -425,9 +421,6 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterPatchParameters;
-        });
+            });
     }
 }

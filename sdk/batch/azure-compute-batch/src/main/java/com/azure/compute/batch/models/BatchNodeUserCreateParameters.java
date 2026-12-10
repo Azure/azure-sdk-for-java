@@ -27,12 +27,6 @@ public final class BatchNodeUserCreateParameters implements JsonSerializable<Bat
     private final String name;
 
     /*
-     * Whether the Account should be an administrator on the Compute Node. The default value is false.
-     */
-    @Generated
-    private Boolean isAdmin;
-
-    /*
      * The time at which the Account should expire. If omitted, the default is 1 day from the current time. For Linux
      * Compute Nodes, the expiryTime has a precision up to a day.
      */
@@ -84,19 +78,6 @@ public final class BatchNodeUserCreateParameters implements JsonSerializable<Bat
     @Generated
     public Boolean isAdmin() {
         return this.isAdmin;
-    }
-
-    /**
-     * Set the isAdmin property: Whether the Account should be an administrator on the Compute Node. The default value
-     * is false.
-     *
-     * @param isAdmin the isAdmin value to set.
-     * @return the BatchNodeUserCreateParameters object itself.
-     */
-    @Generated
-    public BatchNodeUserCreateParameters setIsAdmin(Boolean isAdmin) {
-        this.isAdmin = isAdmin;
-        return this;
     }
 
     /**
@@ -234,5 +215,24 @@ public final class BatchNodeUserCreateParameters implements JsonSerializable<Bat
             deserializedBatchNodeUserCreateParameters.sshPublicKey = sshPublicKey;
             return deserializedBatchNodeUserCreateParameters;
         });
+    }
+
+    /*
+     * Whether the Account should be an administrator on the Compute Node. The default value is false.
+     */
+    @Generated
+    private Boolean isAdmin;
+
+    /**
+     * Set the isAdmin property: Whether the Account should be an administrator on the Compute Node. The default value
+     * is false.
+     *
+     * @param isAdmin the isAdmin value to set.
+     * @return the BatchNodeUserCreateParameters object itself.
+     */
+    @Generated
+    public BatchNodeUserCreateParameters setIsAdmin(Boolean isAdmin) {
+        this.isAdmin = isAdmin;
+        return this;
     }
 }

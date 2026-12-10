@@ -13,12 +13,12 @@ public final class NetworkSiblingSetInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkSiblingSetInner model = BinaryData.fromString(
-            "{\"networkSiblingSetId\":\"yjathwtzo\",\"subnetId\":\"a\",\"networkSiblingSetStateId\":\"wm\",\"networkFeatures\":\"Basic_Standard\",\"provisioningState\":\"Updating\",\"nicInfoList\":[{\"ipAddress\":\"cjpahl\",\"volumeResourceIds\":[\"a\",\"f\"]},{\"ipAddress\":\"nmwmqtibx\",\"volumeResourceIds\":[\"ddtvqctt\",\"dija\"]}]}")
+            "{\"networkSiblingSetId\":\"hsgz\",\"subnetId\":\"zbgomfgbeg\",\"networkSiblingSetStateId\":\"gleohi\",\"networkFeatures\":\"Basic_Standard\",\"provisioningState\":\"Succeeded\",\"nicInfoList\":[{\"ipAddress\":\"krrfx\",\"volumeResourceIds\":[\"btijvacvbm\",\"z\",\"qqxlajr\",\"wxacevehj\"]},{\"ipAddress\":\"yxoaf\",\"volumeResourceIds\":[\"qltfaey\",\"inmfgvxirp\"]},{\"ipAddress\":\"riypoqeyhlqhyk\",\"volumeResourceIds\":[\"pyznuciqd\",\"mexiitdfuxt\",\"asiibmiybnnust\",\"nlj\"]}]}")
             .toObject(NetworkSiblingSetInner.class);
-        Assertions.assertEquals("yjathwtzo", model.networkSiblingSetId());
-        Assertions.assertEquals("a", model.subnetId());
-        Assertions.assertEquals("wm", model.networkSiblingSetStateId());
+        Assertions.assertEquals("hsgz", model.networkSiblingSetId());
+        Assertions.assertEquals("zbgomfgbeg", model.subnetId());
+        Assertions.assertEquals("gleohi", model.networkSiblingSetStateId());
         Assertions.assertEquals(NetworkFeatures.BASIC_STANDARD, model.networkFeatures());
-        Assertions.assertEquals("a", model.nicInfoList().get(0).volumeResourceIds().get(0));
+        Assertions.assertEquals("btijvacvbm", model.nicInfoList().get(0).volumeResourceIds().get(0));
     }
 }

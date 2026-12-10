@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.Cancel;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.LogicalReplicationOnSourceServer;
@@ -487,12 +486,9 @@ public final class MigrationPropertiesForPatch implements JsonSerializable<Migra
      * @throws IOException If an error occurs while reading the MigrationPropertiesForPatch.
      */
     public static MigrationPropertiesForPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MigrationPropertiesForPatch deserializedMigrationPropertiesForPatch = new MigrationPropertiesForPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MigrationPropertiesForPatch::new,
+            (deserializedMigrationPropertiesForPatch, fieldName, reader) -> {
                 if ("sourceDbServerResourceId".equals(fieldName)) {
                     deserializedMigrationPropertiesForPatch.sourceDbServerResourceId = reader.getString();
                 } else if ("sourceDbServerFullyQualifiedDomainName".equals(fieldName)) {
@@ -537,9 +533,6 @@ public final class MigrationPropertiesForPatch implements JsonSerializable<Migra
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMigrationPropertiesForPatch;
-        });
+            });
     }
 }

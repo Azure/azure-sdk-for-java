@@ -24,7 +24,7 @@ public final class TuningOptionsOperationsListRecommendationsMockTests {
     @Test
     public void testListRecommendations() throws Exception {
         String responseStr
-            = "{\"value\":[{\"kind\":\"qmhrpqp\",\"properties\":{\"initialRecommendedTime\":\"2021-08-05T21:29:24Z\",\"lastRecommendedTime\":\"2021-04-28T21:30:58Z\",\"timesRecommended\":1904124784,\"improvedQueryIds\":[1527389551419844488],\"recommendationReason\":\"fxuifmcsypobk\",\"currentState\":\"zr\",\"recommendationType\":\"CreateIndex\",\"implementationDetails\":{\"method\":\"ollg\",\"script\":\"czzydmxzjij\"},\"analyzedWorkload\":{\"startTime\":\"2021-07-02T03:38:34Z\",\"endTime\":\"2021-01-04T08:16:26Z\",\"queryCount\":153071773},\"estimatedImpact\":[{\"dimensionName\":\"rldefxrdcox\",\"unit\":\"kkjanurnnqbnqbp\",\"queryId\":8040462187212262810,\"absoluteValue\":54.35784901622408}],\"details\":{\"databaseName\":\"ogypxrxvbfihwu\",\"schema\":\"ctafsrbxrblm\",\"table\":\"owxih\",\"indexType\":\"nxw\",\"indexName\":\"gnepz\",\"indexColumns\":[\"lsbs\",\"qqqagwwrxaomzi\",\"glrrczez\"],\"includedColumns\":[\"ltn\",\"adhqoa\",\"jqoyueayfbpcm\",\"plby\"]}},\"id\":\"ueq\",\"name\":\"hwmgnmbscbbxig\",\"type\":\"hxiidlopedb\"}]}";
+            = "{\"value\":[{\"kind\":\"jiu\",\"properties\":{\"initialRecommendedTime\":\"2021-08-28T04:28:59Z\",\"lastRecommendedTime\":\"2021-05-01T20:00:42Z\",\"timesRecommended\":232975690,\"improvedQueryIds\":[6345190464889984425],\"recommendationReason\":\"kxrerlniylylyfwx\",\"currentState\":\"tgqztwhghmup\",\"recommendationType\":\"AnalyzeTable\",\"implementationDetails\":{\"method\":\"cdxa\",\"script\":\"u\"},\"analyzedWorkload\":{\"startTime\":\"2021-08-01T14:23:09Z\",\"endTime\":\"2021-08-12T04:28:03Z\",\"queryCount\":751843719},\"estimatedImpact\":[{\"dimensionName\":\"qpxzucafeddwwn\",\"unit\":\"a\",\"queryId\":2372646677215374842,\"absoluteValue\":38.59558381820334},{\"dimensionName\":\"gookrtalvnb\",\"unit\":\"pbeme\",\"queryId\":7481919751600628356,\"absoluteValue\":14.332575851577566}],\"details\":{\"databaseName\":\"kyrdnqodx\",\"schema\":\"h\",\"table\":\"qfaqnvzoqg\",\"indexType\":\"pem\",\"indexName\":\"gavsczuejd\",\"indexColumns\":[\"tlghwzhomew\",\"j\",\"tl\",\"uhqawmoaianc\"],\"includedColumns\":[\"odrrslblxyd\",\"xrx\",\"vbxiwkgfbqlj\",\"qkhychocok\"]}},\"id\":\"ehurqlr\",\"name\":\"ffaweyur\",\"type\":\"phyjdxravj\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,9 +34,9 @@ public final class TuningOptionsOperationsListRecommendationsMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ObjectRecommendation> response = manager.tuningOptionsOperations()
-            .listRecommendations("ac", "u", TuningOptionParameterEnum.TABLE, RecommendationTypeParameterEnum.RE_INDEX,
-                com.azure.core.util.Context.NONE);
+            .listRecommendations("sjsz", "bscm", TuningOptionParameterEnum.TABLE,
+                RecommendationTypeParameterEnum.ANALYZE_TABLE, com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("qmhrpqp", response.iterator().next().kind());
+        Assertions.assertEquals("jiu", response.iterator().next().kind());
     }
 }

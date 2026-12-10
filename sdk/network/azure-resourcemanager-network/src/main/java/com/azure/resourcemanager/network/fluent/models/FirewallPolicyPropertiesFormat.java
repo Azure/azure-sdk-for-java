@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AzureFirewallThreatIntelMode;
 import com.azure.resourcemanager.network.models.DnsSettings;
@@ -38,6 +37,11 @@ public final class FirewallPolicyPropertiesFormat implements JsonSerializable<Fi
      * List of references to FirewallPolicyRuleCollectionGroups.
      */
     private List<SubResource> ruleCollectionGroups;
+
+    /*
+     * List of references to FirewallPolicyKubeSelectorGroups.
+     */
+    private List<SubResource> kubeSelectorGroups;
 
     /*
      * The provisioning state of the firewall policy resource.
@@ -109,6 +113,12 @@ public final class FirewallPolicyPropertiesFormat implements JsonSerializable<Fi
      */
     private FirewallPolicySku sku;
 
+    /*
+     * Indicates that the Firewall Policy is managed by AFC (Azure Firewall for Containers). When set, the policy is
+     * treated as read-only for callers that do not supply the AFC-managed sync marker on write operations.
+     */
+    private Boolean afcManaged;
+
     /**
      * Creates an instance of FirewallPolicyPropertiesFormat class.
      */
@@ -132,6 +142,15 @@ public final class FirewallPolicyPropertiesFormat implements JsonSerializable<Fi
      */
     public List<SubResource> ruleCollectionGroups() {
         return this.ruleCollectionGroups;
+    }
+
+    /**
+     * Get the kubeSelectorGroups property: List of references to FirewallPolicyKubeSelectorGroups.
+     * 
+     * @return the kubeSelectorGroups value.
+     */
+    public List<SubResource> kubeSelectorGroups() {
+        return this.kubeSelectorGroups;
     }
 
     /**
@@ -383,6 +402,17 @@ public final class FirewallPolicyPropertiesFormat implements JsonSerializable<Fi
     }
 
     /**
+     * Get the afcManaged property: Indicates that the Firewall Policy is managed by AFC (Azure Firewall for
+     * Containers). When set, the policy is treated as read-only for callers that do not supply the AFC-managed sync
+     * marker on write operations.
+     * 
+     * @return the afcManaged value.
+     */
+    public Boolean afcManaged() {
+        return this.afcManaged;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -447,18 +477,16 @@ public final class FirewallPolicyPropertiesFormat implements JsonSerializable<Fi
      * @throws IOException If an error occurs while reading the FirewallPolicyPropertiesFormat.
      */
     public static FirewallPolicyPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FirewallPolicyPropertiesFormat deserializedFirewallPolicyPropertiesFormat
-                = new FirewallPolicyPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FirewallPolicyPropertiesFormat::new, (deserializedFirewallPolicyPropertiesFormat, fieldName, reader) -> {
                 if ("size".equals(fieldName)) {
                     deserializedFirewallPolicyPropertiesFormat.size = reader.getString();
                 } else if ("ruleCollectionGroups".equals(fieldName)) {
                     List<SubResource> ruleCollectionGroups = reader.readArray(reader1 -> SubResource.fromJson(reader1));
                     deserializedFirewallPolicyPropertiesFormat.ruleCollectionGroups = ruleCollectionGroups;
+                } else if ("kubeSelectorGroups".equals(fieldName)) {
+                    List<SubResource> kubeSelectorGroups = reader.readArray(reader1 -> SubResource.fromJson(reader1));
+                    deserializedFirewallPolicyPropertiesFormat.kubeSelectorGroups = kubeSelectorGroups;
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedFirewallPolicyPropertiesFormat.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -494,12 +522,11 @@ public final class FirewallPolicyPropertiesFormat implements JsonSerializable<Fi
                         = FirewallPolicyTransportSecurity.fromJson(reader);
                 } else if ("sku".equals(fieldName)) {
                     deserializedFirewallPolicyPropertiesFormat.sku = FirewallPolicySku.fromJson(reader);
+                } else if ("afcManaged".equals(fieldName)) {
+                    deserializedFirewallPolicyPropertiesFormat.afcManaged = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFirewallPolicyPropertiesFormat;
-        });
+            });
     }
 }

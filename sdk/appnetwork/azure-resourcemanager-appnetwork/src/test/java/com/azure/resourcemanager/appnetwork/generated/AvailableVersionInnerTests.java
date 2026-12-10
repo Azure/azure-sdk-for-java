@@ -12,15 +12,14 @@ public final class AvailableVersionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AvailableVersionInner model = BinaryData.fromString(
-            "{\"properties\":{\"kubernetesVersion\":\"fbebrjcxer\",\"fullyManagedVersions\":{\"releaseChannels\":[{\"releaseChannel\":\"wutttxfvjrbi\",\"version\":\"phxepcyvahf\"},{\"releaseChannel\":\"ljkyqxjvuuj\",\"version\":\"gidokgjljyoxgvcl\"},{\"releaseChannel\":\"bgsncghkjeszzhb\",\"version\":\"jhtxfvgxbfsmxne\"},{\"releaseChannel\":\"mpvecxgodebfqk\",\"version\":\"rbmpukgri\"}]},\"selfManagedVersions\":{\"versions\":[{\"version\":\"lzlfbxzpuz\",\"upgrades\":[\"ispnqzahmgkbrp\",\"y\",\"hibnuqqkpika\",\"rgvtqag\"]}]},\"provisioningState\":\"Updating\"},\"id\":\"nhijggmebfsi\",\"name\":\"rbu\",\"type\":\"rcvpnazzmhjrunmp\"}")
+            "{\"properties\":{\"kubernetesVersion\":\"t\",\"fullyManagedVersions\":{\"releaseChannels\":[{\"releaseChannel\":\"n\",\"version\":\"ulexxbczwtr\"},{\"releaseChannel\":\"wiqzbqjvsovmyo\",\"version\":\"acspkwl\"},{\"releaseChannel\":\"zdobpxjmflbvvnch\",\"version\":\"kcciwwzjuqkhr\"},{\"releaseChannel\":\"ajiwkuo\",\"version\":\"oskg\"}]},\"selfManagedVersions\":{\"versions\":[{\"version\":\"auu\",\"upgrades\":[\"jmvxie\",\"uugidyjrrfby\",\"osvexcsonpclhoc\",\"hslkevleggzf\"]},{\"version\":\"u\",\"upgrades\":[\"mvfaxkffeiith\",\"vmezy\",\"shxmzsbbzoggigrx\",\"burvjxxjnspy\"]}]},\"provisioningState\":\"Updating\"},\"id\":\"oenkouknvudwti\",\"name\":\"kbldngkpocipa\",\"type\":\"yxoegukgjnp\"}")
             .toObject(AvailableVersionInner.class);
-        Assertions.assertEquals("fbebrjcxer", model.properties().kubernetesVersion());
-        Assertions.assertEquals("wutttxfvjrbi",
+        Assertions.assertEquals("t", model.properties().kubernetesVersion());
+        Assertions.assertEquals("n",
             model.properties().fullyManagedVersions().releaseChannels().get(0).releaseChannel());
-        Assertions.assertEquals("phxepcyvahf",
+        Assertions.assertEquals("ulexxbczwtr",
             model.properties().fullyManagedVersions().releaseChannels().get(0).version());
-        Assertions.assertEquals("lzlfbxzpuz", model.properties().selfManagedVersions().versions().get(0).version());
-        Assertions.assertEquals("ispnqzahmgkbrp",
-            model.properties().selfManagedVersions().versions().get(0).upgrades().get(0));
+        Assertions.assertEquals("auu", model.properties().selfManagedVersions().versions().get(0).version());
+        Assertions.assertEquals("jmvxie", model.properties().selfManagedVersions().versions().get(0).upgrades().get(0));
     }
 }

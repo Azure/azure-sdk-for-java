@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -26,6 +25,11 @@ public final class ApplicationGatewayGlobalConfiguration
      * Enable response buffering.
      */
     private Boolean enableResponseBuffering;
+
+    /*
+     * Disable default server header in response.
+     */
+    private Boolean disableDefaultServerHeaderInResponse;
 
     /**
      * Creates an instance of ApplicationGatewayGlobalConfiguration class.
@@ -74,6 +78,27 @@ public final class ApplicationGatewayGlobalConfiguration
     }
 
     /**
+     * Get the disableDefaultServerHeaderInResponse property: Disable default server header in response.
+     * 
+     * @return the disableDefaultServerHeaderInResponse value.
+     */
+    public Boolean disableDefaultServerHeaderInResponse() {
+        return this.disableDefaultServerHeaderInResponse;
+    }
+
+    /**
+     * Set the disableDefaultServerHeaderInResponse property: Disable default server header in response.
+     * 
+     * @param disableDefaultServerHeaderInResponse the disableDefaultServerHeaderInResponse value to set.
+     * @return the ApplicationGatewayGlobalConfiguration object itself.
+     */
+    public ApplicationGatewayGlobalConfiguration
+        withDisableDefaultServerHeaderInResponse(Boolean disableDefaultServerHeaderInResponse) {
+        this.disableDefaultServerHeaderInResponse = disableDefaultServerHeaderInResponse;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -89,6 +114,7 @@ public final class ApplicationGatewayGlobalConfiguration
         jsonWriter.writeStartObject();
         jsonWriter.writeBooleanField("enableRequestBuffering", this.enableRequestBuffering);
         jsonWriter.writeBooleanField("enableResponseBuffering", this.enableResponseBuffering);
+        jsonWriter.writeBooleanField("disableDefaultServerHeaderInResponse", this.disableDefaultServerHeaderInResponse);
         return jsonWriter.writeEndObject();
     }
 
@@ -101,25 +127,21 @@ public final class ApplicationGatewayGlobalConfiguration
      * @throws IOException If an error occurs while reading the ApplicationGatewayGlobalConfiguration.
      */
     public static ApplicationGatewayGlobalConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayGlobalConfiguration deserializedApplicationGatewayGlobalConfiguration
-                = new ApplicationGatewayGlobalConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayGlobalConfiguration::new,
+            (deserializedApplicationGatewayGlobalConfiguration, fieldName, reader) -> {
                 if ("enableRequestBuffering".equals(fieldName)) {
                     deserializedApplicationGatewayGlobalConfiguration.enableRequestBuffering
                         = reader.getNullable(JsonReader::getBoolean);
                 } else if ("enableResponseBuffering".equals(fieldName)) {
                     deserializedApplicationGatewayGlobalConfiguration.enableResponseBuffering
                         = reader.getNullable(JsonReader::getBoolean);
+                } else if ("disableDefaultServerHeaderInResponse".equals(fieldName)) {
+                    deserializedApplicationGatewayGlobalConfiguration.disableDefaultServerHeaderInResponse
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayGlobalConfiguration;
-        });
+            });
     }
 }

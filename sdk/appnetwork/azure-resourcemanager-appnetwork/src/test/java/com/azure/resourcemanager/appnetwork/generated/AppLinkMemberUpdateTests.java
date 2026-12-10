@@ -7,16 +7,13 @@ package com.azure.resourcemanager.appnetwork.generated;
 import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.appnetwork.models.AppLinkMemberUpdate;
 import com.azure.resourcemanager.appnetwork.models.AppLinkMemberUpdateProperties;
-import com.azure.resourcemanager.appnetwork.models.ConnectivityProfile;
-import com.azure.resourcemanager.appnetwork.models.EastWestGatewayProfile;
+import com.azure.resourcemanager.appnetwork.models.ConnectivityProfileUpdate;
+import com.azure.resourcemanager.appnetwork.models.EastWestGatewayProfileUpdate;
 import com.azure.resourcemanager.appnetwork.models.EastWestGatewayVisibility;
-import com.azure.resourcemanager.appnetwork.models.FullyManagedUpgradeProfile;
-import com.azure.resourcemanager.appnetwork.models.MetricsProfile;
-import com.azure.resourcemanager.appnetwork.models.ObservabilityProfile;
-import com.azure.resourcemanager.appnetwork.models.PrivateConnectProfile;
-import com.azure.resourcemanager.appnetwork.models.SelfManagedUpgradeProfile;
+import com.azure.resourcemanager.appnetwork.models.FullyManagedUpgradeProfileUpdate;
+import com.azure.resourcemanager.appnetwork.models.SelfManagedUpgradeProfileUpdate;
 import com.azure.resourcemanager.appnetwork.models.UpgradeMode;
-import com.azure.resourcemanager.appnetwork.models.UpgradeProfile;
+import com.azure.resourcemanager.appnetwork.models.UpgradeProfileUpdate;
 import com.azure.resourcemanager.appnetwork.models.UpgradeReleaseChannel;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,44 +23,42 @@ public final class AppLinkMemberUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AppLinkMemberUpdate model = BinaryData.fromString(
-            "{\"tags\":{\"xqbzvddntwnd\":\"zxibqeoj\",\"vuhrhcffcyddgl\":\"icbtwnpzao\",\"xmqci\":\"jthjqkwpyei\",\"hkh\":\"q\"},\"properties\":{\"upgradeProfile\":{\"mode\":\"SelfManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Rapid\"},\"selfManagedUpgradeProfile\":{\"version\":\"opbobj\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"e\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"Internal\"},\"privateConnect\":{\"subnetResourceId\":\"uhrzayvvt\"}}}}")
+            "{\"tags\":{\"icbtwnpzao\":\"xqbzvddntwnd\",\"jthjqkwpyei\":\"vuhrhcffcyddgl\",\"q\":\"xmqci\"},\"properties\":{\"upgradeProfile\":{\"mode\":\"SelfManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Stable\"},\"selfManagedUpgradeProfile\":{\"version\":\"topbobjogh\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"Internal\"},\"network\":\"a\"}}}")
             .toObject(AppLinkMemberUpdate.class);
-        Assertions.assertEquals("zxibqeoj", model.tags().get("xqbzvddntwnd"));
+        Assertions.assertEquals("xqbzvddntwnd", model.tags().get("icbtwnpzao"));
         Assertions.assertEquals(UpgradeMode.SELF_MANAGED, model.properties().upgradeProfile().mode());
-        Assertions.assertEquals(UpgradeReleaseChannel.RAPID,
+        Assertions.assertEquals(UpgradeReleaseChannel.STABLE,
             model.properties().upgradeProfile().fullyManagedUpgradeProfile().releaseChannel());
-        Assertions.assertEquals("opbobj", model.properties().upgradeProfile().selfManagedUpgradeProfile().version());
+        Assertions.assertEquals("topbobjogh",
+            model.properties().upgradeProfile().selfManagedUpgradeProfile().version());
         Assertions.assertEquals(EastWestGatewayVisibility.INTERNAL,
             model.properties().connectivityProfile().eastWestGateway().visibility());
-        Assertions.assertEquals("uhrzayvvt",
-            model.properties().connectivityProfile().privateConnect().subnetResourceId());
+        Assertions.assertEquals("a", model.properties().connectivityProfile().network());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AppLinkMemberUpdate model = new AppLinkMemberUpdate()
-            .withTags(
-                mapOf("xqbzvddntwnd", "zxibqeoj", "vuhrhcffcyddgl", "icbtwnpzao", "xmqci", "jthjqkwpyei", "hkh", "q"))
+            .withTags(mapOf("icbtwnpzao", "xqbzvddntwnd", "jthjqkwpyei", "vuhrhcffcyddgl", "q", "xmqci"))
             .withProperties(new AppLinkMemberUpdateProperties()
-                .withUpgradeProfile(new UpgradeProfile().withMode(UpgradeMode.SELF_MANAGED)
+                .withUpgradeProfile(new UpgradeProfileUpdate().withMode(UpgradeMode.SELF_MANAGED)
                     .withFullyManagedUpgradeProfile(
-                        new FullyManagedUpgradeProfile().withReleaseChannel(UpgradeReleaseChannel.RAPID))
-                    .withSelfManagedUpgradeProfile(new SelfManagedUpgradeProfile().withVersion("opbobj")))
-                .withObservabilityProfile(new ObservabilityProfile().withMetrics(new MetricsProfile()))
-                .withConnectivityProfile(new ConnectivityProfile()
+                        new FullyManagedUpgradeProfileUpdate().withReleaseChannel(UpgradeReleaseChannel.STABLE))
+                    .withSelfManagedUpgradeProfile(new SelfManagedUpgradeProfileUpdate().withVersion("topbobjogh")))
+                .withConnectivityProfile(new ConnectivityProfileUpdate()
                     .withEastWestGateway(
-                        new EastWestGatewayProfile().withVisibility(EastWestGatewayVisibility.INTERNAL))
-                    .withPrivateConnect(new PrivateConnectProfile().withSubnetResourceId("uhrzayvvt"))));
+                        new EastWestGatewayProfileUpdate().withVisibility(EastWestGatewayVisibility.INTERNAL))
+                    .withNetwork("a")));
         model = BinaryData.fromObject(model).toObject(AppLinkMemberUpdate.class);
-        Assertions.assertEquals("zxibqeoj", model.tags().get("xqbzvddntwnd"));
+        Assertions.assertEquals("xqbzvddntwnd", model.tags().get("icbtwnpzao"));
         Assertions.assertEquals(UpgradeMode.SELF_MANAGED, model.properties().upgradeProfile().mode());
-        Assertions.assertEquals(UpgradeReleaseChannel.RAPID,
+        Assertions.assertEquals(UpgradeReleaseChannel.STABLE,
             model.properties().upgradeProfile().fullyManagedUpgradeProfile().releaseChannel());
-        Assertions.assertEquals("opbobj", model.properties().upgradeProfile().selfManagedUpgradeProfile().version());
+        Assertions.assertEquals("topbobjogh",
+            model.properties().upgradeProfile().selfManagedUpgradeProfile().version());
         Assertions.assertEquals(EastWestGatewayVisibility.INTERNAL,
             model.properties().connectivityProfile().eastWestGateway().visibility());
-        Assertions.assertEquals("uhrzayvvt",
-            model.properties().connectivityProfile().privateConnect().subnetResourceId());
+        Assertions.assertEquals("a", model.properties().connectivityProfile().network());
     }
 
     // Use "Map.of" if available

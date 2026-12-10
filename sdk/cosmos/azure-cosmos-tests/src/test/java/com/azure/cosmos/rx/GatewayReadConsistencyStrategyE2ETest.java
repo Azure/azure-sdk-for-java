@@ -74,23 +74,30 @@ public class GatewayReadConsistencyStrategyE2ETest {
     private CosmosAsyncClient gatewayV2Client;
     private CosmosAsyncClient directClient;
     private CosmosAsyncDatabase database;
+    private boolean createdOwnDatabase;
     private CosmosAsyncContainer gatewayV1Container;
     private CosmosAsyncContainer gatewayV2Container;
     private CosmosAsyncContainer directContainer;
     private String databaseId;
     private String containerId;
 
-    @BeforeClass(groups = {"thinclient"}, timeOut = TIMEOUT)
+    @BeforeClass(groups = {"thinclient"}, timeOut = TestSuiteBase.SETUP_TIMEOUT)
     public void beforeClass() {
         System.setProperty("COSMOS.THINCLIENT_ENABLED", "true");
 
-        databaseId = "readConsistencyStrategy-e2e-" + UUID.randomUUID().toString().substring(0, 8);
-        containerId = "testcontainer";
+        containerId = "readConsistencyE2E-" + UUID.randomUUID();
 
         gatewayV1Client = createGatewayV1Builder().buildAsyncClient();
 
-        gatewayV1Client.createDatabaseIfNotExists(databaseId).block();
-        database = gatewayV1Client.getDatabase(databaseId);
+        String sharedDbId = TestSuiteBase.getSharedDatabaseId();
+        if (sharedDbId != null) {
+            database = gatewayV1Client.getDatabase(sharedDbId);
+            createdOwnDatabase = false;
+        } else {
+            database = TestSuiteBase.createTestDatabase(gatewayV1Client, "readConsistencyStrategyE2E");
+            createdOwnDatabase = true;
+        }
+        databaseId = database.getId();
 
         CosmosContainerProperties containerProperties = new CosmosContainerProperties(containerId, "/pk");
         TestSuiteBase.createCollection(gatewayV1Client, databaseId, containerProperties);
@@ -110,12 +117,10 @@ public class GatewayReadConsistencyStrategyE2ETest {
 
     @AfterClass(groups = {"thinclient"}, alwaysRun = true)
     public void afterClass() {
-        if (database != null) {
-            try {
-                database.delete().block();
-            } catch (Exception e) {
-                logger.warn("Failed to delete test database", e);
-            }
+        if (createdOwnDatabase) {
+            TestSuiteBase.safeDeleteDatabase(database);
+        } else if (database != null && containerId != null) {
+            TestSuiteBase.safeDeleteCollection(database, containerId);
         }
         safeClose(gatewayV1Client);
         safeClose(gatewayV2Client);

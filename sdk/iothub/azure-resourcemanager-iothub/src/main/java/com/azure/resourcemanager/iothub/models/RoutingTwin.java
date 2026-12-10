@@ -7,10 +7,8 @@ package com.azure.resourcemanager.iothub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
-import java.util.Map;
 
 /**
  * Twin reference input parameter. This is an optional parameter.
@@ -20,7 +18,7 @@ public final class RoutingTwin implements JsonSerializable<RoutingTwin> {
     /*
      * Twin Tags
      */
-    private Map<String, Object> tags;
+    private Object tags;
 
     /*
      * The properties property.
@@ -38,7 +36,7 @@ public final class RoutingTwin implements JsonSerializable<RoutingTwin> {
      * 
      * @return the tags value.
      */
-    public Map<String, Object> tags() {
+    public Object tags() {
         return this.tags;
     }
 
@@ -48,7 +46,7 @@ public final class RoutingTwin implements JsonSerializable<RoutingTwin> {
      * @param tags the tags value to set.
      * @return the RoutingTwin object itself.
      */
-    public RoutingTwin withTags(Map<String, Object> tags) {
+    public RoutingTwin withTags(Object tags) {
         this.tags = tags;
         return this;
     }
@@ -79,7 +77,9 @@ public final class RoutingTwin implements JsonSerializable<RoutingTwin> {
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeUntyped(element));
+        if (this.tags != null) {
+            jsonWriter.writeUntypedField("tags", this.tags);
+        }
         jsonWriter.writeJsonField("properties", this.properties);
         return jsonWriter.writeEndObject();
     }
@@ -93,23 +93,15 @@ public final class RoutingTwin implements JsonSerializable<RoutingTwin> {
      * @throws IOException If an error occurs while reading the RoutingTwin.
      */
     public static RoutingTwin fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RoutingTwin deserializedRoutingTwin = new RoutingTwin();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RoutingTwin::new, (deserializedRoutingTwin, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
-                    Map<String, Object> tags = reader.readMap(reader1 -> reader1.readUntyped());
-                    deserializedRoutingTwin.tags = tags;
+                    deserializedRoutingTwin.tags = reader.readUntyped();
                 } else if ("properties".equals(fieldName)) {
                     deserializedRoutingTwin.properties = RoutingTwinProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoutingTwin;
-        });
+            });
     }
 }

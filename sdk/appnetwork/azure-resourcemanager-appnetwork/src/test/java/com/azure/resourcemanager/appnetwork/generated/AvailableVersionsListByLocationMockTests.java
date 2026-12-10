@@ -22,7 +22,7 @@ public final class AvailableVersionsListByLocationMockTests {
     @Test
     public void testListByLocation() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"kubernetesVersion\":\"jxgciqibrh\",\"fullyManagedVersions\":{\"releaseChannels\":[{\"releaseChannel\":\"xsdqrhzoymibmrqy\",\"version\":\"bahwfl\"},{\"releaseChannel\":\"szdtmhrkwof\",\"version\":\"yvoqa\"},{\"releaseChannel\":\"piexpbtgiw\",\"version\":\"wo\"},{\"releaseChannel\":\"nwashrtd\",\"version\":\"kcnqxwbpo\"}]},\"selfManagedVersions\":{\"versions\":[{\"version\":\"lpiujwaa\",\"upgrades\":[\"pqiiobyuqe\",\"pqlpq\",\"cciuqgbdbutau\",\"fbtkuwhhmhyk\"]},{\"version\":\"joxafnndlpi\",\"upgrades\":[\"koymkcd\",\"h\",\"pkkpw\"]}]},\"provisioningState\":\"Updating\"},\"id\":\"novvqfovljxy\",\"name\":\"suwsyrsnds\",\"type\":\"tgadgvraeaen\"}]}";
+            = "{\"value\":[{\"properties\":{\"kubernetesVersion\":\"ltmuwlauwzizx\",\"fullyManagedVersions\":{\"releaseChannels\":[{\"releaseChannel\":\"pgcjefuzmuvp\",\"version\":\"ttdumorppxebmnzb\"},{\"releaseChannel\":\"bhjpglkfgohdne\",\"version\":\"el\"},{\"releaseChannel\":\"phsdyhto\",\"version\":\"fikdowwqu\"},{\"releaseChannel\":\"v\",\"version\":\"zx\"}]},\"selfManagedVersions\":{\"versions\":[{\"version\":\"vithh\",\"upgrades\":[\"o\",\"osggbhc\"]},{\"version\":\"hfwdsjnkaljutiis\",\"upgrades\":[\"cffgdkzzewk\",\"vhqcrail\",\"pnppfuf\",\"rwdmhdlxyjrxsa\"]},{\"version\":\"afcnih\",\"upgrades\":[\"qapnedgfbcv\",\"cvqvpkeqdcv\",\"rhvoods\",\"tbobz\"]},{\"version\":\"opcjwvnhd\",\"upgrades\":[\"wmgxcxrsl\"]}]},\"provisioningState\":\"Canceled\"},\"id\":\"wuoegrpk\",\"name\":\"jw\",\"type\":\"iyq\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,16 @@ public final class AvailableVersionsListByLocationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<AvailableVersion> response
-            = manager.availableVersions().listByLocation("dd", "kcbcue", com.azure.core.util.Context.NONE);
+            = manager.availableVersions().listByLocation("lrb", "tkoievseotgq", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("jxgciqibrh", response.iterator().next().properties().kubernetesVersion());
-        Assertions.assertEquals("xsdqrhzoymibmrqy",
+        Assertions.assertEquals("ltmuwlauwzizx", response.iterator().next().properties().kubernetesVersion());
+        Assertions.assertEquals("pgcjefuzmuvp",
             response.iterator().next().properties().fullyManagedVersions().releaseChannels().get(0).releaseChannel());
-        Assertions.assertEquals("bahwfl",
+        Assertions.assertEquals("ttdumorppxebmnzb",
             response.iterator().next().properties().fullyManagedVersions().releaseChannels().get(0).version());
-        Assertions.assertEquals("lpiujwaa",
+        Assertions.assertEquals("vithh",
             response.iterator().next().properties().selfManagedVersions().versions().get(0).version());
-        Assertions.assertEquals("pqiiobyuqe",
+        Assertions.assertEquals("o",
             response.iterator().next().properties().selfManagedVersions().versions().get(0).upgrades().get(0));
     }
 }

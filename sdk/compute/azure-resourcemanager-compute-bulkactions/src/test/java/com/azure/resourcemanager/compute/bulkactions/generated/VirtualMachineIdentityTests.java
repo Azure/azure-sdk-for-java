@@ -16,19 +16,18 @@ public final class VirtualMachineIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualMachineIdentity model = BinaryData.fromString(
-            "{\"principalId\":\"bihwqknfdnt\",\"tenantId\":\"chrdgoihxumwcto\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"tov\":{\"principalId\":\"udfdlwgg\",\"clientId\":\"sb\"},\"msniffc\":{\"principalId\":\"gseinq\",\"clientId\":\"ufxqknpirgnepttw\"},\"atiz\":{\"principalId\":\"qnrojlpijnkrxfrd\",\"clientId\":\"c\"},\"nnxk\":{\"principalId\":\"onasxifto\",\"clientId\":\"yzhftwesgogczh\"}}}")
+            "{\"principalId\":\"rv\",\"tenantId\":\"upmfiibfg\",\"type\":\"None\",\"userAssignedIdentities\":{\"llqwjygvjayvblmh\":{\"principalId\":\"vrwxkv\",\"clientId\":\"k\"},\"lmctlpd\":{\"principalId\":\"zuhbxvvyhgsopb\",\"clientId\":\"qufegxuvwzfbn\"}}}")
             .toObject(VirtualMachineIdentity.class);
-        Assertions.assertEquals(ResourceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ResourceIdentityType.NONE, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VirtualMachineIdentity model = new VirtualMachineIdentity().withType(ResourceIdentityType.SYSTEM_ASSIGNED)
-            .withUserAssignedIdentities(
-                mapOf("tov", new UserAssignedIdentitiesValue(), "msniffc", new UserAssignedIdentitiesValue(), "atiz",
-                    new UserAssignedIdentitiesValue(), "nnxk", new UserAssignedIdentitiesValue()));
+        VirtualMachineIdentity model = new VirtualMachineIdentity().withType(ResourceIdentityType.NONE)
+            .withUserAssignedIdentities(mapOf("llqwjygvjayvblmh", new UserAssignedIdentitiesValue(), "lmctlpd",
+                new UserAssignedIdentitiesValue()));
         model = BinaryData.fromObject(model).toObject(VirtualMachineIdentity.class);
-        Assertions.assertEquals(ResourceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ResourceIdentityType.NONE, model.type());
     }
 
     // Use "Map.of" if available

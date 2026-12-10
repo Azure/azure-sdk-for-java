@@ -4,11 +4,11 @@
 
 package com.azure.resourcemanager.compute.bulkactions.models;
 
+import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.LocationBasedBulkCreateCustomInner;
 import java.util.List;
-import java.util.Map;
 
 /**
  * An immutable client-side representation of LocationBasedBulkCreateCustom.
@@ -50,11 +50,20 @@ public interface LocationBasedBulkCreateCustom {
     List<String> zones();
 
     /**
-     * Gets the tags property: Resource tags.
+     * Gets the extendedLocation property: The extended location of the virtual machines created by the BulkCreateCustom
+     * operation.
      * 
-     * @return the tags value.
+     * @return the extendedLocation value.
      */
-    Map<String, String> tags();
+    ExtendedLocation extendedLocation();
+
+    /**
+     * Gets the placement property: The availability zone placement constraints applied to the virtual machines created
+     * by the BulkCreateCustom operation.
+     * 
+     * @return the placement value.
+     */
+    Placement placement();
 
     /**
      * Gets the identity property: The managed service identities assigned to this resource.
@@ -76,13 +85,6 @@ public interface LocationBasedBulkCreateCustom {
      * @return the systemData value.
      */
     SystemData systemData();
-
-    /**
-     * Gets the name of the resource group.
-     * 
-     * @return the name of the resource group.
-     */
-    String resourceGroupName();
 
     /**
      * Gets the inner com.azure.resourcemanager.compute.bulkactions.fluent.models.LocationBasedBulkCreateCustomInner
@@ -127,8 +129,9 @@ public interface LocationBasedBulkCreateCustom {
          * The stage of the LocationBasedBulkCreateCustom definition which contains all the minimum required properties
          * for the resource to be created, but also allows for any other optional properties to be specified.
          */
-        interface WithCreate extends DefinitionStages.WithTags, DefinitionStages.WithProperties,
-            DefinitionStages.WithZones, DefinitionStages.WithIdentity, DefinitionStages.WithPlan {
+        interface WithCreate
+            extends DefinitionStages.WithProperties, DefinitionStages.WithZones, DefinitionStages.WithExtendedLocation,
+            DefinitionStages.WithPlacement, DefinitionStages.WithIdentity, DefinitionStages.WithPlan {
             /**
              * Executes the create request.
              * 
@@ -143,19 +146,6 @@ public interface LocationBasedBulkCreateCustom {
              * @return the created resource.
              */
             LocationBasedBulkCreateCustom create(Context context);
-        }
-
-        /**
-         * The stage of the LocationBasedBulkCreateCustom definition allowing to specify tags.
-         */
-        interface WithTags {
-            /**
-             * Specifies the tags property: Resource tags..
-             * 
-             * @param tags Resource tags.
-             * @return the next definition stage.
-             */
-            WithCreate withTags(Map<String, String> tags);
         }
 
         /**
@@ -182,6 +172,36 @@ public interface LocationBasedBulkCreateCustom {
              * @return the next definition stage.
              */
             WithCreate withZones(List<String> zones);
+        }
+
+        /**
+         * The stage of the LocationBasedBulkCreateCustom definition allowing to specify extendedLocation.
+         */
+        interface WithExtendedLocation {
+            /**
+             * Specifies the extendedLocation property: The extended location of the virtual machines created by the
+             * BulkCreateCustom operation..
+             * 
+             * @param extendedLocation The extended location of the virtual machines created by the BulkCreateCustom
+             * operation.
+             * @return the next definition stage.
+             */
+            WithCreate withExtendedLocation(ExtendedLocation extendedLocation);
+        }
+
+        /**
+         * The stage of the LocationBasedBulkCreateCustom definition allowing to specify placement.
+         */
+        interface WithPlacement {
+            /**
+             * Specifies the placement property: The availability zone placement constraints applied to the virtual
+             * machines created by the BulkCreateCustom operation..
+             * 
+             * @param placement The availability zone placement constraints applied to the virtual machines created by
+             * the BulkCreateCustom operation.
+             * @return the next definition stage.
+             */
+            WithCreate withPlacement(Placement placement);
         }
 
         /**
@@ -212,104 +232,6 @@ public interface LocationBasedBulkCreateCustom {
     }
 
     /**
-     * Begins update for the LocationBasedBulkCreateCustom resource.
-     * 
-     * @return the stage of resource update.
-     */
-    LocationBasedBulkCreateCustom.Update update();
-
-    /**
-     * The template for LocationBasedBulkCreateCustom update.
-     */
-    interface Update extends UpdateStages.WithTags, UpdateStages.WithProperties, UpdateStages.WithZones,
-        UpdateStages.WithIdentity, UpdateStages.WithPlan {
-        /**
-         * Executes the update request.
-         * 
-         * @return the updated resource.
-         */
-        LocationBasedBulkCreateCustom apply();
-
-        /**
-         * Executes the update request.
-         * 
-         * @param context The context to associate with this operation.
-         * @return the updated resource.
-         */
-        LocationBasedBulkCreateCustom apply(Context context);
-    }
-
-    /**
-     * The LocationBasedBulkCreateCustom update stages.
-     */
-    interface UpdateStages {
-        /**
-         * The stage of the LocationBasedBulkCreateCustom update allowing to specify tags.
-         */
-        interface WithTags {
-            /**
-             * Specifies the tags property: Resource tags..
-             * 
-             * @param tags Resource tags.
-             * @return the next definition stage.
-             */
-            Update withTags(Map<String, String> tags);
-        }
-
-        /**
-         * The stage of the LocationBasedBulkCreateCustom update allowing to specify properties.
-         */
-        interface WithProperties {
-            /**
-             * Specifies the properties property: The resource-specific properties for this resource..
-             * 
-             * @param properties The resource-specific properties for this resource.
-             * @return the next definition stage.
-             */
-            Update withProperties(BulkCreateCustomProperties properties);
-        }
-
-        /**
-         * The stage of the LocationBasedBulkCreateCustom update allowing to specify zones.
-         */
-        interface WithZones {
-            /**
-             * Specifies the zones property: Zones in which the BulkCreateCustom is available.
-             * 
-             * @param zones Zones in which the BulkCreateCustom is available.
-             * @return the next definition stage.
-             */
-            Update withZones(List<String> zones);
-        }
-
-        /**
-         * The stage of the LocationBasedBulkCreateCustom update allowing to specify identity.
-         */
-        interface WithIdentity {
-            /**
-             * Specifies the identity property: The managed service identities assigned to this resource..
-             * 
-             * @param identity The managed service identities assigned to this resource.
-             * @return the next definition stage.
-             */
-            Update withIdentity(ManagedServiceIdentity identity);
-        }
-
-        /**
-         * The stage of the LocationBasedBulkCreateCustom update allowing to specify plan.
-         */
-        interface WithPlan {
-            /**
-             * Specifies the plan property: Details of the resource plan..
-             * 
-             * @param plan Details of the resource plan.
-             * @return the next definition stage.
-             */
-            Update withPlan(Plan plan);
-        }
-    }
-
-    /**
      * Refreshes the resource to sync with Azure.
      * 
      * @return the refreshed resource.
@@ -325,20 +247,24 @@ public interface LocationBasedBulkCreateCustom {
     LocationBasedBulkCreateCustom refresh(Context context);
 
     /**
-     * Cancels BulkCreateCustom instances that have not yet launched.
+     * Gets the operation status for virtual machines in a BulkCreateCustom operation.
      * 
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the operation status for virtual machines in a BulkCreateCustom operation as paginated response with
+     * {@link PagedIterable}.
      */
-    void cancel();
+    PagedIterable<ResourceOperation> virtualMachinesGetOperationStatus();
 
     /**
-     * Cancels BulkCreateCustom instances that have not yet launched.
+     * Gets the operation status for virtual machines in a BulkCreateCustom operation.
      * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the operation status for virtual machines in a BulkCreateCustom operation as paginated response with
+     * {@link PagedIterable}.
      */
-    void cancel(Context context);
+    PagedIterable<ResourceOperation> virtualMachinesGetOperationStatus(Context context);
 }

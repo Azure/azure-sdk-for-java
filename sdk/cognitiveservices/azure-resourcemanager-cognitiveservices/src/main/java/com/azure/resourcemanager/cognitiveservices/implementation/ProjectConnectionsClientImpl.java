@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.ProjectConnectionsClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.ConnectionPropertiesV2BasicResourceInner;
 import com.azure.resourcemanager.cognitiveservices.implementation.models.ConnectionPropertiesV2BasicResourceArmPaginatedResult;
@@ -191,6 +192,8 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists Cognitive Services project connection by name.
      * 
@@ -206,12 +209,9 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConnectionPropertiesV2BasicResourceInner>> getWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String connectionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -233,39 +233,15 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists Cognitive Services project connection by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param connectionName Friendly name of the connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return connection base resource schema along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectionPropertiesV2BasicResourceInner> getWithResponse(String resourceGroupName,
         String accountName, String projectName, String connectionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, projectName, connectionName, accept, context);
+            resourceGroupName, accountName, projectName, connectionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Lists Cognitive Services project connection by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param connectionName Friendly name of the connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return connection base resource schema.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectionPropertiesV2BasicResourceInner get(String resourceGroupName, String accountName,
         String projectName, String connectionName) {
@@ -289,12 +265,9 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
     private Mono<Response<ConnectionPropertiesV2BasicResourceInner>> createWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String connectionName,
         ConnectionPropertiesV2BasicResourceInner connection) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName, accept,
-                connection, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName,
+            APPLICATION_JSON, connection, context), () -> this.client.getContext());
     }
 
     /**
@@ -317,42 +290,17 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update Cognitive Services project connection under the specified project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param connectionName Friendly name of the connection.
-     * @param connection The object for creating or updating a new account connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return connection base resource schema along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectionPropertiesV2BasicResourceInner> createWithResponse(String resourceGroupName,
         String accountName, String projectName, String connectionName,
         ConnectionPropertiesV2BasicResourceInner connection, Context context) {
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName, accept,
-            connection, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName,
+            APPLICATION_JSON, connection, context);
     }
 
-    /**
-     * Create or update Cognitive Services project connection under the specified project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param connectionName Friendly name of the connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return connection base resource schema.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectionPropertiesV2BasicResourceInner create(String resourceGroupName, String accountName,
         String projectName, String connectionName) {
@@ -377,12 +325,9 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConnectionPropertiesV2BasicResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String connectionName, ConnectionUpdateContent connection) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName, accept,
-                connection, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName,
+            APPLICATION_JSON, connection, context), () -> this.client.getContext());
     }
 
     /**
@@ -405,42 +350,17 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update Cognitive Services project connection under the specified project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param connectionName Friendly name of the connection.
-     * @param connection Parameters for account connection update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return connection base resource schema along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectionPropertiesV2BasicResourceInner> updateWithResponse(String resourceGroupName,
         String accountName, String projectName, String connectionName, ConnectionUpdateContent connection,
         Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName, accept,
-            connection, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName,
+            APPLICATION_JSON, connection, context);
     }
 
-    /**
-     * Update Cognitive Services project connection under the specified project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param connectionName Friendly name of the connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return connection base resource schema.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectionPropertiesV2BasicResourceInner update(String resourceGroupName, String accountName,
         String projectName, String connectionName) {
@@ -464,10 +384,10 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String connectionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -489,19 +409,7 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete Cognitive Services project connection by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param connectionName Friendly name of the connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String accountName, String projectName,
         String connectionName, Context context) {
@@ -509,17 +417,7 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
             this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, connectionName, context);
     }
 
-    /**
-     * Delete Cognitive Services project connection by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param connectionName Friendly name of the connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String projectName, String connectionName) {
         deleteWithResponse(resourceGroupName, accountName, projectName, connectionName, Context.NONE);
@@ -543,15 +441,11 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectionPropertiesV2BasicResourceInner>> listSinglePageAsync(String resourceGroupName,
         String accountName, String projectName, String target, String category, Boolean includeAll) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, target, category,
-                includeAll, accept, context))
-            .<PagedResponse<ConnectionPropertiesV2BasicResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, accountName, projectName, target, category, includeAll, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -609,32 +503,6 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
      * @param category Category of the connection.
      * @param includeAll query parameter that indicates if get connection call should return both connections and
      * datastores.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConnectionPropertiesV2BasicResourceInner> listSinglePage(String resourceGroupName,
-        String accountName, String projectName, String target, String category, Boolean includeAll) {
-        final String accept = "application/json";
-        Response<ConnectionPropertiesV2BasicResourceArmPaginatedResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, projectName, target, category, includeAll, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all the available Cognitive Services project connections under the specified project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param target Target of the connection.
-     * @param category Category of the connection.
-     * @param includeAll query parameter that indicates if get connection call should return both connections and
-     * datastores.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -644,52 +512,23 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectionPropertiesV2BasicResourceInner> listSinglePage(String resourceGroupName,
         String accountName, String projectName, String target, String category, Boolean includeAll, Context context) {
-        final String accept = "application/json";
         Response<ConnectionPropertiesV2BasicResourceArmPaginatedResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, projectName, target, category, includeAll, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, accountName, projectName, target, category, includeAll, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all the available Cognitive Services project connections under the specified project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ConnectionPropertiesV2BasicResourceInner> list(String resourceGroupName, String accountName,
         String projectName) {
         final String target = null;
         final String category = null;
         final Boolean includeAll = null;
-        return new PagedIterable<>(
-            () -> listSinglePage(resourceGroupName, accountName, projectName, target, category, includeAll),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, accountName, projectName, target, category, includeAll, Context.NONE);
     }
 
-    /**
-     * Lists all the available Cognitive Services project connections under the specified project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param target Target of the connection.
-     * @param category Category of the connection.
-     * @param includeAll query parameter that indicates if get connection call should return both connections and
-     * datastores.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ConnectionPropertiesV2BasicResourceInner> list(String resourceGroupName, String accountName,
         String projectName, String target, String category, Boolean includeAll, Context context) {
@@ -711,12 +550,10 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectionPropertiesV2BasicResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConnectionPropertiesV2BasicResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -732,11 +569,7 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectionPropertiesV2BasicResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ConnectionPropertiesV2BasicResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -754,10 +587,8 @@ public final class ProjectConnectionsClientImpl implements ProjectConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectionPropertiesV2BasicResourceInner> listNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ConnectionPropertiesV2BasicResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

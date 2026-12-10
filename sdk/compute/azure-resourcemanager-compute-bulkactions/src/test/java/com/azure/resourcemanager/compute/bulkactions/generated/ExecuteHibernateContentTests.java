@@ -5,60 +5,77 @@
 package com.azure.resourcemanager.compute.bulkactions.generated;
 
 import com.azure.core.util.BinaryData;
+import com.azure.resourcemanager.compute.bulkactions.models.CapacityRecommendationParameters;
 import com.azure.resourcemanager.compute.bulkactions.models.ExecuteHibernateContent;
 import com.azure.resourcemanager.compute.bulkactions.models.ExecutionParameters;
-import com.azure.resourcemanager.compute.bulkactions.models.OptimizationPreference;
 import com.azure.resourcemanager.compute.bulkactions.models.ResourceOperationType;
-import com.azure.resourcemanager.compute.bulkactions.models.ResourceWithContext;
 import com.azure.resourcemanager.compute.bulkactions.models.Resources;
-import com.azure.resourcemanager.compute.bulkactions.models.ResourcesWithContext;
 import com.azure.resourcemanager.compute.bulkactions.models.RetryPolicy;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 
 public final class ExecuteHibernateContentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExecuteHibernateContent model = BinaryData.fromString(
-            "{\"executionParameters\":{\"optimizationPreference\":\"CostAvailabilityBalanced\",\"retryPolicy\":{\"retryCount\":1673976399,\"retryWindowInMinutes\":148902907,\"onFailureAction\":\"Create\"},\"verifyVmAgentHealth\":true},\"resources\":{\"ids\":[\"rgqjbpfzfsinzg\"]},\"resourcesWithContext\":{\"resources\":[{\"resourceId\":\"jrwzox\",\"resourceContext\":\"j\"},{\"resourceId\":\"felluwfzitonpe\",\"resourceContext\":\"fpjkjlxofp\"},{\"resourceId\":\"vhpfxxypininmay\",\"resourceContext\":\"uybbkpodep\"},{\"resourceId\":\"oginuvamiheognar\",\"resourceContext\":\"zxtheotusivyevcc\"}]}}")
+            "{\"executionParameters\":{\"retryPolicy\":{\"retryCount\":1918679109,\"retryWindowInMinutes\":1181471279,\"onFailureAction\":\"Delete\"},\"verifyVmAgentHealth\":false,\"capacityRecommendationParameters\":{\"desiredLocations\":[\"mzinpvswjdk\"],\"desiredSizes\":[\"oodqxhcrm\",\"ohjtckw\",\"dsoifiyipj\",\"sqwpgrjb\"],\"availabilityZones\":true},\"additionalCreateParameters\":{\"ocpcy\":\"\\\"datajxvsnbyxqabn\\\"\",\"gpbtoqcjmklj\":\"\\\"datahurzafblj\\\"\",\"qajzyulpkudjkr\":\"\\\"datavbqid\\\"\"}},\"resources\":{\"ids\":[\"hbzhfepg\",\"gqexzlocxs\",\"paierh\"]}}")
             .toObject(ExecuteHibernateContent.class);
-        Assertions.assertEquals(OptimizationPreference.COST_AVAILABILITY_BALANCED,
-            model.executionParameters().optimizationPreference());
-        Assertions.assertEquals(1673976399, model.executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(148902907, model.executionParameters().retryPolicy().retryWindowInMinutes());
-        Assertions.assertEquals(ResourceOperationType.CREATE,
+        Assertions.assertEquals(1918679109, model.executionParameters().retryPolicy().retryCount());
+        Assertions.assertEquals(1181471279, model.executionParameters().retryPolicy().retryWindowInMinutes());
+        Assertions.assertEquals(ResourceOperationType.DELETE,
             model.executionParameters().retryPolicy().onFailureAction());
-        Assertions.assertTrue(model.executionParameters().verifyVmAgentHealth());
-        Assertions.assertEquals("rgqjbpfzfsinzg", model.resources().ids().get(0));
-        Assertions.assertEquals("jrwzox", model.resourcesWithContext().resources().get(0).resourceId());
-        Assertions.assertEquals("j", model.resourcesWithContext().resources().get(0).resourceContext());
+        Assertions.assertFalse(model.executionParameters().verifyVmAgentHealth());
+        Assertions.assertEquals("mzinpvswjdk",
+            model.executionParameters().capacityRecommendationParameters().desiredLocations().get(0));
+        Assertions.assertEquals("oodqxhcrm",
+            model.executionParameters().capacityRecommendationParameters().desiredSizes().get(0));
+        Assertions.assertTrue(model.executionParameters().capacityRecommendationParameters().availabilityZones());
+        Assertions.assertEquals("hbzhfepg", model.resources().ids().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ExecuteHibernateContent model = new ExecuteHibernateContent()
-            .withExecutionParameters(
-                new ExecutionParameters().withOptimizationPreference(OptimizationPreference.COST_AVAILABILITY_BALANCED)
-                    .withRetryPolicy(new RetryPolicy().withRetryCount(1673976399)
-                        .withRetryWindowInMinutes(148902907)
-                        .withOnFailureAction(ResourceOperationType.CREATE))
-                    .withVerifyVmAgentHealth(true))
-            .withResources(new Resources().withIds(Arrays.asList("rgqjbpfzfsinzg")))
-            .withResourcesWithContext(new ResourcesWithContext().withResources(Arrays.asList(
-                new ResourceWithContext().withResourceId("jrwzox").withResourceContext("j"),
-                new ResourceWithContext().withResourceId("felluwfzitonpe").withResourceContext("fpjkjlxofp"),
-                new ResourceWithContext().withResourceId("vhpfxxypininmay").withResourceContext("uybbkpodep"),
-                new ResourceWithContext().withResourceId("oginuvamiheognar").withResourceContext("zxtheotusivyevcc"))));
+            .withExecutionParameters(new ExecutionParameters()
+                .withRetryPolicy(new RetryPolicy().withRetryCount(1918679109)
+                    .withRetryWindowInMinutes(1181471279)
+                    .withOnFailureAction(ResourceOperationType.DELETE))
+                .withVerifyVmAgentHealth(false)
+                .withCapacityRecommendationParameters(
+                    new CapacityRecommendationParameters().withDesiredLocations(Arrays.asList("mzinpvswjdk"))
+                        .withDesiredSizes(Arrays.asList("oodqxhcrm", "ohjtckw", "dsoifiyipj", "sqwpgrjb"))
+                        .withAvailabilityZones(true))
+                .withAdditionalCreateParameters(
+                    mapOf("ocpcy", BinaryData.fromBytes("\"datajxvsnbyxqabn\"".getBytes(StandardCharsets.UTF_8)),
+                        "gpbtoqcjmklj", BinaryData.fromBytes("\"datahurzafblj\"".getBytes(StandardCharsets.UTF_8)),
+                        "qajzyulpkudjkr", BinaryData.fromBytes("\"datavbqid\"".getBytes(StandardCharsets.UTF_8)))))
+            .withResources(new Resources().withIds(Arrays.asList("hbzhfepg", "gqexzlocxs", "paierh")));
         model = BinaryData.fromObject(model).toObject(ExecuteHibernateContent.class);
-        Assertions.assertEquals(OptimizationPreference.COST_AVAILABILITY_BALANCED,
-            model.executionParameters().optimizationPreference());
-        Assertions.assertEquals(1673976399, model.executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(148902907, model.executionParameters().retryPolicy().retryWindowInMinutes());
-        Assertions.assertEquals(ResourceOperationType.CREATE,
+        Assertions.assertEquals(1918679109, model.executionParameters().retryPolicy().retryCount());
+        Assertions.assertEquals(1181471279, model.executionParameters().retryPolicy().retryWindowInMinutes());
+        Assertions.assertEquals(ResourceOperationType.DELETE,
             model.executionParameters().retryPolicy().onFailureAction());
-        Assertions.assertTrue(model.executionParameters().verifyVmAgentHealth());
-        Assertions.assertEquals("rgqjbpfzfsinzg", model.resources().ids().get(0));
-        Assertions.assertEquals("jrwzox", model.resourcesWithContext().resources().get(0).resourceId());
-        Assertions.assertEquals("j", model.resourcesWithContext().resources().get(0).resourceContext());
+        Assertions.assertFalse(model.executionParameters().verifyVmAgentHealth());
+        Assertions.assertEquals("mzinpvswjdk",
+            model.executionParameters().capacityRecommendationParameters().desiredLocations().get(0));
+        Assertions.assertEquals("oodqxhcrm",
+            model.executionParameters().capacityRecommendationParameters().desiredSizes().get(0));
+        Assertions.assertTrue(model.executionParameters().capacityRecommendationParameters().availabilityZones());
+        Assertions.assertEquals("hbzhfepg", model.resources().ids().get(0));
+    }
+
+    // Use "Map.of" if available
+    @SuppressWarnings("unchecked")
+    private static <T> Map<String, T> mapOf(Object... inputs) {
+        Map<String, T> map = new HashMap<>();
+        for (int i = 0; i < inputs.length; i += 2) {
+            String key = (String) inputs[i];
+            T value = (T) inputs[i + 1];
+            map.put(key, value);
+        }
+        return map;
     }
 }

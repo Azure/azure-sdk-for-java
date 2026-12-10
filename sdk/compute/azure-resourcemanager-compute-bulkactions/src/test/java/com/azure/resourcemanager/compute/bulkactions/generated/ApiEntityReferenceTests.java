@@ -12,14 +12,14 @@ public final class ApiEntityReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApiEntityReference model
-            = BinaryData.fromString("{\"id\":\"hzceuojgjrwjue\"}").toObject(ApiEntityReference.class);
-        Assertions.assertEquals("hzceuojgjrwjue", model.id());
+            = BinaryData.fromString("{\"id\":\"rupqsxvnmicy\"}").toObject(ApiEntityReference.class);
+        Assertions.assertEquals("rupqsxvnmicy", model.id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ApiEntityReference model = new ApiEntityReference().withId("hzceuojgjrwjue");
+        ApiEntityReference model = new ApiEntityReference().withId("rupqsxvnmicy");
         model = BinaryData.fromObject(model).toObject(ApiEntityReference.class);
-        Assertions.assertEquals("hzceuojgjrwjue", model.id());
+        Assertions.assertEquals("rupqsxvnmicy", model.id());
     }
 }

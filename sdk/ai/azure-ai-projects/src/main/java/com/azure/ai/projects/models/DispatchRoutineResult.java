@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -16,7 +15,7 @@ import java.io.IOException;
  * Identifiers returned after a routine dispatch is queued.
  */
 @Immutable
-@Beta(warningText = "Preview API. Routines=V1Preview")
+@Beta(warningText = "Preview API. Routines=V2Preview")
 public final class DispatchRoutineResult implements JsonSerializable<DispatchRoutineResult> {
 
     /*
@@ -97,11 +96,8 @@ public final class DispatchRoutineResult implements JsonSerializable<DispatchRou
      */
     @Generated
     public static DispatchRoutineResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DispatchRoutineResult deserializedDispatchRoutineResult = new DispatchRoutineResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.projects.implementation.ClientUtils.readObject(jsonReader, DispatchRoutineResult::new,
+            (deserializedDispatchRoutineResult, fieldName, reader) -> {
                 if ("dispatch_id".equals(fieldName)) {
                     deserializedDispatchRoutineResult.dispatchId = reader.getString();
                 } else if ("action_correlation_id".equals(fieldName)) {
@@ -111,8 +107,6 @@ public final class DispatchRoutineResult implements JsonSerializable<DispatchRou
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedDispatchRoutineResult;
-        });
+            });
     }
 }

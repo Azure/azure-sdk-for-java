@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.paloaltonetworks.ngfw.implementation;
 
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.LocalRulestacksClient;
@@ -485,6 +486,8 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a LocalRulestackResource.
      * 
@@ -498,11 +501,10 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LocalRulestackResourceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String localRulestackName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -522,35 +524,15 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a LocalRulestackResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LocalRulestackResourceInner> getByResourceGroupWithResponse(String resourceGroupName,
         String localRulestackName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a LocalRulestackResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LocalRulestackResourceInner getByResourceGroup(String resourceGroupName, String localRulestackName) {
         return getByResourceGroupWithResponse(resourceGroupName, localRulestackName, Context.NONE).getValue();
@@ -570,13 +552,9 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String localRulestackName, LocalRulestackResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -593,11 +571,7 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String localRulestackName,
         LocalRulestackResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, localRulestackName, resource, Context.NONE);
     }
 
     /**
@@ -615,11 +589,9 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String localRulestackName,
         LocalRulestackResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -643,37 +615,14 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             this.client.getContext());
     }
 
-    /**
-     * Create a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of paloAltoNetworks LocalRulestack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<LocalRulestackResourceInner>, LocalRulestackResourceInner>
         beginCreateOrUpdate(String resourceGroupName, String localRulestackName, LocalRulestackResourceInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, localRulestackName, resource);
-        return this.client.<LocalRulestackResourceInner, LocalRulestackResourceInner>getLroResult(response,
-            LocalRulestackResourceInner.class, LocalRulestackResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, localRulestackName, resource, Context.NONE);
     }
 
-    /**
-     * Create a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of paloAltoNetworks LocalRulestack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<LocalRulestackResourceInner>, LocalRulestackResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String localRulestackName, LocalRulestackResourceInner resource, Context context) {
@@ -701,39 +650,19 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paloAltoNetworks LocalRulestack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LocalRulestackResourceInner createOrUpdate(String resourceGroupName, String localRulestackName,
         LocalRulestackResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, localRulestackName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, localRulestackName, resource, Context.NONE);
     }
 
-    /**
-     * Create a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paloAltoNetworks LocalRulestack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LocalRulestackResourceInner createOrUpdate(String resourceGroupName, String localRulestackName,
         LocalRulestackResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, localRulestackName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, localRulestackName, resource, context));
     }
 
     /**
@@ -750,13 +679,9 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LocalRulestackResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String localRulestackName, LocalRulestackResourceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -777,39 +702,16 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paloAltoNetworks LocalRulestack along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LocalRulestackResourceInner> updateWithResponse(String resourceGroupName, String localRulestackName,
         LocalRulestackResourceUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
-    /**
-     * Update a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paloAltoNetworks LocalRulestack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LocalRulestackResourceInner update(String resourceGroupName, String localRulestackName,
         LocalRulestackResourceUpdate properties) {
@@ -829,10 +731,10 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String localRulestackName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -847,8 +749,7 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String localRulestackName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, localRulestackName, Context.NONE);
     }
 
     /**
@@ -886,33 +787,13 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String localRulestackName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, localRulestackName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, localRulestackName, Context.NONE);
     }
 
-    /**
-     * Delete a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String localRulestackName,
         Context context) {
@@ -936,33 +817,16 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String localRulestackName) {
-        beginDelete(resourceGroupName, localRulestackName).getFinalResult();
+        delete(resourceGroupName, localRulestackName, Context.NONE);
     }
 
-    /**
-     * Delete a LocalRulestackResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String localRulestackName, Context context) {
-        beginDelete(resourceGroupName, localRulestackName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, localRulestackName, context));
     }
 
     /**
@@ -978,13 +842,12 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocalRulestackResourceInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<LocalRulestackResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1006,24 +869,6 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      * List LocalRulestackResource resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a LocalRulestackResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LocalRulestackResourceInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<LocalRulestackResourceListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List LocalRulestackResource resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1033,38 +878,18 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LocalRulestackResourceInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<LocalRulestackResourceListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List LocalRulestackResource resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a LocalRulestackResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LocalRulestackResourceInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List LocalRulestackResource resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a LocalRulestackResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LocalRulestackResourceInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -1081,13 +906,12 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocalRulestackResourceInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<LocalRulestackResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1106,22 +930,6 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     /**
      * List LocalRulestackResource resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a LocalRulestackResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LocalRulestackResourceInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<LocalRulestackResourceListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List LocalRulestackResource resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1130,34 +938,18 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LocalRulestackResourceInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<LocalRulestackResourceListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List LocalRulestackResource resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a LocalRulestackResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LocalRulestackResourceInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List LocalRulestackResource resources by subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a LocalRulestackResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LocalRulestackResourceInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1177,10 +969,10 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> commitWithResponseAsync(String resourceGroupName,
         String localRulestackName) {
-        return FluxUtil
-            .withContext(context -> service.commit(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.commit(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1195,8 +987,7 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> commitWithResponse(String resourceGroupName, String localRulestackName) {
-        return service.commitSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, Context.NONE);
+        return commitWithResponse(resourceGroupName, localRulestackName, Context.NONE);
     }
 
     /**
@@ -1234,33 +1025,13 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             this.client.getContext());
     }
 
-    /**
-     * Commit rulestack configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginCommit(String resourceGroupName, String localRulestackName) {
-        Response<BinaryData> response = commitWithResponse(resourceGroupName, localRulestackName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginCommit(resourceGroupName, localRulestackName, Context.NONE);
     }
 
-    /**
-     * Commit rulestack configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginCommit(String resourceGroupName, String localRulestackName,
         Context context) {
@@ -1284,33 +1055,16 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Commit rulestack configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void commit(String resourceGroupName, String localRulestackName) {
-        beginCommit(resourceGroupName, localRulestackName).getFinalResult();
+        commit(resourceGroupName, localRulestackName, Context.NONE);
     }
 
-    /**
-     * Commit rulestack configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void commit(String resourceGroupName, String localRulestackName, Context context) {
-        beginCommit(resourceGroupName, localRulestackName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginCommit(resourceGroupName, localRulestackName, context));
     }
 
     /**
@@ -1326,11 +1080,10 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ChangelogInner>> getChangeLogWithResponseAsync(String resourceGroupName,
         String localRulestackName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getChangeLog(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getChangeLog(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1349,35 +1102,15 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get changelog.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return changelog along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ChangelogInner> getChangeLogWithResponse(String resourceGroupName, String localRulestackName,
         Context context) {
-        final String accept = "application/json";
         return service.getChangeLogSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get changelog.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return changelog.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ChangelogInner getChangeLog(String resourceGroupName, String localRulestackName) {
         return getChangeLogWithResponse(resourceGroupName, localRulestackName, Context.NONE).getValue();
@@ -1398,11 +1131,9 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SupportInfoInner>> getSupportInfoWithResponseAsync(String resourceGroupName,
         String localRulestackName, String email) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getSupportInfo(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, email, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getSupportInfo(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, email, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1422,36 +1153,15 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * support info for rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param email email address on behalf of which this API called.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return support information for the resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SupportInfoInner> getSupportInfoWithResponse(String resourceGroupName, String localRulestackName,
         String email, Context context) {
-        final String accept = "application/json";
         return service.getSupportInfoSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, email, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, email, APPLICATION_JSON, context);
     }
 
-    /**
-     * support info for rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return support information for the resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SupportInfoInner getSupportInfo(String resourceGroupName, String localRulestackName) {
         final String email = null;
@@ -1475,12 +1185,9 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AdvSecurityObjectListResponseInner>> listAdvancedSecurityObjectsWithResponseAsync(
         String resourceGroupName, String localRulestackName, AdvSecurityObjectTypeEnum type, String skip, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAdvancedSecurityObjects(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, localRulestackName,
-                skip, top, type, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAdvancedSecurityObjects(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip,
+            top, type, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1503,40 +1210,17 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the list of advanced security objects.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param type The type parameter.
-     * @param skip The skip parameter.
-     * @param top The top parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of advanced security objects along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AdvSecurityObjectListResponseInner> listAdvancedSecurityObjectsWithResponse(
         String resourceGroupName, String localRulestackName, AdvSecurityObjectTypeEnum type, String skip, Integer top,
         Context context) {
-        final String accept = "application/json";
         return service.listAdvancedSecurityObjectsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip, top, type, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip, top, type, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Get the list of advanced security objects.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param type The type parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of advanced security objects.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdvSecurityObjectListResponseInner listAdvancedSecurityObjects(String resourceGroupName,
         String localRulestackName, AdvSecurityObjectTypeEnum type) {
@@ -1563,14 +1247,11 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<String>> listAppIdsSinglePageAsync(String resourceGroupName, String localRulestackName,
         String appIdVersion, String appPrefix, String skip, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAppIds(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, appIdVersion, appPrefix, skip,
-                top, accept, context))
-            .<PagedResponse<String>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listAppIds(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, localRulestackName, appIdVersion, appPrefix, skip, top, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1625,31 +1306,6 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      * @param appPrefix The appPrefix parameter.
      * @param skip The skip parameter.
      * @param top The top parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<String> listAppIdsSinglePage(String resourceGroupName, String localRulestackName,
-        String appIdVersion, String appPrefix, String skip, Integer top) {
-        final String accept = "application/json";
-        Response<ListAppIdResponseInner> res = service.listAppIdsSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, localRulestackName,
-            appIdVersion, appPrefix, skip, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List of AppIds for LocalRulestack ApiVersion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param appIdVersion The appIdVersion parameter.
-     * @param appPrefix The appPrefix parameter.
-     * @param skip The skip parameter.
-     * @param top The top parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1659,50 +1315,23 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<String> listAppIdsSinglePage(String resourceGroupName, String localRulestackName,
         String appIdVersion, String appPrefix, String skip, Integer top, Context context) {
-        final String accept = "application/json";
         Response<ListAppIdResponseInner> res = service.listAppIdsSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, localRulestackName,
-            appIdVersion, appPrefix, skip, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            appIdVersion, appPrefix, skip, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List of AppIds for LocalRulestack ApiVersion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<String> listAppIds(String resourceGroupName, String localRulestackName) {
         final String appIdVersion = null;
         final String appPrefix = null;
         final String skip = null;
         final Integer top = null;
-        return new PagedIterable<>(
-            () -> listAppIdsSinglePage(resourceGroupName, localRulestackName, appIdVersion, appPrefix, skip, top),
-            nextLink -> listAppIdsNextSinglePage(nextLink));
+        return listAppIds(resourceGroupName, localRulestackName, appIdVersion, appPrefix, skip, top, Context.NONE);
     }
 
-    /**
-     * List of AppIds for LocalRulestack ApiVersion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param appIdVersion The appIdVersion parameter.
-     * @param appPrefix The appPrefix parameter.
-     * @param skip The skip parameter.
-     * @param top The top parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<String> listAppIds(String resourceGroupName, String localRulestackName, String appIdVersion,
         String appPrefix, String skip, Integer top, Context context) {
@@ -1725,13 +1354,12 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CountryInner>> listCountriesSinglePageAsync(String resourceGroupName,
         String localRulestackName, String skip, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listCountries(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip, top, accept, context))
-            .<PagedResponse<CountryInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listCountries(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, localRulestackName, skip, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1778,29 +1406,6 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      * @param localRulestackName LocalRulestack resource name.
      * @param skip The skip parameter.
      * @param top The top parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return countries Response Object along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CountryInner> listCountriesSinglePage(String resourceGroupName, String localRulestackName,
-        String skip, Integer top) {
-        final String accept = "application/json";
-        Response<CountriesResponseInner> res = service.listCountriesSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip,
-            top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List of countries for Rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param skip The skip parameter.
-     * @param top The top parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1810,45 +1415,21 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CountryInner> listCountriesSinglePage(String resourceGroupName, String localRulestackName,
         String skip, Integer top, Context context) {
-        final String accept = "application/json";
-        Response<CountriesResponseInner> res
-            = service.listCountriesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<CountriesResponseInner> res = service.listCountriesSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip,
+            top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List of countries for Rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return countries Response Object as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CountryInner> listCountries(String resourceGroupName, String localRulestackName) {
         final String skip = null;
         final Integer top = null;
-        return new PagedIterable<>(() -> listCountriesSinglePage(resourceGroupName, localRulestackName, skip, top),
-            nextLink -> listCountriesNextSinglePage(nextLink));
+        return listCountries(resourceGroupName, localRulestackName, skip, top, Context.NONE);
     }
 
-    /**
-     * List of countries for Rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param skip The skip parameter.
-     * @param top The top parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return countries Response Object as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CountryInner> listCountries(String resourceGroupName, String localRulestackName, String skip,
         Integer top, Context context) {
@@ -1870,11 +1451,10 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ListFirewallsResponseInner>> listFirewallsWithResponseAsync(String resourceGroupName,
         String localRulestackName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listFirewalls(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listFirewalls(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1893,35 +1473,15 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * List of Firewalls associated with Rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list firewalls response along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ListFirewallsResponseInner> listFirewallsWithResponse(String resourceGroupName,
         String localRulestackName, Context context) {
-        final String accept = "application/json";
         return service.listFirewallsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, APPLICATION_JSON, context);
     }
 
-    /**
-     * List of Firewalls associated with Rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list firewalls response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ListFirewallsResponseInner listFirewalls(String resourceGroupName, String localRulestackName) {
         return listFirewallsWithResponse(resourceGroupName, localRulestackName, Context.NONE).getValue();
@@ -1943,14 +1503,13 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PredefinedUrlCategoryInner>> listPredefinedUrlCategoriesSinglePageAsync(
         String resourceGroupName, String localRulestackName, String skip, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listPredefinedUrlCategories(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip, top, accept, context))
-            .<PagedResponse<PredefinedUrlCategoryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listPredefinedUrlCategories(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip, top, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1991,29 +1550,6 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
         return new PagedFlux<>(
             () -> listPredefinedUrlCategoriesSinglePageAsync(resourceGroupName, localRulestackName, skip, top),
             nextLink -> listPredefinedUrlCategoriesNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * List predefined URL categories for rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param skip The skip parameter.
-     * @param top The top parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return predefined url categories response along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PredefinedUrlCategoryInner> listPredefinedUrlCategoriesSinglePage(String resourceGroupName,
-        String localRulestackName, String skip, Integer top) {
-        final String accept = "application/json";
-        Response<PredefinedUrlCategoriesResponseInner> res = service.listPredefinedUrlCategoriesSync(
-            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            localRulestackName, skip, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -2032,47 +1568,22 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PredefinedUrlCategoryInner> listPredefinedUrlCategoriesSinglePage(String resourceGroupName,
         String localRulestackName, String skip, Integer top, Context context) {
-        final String accept = "application/json";
-        Response<PredefinedUrlCategoriesResponseInner> res
-            = service.listPredefinedUrlCategoriesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<PredefinedUrlCategoriesResponseInner> res = service.listPredefinedUrlCategoriesSync(
+            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
+            localRulestackName, skip, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List predefined URL categories for rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return predefined url categories response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PredefinedUrlCategoryInner> listPredefinedUrlCategories(String resourceGroupName,
         String localRulestackName) {
         final String skip = null;
         final Integer top = null;
-        return new PagedIterable<>(
-            () -> listPredefinedUrlCategoriesSinglePage(resourceGroupName, localRulestackName, skip, top),
-            nextLink -> listPredefinedUrlCategoriesNextSinglePage(nextLink));
+        return listPredefinedUrlCategories(resourceGroupName, localRulestackName, skip, top, Context.NONE);
     }
 
-    /**
-     * List predefined URL categories for rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param skip The skip parameter.
-     * @param top The top parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return predefined url categories response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PredefinedUrlCategoryInner> listPredefinedUrlCategories(String resourceGroupName,
         String localRulestackName, String skip, Integer top, Context context) {
@@ -2097,12 +1608,9 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityServicesResponseInner>> listSecurityServicesWithResponseAsync(
         String resourceGroupName, String localRulestackName, SecurityServicesTypeEnum type, String skip, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSecurityServices(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip, top, type, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSecurityServices(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip,
+            top, type, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2125,39 +1633,16 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * List the security services for rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param type The type parameter.
-     * @param skip The skip parameter.
-     * @param top The top parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security services list response along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecurityServicesResponseInner> listSecurityServicesWithResponse(String resourceGroupName,
         String localRulestackName, SecurityServicesTypeEnum type, String skip, Integer top, Context context) {
-        final String accept = "application/json";
         return service.listSecurityServicesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip, top, type, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, localRulestackName, skip, top, type, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * List the security services for rulestack.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param type The type parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security services list response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityServicesResponseInner listSecurityServices(String resourceGroupName, String localRulestackName,
         SecurityServicesTypeEnum type) {
@@ -2179,10 +1664,10 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> revertWithResponseAsync(String resourceGroupName, String localRulestackName) {
-        return FluxUtil
-            .withContext(context -> service.revert(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.revert(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, localRulestackName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2200,32 +1685,14 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
         return revertWithResponseAsync(resourceGroupName, localRulestackName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Revert rulestack configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> revertWithResponse(String resourceGroupName, String localRulestackName, Context context) {
         return service.revertSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, localRulestackName, context);
     }
 
-    /**
-     * Revert rulestack configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param localRulestackName LocalRulestack resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void revert(String resourceGroupName, String localRulestackName) {
         revertWithResponse(resourceGroupName, localRulestackName, Context.NONE);
@@ -2243,13 +1710,10 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocalRulestackResourceInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LocalRulestackResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2263,11 +1727,7 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LocalRulestackResourceInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<LocalRulestackResourceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2283,11 +1743,9 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LocalRulestackResourceInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<LocalRulestackResourceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2302,13 +1760,10 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocalRulestackResourceInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LocalRulestackResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2322,11 +1777,7 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LocalRulestackResourceInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<LocalRulestackResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2342,11 +1793,9 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LocalRulestackResourceInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<LocalRulestackResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2360,12 +1809,10 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<String>> listAppIdsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAppIdsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<String>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAppIdsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2379,11 +1826,7 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<String> listAppIdsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ListAppIdResponseInner> res
-            = service.listAppIdsNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listAppIdsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2398,11 +1841,9 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<String> listAppIdsNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ListAppIdResponseInner> res
-            = service.listAppIdsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAppIdsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2416,12 +1857,10 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CountryInner>> listCountriesNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listCountriesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CountryInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listCountriesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2435,11 +1874,7 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CountryInner> listCountriesNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<CountriesResponseInner> res
-            = service.listCountriesNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listCountriesNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2454,11 +1889,9 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CountryInner> listCountriesNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CountriesResponseInner> res
-            = service.listCountriesNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listCountriesNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2474,12 +1907,11 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PredefinedUrlCategoryInner>>
         listPredefinedUrlCategoriesNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listPredefinedUrlCategoriesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PredefinedUrlCategoryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listPredefinedUrlCategoriesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2493,11 +1925,7 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PredefinedUrlCategoryInner> listPredefinedUrlCategoriesNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PredefinedUrlCategoriesResponseInner> res
-            = service.listPredefinedUrlCategoriesNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listPredefinedUrlCategoriesNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2513,10 +1941,8 @@ public final class LocalRulestacksClientImpl implements LocalRulestacksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PredefinedUrlCategoryInner> listPredefinedUrlCategoriesNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<PredefinedUrlCategoriesResponseInner> res
-            = service.listPredefinedUrlCategoriesNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<PredefinedUrlCategoriesResponseInner> res = service.listPredefinedUrlCategoriesNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

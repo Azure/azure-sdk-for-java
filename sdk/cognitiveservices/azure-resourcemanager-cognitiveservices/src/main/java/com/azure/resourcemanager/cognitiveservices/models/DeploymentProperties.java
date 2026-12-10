@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -27,6 +26,11 @@ public final class DeploymentProperties implements JsonSerializable<DeploymentPr
      * Properties of Cognitive Services account deployment model.
      */
     private DeploymentModel model;
+
+    /*
+     * The resource ID of the context cache container associated with this deployment.
+     */
+    private String contextCacheContainerId;
 
     /*
      * Speculative decoding settings for the deployment. This configuration applies to Fireworks model formats.
@@ -142,6 +146,28 @@ public final class DeploymentProperties implements JsonSerializable<DeploymentPr
      */
     public DeploymentProperties withModel(DeploymentModel model) {
         this.model = model;
+        return this;
+    }
+
+    /**
+     * Get the contextCacheContainerId property: The resource ID of the context cache container associated with this
+     * deployment.
+     * 
+     * @return the contextCacheContainerId value.
+     */
+    public String contextCacheContainerId() {
+        return this.contextCacheContainerId;
+    }
+
+    /**
+     * Set the contextCacheContainerId property: The resource ID of the context cache container associated with this
+     * deployment.
+     * 
+     * @param contextCacheContainerId the contextCacheContainerId value to set.
+     * @return the DeploymentProperties object itself.
+     */
+    public DeploymentProperties withContextCacheContainerId(String contextCacheContainerId) {
+        this.contextCacheContainerId = contextCacheContainerId;
         return this;
     }
 
@@ -430,6 +456,7 @@ public final class DeploymentProperties implements JsonSerializable<DeploymentPr
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("model", this.model);
+        jsonWriter.writeStringField("contextCacheContainerId", this.contextCacheContainerId);
         jsonWriter.writeJsonField("speculativeDecoding", this.speculativeDecoding);
         jsonWriter.writeJsonField("scaleSettings", this.scaleSettings);
         jsonWriter.writeStringField("raiPolicyName", this.raiPolicyName);
@@ -455,17 +482,15 @@ public final class DeploymentProperties implements JsonSerializable<DeploymentPr
      * @throws IOException If an error occurs while reading the DeploymentProperties.
      */
     public static DeploymentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentProperties deserializedDeploymentProperties = new DeploymentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeploymentProperties::new, (deserializedDeploymentProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedDeploymentProperties.provisioningState
                         = DeploymentProvisioningState.fromString(reader.getString());
                 } else if ("model".equals(fieldName)) {
                     deserializedDeploymentProperties.model = DeploymentModel.fromJson(reader);
+                } else if ("contextCacheContainerId".equals(fieldName)) {
+                    deserializedDeploymentProperties.contextCacheContainerId = reader.getString();
                 } else if ("speculativeDecoding".equals(fieldName)) {
                     deserializedDeploymentProperties.speculativeDecoding
                         = DeploymentSpeculativeDecoding.fromJson(reader);
@@ -504,9 +529,6 @@ public final class DeploymentProperties implements JsonSerializable<DeploymentPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentProperties;
-        });
+            });
     }
 }

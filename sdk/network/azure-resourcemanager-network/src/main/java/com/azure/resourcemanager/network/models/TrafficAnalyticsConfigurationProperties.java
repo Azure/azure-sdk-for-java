@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -181,13 +180,9 @@ public final class TrafficAnalyticsConfigurationProperties
      * @throws IOException If an error occurs while reading the TrafficAnalyticsConfigurationProperties.
      */
     public static TrafficAnalyticsConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TrafficAnalyticsConfigurationProperties deserializedTrafficAnalyticsConfigurationProperties
-                = new TrafficAnalyticsConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TrafficAnalyticsConfigurationProperties::new,
+            (deserializedTrafficAnalyticsConfigurationProperties, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedTrafficAnalyticsConfigurationProperties.enabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -203,9 +198,6 @@ public final class TrafficAnalyticsConfigurationProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTrafficAnalyticsConfigurationProperties;
-        });
+            });
     }
 }

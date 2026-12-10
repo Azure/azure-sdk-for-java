@@ -16,26 +16,25 @@ public final class ResourceGuardResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceGuardResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Updating\",\"allowAutoApprovals\":true,\"resourceGuardOperations\":[{\"vaultCriticalOperation\":\"cjhwq\",\"requestResourceType\":\"jrybnwjewgdrjer\"},{\"vaultCriticalOperation\":\"aen\",\"requestResourceType\":\"eh\"},{\"vaultCriticalOperation\":\"doy\",\"requestResourceType\":\"ifthnz\"},{\"vaultCriticalOperation\":\"dslgnayqigynduh\",\"requestResourceType\":\"hqlkthumaqo\"}],\"vaultCriticalOperationExclusionList\":[\"ycduier\",\"gccymvaolpssl\"],\"description\":\"fmmdnbbg\"},\"eTag\":\"pswiydmcwyh\",\"location\":\"xssadbzmnvdf\",\"tags\":{\"stdbhhxsrzdzu\":\"daodvxzbncblyl\"},\"id\":\"erscdntne\",\"name\":\"fiwjmygtdssls\",\"type\":\"tmweriofzpyq\"}")
+            "{\"properties\":{\"provisioningState\":\"Updating\",\"allowAutoApprovals\":false,\"resourceGuardOperations\":[{\"vaultCriticalOperation\":\"nw\",\"requestResourceType\":\"wzsyyceuzs\"},{\"vaultCriticalOperation\":\"bjudpfrxtrthzv\",\"requestResourceType\":\"tdwkqbrq\"}],\"vaultCriticalOperationExclusionList\":[\"axhexiilivp\"],\"description\":\"iirqtd\"},\"eTag\":\"axoruzfgsquy\",\"location\":\"rxxle\",\"tags\":{\"wxuqlcvydypatdoo\":\"amxjezwlw\",\"kooebwnu\":\"ojknio\",\"vdkcrodtj\":\"hemms\"},\"id\":\"nfwjlfltkacjvefk\",\"name\":\"lfoakg\",\"type\":\"kfpagao\"}")
             .toObject(ResourceGuardResourceInner.class);
-        Assertions.assertEquals("xssadbzmnvdf", model.location());
-        Assertions.assertEquals("daodvxzbncblyl", model.tags().get("stdbhhxsrzdzu"));
-        Assertions.assertEquals("ycduier", model.properties().vaultCriticalOperationExclusionList().get(0));
-        Assertions.assertEquals("pswiydmcwyh", model.etag());
+        Assertions.assertEquals("rxxle", model.location());
+        Assertions.assertEquals("amxjezwlw", model.tags().get("wxuqlcvydypatdoo"));
+        Assertions.assertEquals("axhexiilivp", model.properties().vaultCriticalOperationExclusionList().get(0));
+        Assertions.assertEquals("axoruzfgsquy", model.etag());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceGuardResourceInner model = new ResourceGuardResourceInner().withLocation("xssadbzmnvdf")
-            .withTags(mapOf("stdbhhxsrzdzu", "daodvxzbncblyl"))
-            .withProperties(
-                new ResourceGuard().withVaultCriticalOperationExclusionList(Arrays.asList("ycduier", "gccymvaolpssl")))
-            .withEtag("pswiydmcwyh");
+        ResourceGuardResourceInner model = new ResourceGuardResourceInner().withLocation("rxxle")
+            .withTags(mapOf("wxuqlcvydypatdoo", "amxjezwlw", "kooebwnu", "ojknio", "vdkcrodtj", "hemms"))
+            .withProperties(new ResourceGuard().withVaultCriticalOperationExclusionList(Arrays.asList("axhexiilivp")))
+            .withEtag("axoruzfgsquy");
         model = BinaryData.fromObject(model).toObject(ResourceGuardResourceInner.class);
-        Assertions.assertEquals("xssadbzmnvdf", model.location());
-        Assertions.assertEquals("daodvxzbncblyl", model.tags().get("stdbhhxsrzdzu"));
-        Assertions.assertEquals("ycduier", model.properties().vaultCriticalOperationExclusionList().get(0));
-        Assertions.assertEquals("pswiydmcwyh", model.etag());
+        Assertions.assertEquals("rxxle", model.location());
+        Assertions.assertEquals("amxjezwlw", model.tags().get("wxuqlcvydypatdoo"));
+        Assertions.assertEquals("axhexiilivp", model.properties().vaultCriticalOperationExclusionList().get(0));
+        Assertions.assertEquals("axoruzfgsquy", model.etag());
     }
 
     // Use "Map.of" if available

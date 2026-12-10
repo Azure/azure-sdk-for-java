@@ -7,17 +7,17 @@ package com.azure.resourcemanager.compute.bulkactions.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * Resource notification details containing notification metadata like the resource context.
+ * Caller-provided context associated with a virtual machine operation.
  */
 @Immutable
 public final class ResourceNotificationDetails implements JsonSerializable<ResourceNotificationDetails> {
     /*
-     * Resource context for notification tracking
+     * Caller-provided context string returned with the virtual machine operation result notification. Do not include
+     * secrets or personal data.
      */
     private String resourceContext;
 
@@ -28,7 +28,8 @@ public final class ResourceNotificationDetails implements JsonSerializable<Resou
     }
 
     /**
-     * Get the resourceContext property: Resource context for notification tracking.
+     * Get the resourceContext property: Caller-provided context string returned with the virtual machine operation
+     * result notification. Do not include secrets or personal data.
      * 
      * @return the resourceContext value.
      */
@@ -55,20 +56,13 @@ public final class ResourceNotificationDetails implements JsonSerializable<Resou
      * @throws IOException If an error occurs while reading the ResourceNotificationDetails.
      */
     public static ResourceNotificationDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceNotificationDetails deserializedResourceNotificationDetails = new ResourceNotificationDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceNotificationDetails::new, (deserializedResourceNotificationDetails, fieldName, reader) -> {
                 if ("resourceContext".equals(fieldName)) {
                     deserializedResourceNotificationDetails.resourceContext = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceNotificationDetails;
-        });
+            });
     }
 }

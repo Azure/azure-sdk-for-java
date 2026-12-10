@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.vm.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.azurestackhci.vm.fluent.GuestAgentsClient;
@@ -158,6 +159,8 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Implements GuestAgent GET method.
      * 
@@ -169,11 +172,8 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GuestAgentInner>> getWithResponseAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -190,31 +190,14 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
         return getWithResponseAsync(resourceUri).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Implements GuestAgent GET method.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines the GuestAgent along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GuestAgentInner> getWithResponse(String resourceUri, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Implements GuestAgent GET method.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines the GuestAgent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GuestAgentInner get(String resourceUri) {
         return getWithResponse(resourceUri, Context.NONE).getValue();
@@ -232,12 +215,8 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceUri, GuestAgentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -252,10 +231,7 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceUri, GuestAgentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, contentType,
-            accept, resource, Context.NONE);
+        return createWithResponse(resourceUri, resource, Context.NONE);
     }
 
     /**
@@ -271,10 +247,8 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceUri, GuestAgentInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, contentType,
-            accept, resource, context);
+        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -295,35 +269,14 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
             GuestAgentInner.class, GuestAgentInner.class, this.client.getContext());
     }
 
-    /**
-     * Create Or Update GuestAgent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines the GuestAgent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GuestAgentInner>, GuestAgentInner> beginCreate(String resourceUri,
         GuestAgentInner resource) {
-        Response<BinaryData> response = createWithResponse(resourceUri, resource);
-        return this.client.<GuestAgentInner, GuestAgentInner>getLroResult(response, GuestAgentInner.class,
-            GuestAgentInner.class, Context.NONE);
+        return beginCreate(resourceUri, resource, Context.NONE);
     }
 
-    /**
-     * Create Or Update GuestAgent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines the GuestAgent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GuestAgentInner>, GuestAgentInner> beginCreate(String resourceUri,
         GuestAgentInner resource, Context context) {
@@ -347,35 +300,16 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
         return beginCreateAsync(resourceUri, resource).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create Or Update GuestAgent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines the GuestAgent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GuestAgentInner create(String resourceUri, GuestAgentInner resource) {
-        return beginCreate(resourceUri, resource).getFinalResult();
+        return create(resourceUri, resource, Context.NONE);
     }
 
-    /**
-     * Create Or Update GuestAgent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines the GuestAgent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GuestAgentInner create(String resourceUri, GuestAgentInner resource, Context context) {
-        return beginCreate(resourceUri, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreate(resourceUri, resource, context));
     }
 
     /**
@@ -389,10 +323,9 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceUri) {
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -406,7 +339,7 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceUri) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, Context.NONE);
+        return deleteWithResponse(resourceUri, Context.NONE);
     }
 
     /**
@@ -440,31 +373,13 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
             this.client.getContext());
     }
 
-    /**
-     * Implements GuestAgent DELETE method.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri) {
-        Response<BinaryData> response = deleteWithResponse(resourceUri);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceUri, Context.NONE);
     }
 
-    /**
-     * Implements GuestAgent DELETE method.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, Context context) {
         Response<BinaryData> response = deleteWithResponse(resourceUri, context);
@@ -485,31 +400,16 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
         return beginDeleteAsync(resourceUri).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements GuestAgent DELETE method.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri) {
-        beginDelete(resourceUri).getFinalResult();
+        delete(resourceUri, Context.NONE);
     }
 
-    /**
-     * Implements GuestAgent DELETE method.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, Context context) {
-        beginDelete(resourceUri, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceUri, context));
     }
 
     /**
@@ -524,13 +424,12 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GuestAgentInner>> listByVirtualMachineInstanceSinglePageAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByVirtualMachineInstance(this.client.getEndpoint(),
-                this.client.getApiVersion(), resourceUri, accept, context))
-            .<PagedResponse<GuestAgentInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByVirtualMachineInstance(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -552,24 +451,6 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      * Returns the list of GuestAgent of the given vm.
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GuestAgent list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<GuestAgentInner> listByVirtualMachineInstanceSinglePage(String resourceUri) {
-        final String accept = "application/json";
-        Response<GuestAgentListResult> res = service.listByVirtualMachineInstanceSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns the list of GuestAgent of the given vm.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -578,38 +459,18 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GuestAgentInner> listByVirtualMachineInstanceSinglePage(String resourceUri, Context context) {
-        final String accept = "application/json";
         Response<GuestAgentListResult> res = service.listByVirtualMachineInstanceSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns the list of GuestAgent of the given vm.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GuestAgent list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GuestAgentInner> listByVirtualMachineInstance(String resourceUri) {
-        return new PagedIterable<>(() -> listByVirtualMachineInstanceSinglePage(resourceUri),
-            nextLink -> listByVirtualMachineInstanceNextSinglePage(nextLink));
+        return listByVirtualMachineInstance(resourceUri, Context.NONE);
     }
 
-    /**
-     * Returns the list of GuestAgent of the given vm.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GuestAgent list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GuestAgentInner> listByVirtualMachineInstance(String resourceUri, Context context) {
         return new PagedIterable<>(() -> listByVirtualMachineInstanceSinglePage(resourceUri, context),
@@ -628,12 +489,11 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GuestAgentInner>> listByVirtualMachineInstanceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listByVirtualMachineInstanceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GuestAgentInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByVirtualMachineInstanceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -647,11 +507,7 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GuestAgentInner> listByVirtualMachineInstanceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<GuestAgentListResult> res
-            = service.listByVirtualMachineInstanceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByVirtualMachineInstanceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -667,10 +523,8 @@ public final class GuestAgentsClientImpl implements GuestAgentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GuestAgentInner> listByVirtualMachineInstanceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<GuestAgentListResult> res
-            = service.listByVirtualMachineInstanceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<GuestAgentListResult> res = service.listByVirtualMachineInstanceNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

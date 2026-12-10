@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -23,6 +22,14 @@ public final class CapacityReservationProfile implements JsonSerializable<Capaci
      * https://aka.ms/CapacityReservation for more details.
      */
     private SubResource capacityReservationGroup;
+
+    /*
+     * Specifies whether the virtual machine is explicitly opted out from being associated with any capacity
+     * reservation. When set to true, the virtual machine will not be allowed to implicitly or explicitly associate with
+     * any type of capacity reservation and will consume capacity from the publicly available capacity. Minimum
+     * api-version: 2026-04-01.
+     */
+    private Boolean disableCapacityReservationAssignment;
 
     /**
      * Creates an instance of CapacityReservationProfile class.
@@ -55,6 +62,33 @@ public final class CapacityReservationProfile implements JsonSerializable<Capaci
     }
 
     /**
+     * Get the disableCapacityReservationAssignment property: Specifies whether the virtual machine is explicitly opted
+     * out from being associated with any capacity reservation. When set to true, the virtual machine will not be
+     * allowed to implicitly or explicitly associate with any type of capacity reservation and will consume capacity
+     * from the publicly available capacity. Minimum api-version: 2026-04-01.
+     * 
+     * @return the disableCapacityReservationAssignment value.
+     */
+    public Boolean disableCapacityReservationAssignment() {
+        return this.disableCapacityReservationAssignment;
+    }
+
+    /**
+     * Set the disableCapacityReservationAssignment property: Specifies whether the virtual machine is explicitly opted
+     * out from being associated with any capacity reservation. When set to true, the virtual machine will not be
+     * allowed to implicitly or explicitly associate with any type of capacity reservation and will consume capacity
+     * from the publicly available capacity. Minimum api-version: 2026-04-01.
+     * 
+     * @param disableCapacityReservationAssignment the disableCapacityReservationAssignment value to set.
+     * @return the CapacityReservationProfile object itself.
+     */
+    public CapacityReservationProfile
+        withDisableCapacityReservationAssignment(Boolean disableCapacityReservationAssignment) {
+        this.disableCapacityReservationAssignment = disableCapacityReservationAssignment;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -69,6 +103,7 @@ public final class CapacityReservationProfile implements JsonSerializable<Capaci
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("capacityReservationGroup", this.capacityReservationGroup);
+        jsonWriter.writeBooleanField("disableCapacityReservationAssignment", this.disableCapacityReservationAssignment);
         return jsonWriter.writeEndObject();
     }
 
@@ -81,20 +116,16 @@ public final class CapacityReservationProfile implements JsonSerializable<Capaci
      * @throws IOException If an error occurs while reading the CapacityReservationProfile.
      */
     public static CapacityReservationProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapacityReservationProfile deserializedCapacityReservationProfile = new CapacityReservationProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapacityReservationProfile::new, (deserializedCapacityReservationProfile, fieldName, reader) -> {
                 if ("capacityReservationGroup".equals(fieldName)) {
                     deserializedCapacityReservationProfile.capacityReservationGroup = SubResource.fromJson(reader);
+                } else if ("disableCapacityReservationAssignment".equals(fieldName)) {
+                    deserializedCapacityReservationProfile.disableCapacityReservationAssignment
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapacityReservationProfile;
-        });
+            });
     }
 }

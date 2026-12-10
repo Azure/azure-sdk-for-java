@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayFirewallManifestRuleSet;
 import java.io.IOException;
@@ -72,6 +71,16 @@ public final class ApplicationGatewayWafDynamicManifestPropertiesResult
     }
 
     /**
+     * Get the displayName property: Human-readable display name for the managed rule set version (e.g., 'Default
+     * Ruleset 2.2 (Latest, Recommended)').
+     * 
+     * @return the displayName value.
+     */
+    public String displayName() {
+        return this.innerDefaultRuleSet() == null ? null : this.innerDefaultRuleSet().displayName();
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -107,13 +116,9 @@ public final class ApplicationGatewayWafDynamicManifestPropertiesResult
      */
     public static ApplicationGatewayWafDynamicManifestPropertiesResult fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayWafDynamicManifestPropertiesResult deserializedApplicationGatewayWafDynamicManifestPropertiesResult
-                = new ApplicationGatewayWafDynamicManifestPropertiesResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayWafDynamicManifestPropertiesResult::new,
+            (deserializedApplicationGatewayWafDynamicManifestPropertiesResult, fieldName, reader) -> {
                 if ("defaultRuleSet".equals(fieldName)) {
                     deserializedApplicationGatewayWafDynamicManifestPropertiesResult.innerDefaultRuleSet
                         = DefaultRuleSetPropertyFormat.fromJson(reader);
@@ -125,9 +130,6 @@ public final class ApplicationGatewayWafDynamicManifestPropertiesResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayWafDynamicManifestPropertiesResult;
-        });
+            });
     }
 }

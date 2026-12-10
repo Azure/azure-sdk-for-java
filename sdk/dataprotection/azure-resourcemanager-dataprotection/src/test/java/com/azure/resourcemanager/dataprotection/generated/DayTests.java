@@ -11,16 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class DayTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Day model = BinaryData.fromString("{\"date\":1154493453,\"isLast\":false}").toObject(Day.class);
-        Assertions.assertEquals(1154493453, model.date());
-        Assertions.assertFalse(model.isLast());
+        Day model = BinaryData.fromString("{\"date\":1563611736,\"isLast\":true}").toObject(Day.class);
+        Assertions.assertEquals(1563611736, model.date());
+        Assertions.assertTrue(model.isLast());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Day model = new Day().withDate(1154493453).withIsLast(false);
+        Day model = new Day().withDate(1563611736).withIsLast(true);
         model = BinaryData.fromObject(model).toObject(Day.class);
-        Assertions.assertEquals(1154493453, model.date());
-        Assertions.assertFalse(model.isLast());
+        Assertions.assertEquals(1563611736, model.date());
+        Assertions.assertTrue(model.isLast());
     }
 }

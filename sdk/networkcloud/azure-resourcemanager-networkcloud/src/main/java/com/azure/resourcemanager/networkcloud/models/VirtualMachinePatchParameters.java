@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.fluent.models.VirtualMachinePatchProperties;
 import java.io.IOException;
@@ -94,7 +93,7 @@ public final class VirtualMachinePatchParameters implements JsonSerializable<Vir
      * 
      * @return the vmImageRepositoryCredentials value.
      */
-    public ImageRepositoryCredentials vmImageRepositoryCredentials() {
+    public ImageRepositoryCredentialsPatch vmImageRepositoryCredentials() {
         return this.innerProperties() == null ? null : this.innerProperties().vmImageRepositoryCredentials();
     }
 
@@ -106,7 +105,7 @@ public final class VirtualMachinePatchParameters implements JsonSerializable<Vir
      * @return the VirtualMachinePatchParameters object itself.
      */
     public VirtualMachinePatchParameters
-        withVmImageRepositoryCredentials(ImageRepositoryCredentials vmImageRepositoryCredentials) {
+        withVmImageRepositoryCredentials(ImageRepositoryCredentialsPatch vmImageRepositoryCredentials) {
         if (this.innerProperties() == null) {
             this.innerProperties = new VirtualMachinePatchProperties();
         }
@@ -135,13 +134,8 @@ public final class VirtualMachinePatchParameters implements JsonSerializable<Vir
      * @throws IOException If an error occurs while reading the VirtualMachinePatchParameters.
      */
     public static VirtualMachinePatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachinePatchParameters deserializedVirtualMachinePatchParameters
-                = new VirtualMachinePatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachinePatchParameters::new, (deserializedVirtualMachinePatchParameters, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedVirtualMachinePatchParameters.identity = ManagedServiceIdentity.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -153,9 +147,6 @@ public final class VirtualMachinePatchParameters implements JsonSerializable<Vir
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachinePatchParameters;
-        });
+            });
     }
 }

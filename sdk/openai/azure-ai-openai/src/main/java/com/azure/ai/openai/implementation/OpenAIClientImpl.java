@@ -641,6 +641,14 @@ public final class OpenAIClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String MULTIPART_FORM_DATA = "multipart/form-data";
+
+    private static final String TEXT_PLAIN = "text/plain";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
     /**
      * Gets transcribed text and associated metadata from provided spoken audio data. Audio will be transcribed in the
      * written language corresponding to the language it was spoken in.
@@ -664,102 +672,97 @@ public final class OpenAIClientImpl {
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getAudioTranscriptionAsPlainTextWithResponseAsync(String deploymentOrModelName,
-        BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "text/plain";
-        return FluxUtil.withContext(context -> service.getAudioTranscriptionAsPlainText(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), deploymentOrModelName, contentType, accept,
-            audioTranscriptionOptions, requestOptions, context));
-    }
-
-    /**
-     * Gets transcribed text and associated metadata from provided spoken audio data. Audio will be transcribed in the
-     * written language corresponding to the language it was spoken in.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * String
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param audioTranscriptionOptions The configuration information for an audio transcription request.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return transcribed text and associated metadata from provided spoken audio data along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getAudioTranscriptionAsPlainTextWithResponse(String deploymentOrModelName,
-        BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "text/plain";
-        return service.getAudioTranscriptionAsPlainTextSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, contentType, accept, audioTranscriptionOptions, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Gets transcribed text and associated metadata from provided spoken audio data. Audio will be transcribed in the
-     * written language corresponding to the language it was spoken in.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     text: String (Required)
-     *     task: String(transcribe/translate) (Optional)
-     *     language: String (Optional)
-     *     duration: Double (Optional)
-     *     segments (Optional): [
-     *          (Optional){
-     *             id: int (Required)
-     *             start: double (Required)
-     *             end: double (Required)
-     *             text: String (Required)
-     *             temperature: double (Required)
-     *             avg_logprob: double (Required)
-     *             compression_ratio: double (Required)
-     *             no_speech_prob: double (Required)
-     *             tokens (Required): [
-     *                 int (Required)
-     *             ]
-     *             seek: int (Required)
-     *         }
-     *     ]
-     *     words (Optional): [
-     *          (Optional){
-     *             word: String (Required)
-     *             start: double (Required)
-     *             end: double (Required)
-     *         }
-     *     ]
-     * }
-     * }
-     * </pre>
-     * 
-     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
-     * (when using non-Azure OpenAI) to use for this request.
-     * @param audioTranscriptionOptions The configuration information for an audio transcription request.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return transcribed text and associated metadata from provided spoken audio data along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getAudioTranscriptionAsResponseObjectWithResponseAsync(
+    public Mono<Response<BinaryData>> getAudioTranscriptionAsPlainTextWithResponseInternalAsync(
         String deploymentOrModelName, BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.getAudioTranscriptionAsPlainText(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN,
+            audioTranscriptionOptions, requestOptions, context));
+    }
+
+    /**
+     * Gets transcribed text and associated metadata from provided spoken audio data. Audio will be transcribed in the
+     * written language corresponding to the language it was spoken in.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * String
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param audioTranscriptionOptions The configuration information for an audio transcription request.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return transcribed text and associated metadata from provided spoken audio data along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getAudioTranscriptionAsPlainTextWithResponseInternal(String deploymentOrModelName,
+        BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
+        return service.getAudioTranscriptionAsPlainTextSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN, audioTranscriptionOptions, requestOptions,
+            Context.NONE);
+    }
+
+    /**
+     * Gets transcribed text and associated metadata from provided spoken audio data. Audio will be transcribed in the
+     * written language corresponding to the language it was spoken in.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     text: String (Required)
+     *     task: String(transcribe/translate) (Optional)
+     *     language: String (Optional)
+     *     duration: Double (Optional)
+     *     segments (Optional): [
+     *          (Optional){
+     *             id: int (Required)
+     *             start: double (Required)
+     *             end: double (Required)
+     *             text: String (Required)
+     *             temperature: double (Required)
+     *             avg_logprob: double (Required)
+     *             compression_ratio: double (Required)
+     *             no_speech_prob: double (Required)
+     *             tokens (Required): [
+     *                 int (Required)
+     *             ]
+     *             seek: int (Required)
+     *         }
+     *     ]
+     *     words (Optional): [
+     *          (Optional){
+     *             word: String (Required)
+     *             start: double (Required)
+     *             end: double (Required)
+     *         }
+     *     ]
+     * }
+     * }
+     * </pre>
+     * 
+     * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
+     * (when using non-Azure OpenAI) to use for this request.
+     * @param audioTranscriptionOptions The configuration information for an audio transcription request.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return transcribed text and associated metadata from provided spoken audio data along with {@link Response} on
+     * successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> getAudioTranscriptionAsResponseObjectWithResponseInternalAsync(
+        String deploymentOrModelName, BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.getAudioTranscriptionAsResponseObject(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), deploymentOrModelName, contentType, accept,
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON,
             audioTranscriptionOptions, requestOptions, context));
     }
 
@@ -813,12 +816,10 @@ public final class OpenAIClientImpl {
      * @return transcribed text and associated metadata from provided spoken audio data along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getAudioTranscriptionAsResponseObjectWithResponse(String deploymentOrModelName,
+    public Response<BinaryData> getAudioTranscriptionAsResponseObjectWithResponseInternal(String deploymentOrModelName,
         BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
         return service.getAudioTranscriptionAsResponseObjectSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), deploymentOrModelName, contentType, accept,
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON,
             audioTranscriptionOptions, requestOptions, Context.NONE);
     }
 
@@ -844,13 +845,11 @@ public final class OpenAIClientImpl {
      * {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getAudioTranslationAsPlainTextWithResponseAsync(String deploymentOrModelName,
-        BinaryData audioTranslationOptions, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "text/plain";
-        return FluxUtil.withContext(
-            context -> service.getAudioTranslationAsPlainText(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, contentType, accept, audioTranslationOptions, requestOptions, context));
+    public Mono<Response<BinaryData>> getAudioTranslationAsPlainTextWithResponseInternalAsync(
+        String deploymentOrModelName, BinaryData audioTranslationOptions, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.getAudioTranslationAsPlainText(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN,
+            audioTranslationOptions, requestOptions, context));
     }
 
     /**
@@ -875,12 +874,11 @@ public final class OpenAIClientImpl {
      * {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getAudioTranslationAsPlainTextWithResponse(String deploymentOrModelName,
+    public Response<BinaryData> getAudioTranslationAsPlainTextWithResponseInternal(String deploymentOrModelName,
         BinaryData audioTranslationOptions, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "text/plain";
         return service.getAudioTranslationAsPlainTextSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, contentType, accept, audioTranslationOptions, requestOptions, Context.NONE);
+            deploymentOrModelName, MULTIPART_FORM_DATA, TEXT_PLAIN, audioTranslationOptions, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -926,13 +924,11 @@ public final class OpenAIClientImpl {
      * {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getAudioTranslationAsResponseObjectWithResponseAsync(String deploymentOrModelName,
-        BinaryData audioTranslationOptions, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
+    public Mono<Response<BinaryData>> getAudioTranslationAsResponseObjectWithResponseInternalAsync(
+        String deploymentOrModelName, BinaryData audioTranslationOptions, RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.getAudioTranslationAsResponseObject(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), deploymentOrModelName, contentType, accept, audioTranslationOptions,
-            requestOptions, context));
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON,
+            audioTranslationOptions, requestOptions, context));
     }
 
     /**
@@ -978,13 +974,11 @@ public final class OpenAIClientImpl {
      * {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getAudioTranslationAsResponseObjectWithResponse(String deploymentOrModelName,
+    public Response<BinaryData> getAudioTranslationAsResponseObjectWithResponseInternal(String deploymentOrModelName,
         BinaryData audioTranslationOptions, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
         return service.getAudioTranslationAsResponseObjectSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), deploymentOrModelName, contentType, accept, audioTranslationOptions,
-            requestOptions, Context.NONE);
+            this.getServiceVersion().getVersion(), deploymentOrModelName, MULTIPART_FORM_DATA, APPLICATION_JSON,
+            audioTranslationOptions, requestOptions, Context.NONE);
     }
 
     /**
@@ -1151,11 +1145,9 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCompletionsWithResponseAsync(String deploymentOrModelName,
         BinaryData completionsOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCompletions(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, contentType, accept, completionsOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getCompletions(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON,
+            completionsOptions, requestOptions, context));
     }
 
     /**
@@ -1322,10 +1314,9 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCompletionsWithResponse(String deploymentOrModelName, BinaryData completionsOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getCompletionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, contentType, accept, completionsOptions, requestOptions, Context.NONE);
+            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, completionsOptions, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1626,11 +1617,9 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getChatCompletionsWithResponseAsync(String deploymentOrModelName,
         BinaryData chatCompletionsOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getChatCompletions(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, contentType, accept, chatCompletionsOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getChatCompletions(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON,
+            chatCompletionsOptions, requestOptions, context));
     }
 
     /**
@@ -1931,10 +1920,9 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getChatCompletionsWithResponse(String deploymentOrModelName,
         BinaryData chatCompletionsOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getChatCompletionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, contentType, accept, chatCompletionsOptions, requestOptions, Context.NONE);
+            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, chatCompletionsOptions, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2016,11 +2004,9 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getImageGenerationsWithResponseAsync(String deploymentOrModelName,
         BinaryData imageGenerationOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getImageGenerations(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, contentType, accept, imageGenerationOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getImageGenerations(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON,
+            imageGenerationOptions, requestOptions, context));
     }
 
     /**
@@ -2101,10 +2087,9 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getImageGenerationsWithResponse(String deploymentOrModelName,
         BinaryData imageGenerationOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getImageGenerationsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, contentType, accept, imageGenerationOptions, requestOptions, Context.NONE);
+            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, imageGenerationOptions, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2145,11 +2130,9 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> generateSpeechFromTextWithResponseAsync(String deploymentOrModelName,
         BinaryData speechGenerationOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/octet-stream";
-        return FluxUtil.withContext(
-            context -> service.generateSpeechFromText(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, contentType, accept, speechGenerationOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.generateSpeechFromText(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), deploymentOrModelName, APPLICATION_JSON, APPLICATION_OCTET_STREAM,
+            speechGenerationOptions, requestOptions, context));
     }
 
     /**
@@ -2190,10 +2173,9 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> generateSpeechFromTextWithResponse(String deploymentOrModelName,
         BinaryData speechGenerationOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/octet-stream";
         return service.generateSpeechFromTextSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, contentType, accept, speechGenerationOptions, requestOptions, Context.NONE);
+            deploymentOrModelName, APPLICATION_JSON, APPLICATION_OCTET_STREAM, speechGenerationOptions, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2255,11 +2237,9 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getEmbeddingsWithResponseAsync(String deploymentOrModelName,
         BinaryData embeddingsOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getEmbeddings(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                deploymentOrModelName, contentType, accept, embeddingsOptions, requestOptions, context));
+                deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, embeddingsOptions, requestOptions, context));
     }
 
     /**
@@ -2320,10 +2300,8 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getEmbeddingsWithResponse(String deploymentOrModelName, BinaryData embeddingsOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getEmbeddingsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            deploymentOrModelName, contentType, accept, embeddingsOptions, requestOptions, Context.NONE);
+            deploymentOrModelName, APPLICATION_JSON, APPLICATION_JSON, embeddingsOptions, requestOptions, Context.NONE);
     }
 
     /**
@@ -2368,8 +2346,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listFilesWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listFiles(this.getEndpoint(), accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.listFiles(this.getEndpoint(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2414,8 +2392,7 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listFilesWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listFilesSync(this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return service.listFilesSync(this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2447,12 +2424,10 @@ public final class OpenAIClientImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> uploadFileWithResponseAsync(BinaryData uploadFileRequest,
+    public Mono<Response<BinaryData>> uploadFileWithResponseInternalAsync(BinaryData uploadFileRequest,
         RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.uploadFile(this.getEndpoint(), contentType, accept,
-            uploadFileRequest, requestOptions, context));
+        return FluxUtil.withContext(context -> service.uploadFile(this.getEndpoint(), MULTIPART_FORM_DATA,
+            APPLICATION_JSON, uploadFileRequest, requestOptions, context));
     }
 
     /**
@@ -2483,11 +2458,10 @@ public final class OpenAIClientImpl {
      * @return represents an assistant that can call the model and use tools along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> uploadFileWithResponse(BinaryData uploadFileRequest, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
-        return service.uploadFileSync(this.getEndpoint(), contentType, accept, uploadFileRequest, requestOptions,
-            Context.NONE);
+    public Response<BinaryData> uploadFileWithResponseInternal(BinaryData uploadFileRequest,
+        RequestOptions requestOptions) {
+        return service.uploadFileSync(this.getEndpoint(), MULTIPART_FORM_DATA, APPLICATION_JSON, uploadFileRequest,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -2515,9 +2489,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteFileWithResponseAsync(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.deleteFile(this.getEndpoint(), fileId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.deleteFile(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2544,8 +2517,7 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteFileWithResponse(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteFileSync(this.getEndpoint(), fileId, accept, requestOptions, Context.NONE);
+        return service.deleteFileSync(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2578,9 +2550,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getFileWithResponseAsync(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getFile(this.getEndpoint(), fileId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getFile(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2612,8 +2583,7 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getFileWithResponse(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getFileSync(this.getEndpoint(), fileId, accept, requestOptions, Context.NONE);
+        return service.getFileSync(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2636,9 +2606,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getFileContentWithResponseAsync(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
-        return FluxUtil.withContext(
-            context -> service.getFileContent(this.getEndpoint(), fileId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getFileContent(this.getEndpoint(), fileId,
+            APPLICATION_OCTET_STREAM, requestOptions, context));
     }
 
     /**
@@ -2661,8 +2630,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getFileContentWithResponse(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
-        return service.getFileContentSync(this.getEndpoint(), fileId, accept, requestOptions, Context.NONE);
+        return service.getFileContentSync(this.getEndpoint(), fileId, APPLICATION_OCTET_STREAM, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2739,9 +2708,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listBatchesWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listBatches(this.getEndpoint(), accept, requestOptions, context));
+            .withContext(context -> service.listBatches(this.getEndpoint(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2817,8 +2785,7 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listBatchesWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listBatchesSync(this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return service.listBatchesSync(this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2896,10 +2863,8 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createBatchWithResponseAsync(BinaryData createBatchRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createBatch(this.getEndpoint(), contentType, accept,
-            createBatchRequest, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createBatch(this.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, createBatchRequest, requestOptions, context));
     }
 
     /**
@@ -2976,10 +2941,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createBatchWithResponse(BinaryData createBatchRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createBatchSync(this.getEndpoint(), contentType, accept, createBatchRequest, requestOptions,
-            Context.NONE);
+        return service.createBatchSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, createBatchRequest,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -3040,9 +3003,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getBatchWithResponseAsync(String batchId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBatch(this.getEndpoint(), batchId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getBatch(this.getEndpoint(), batchId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3102,8 +3064,7 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getBatchWithResponse(String batchId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getBatchSync(this.getEndpoint(), batchId, accept, requestOptions, Context.NONE);
+        return service.getBatchSync(this.getEndpoint(), batchId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3164,9 +3125,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cancelBatchWithResponseAsync(String batchId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.cancelBatch(this.getEndpoint(), batchId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.cancelBatch(this.getEndpoint(), batchId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3226,8 +3186,7 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cancelBatchWithResponse(String batchId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.cancelBatchSync(this.getEndpoint(), batchId, accept, requestOptions, Context.NONE);
+        return service.cancelBatchSync(this.getEndpoint(), batchId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3294,10 +3253,8 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createUploadWithResponseAsync(BinaryData requestBody,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createUpload(this.getEndpoint(), contentType, accept,
-            requestBody, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createUpload(this.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, requestOptions, context));
     }
 
     /**
@@ -3362,10 +3319,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createUploadWithResponse(BinaryData requestBody, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createUploadSync(this.getEndpoint(), contentType, accept, requestBody, requestOptions,
-            Context.NONE);
+        return service.createUploadSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, requestBody,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -3400,12 +3355,10 @@ public final class OpenAIClientImpl {
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> addUploadPartWithResponseAsync(String uploadId, BinaryData requestBody,
+    public Mono<Response<BinaryData>> addUploadPartWithResponseInternalAsync(String uploadId, BinaryData requestBody,
         RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.addUploadPart(this.getEndpoint(), contentType, uploadId, accept,
-            requestBody, requestOptions, context));
+        return FluxUtil.withContext(context -> service.addUploadPart(this.getEndpoint(), MULTIPART_FORM_DATA, uploadId,
+            APPLICATION_JSON, requestBody, requestOptions, context));
     }
 
     /**
@@ -3439,12 +3392,10 @@ public final class OpenAIClientImpl {
      * @return the upload Part represents a chunk of bytes we can add to an Upload object along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> addUploadPartWithResponse(String uploadId, BinaryData requestBody,
+    public Response<BinaryData> addUploadPartWithResponseInternal(String uploadId, BinaryData requestBody,
         RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
-        return service.addUploadPartSync(this.getEndpoint(), contentType, uploadId, accept, requestBody, requestOptions,
-            Context.NONE);
+        return service.addUploadPartSync(this.getEndpoint(), MULTIPART_FORM_DATA, uploadId, APPLICATION_JSON,
+            requestBody, requestOptions, Context.NONE);
     }
 
     /**
@@ -3510,10 +3461,8 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> completeUploadWithResponseAsync(String uploadId, BinaryData requestBody,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.completeUpload(this.getEndpoint(), uploadId, contentType, accept,
-            requestBody, requestOptions, context));
+        return FluxUtil.withContext(context -> service.completeUpload(this.getEndpoint(), uploadId, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, requestOptions, context));
     }
 
     /**
@@ -3578,9 +3527,7 @@ public final class OpenAIClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> completeUploadWithResponse(String uploadId, BinaryData requestBody,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.completeUploadSync(this.getEndpoint(), uploadId, contentType, accept, requestBody,
+        return service.completeUploadSync(this.getEndpoint(), uploadId, APPLICATION_JSON, APPLICATION_JSON, requestBody,
             requestOptions, Context.NONE);
     }
 
@@ -3624,9 +3571,8 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cancelUploadWithResponseAsync(String uploadId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
-            context -> service.cancelUpload(this.getEndpoint(), uploadId, accept, requestOptions, context));
+            context -> service.cancelUpload(this.getEndpoint(), uploadId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3668,7 +3614,6 @@ public final class OpenAIClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cancelUploadWithResponse(String uploadId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.cancelUploadSync(this.getEndpoint(), uploadId, accept, requestOptions, Context.NONE);
+        return service.cancelUploadSync(this.getEndpoint(), uploadId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 }

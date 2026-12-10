@@ -12,15 +12,15 @@ public final class ResourceGuardProxyBaseResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceGuardProxyBaseResourceList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"resourceGuardResourceId\":\"slqubkwdl\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"sutujba\",\"defaultResourceRequest\":\"juohminyflnorw\"}],\"lastUpdatedTime\":\"uvwpklvxwmyg\",\"description\":\"pgpqchiszepnnb\"},\"id\":\"rxgibbd\",\"name\":\"xconfozauors\",\"type\":\"kokwbqplhlvnu\"}],\"nextLink\":\"pzlrphw\"}")
+            "{\"value\":[{\"properties\":{\"resourceGuardResourceId\":\"nfyhx\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"jzicwifsjt\",\"defaultResourceRequest\":\"zfbishcbkhaj\"},{\"vaultCriticalOperation\":\"yeamdphagalpb\",\"defaultResourceRequest\":\"wgipwhono\"}],\"lastUpdatedTime\":\"gshwankixz\",\"description\":\"njeputtmrywn\"},\"id\":\"oqftiyqzrnkcq\",\"name\":\"yx\",\"type\":\"whzlsicohoq\"}],\"nextLink\":\"wvl\"}")
             .toObject(ResourceGuardProxyBaseResourceList.class);
-        Assertions.assertEquals("pzlrphw", model.nextLink());
-        Assertions.assertEquals("slqubkwdl", model.value().get(0).properties().resourceGuardResourceId());
-        Assertions.assertEquals("sutujba",
+        Assertions.assertEquals("wvl", model.nextLink());
+        Assertions.assertEquals("nfyhx", model.value().get(0).properties().resourceGuardResourceId());
+        Assertions.assertEquals("jzicwifsjt",
             model.value().get(0).properties().resourceGuardOperationDetails().get(0).vaultCriticalOperation());
-        Assertions.assertEquals("juohminyflnorw",
+        Assertions.assertEquals("zfbishcbkhaj",
             model.value().get(0).properties().resourceGuardOperationDetails().get(0).defaultResourceRequest());
-        Assertions.assertEquals("uvwpklvxwmyg", model.value().get(0).properties().lastUpdatedTime());
-        Assertions.assertEquals("pgpqchiszepnnb", model.value().get(0).properties().description());
+        Assertions.assertEquals("gshwankixz", model.value().get(0).properties().lastUpdatedTime());
+        Assertions.assertEquals("njeputtmrywn", model.value().get(0).properties().description());
     }
 }

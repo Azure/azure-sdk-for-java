@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -17,6 +16,12 @@ import java.util.List;
  */
 @Fluent
 public final class ManagedClusterNatGatewayProfile implements JsonSerializable<ManagedClusterNatGatewayProfile> {
+    /*
+     * The SKU of the managed cluster NAT Gateway. Defaults to 'StandardV2' where available in the region, otherwise
+     * 'Standard'.
+     */
+    private ManagedClusterNATGatewaySku sku;
+
     /*
      * Profile of the managed outbound IP resources of the cluster NAT gateway.
      */
@@ -47,6 +52,28 @@ public final class ManagedClusterNatGatewayProfile implements JsonSerializable<M
      * Creates an instance of ManagedClusterNatGatewayProfile class.
      */
     public ManagedClusterNatGatewayProfile() {
+    }
+
+    /**
+     * Get the sku property: The SKU of the managed cluster NAT Gateway. Defaults to 'StandardV2' where available in the
+     * region, otherwise 'Standard'.
+     * 
+     * @return the sku value.
+     */
+    public ManagedClusterNATGatewaySku sku() {
+        return this.sku;
+    }
+
+    /**
+     * Set the sku property: The SKU of the managed cluster NAT Gateway. Defaults to 'StandardV2' where available in the
+     * region, otherwise 'Standard'.
+     * 
+     * @param sku the sku value to set.
+     * @return the ManagedClusterNatGatewayProfile object itself.
+     */
+    public ManagedClusterNatGatewayProfile withSku(ManagedClusterNATGatewaySku sku) {
+        this.sku = sku;
+        return this;
     }
 
     /**
@@ -172,6 +199,7 @@ public final class ManagedClusterNatGatewayProfile implements JsonSerializable<M
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
+        jsonWriter.writeStringField("sku", this.sku == null ? null : this.sku.toString());
         jsonWriter.writeJsonField("managedOutboundIPProfile", this.managedOutboundIpProfile);
         jsonWriter.writeJsonField("outboundIPPrefixes", this.outboundIpPrefixes);
         jsonWriter.writeJsonField("outboundIPs", this.outboundIps);
@@ -188,14 +216,12 @@ public final class ManagedClusterNatGatewayProfile implements JsonSerializable<M
      * @throws IOException If an error occurs while reading the ManagedClusterNatGatewayProfile.
      */
     public static ManagedClusterNatGatewayProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterNatGatewayProfile deserializedManagedClusterNatGatewayProfile
-                = new ManagedClusterNatGatewayProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if ("managedOutboundIPProfile".equals(fieldName)) {
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterNatGatewayProfile::new, (deserializedManagedClusterNatGatewayProfile, fieldName, reader) -> {
+                if ("sku".equals(fieldName)) {
+                    deserializedManagedClusterNatGatewayProfile.sku
+                        = ManagedClusterNATGatewaySku.fromString(reader.getString());
+                } else if ("managedOutboundIPProfile".equals(fieldName)) {
                     deserializedManagedClusterNatGatewayProfile.managedOutboundIpProfile
                         = ManagedClusterManagedOutboundIpProfile.fromJson(reader);
                 } else if ("effectiveOutboundIPs".equals(fieldName)) {
@@ -214,9 +240,6 @@ public final class ManagedClusterNatGatewayProfile implements JsonSerializable<M
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterNatGatewayProfile;
-        });
+            });
     }
 }

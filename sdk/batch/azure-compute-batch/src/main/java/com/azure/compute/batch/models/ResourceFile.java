@@ -7,9 +7,10 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Objects;
 
 /**
  * A single file or multiple files to be downloaded to a Compute Node.
@@ -239,6 +240,17 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
     }
 
     /**
+     * Set the filePath property: The location on the Compute Node to which to download the file(s), relative to the
+     * Task's working directory.
+     *
+     * @param filePath the filePath value to set.
+     * @return the ResourceFile object itself.
+     */
+    public ResourceFile setFilePath(Path filePath) {
+        return setFilePath(Objects.toString(filePath, null));
+    }
+
+    /**
      * Get the fileMode property: The file permission mode attribute in octal format. This property applies only to
      * files being downloaded to Linux Compute Nodes. It will be ignored if it is specified for a resourceFile which
      * will be downloaded to a Windows Compute Node. If this property is not specified for a Linux Compute Node, then a
@@ -317,11 +329,8 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
      */
     @Generated
     public static ResourceFile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceFile deserializedResourceFile = new ResourceFile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, ResourceFile::new,
+            (deserializedResourceFile, fieldName, reader) -> {
                 if ("autoStorageContainerName".equals(fieldName)) {
                     deserializedResourceFile.autoStorageContainerName = reader.getString();
                 } else if ("storageContainerUrl".equals(fieldName)) {
@@ -339,8 +348,6 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedResourceFile;
-        });
+            });
     }
 }

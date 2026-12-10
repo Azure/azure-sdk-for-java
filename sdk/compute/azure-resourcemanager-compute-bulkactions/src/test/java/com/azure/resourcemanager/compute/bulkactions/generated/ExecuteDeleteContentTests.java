@@ -5,63 +5,81 @@
 package com.azure.resourcemanager.compute.bulkactions.generated;
 
 import com.azure.core.util.BinaryData;
+import com.azure.resourcemanager.compute.bulkactions.models.CapacityRecommendationParameters;
 import com.azure.resourcemanager.compute.bulkactions.models.ExecuteDeleteContent;
 import com.azure.resourcemanager.compute.bulkactions.models.ExecutionParameters;
-import com.azure.resourcemanager.compute.bulkactions.models.OptimizationPreference;
 import com.azure.resourcemanager.compute.bulkactions.models.ResourceOperationType;
-import com.azure.resourcemanager.compute.bulkactions.models.ResourceWithContext;
 import com.azure.resourcemanager.compute.bulkactions.models.Resources;
-import com.azure.resourcemanager.compute.bulkactions.models.ResourcesWithContext;
 import com.azure.resourcemanager.compute.bulkactions.models.RetryPolicy;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 
 public final class ExecuteDeleteContentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExecuteDeleteContent model = BinaryData.fromString(
-            "{\"executionParameters\":{\"optimizationPreference\":\"CostAvailabilityBalanced\",\"retryPolicy\":{\"retryCount\":825369958,\"retryWindowInMinutes\":1635783635,\"onFailureAction\":\"Start\"},\"verifyVmAgentHealth\":true},\"resources\":{\"ids\":[\"j\",\"hvpmoue\"]},\"resourcesWithContext\":{\"resources\":[{\"resourceId\":\"zxibqeoj\",\"resourceContext\":\"xqbzvddntwnd\"},{\"resourceId\":\"icbtwnpzao\",\"resourceContext\":\"vuhrhcffcyddgl\"},{\"resourceId\":\"jthjqkwpyei\",\"resourceContext\":\"xmqci\"},{\"resourceId\":\"q\",\"resourceContext\":\"hkh\"}]},\"forceDeletion\":true}")
+            "{\"executionParameters\":{\"retryPolicy\":{\"retryCount\":1583346323,\"retryWindowInMinutes\":1570785735,\"onFailureAction\":\"Deallocate\"},\"verifyVmAgentHealth\":true,\"capacityRecommendationParameters\":{\"desiredLocations\":[\"jybige\",\"oqfbowskanyk\",\"zlcuiywgqywgndrv\",\"nhzgpphrcgyn\"],\"desiredSizes\":[\"pec\",\"vmmcoofs\",\"lzevgbmqjqab\",\"y\"],\"availabilityZones\":true},\"additionalCreateParameters\":{\"zuvccfwnfnbacfio\":\"\\\"dataw\\\"\",\"bxetqgtzxdpn\":\"\\\"datal\\\"\",\"eallnwsubisnj\":\"\\\"databqqwxrj\\\"\",\"hcbonqvpkvlr\":\"\\\"datampmngnzscxaqwoo\\\"\"}},\"resources\":{\"ids\":[\"jease\",\"pheoflokeyy\",\"enjbdlwtgrhp\",\"jp\"]},\"forceDeletion\":true}")
             .toObject(ExecuteDeleteContent.class);
-        Assertions.assertEquals(OptimizationPreference.COST_AVAILABILITY_BALANCED,
-            model.executionParameters().optimizationPreference());
-        Assertions.assertEquals(825369958, model.executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(1635783635, model.executionParameters().retryPolicy().retryWindowInMinutes());
-        Assertions.assertEquals(ResourceOperationType.START,
+        Assertions.assertEquals(1583346323, model.executionParameters().retryPolicy().retryCount());
+        Assertions.assertEquals(1570785735, model.executionParameters().retryPolicy().retryWindowInMinutes());
+        Assertions.assertEquals(ResourceOperationType.DEALLOCATE,
             model.executionParameters().retryPolicy().onFailureAction());
         Assertions.assertTrue(model.executionParameters().verifyVmAgentHealth());
-        Assertions.assertEquals("j", model.resources().ids().get(0));
-        Assertions.assertEquals("zxibqeoj", model.resourcesWithContext().resources().get(0).resourceId());
-        Assertions.assertEquals("xqbzvddntwnd", model.resourcesWithContext().resources().get(0).resourceContext());
+        Assertions.assertEquals("jybige",
+            model.executionParameters().capacityRecommendationParameters().desiredLocations().get(0));
+        Assertions.assertEquals("pec",
+            model.executionParameters().capacityRecommendationParameters().desiredSizes().get(0));
+        Assertions.assertTrue(model.executionParameters().capacityRecommendationParameters().availabilityZones());
+        Assertions.assertEquals("jease", model.resources().ids().get(0));
         Assertions.assertTrue(model.forceDeletion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ExecuteDeleteContent model = new ExecuteDeleteContent()
-            .withExecutionParameters(
-                new ExecutionParameters().withOptimizationPreference(OptimizationPreference.COST_AVAILABILITY_BALANCED)
-                    .withRetryPolicy(new RetryPolicy().withRetryCount(825369958)
-                        .withRetryWindowInMinutes(1635783635)
-                        .withOnFailureAction(ResourceOperationType.START))
-                    .withVerifyVmAgentHealth(true))
-            .withResources(new Resources().withIds(Arrays.asList("j", "hvpmoue")))
-            .withResourcesWithContext(new ResourcesWithContext().withResources(
-                Arrays.asList(new ResourceWithContext().withResourceId("zxibqeoj").withResourceContext("xqbzvddntwnd"),
-                    new ResourceWithContext().withResourceId("icbtwnpzao").withResourceContext("vuhrhcffcyddgl"),
-                    new ResourceWithContext().withResourceId("jthjqkwpyei").withResourceContext("xmqci"),
-                    new ResourceWithContext().withResourceId("q").withResourceContext("hkh"))))
+            .withExecutionParameters(new ExecutionParameters()
+                .withRetryPolicy(new RetryPolicy().withRetryCount(1583346323)
+                    .withRetryWindowInMinutes(1570785735)
+                    .withOnFailureAction(ResourceOperationType.DEALLOCATE))
+                .withVerifyVmAgentHealth(true)
+                .withCapacityRecommendationParameters(new CapacityRecommendationParameters()
+                    .withDesiredLocations(Arrays.asList("jybige", "oqfbowskanyk", "zlcuiywgqywgndrv", "nhzgpphrcgyn"))
+                    .withDesiredSizes(Arrays.asList("pec", "vmmcoofs", "lzevgbmqjqab", "y"))
+                    .withAvailabilityZones(true))
+                .withAdditionalCreateParameters(mapOf("zuvccfwnfnbacfio",
+                    BinaryData.fromBytes("\"dataw\"".getBytes(StandardCharsets.UTF_8)), "bxetqgtzxdpn",
+                    BinaryData.fromBytes("\"datal\"".getBytes(StandardCharsets.UTF_8)), "eallnwsubisnj",
+                    BinaryData.fromBytes("\"databqqwxrj\"".getBytes(StandardCharsets.UTF_8)), "hcbonqvpkvlr",
+                    BinaryData.fromBytes("\"datampmngnzscxaqwoo\"".getBytes(StandardCharsets.UTF_8)))))
+            .withResources(new Resources().withIds(Arrays.asList("jease", "pheoflokeyy", "enjbdlwtgrhp", "jp")))
             .withForceDeletion(true);
         model = BinaryData.fromObject(model).toObject(ExecuteDeleteContent.class);
-        Assertions.assertEquals(OptimizationPreference.COST_AVAILABILITY_BALANCED,
-            model.executionParameters().optimizationPreference());
-        Assertions.assertEquals(825369958, model.executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(1635783635, model.executionParameters().retryPolicy().retryWindowInMinutes());
-        Assertions.assertEquals(ResourceOperationType.START,
+        Assertions.assertEquals(1583346323, model.executionParameters().retryPolicy().retryCount());
+        Assertions.assertEquals(1570785735, model.executionParameters().retryPolicy().retryWindowInMinutes());
+        Assertions.assertEquals(ResourceOperationType.DEALLOCATE,
             model.executionParameters().retryPolicy().onFailureAction());
         Assertions.assertTrue(model.executionParameters().verifyVmAgentHealth());
-        Assertions.assertEquals("j", model.resources().ids().get(0));
-        Assertions.assertEquals("zxibqeoj", model.resourcesWithContext().resources().get(0).resourceId());
-        Assertions.assertEquals("xqbzvddntwnd", model.resourcesWithContext().resources().get(0).resourceContext());
+        Assertions.assertEquals("jybige",
+            model.executionParameters().capacityRecommendationParameters().desiredLocations().get(0));
+        Assertions.assertEquals("pec",
+            model.executionParameters().capacityRecommendationParameters().desiredSizes().get(0));
+        Assertions.assertTrue(model.executionParameters().capacityRecommendationParameters().availabilityZones());
+        Assertions.assertEquals("jease", model.resources().ids().get(0));
         Assertions.assertTrue(model.forceDeletion());
+    }
+
+    // Use "Map.of" if available
+    @SuppressWarnings("unchecked")
+    private static <T> Map<String, T> mapOf(Object... inputs) {
+        Map<String, T> map = new HashMap<>();
+        for (int i = 0; i < inputs.length; i += 2) {
+            String key = (String) inputs[i];
+            T value = (T) inputs[i + 1];
+            map.put(key, value);
+        }
+        return map;
     }
 }

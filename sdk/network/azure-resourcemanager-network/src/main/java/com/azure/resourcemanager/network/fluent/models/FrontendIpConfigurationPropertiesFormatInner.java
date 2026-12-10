@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.DdosFrontendIpConfigurationSettings;
 import com.azure.resourcemanager.network.models.IpAllocationMethod;
@@ -87,6 +86,13 @@ public final class FrontendIpConfigurationPropertiesFormatInner
      * The DDoS protection settings associated with the frontend IP configuration.
      */
     private DdosFrontendIpConfigurationSettings ddosSettings;
+
+    /*
+     * Enables UDP flow tracking for traffic associated with the frontend IP configuration. When enabled, packets
+     * belonging to the same UDP flow are consistently directed to the same backend instance. This setting applies to
+     * all associated load balancing rules and takes precedence over rule-level enableConnectionTracking settings.
+     */
+    private Boolean enableConnectionTracking;
 
     /**
      * Creates an instance of FrontendIpConfigurationPropertiesFormatInner class.
@@ -304,6 +310,32 @@ public final class FrontendIpConfigurationPropertiesFormatInner
     }
 
     /**
+     * Get the enableConnectionTracking property: Enables UDP flow tracking for traffic associated with the frontend IP
+     * configuration. When enabled, packets belonging to the same UDP flow are consistently directed to the same backend
+     * instance. This setting applies to all associated load balancing rules and takes precedence over rule-level
+     * enableConnectionTracking settings.
+     * 
+     * @return the enableConnectionTracking value.
+     */
+    public Boolean enableConnectionTracking() {
+        return this.enableConnectionTracking;
+    }
+
+    /**
+     * Set the enableConnectionTracking property: Enables UDP flow tracking for traffic associated with the frontend IP
+     * configuration. When enabled, packets belonging to the same UDP flow are consistently directed to the same backend
+     * instance. This setting applies to all associated load balancing rules and takes precedence over rule-level
+     * enableConnectionTracking settings.
+     * 
+     * @param enableConnectionTracking the enableConnectionTracking value to set.
+     * @return the FrontendIpConfigurationPropertiesFormatInner object itself.
+     */
+    public FrontendIpConfigurationPropertiesFormatInner withEnableConnectionTracking(Boolean enableConnectionTracking) {
+        this.enableConnectionTracking = enableConnectionTracking;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -336,6 +368,7 @@ public final class FrontendIpConfigurationPropertiesFormatInner
         jsonWriter.writeJsonField("publicIPPrefix", this.publicIPPrefix);
         jsonWriter.writeJsonField("gatewayLoadBalancer", this.gatewayLoadBalancer);
         jsonWriter.writeJsonField("ddosSettings", this.ddosSettings);
+        jsonWriter.writeBooleanField("enableConnectionTracking", this.enableConnectionTracking);
         return jsonWriter.writeEndObject();
     }
 
@@ -348,13 +381,9 @@ public final class FrontendIpConfigurationPropertiesFormatInner
      * @throws IOException If an error occurs while reading the FrontendIpConfigurationPropertiesFormatInner.
      */
     public static FrontendIpConfigurationPropertiesFormatInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FrontendIpConfigurationPropertiesFormatInner deserializedFrontendIpConfigurationPropertiesFormatInner
-                = new FrontendIpConfigurationPropertiesFormatInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FrontendIpConfigurationPropertiesFormatInner::new,
+            (deserializedFrontendIpConfigurationPropertiesFormatInner, fieldName, reader) -> {
                 if ("inboundNatRules".equals(fieldName)) {
                     List<SubResource> inboundNatRules = reader.readArray(reader1 -> SubResource.fromJson(reader1));
                     deserializedFrontendIpConfigurationPropertiesFormatInner.inboundNatRules = inboundNatRules;
@@ -392,12 +421,12 @@ public final class FrontendIpConfigurationPropertiesFormatInner
                 } else if ("ddosSettings".equals(fieldName)) {
                     deserializedFrontendIpConfigurationPropertiesFormatInner.ddosSettings
                         = DdosFrontendIpConfigurationSettings.fromJson(reader);
+                } else if ("enableConnectionTracking".equals(fieldName)) {
+                    deserializedFrontendIpConfigurationPropertiesFormatInner.enableConnectionTracking
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFrontendIpConfigurationPropertiesFormatInner;
-        });
+            });
     }
 }

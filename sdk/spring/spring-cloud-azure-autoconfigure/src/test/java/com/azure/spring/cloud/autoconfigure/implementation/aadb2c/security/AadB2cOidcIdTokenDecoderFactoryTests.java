@@ -5,7 +5,8 @@ package com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.AadJwtClaimNames;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.properties.AadB2cProperties;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
@@ -14,6 +15,7 @@ import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.Instant;
@@ -33,30 +35,34 @@ class AadB2cOidcIdTokenDecoderFactoryTests {
         "https://faketenant.b2clogin.com/faketenant.onmicrosoft.com/discovery/v2.0/keys";
     private static final String TRUSTED_ISSUER = "https://faketenant.b2clogin.com/" + TENANT_ID + "/v2.0/";
 
-    @Test
-    void createDecoderRejectsMissingJwkSetUri() {
-        AadB2cOidcIdTokenDecoderFactory factory = createFactory();
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void createDecoderRejectsMissingJwkSetUri(boolean useRestClient) {
+        AadB2cOidcIdTokenDecoderFactory factory = createFactory(useRestClient);
         ClientRegistration clientRegistration = clientRegistration(null);
         assertThrows(OAuth2AuthenticationException.class, () -> factory.createDecoder(clientRegistration));
     }
 
-    @Test
-    void acceptsTrustedIssuer() {
-        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory());
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void acceptsTrustedIssuer(boolean useRestClient) {
+        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory(useRestClient));
         Jwt jwt = idToken(TRUSTED_ISSUER, List.of(CLIENT_ID));
         assertThat(validator.validate(jwt).getErrors()).isEmpty();
     }
 
-    @Test
-    void rejectsUntrustedIssuer() {
-        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory());
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void rejectsUntrustedIssuer(boolean useRestClient) {
+        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory(useRestClient));
         Jwt jwt = idToken("https://attacker.b2clogin.com/attacker-tenant-id/v2.0/", List.of(CLIENT_ID));
         assertThat(validator.validate(jwt).getErrors()).isNotEmpty();
     }
 
-    @Test
-    void rejectsWrongAudience() {
-        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory());
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void rejectsWrongAudience(boolean useRestClient) {
+        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory(useRestClient));
         Jwt jwt = idToken(TRUSTED_ISSUER, List.of("some-other-client-id"));
         assertThat(validator.validate(jwt).getErrors()).isNotEmpty();
     }
@@ -78,13 +84,15 @@ class AadB2cOidcIdTokenDecoderFactoryTests {
         return (OAuth2TokenValidator<Jwt>) getField(NimbusJwtDecoder.class, "jwtValidator", decoder);
     }
 
-    private static AadB2cOidcIdTokenDecoderFactory createFactory() {
+    @SuppressWarnings("removal")
+    private static AadB2cOidcIdTokenDecoderFactory createFactory(boolean useRestClient) {
         AadB2cProperties properties = new AadB2cProperties();
         properties.setBaseUri(BASE_URI);
         properties.getProfile().setTenantId(TENANT_ID);
         properties.getCredential().setClientId(CLIENT_ID);
         properties.getUserFlows().put(AadB2cProperties.DEFAULT_KEY_SIGN_UP_OR_SIGN_IN, USER_FLOW_SIGN_UP_OR_IN);
-        return new AadB2cOidcIdTokenDecoderFactory(new RestTemplate(), properties);
+        return useRestClient ? AadB2cOidcIdTokenDecoderFactory.withRestClient(RestClient.create(), properties)
+            : new AadB2cOidcIdTokenDecoderFactory(new RestTemplate(), properties);
     }
 
     private static ClientRegistration clientRegistration(String jwkSetUri) {

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,12 +106,8 @@ public final class KubeReserved implements JsonSerializable<KubeReserved> {
      * @throws IOException If an error occurs while reading the KubeReserved.
      */
     public static KubeReserved fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KubeReserved deserializedKubeReserved = new KubeReserved();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            KubeReserved::new, (deserializedKubeReserved, fieldName, reader) -> {
                 if ("cpuMillicores".equals(fieldName)) {
                     deserializedKubeReserved.cpuMillicores = reader.getNullable(JsonReader::getInt);
                 } else if ("memoryMB".equals(fieldName)) {
@@ -120,9 +115,6 @@ public final class KubeReserved implements JsonSerializable<KubeReserved> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKubeReserved;
-        });
+            });
     }
 }

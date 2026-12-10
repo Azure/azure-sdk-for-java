@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.CapacityReservationsClient;
@@ -139,51 +141,43 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * The operation that retrieves information about the capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param expand The expand expression to apply on the operation. 'InstanceView' retrieves a snapshot of the runtime
-     * properties of the capacity reservation that is managed by the platform and can change outside of control plane
-     * operations.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE = "2026-04-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CapacityReservationInner>> getWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName,
         CapacityReservationInstanceViewTypes expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, capacityReservationGroupName, capacityReservationName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
+            expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -206,44 +200,26 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     private Mono<Response<CapacityReservationInner>> getWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName,
         CapacityReservationInstanceViewTypes expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            capacityReservationGroupName, capacityReservationName, expand, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
+            expand, APPLICATION_JSON, context);
     }
 
-    /**
-     * The operation that retrieves information about the capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CapacityReservationInner> getAsync(String resourceGroupName, String capacityReservationGroupName,
         String capacityReservationName) {
@@ -252,21 +228,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The operation that retrieves information about the capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param expand The expand expression to apply on the operation. 'InstanceView' retrieves a snapshot of the runtime
-     * properties of the capacity reservation that is managed by the platform and can change outside of control plane
-     * operations.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CapacityReservationInner> getWithResponse(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName,
@@ -275,17 +237,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             context).block();
     }
 
-    /**
-     * The operation that retrieves information about the capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CapacityReservationInner get(String resourceGroupName, String capacityReservationGroupName,
         String capacityReservationName) {
@@ -294,56 +246,33 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             Context.NONE).getValue();
     }
 
-    /**
-     * The operation to create or update a capacity reservation. Please note some properties can be set only during
-     * capacity reservation creation. Please refer to https://aka.ms/CapacityReservation for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Create capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, CapacityReservationInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName,
-                capacityReservationName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                capacityReservationName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -365,53 +294,31 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, CapacityReservationInner parameters,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, capacityReservationGroupName, capacityReservationName, contentType, accept, parameters,
-            context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * The operation to create or update a capacity reservation. Please note some properties can be set only during
-     * capacity reservation creation. Please refer to https://aka.ms/CapacityReservation for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Create capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<CapacityReservationInner>, CapacityReservationInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String capacityReservationGroupName, String capacityReservationName,
@@ -448,19 +355,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             this.client.getHttpPipeline(), CapacityReservationInner.class, CapacityReservationInner.class, context);
     }
 
-    /**
-     * The operation to create or update a capacity reservation. Please note some properties can be set only during
-     * capacity reservation creation. Please refer to https://aka.ms/CapacityReservation for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Create capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CapacityReservationInner>, CapacityReservationInner> beginCreateOrUpdate(
         String resourceGroupName, String capacityReservationGroupName, String capacityReservationName,
@@ -471,20 +366,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             .getSyncPoller();
     }
 
-    /**
-     * The operation to create or update a capacity reservation. Please note some properties can be set only during
-     * capacity reservation creation. Please refer to https://aka.ms/CapacityReservation for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Create capacity reservation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CapacityReservationInner>, CapacityReservationInner> beginCreateOrUpdate(
         String resourceGroupName, String capacityReservationGroupName, String capacityReservationName,
@@ -495,19 +377,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             .getSyncPoller();
     }
 
-    /**
-     * The operation to create or update a capacity reservation. Please note some properties can be set only during
-     * capacity reservation creation. Please refer to https://aka.ms/CapacityReservation for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Create capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CapacityReservationInner> createOrUpdateAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, CapacityReservationInner parameters) {
@@ -537,19 +407,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             parameters, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to create or update a capacity reservation. Please note some properties can be set only during
-     * capacity reservation creation. Please refer to https://aka.ms/CapacityReservation for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Create capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CapacityReservationInner createOrUpdate(String resourceGroupName, String capacityReservationGroupName,
         String capacityReservationName, CapacityReservationInner parameters) {
@@ -557,20 +415,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             .block();
     }
 
-    /**
-     * The operation to create or update a capacity reservation. Please note some properties can be set only during
-     * capacity reservation creation. Please refer to https://aka.ms/CapacityReservation for more details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Create capacity reservation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CapacityReservationInner createOrUpdate(String resourceGroupName, String capacityReservationGroupName,
         String capacityReservationName, CapacityReservationInner parameters, Context context) {
@@ -578,55 +423,33 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             context).block();
     }
 
-    /**
-     * The operation to update a capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Update capacity reservation operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, CapacityReservationUpdate parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName,
-                capacityReservationName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                capacityReservationName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -647,51 +470,31 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, CapacityReservationUpdate parameters,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            capacityReservationGroupName, capacityReservationName, contentType, accept, parameters, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * The operation to update a capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Update capacity reservation operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<CapacityReservationInner>, CapacityReservationInner> beginUpdateAsync(
         String resourceGroupName, String capacityReservationGroupName, String capacityReservationName,
@@ -727,18 +530,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             this.client.getHttpPipeline(), CapacityReservationInner.class, CapacityReservationInner.class, context);
     }
 
-    /**
-     * The operation to update a capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Update capacity reservation operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CapacityReservationInner>, CapacityReservationInner> beginUpdate(
         String resourceGroupName, String capacityReservationGroupName, String capacityReservationName,
@@ -748,19 +540,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             .getSyncPoller();
     }
 
-    /**
-     * The operation to update a capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Update capacity reservation operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CapacityReservationInner>, CapacityReservationInner> beginUpdate(
         String resourceGroupName, String capacityReservationGroupName, String capacityReservationName,
@@ -771,18 +551,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             .getSyncPoller();
     }
 
-    /**
-     * The operation to update a capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Update capacity reservation operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CapacityReservationInner> updateAsync(String resourceGroupName, String capacityReservationGroupName,
         String capacityReservationName, CapacityReservationUpdate parameters) {
@@ -811,18 +580,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to update a capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Update capacity reservation operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CapacityReservationInner update(String resourceGroupName, String capacityReservationGroupName,
         String capacityReservationName, CapacityReservationUpdate parameters) {
@@ -830,19 +588,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             .block();
     }
 
-    /**
-     * The operation to update a capacity reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param parameters Parameters supplied to the Update capacity reservation operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the capacity reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CapacityReservationInner update(String resourceGroupName, String capacityReservationGroupName,
         String capacityReservationName, CapacityReservationUpdate parameters, Context context) {
@@ -850,56 +596,36 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             context).block();
     }
 
-    /**
-     * The operation to delete a capacity reservation. This operation is allowed only when all the associated resources
-     * are disassociated from the capacity reservation. Please refer to https://aka.ms/CapacityReservation for more
-     * details. Note: Block capacity reservations cannot be deleted after it has been successfully allocated until the
-     * schedule end time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, capacityReservationGroupName, capacityReservationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
+            context), () -> this.client.getContext());
     }
 
     /**
      * The operation to delete a capacity reservation. This operation is allowed only when all the associated resources
      * are disassociated from the capacity reservation. Please refer to https://aka.ms/CapacityReservation for more
-     * details. Note: Block capacity reservations cannot be deleted after it has been successfully allocated until the
-     * schedule end time.
+     * details. Note: Block capacity reservations cannot be deleted after they have been successfully allocated until
+     * the schedule end time. Future capacity reservations (Minimum API version: 2026-04-01) can be deleted if their
+     * reservation state is one of: Pending, Declined, FulfillmentFailed, or Approved. Otherwise, Future capacity
+     * reservations in the Committed, Live, or PartiallyFulfilled state cannot be deleted until minimumCommitmentDays
+     * have elapsed since their scheduled start date.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param capacityReservationGroupName The name of the capacity reservation group.
@@ -913,46 +639,26 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            capacityReservationGroupName, capacityReservationName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
+            context);
     }
 
-    /**
-     * The operation to delete a capacity reservation. This operation is allowed only when all the associated resources
-     * are disassociated from the capacity reservation. Please refer to https://aka.ms/CapacityReservation for more
-     * details. Note: Block capacity reservations cannot be deleted after it has been successfully allocated until the
-     * schedule end time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName) {
@@ -965,8 +671,11 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     /**
      * The operation to delete a capacity reservation. This operation is allowed only when all the associated resources
      * are disassociated from the capacity reservation. Please refer to https://aka.ms/CapacityReservation for more
-     * details. Note: Block capacity reservations cannot be deleted after it has been successfully allocated until the
-     * schedule end time.
+     * details. Note: Block capacity reservations cannot be deleted after they have been successfully allocated until
+     * the schedule end time. Future capacity reservations (Minimum API version: 2026-04-01) can be deleted if their
+     * reservation state is one of: Pending, Declined, FulfillmentFailed, or Approved. Otherwise, Future capacity
+     * reservations in the Committed, Live, or PartiallyFulfilled state cannot be deleted until minimumCommitmentDays
+     * have elapsed since their scheduled start date.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param capacityReservationGroupName The name of the capacity reservation group.
@@ -987,20 +696,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             context);
     }
 
-    /**
-     * The operation to delete a capacity reservation. This operation is allowed only when all the associated resources
-     * are disassociated from the capacity reservation. Please refer to https://aka.ms/CapacityReservation for more
-     * details. Note: Block capacity reservations cannot be deleted after it has been successfully allocated until the
-     * schedule end time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String capacityReservationGroupName,
         String capacityReservationName) {
@@ -1008,21 +704,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             .getSyncPoller();
     }
 
-    /**
-     * The operation to delete a capacity reservation. This operation is allowed only when all the associated resources
-     * are disassociated from the capacity reservation. Please refer to https://aka.ms/CapacityReservation for more
-     * details. Note: Block capacity reservations cannot be deleted after it has been successfully allocated until the
-     * schedule end time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String capacityReservationGroupName,
         String capacityReservationName, Context context) {
@@ -1030,20 +712,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             .getSyncPoller();
     }
 
-    /**
-     * The operation to delete a capacity reservation. This operation is allowed only when all the associated resources
-     * are disassociated from the capacity reservation. Please refer to https://aka.ms/CapacityReservation for more
-     * details. Note: Block capacity reservations cannot be deleted after it has been successfully allocated until the
-     * schedule end time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String capacityReservationGroupName,
         String capacityReservationName) {
@@ -1054,8 +723,11 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     /**
      * The operation to delete a capacity reservation. This operation is allowed only when all the associated resources
      * are disassociated from the capacity reservation. Please refer to https://aka.ms/CapacityReservation for more
-     * details. Note: Block capacity reservations cannot be deleted after it has been successfully allocated until the
-     * schedule end time.
+     * details. Note: Block capacity reservations cannot be deleted after they have been successfully allocated until
+     * the schedule end time. Future capacity reservations (Minimum API version: 2026-04-01) can be deleted if their
+     * reservation state is one of: Pending, Declined, FulfillmentFailed, or Approved. Otherwise, Future capacity
+     * reservations in the Committed, Live, or PartiallyFulfilled state cannot be deleted until minimumCommitmentDays
+     * have elapsed since their scheduled start date.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param capacityReservationGroupName The name of the capacity reservation group.
@@ -1074,38 +746,13 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to delete a capacity reservation. This operation is allowed only when all the associated resources
-     * are disassociated from the capacity reservation. Please refer to https://aka.ms/CapacityReservation for more
-     * details. Note: Block capacity reservations cannot be deleted after it has been successfully allocated until the
-     * schedule end time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String capacityReservationGroupName, String capacityReservationName) {
         deleteAsync(resourceGroupName, capacityReservationGroupName, capacityReservationName).block();
     }
 
-    /**
-     * The operation to delete a capacity reservation. This operation is allowed only when all the associated resources
-     * are disassociated from the capacity reservation. Please refer to https://aka.ms/CapacityReservation for more
-     * details. Note: Block capacity reservations cannot be deleted after it has been successfully allocated until the
-     * schedule end time.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param capacityReservationName The name of the capacity reservation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String capacityReservationGroupName, String capacityReservationName,
         Context context) {
@@ -1131,31 +778,23 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     private Mono<PagedResponse<CapacityReservationInner>> listByCapacityReservationGroupSinglePageAsync(
         String resourceGroupName, String capacityReservationGroupName,
         ExpandTypesForGetCapacityReservationGroups expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCapacityReservationGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, expand, accept,
-                context))
-            .<PagedResponse<CapacityReservationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCapacityReservationGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, expand,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1178,46 +817,25 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     private Mono<PagedResponse<CapacityReservationInner>> listByCapacityReservationGroupSinglePageAsync(
         String resourceGroupName, String capacityReservationGroupName,
         ExpandTypesForGetCapacityReservationGroups expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (capacityReservationGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByCapacityReservationGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, capacityReservationGroupName, expand, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByCapacityReservationGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, expand,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all of the capacity reservations in the specified capacity reservation group. Use the nextLink property in
-     * the response to get the next page of capacity reservations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param expand The expand expression to apply on the operation. Based on the expand param(s) specified we return
-     * Virtual Machine or ScaleSet VM Instance or both resource Ids which are associated to capacity reservation group
-     * in the response.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list capacity reservation operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<CapacityReservationInner> listByCapacityReservationGroupAsync(String resourceGroupName,
         String capacityReservationGroupName, ExpandTypesForGetCapacityReservationGroups expand) {
@@ -1226,17 +844,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             nextLink -> listByCapacityReservationGroupNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * Lists all of the capacity reservations in the specified capacity reservation group. Use the nextLink property in
-     * the response to get the next page of capacity reservations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list capacity reservation operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<CapacityReservationInner> listByCapacityReservationGroupAsync(String resourceGroupName,
         String capacityReservationGroupName) {
@@ -1269,17 +877,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             nextLink -> listByCapacityReservationGroupNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all of the capacity reservations in the specified capacity reservation group. Use the nextLink property in
-     * the response to get the next page of capacity reservations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list capacity reservation operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CapacityReservationInner> listByCapacityReservationGroup(String resourceGroupName,
         String capacityReservationGroupName) {
@@ -1288,21 +886,7 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             listByCapacityReservationGroupAsync(resourceGroupName, capacityReservationGroupName, expand));
     }
 
-    /**
-     * Lists all of the capacity reservations in the specified capacity reservation group. Use the nextLink property in
-     * the response to get the next page of capacity reservations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param capacityReservationGroupName The name of the capacity reservation group.
-     * @param expand The expand expression to apply on the operation. Based on the expand param(s) specified we return
-     * Virtual Machine or ScaleSet VM Instance or both resource Ids which are associated to capacity reservation group
-     * in the response.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list capacity reservation operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CapacityReservationInner> listByCapacityReservationGroup(String resourceGroupName,
         String capacityReservationGroupName, ExpandTypesForGetCapacityReservationGroups expand, Context context) {
@@ -1323,19 +907,18 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CapacityReservationInner>>
         listByCapacityReservationGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listByCapacityReservationGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CapacityReservationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCapacityReservationGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1352,17 +935,16 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CapacityReservationInner>>
         listByCapacityReservationGroupNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByCapacityReservationGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .listByCapacityReservationGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

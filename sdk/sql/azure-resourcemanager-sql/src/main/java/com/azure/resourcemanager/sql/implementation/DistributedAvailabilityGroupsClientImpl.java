@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.sql.implementation;
 
+import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,13 +28,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.sql.fluent.DistributedAvailabilityGroupsClient;
@@ -158,47 +160,41 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets a distributed availability group info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a distributed availability group info along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DistributedAvailabilityGroupInner>> getWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, managedInstanceName,
-                distributedAvailabilityGroupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, distributedAvailabilityGroupName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -217,43 +213,26 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DistributedAvailabilityGroupInner>> getWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, managedInstanceName, distributedAvailabilityGroupName, accept, context);
+            resourceGroupName, managedInstanceName, distributedAvailabilityGroupName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a distributed availability group info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a distributed availability group info on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DistributedAvailabilityGroupInner> getAsync(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName) {
@@ -261,18 +240,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a distributed availability group info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a distributed availability group info along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DistributedAvailabilityGroupInner> getWithResponse(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName, Context context) {
@@ -280,17 +248,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .block();
     }
 
-    /**
-     * Gets a distributed availability group info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a distributed availability group info.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DistributedAvailabilityGroupInner get(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName) {
@@ -298,55 +256,35 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getValue();
     }
 
-    /**
-     * Creates a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName,
         DistributedAvailabilityGroupInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, managedInstanceName,
-                distributedAvailabilityGroupName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                distributedAvailabilityGroupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -367,52 +305,32 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName,
         DistributedAvailabilityGroupInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, distributedAvailabilityGroupName,
-            contentType, accept, parameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Creates a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String managedInstanceName,
@@ -450,19 +368,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             DistributedAvailabilityGroupInner.class, context);
     }
 
-    /**
-     * Creates a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner>
         beginCreateOrUpdate(String resourceGroupName, String managedInstanceName,
@@ -473,20 +379,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getSyncPoller();
     }
 
-    /**
-     * Creates a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner>
         beginCreateOrUpdate(String resourceGroupName, String managedInstanceName,
@@ -497,19 +390,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getSyncPoller();
     }
 
-    /**
-     * Creates a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DistributedAvailabilityGroupInner> createOrUpdateAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName,
@@ -540,18 +421,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             parameters, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DistributedAvailabilityGroupInner createOrUpdate(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupInner parameters) {
@@ -559,19 +429,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .block();
     }
 
-    /**
-     * Creates a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DistributedAvailabilityGroupInner createOrUpdate(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupInner parameters, Context context) {
@@ -579,55 +437,35 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             context).block();
     }
 
-    /**
-     * Updates a distributed availability group replication mode.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName,
         DistributedAvailabilityGroupInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, managedInstanceName,
-                distributedAvailabilityGroupName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                distributedAvailabilityGroupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -648,52 +486,32 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName,
         DistributedAvailabilityGroupInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, managedInstanceName, distributedAvailabilityGroupName, contentType, accept, parameters,
-            context);
+            resourceGroupName, managedInstanceName, distributedAvailabilityGroupName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Updates a distributed availability group replication mode.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner>
         beginUpdateAsync(String resourceGroupName, String managedInstanceName, String distributedAvailabilityGroupName,
@@ -731,19 +549,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             DistributedAvailabilityGroupInner.class, context);
     }
 
-    /**
-     * Updates a distributed availability group replication mode.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner> beginUpdate(
         String resourceGroupName, String managedInstanceName, String distributedAvailabilityGroupName,
@@ -753,20 +559,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getSyncPoller();
     }
 
-    /**
-     * Updates a distributed availability group replication mode.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner> beginUpdate(
         String resourceGroupName, String managedInstanceName, String distributedAvailabilityGroupName,
@@ -777,19 +570,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getSyncPoller();
     }
 
-    /**
-     * Updates a distributed availability group replication mode.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DistributedAvailabilityGroupInner> updateAsync(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupInner parameters) {
@@ -819,18 +600,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates a distributed availability group replication mode.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DistributedAvailabilityGroupInner update(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupInner parameters) {
@@ -838,19 +608,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .block();
     }
 
-    /**
-     * Updates a distributed availability group replication mode.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group info.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DistributedAvailabilityGroupInner update(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupInner parameters, Context context) {
@@ -858,45 +616,27 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             context).block();
     }
 
-    /**
-     * Drops a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, managedInstanceName,
-                distributedAvailabilityGroupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, distributedAvailabilityGroupName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -914,42 +654,26 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
-        }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, managedInstanceName, distributedAvailabilityGroupName, context);
     }
 
-    /**
-     * Drops a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName) {
@@ -981,17 +705,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             context);
     }
 
-    /**
-     * Drops a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName) {
@@ -999,18 +713,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getSyncPoller();
     }
 
-    /**
-     * Drops a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, Context context) {
@@ -1018,17 +721,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getSyncPoller();
     }
 
-    /**
-     * Drops a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName) {
@@ -1056,32 +749,13 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Drops a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String managedInstanceName, String distributedAvailabilityGroupName) {
         deleteAsync(resourceGroupName, managedInstanceName, distributedAvailabilityGroupName).block();
     }
 
-    /**
-     * Drops a distributed availability group between Sql On-Prem and Sql Managed Instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String managedInstanceName, String distributedAvailabilityGroupName,
         Context context) {
@@ -1102,29 +776,22 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DistributedAvailabilityGroupInner>>
         listByInstanceSinglePageAsync(String resourceGroupName, String managedInstanceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByInstance(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, accept, context))
-            .<PagedResponse<DistributedAvailabilityGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByInstance(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, managedInstanceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1142,41 +809,24 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DistributedAvailabilityGroupInner>>
         listByInstanceSinglePageAsync(String resourceGroupName, String managedInstanceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByInstance(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, managedInstanceName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, managedInstanceName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets a list of a distributed availability groups in instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of a distributed availability groups in instance as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<DistributedAvailabilityGroupInner> listByInstanceAsync(String resourceGroupName,
         String managedInstanceName) {
@@ -1202,88 +852,49 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             nextLink -> listByInstanceNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets a list of a distributed availability groups in instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of a distributed availability groups in instance as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DistributedAvailabilityGroupInner> listByInstance(String resourceGroupName,
         String managedInstanceName) {
         return new PagedIterable<>(listByInstanceAsync(resourceGroupName, managedInstanceName));
     }
 
-    /**
-     * Gets a list of a distributed availability groups in instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of a distributed availability groups in instance as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DistributedAvailabilityGroupInner> listByInstance(String resourceGroupName,
         String managedInstanceName, Context context) {
         return new PagedIterable<>(listByInstanceAsync(resourceGroupName, managedInstanceName, context));
     }
 
-    /**
-     * Performs requested failover type in this distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group failover request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> failoverWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName,
         DistributedAvailabilityGroupsFailoverRequest parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.failover(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.failover(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, managedInstanceName,
-                distributedAvailabilityGroupName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                distributedAvailabilityGroupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1304,52 +915,32 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
     private Mono<Response<Flux<ByteBuffer>>> failoverWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName,
         DistributedAvailabilityGroupsFailoverRequest parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.failover(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, managedInstanceName, distributedAvailabilityGroupName, contentType, accept, parameters,
-            context);
+            resourceGroupName, managedInstanceName, distributedAvailabilityGroupName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Performs requested failover type in this distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group failover request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner>
         beginFailoverAsync(String resourceGroupName, String managedInstanceName,
@@ -1388,19 +979,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             DistributedAvailabilityGroupInner.class, context);
     }
 
-    /**
-     * Performs requested failover type in this distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group failover request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner> beginFailover(
         String resourceGroupName, String managedInstanceName, String distributedAvailabilityGroupName,
@@ -1410,20 +989,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getSyncPoller();
     }
 
-    /**
-     * Performs requested failover type in this distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group failover request parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner> beginFailover(
         String resourceGroupName, String managedInstanceName, String distributedAvailabilityGroupName,
@@ -1434,19 +1000,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getSyncPoller();
     }
 
-    /**
-     * Performs requested failover type in this distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group failover request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DistributedAvailabilityGroupInner> failoverAsync(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupsFailoverRequest parameters) {
@@ -1477,18 +1031,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Performs requested failover type in this distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group failover request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DistributedAvailabilityGroupInner failover(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupsFailoverRequest parameters) {
@@ -1496,19 +1039,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .block();
     }
 
-    /**
-     * Performs requested failover type in this distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group failover request parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DistributedAvailabilityGroupInner failover(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupsFailoverRequest parameters,
@@ -1517,55 +1048,35 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             context).block();
     }
 
-    /**
-     * Sets the role for managed instance in a distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group set role request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> setRoleWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName,
         DistributedAvailabilityGroupSetRole parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setRole(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.setRole(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, managedInstanceName,
-                distributedAvailabilityGroupName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                distributedAvailabilityGroupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1586,52 +1097,32 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
     private Mono<Response<Flux<ByteBuffer>>> setRoleWithResponseAsync(String resourceGroupName,
         String managedInstanceName, String distributedAvailabilityGroupName,
         DistributedAvailabilityGroupSetRole parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (managedInstanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        if ((validationError = validateNotNull(distributedAvailabilityGroupName, "distributedAvailabilityGroupName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (distributedAvailabilityGroupName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter distributedAvailabilityGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.setRole(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, managedInstanceName, distributedAvailabilityGroupName, contentType, accept, parameters,
-            context);
+            resourceGroupName, managedInstanceName, distributedAvailabilityGroupName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Sets the role for managed instance in a distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group set role request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner>
         beginSetRoleAsync(String resourceGroupName, String managedInstanceName, String distributedAvailabilityGroupName,
@@ -1669,19 +1160,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             DistributedAvailabilityGroupInner.class, context);
     }
 
-    /**
-     * Sets the role for managed instance in a distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group set role request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner> beginSetRole(
         String resourceGroupName, String managedInstanceName, String distributedAvailabilityGroupName,
@@ -1691,20 +1170,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getSyncPoller();
     }
 
-    /**
-     * Sets the role for managed instance in a distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group set role request parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of distributed availability group between box and Sql Managed
-     * Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DistributedAvailabilityGroupInner>, DistributedAvailabilityGroupInner> beginSetRole(
         String resourceGroupName, String managedInstanceName, String distributedAvailabilityGroupName,
@@ -1715,19 +1181,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .getSyncPoller();
     }
 
-    /**
-     * Sets the role for managed instance in a distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group set role request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DistributedAvailabilityGroupInner> setRoleAsync(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupSetRole parameters) {
@@ -1757,18 +1211,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Sets the role for managed instance in a distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group set role request parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DistributedAvailabilityGroupInner setRole(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupSetRole parameters) {
@@ -1776,19 +1219,7 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
             .block();
     }
 
-    /**
-     * Sets the role for managed instance in a distributed availability group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param managedInstanceName The name of the managed instance.
-     * @param distributedAvailabilityGroupName The distributed availability group name.
-     * @param parameters The distributed availability group set role request parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return distributed availability group between box and Sql Managed Instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DistributedAvailabilityGroupInner setRole(String resourceGroupName, String managedInstanceName,
         String distributedAvailabilityGroupName, DistributedAvailabilityGroupSetRole parameters, Context context) {
@@ -1808,19 +1239,17 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DistributedAvailabilityGroupInner>> listByInstanceNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByInstanceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DistributedAvailabilityGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByInstanceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1837,17 +1266,15 @@ public final class DistributedAvailabilityGroupsClientImpl implements Distribute
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DistributedAvailabilityGroupInner>> listByInstanceNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByInstanceNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByInstanceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

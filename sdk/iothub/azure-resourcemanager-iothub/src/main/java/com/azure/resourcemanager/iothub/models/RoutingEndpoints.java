@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iothub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -44,6 +43,11 @@ public final class RoutingEndpoints implements JsonSerializable<RoutingEndpoints
      * The list of Cosmos DB container endpoints that IoT hub routes messages to, based on the routing rules.
      */
     private List<RoutingCosmosDBSqlApiProperties> cosmosDBSqlContainers;
+
+    /*
+     * The list of event stream endpoints that IoT hub routes messages to, based on the routing rules.
+     */
+    private List<RoutingEventStreamProperties> eventStreams;
 
     /**
      * Creates an instance of RoutingEndpoints class.
@@ -162,6 +166,28 @@ public final class RoutingEndpoints implements JsonSerializable<RoutingEndpoints
     }
 
     /**
+     * Get the eventStreams property: The list of event stream endpoints that IoT hub routes messages to, based on the
+     * routing rules.
+     * 
+     * @return the eventStreams value.
+     */
+    public List<RoutingEventStreamProperties> eventStreams() {
+        return this.eventStreams;
+    }
+
+    /**
+     * Set the eventStreams property: The list of event stream endpoints that IoT hub routes messages to, based on the
+     * routing rules.
+     * 
+     * @param eventStreams the eventStreams value to set.
+     * @return the RoutingEndpoints object itself.
+     */
+    public RoutingEndpoints withEventStreams(List<RoutingEventStreamProperties> eventStreams) {
+        this.eventStreams = eventStreams;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -176,6 +202,7 @@ public final class RoutingEndpoints implements JsonSerializable<RoutingEndpoints
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("cosmosDBSqlContainers", this.cosmosDBSqlContainers,
             (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeArrayField("eventStreams", this.eventStreams, (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -188,12 +215,8 @@ public final class RoutingEndpoints implements JsonSerializable<RoutingEndpoints
      * @throws IOException If an error occurs while reading the RoutingEndpoints.
      */
     public static RoutingEndpoints fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RoutingEndpoints deserializedRoutingEndpoints = new RoutingEndpoints();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RoutingEndpoints::new, (deserializedRoutingEndpoints, fieldName, reader) -> {
                 if ("serviceBusQueues".equals(fieldName)) {
                     List<RoutingServiceBusQueueEndpointProperties> serviceBusQueues
                         = reader.readArray(reader1 -> RoutingServiceBusQueueEndpointProperties.fromJson(reader1));
@@ -214,12 +237,13 @@ public final class RoutingEndpoints implements JsonSerializable<RoutingEndpoints
                     List<RoutingCosmosDBSqlApiProperties> cosmosDBSqlContainers
                         = reader.readArray(reader1 -> RoutingCosmosDBSqlApiProperties.fromJson(reader1));
                     deserializedRoutingEndpoints.cosmosDBSqlContainers = cosmosDBSqlContainers;
+                } else if ("eventStreams".equals(fieldName)) {
+                    List<RoutingEventStreamProperties> eventStreams
+                        = reader.readArray(reader1 -> RoutingEventStreamProperties.fromJson(reader1));
+                    deserializedRoutingEndpoints.eventStreams = eventStreams;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoutingEndpoints;
-        });
+            });
     }
 }

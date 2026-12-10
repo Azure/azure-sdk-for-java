@@ -7,7 +7,6 @@ package com.azure.resourcemanager.search.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -19,7 +18,7 @@ import java.util.List;
 public final class NetworkSecurityPerimeterConfigurationProperties
     implements JsonSerializable<NetworkSecurityPerimeterConfigurationProperties> {
     /*
-     * The provisioningState property.
+     * Provisioning state of the network security perimeter configuration
      */
     private NetworkSecurityPerimeterConfigurationProvisioningState provisioningState;
 
@@ -29,17 +28,17 @@ public final class NetworkSecurityPerimeterConfigurationProperties
     private List<ProvisioningIssue> provisioningIssues;
 
     /*
-     * The networkSecurityPerimeter property.
+     * Information about the network security perimeter (NSP)
      */
     private NetworkSecurityPerimeter networkSecurityPerimeter;
 
     /*
-     * The resourceAssociation property.
+     * Information about the resource association
      */
     private ResourceAssociation resourceAssociation;
 
     /*
-     * The profile property.
+     * Network security perimeter configuration profile
      */
     private NetworkSecurityProfile profile;
 
@@ -50,7 +49,7 @@ public final class NetworkSecurityPerimeterConfigurationProperties
     }
 
     /**
-     * Get the provisioningState property: The provisioningState property.
+     * Get the provisioningState property: Provisioning state of the network security perimeter configuration.
      * 
      * @return the provisioningState value.
      */
@@ -68,7 +67,7 @@ public final class NetworkSecurityPerimeterConfigurationProperties
     }
 
     /**
-     * Get the networkSecurityPerimeter property: The networkSecurityPerimeter property.
+     * Get the networkSecurityPerimeter property: Information about the network security perimeter (NSP).
      * 
      * @return the networkSecurityPerimeter value.
      */
@@ -77,7 +76,7 @@ public final class NetworkSecurityPerimeterConfigurationProperties
     }
 
     /**
-     * Get the resourceAssociation property: The resourceAssociation property.
+     * Get the resourceAssociation property: Information about the resource association.
      * 
      * @return the resourceAssociation value.
      */
@@ -86,7 +85,7 @@ public final class NetworkSecurityPerimeterConfigurationProperties
     }
 
     /**
-     * Get the profile property: The profile property.
+     * Get the profile property: Network security perimeter configuration profile.
      * 
      * @return the profile value.
      */
@@ -135,13 +134,9 @@ public final class NetworkSecurityPerimeterConfigurationProperties
      * @throws IOException If an error occurs while reading the NetworkSecurityPerimeterConfigurationProperties.
      */
     public static NetworkSecurityPerimeterConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkSecurityPerimeterConfigurationProperties deserializedNetworkSecurityPerimeterConfigurationProperties
-                = new NetworkSecurityPerimeterConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.search.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkSecurityPerimeterConfigurationProperties::new,
+            (deserializedNetworkSecurityPerimeterConfigurationProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedNetworkSecurityPerimeterConfigurationProperties.provisioningState
                         = NetworkSecurityPerimeterConfigurationProvisioningState.fromString(reader.getString());
@@ -161,9 +156,6 @@ public final class NetworkSecurityPerimeterConfigurationProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkSecurityPerimeterConfigurationProperties;
-        });
+            });
     }
 }

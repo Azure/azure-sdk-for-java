@@ -26,7 +26,6 @@ import com.azure.resourcemanager.machinelearning.models.Workspace;
 import com.azure.resourcemanager.resources.ResourceManager;
 import com.azure.resourcemanager.resources.fluentcore.policy.ProviderRegistrationPolicy;
 import com.azure.resourcemanager.storage.StorageManager;
-import com.azure.resourcemanager.storage.models.AccessTier;
 import com.azure.resourcemanager.storage.models.MinimumTlsVersion;
 import com.azure.resourcemanager.storage.models.StorageAccountSkuType;
 import org.junit.jupiter.api.Assertions;
@@ -75,6 +74,9 @@ public class MachineLearningManagerTests extends TestProxyTestBase {
             .withLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC))
             .authenticate(credential, profile);
 
+        // AzurePipelinesCredential performs a synchronous OIDC token request on first use, so initialize it before asynchronous resource creation.
+        resourceManager.serviceClient().getResourceGroups().list().stream().findFirst();
+
         // use AZURE_RESOURCE_GROUP_NAME if run in LIVE CI
         String testResourceGroup = Configuration.getGlobalConfiguration().get("AZURE_RESOURCE_GROUP_NAME");
         testEnv = !CoreUtils.isNullOrEmpty(testResourceGroup);
@@ -115,12 +117,11 @@ public class MachineLearningManagerTests extends TestProxyTestBase {
                     .withRegion(REGION)
                     .withExistingResourceGroup(resourceGroupName)
                     .withSku(StorageAccountSkuType.STANDARD_LRS)
-                    .withMinimumTlsVersion(MinimumTlsVersion.TLS1_0)
+                    .withMinimumTlsVersion(MinimumTlsVersion.TLS1_2)
                     .withHnsEnabled(false)
                     .withAccessFromAzureServices()
                     .withOnlyHttpsTraffic()
-                    .withBlobStorageAccountKind()
-                    .withAccessTier(AccessTier.HOT)
+                    .withGeneralPurposeAccountKindV2()
                     .create()
                     .id())
                 .withKeyVault(keyVaultManager.vaults()

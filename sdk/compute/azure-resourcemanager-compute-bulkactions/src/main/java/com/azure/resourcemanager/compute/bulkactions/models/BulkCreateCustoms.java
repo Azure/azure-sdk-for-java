@@ -67,7 +67,7 @@ public interface BulkCreateCustoms {
     OperationStatusResult getAsyncOperationStatus(String location, String asyncOperationId);
 
     /**
-     * Deletes BulkCreateCustoms.
+     * Gets the operation status for virtual machines in a BulkCreateCustom operation.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
@@ -75,37 +75,14 @@ public interface BulkCreateCustoms {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the operation status for virtual machines in a BulkCreateCustom operation as paginated response with
+     * {@link PagedIterable}.
      */
-    void delete(String resourceGroupName, String location, String name);
+    PagedIterable<ResourceOperation> virtualMachinesGetOperationStatus(String resourceGroupName, String location,
+        String name);
 
     /**
-     * Deletes BulkCreateCustoms.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param name The name of the BulkCreateCustom. The value must be an UUID.
-     * @param deleteInstances When true, deletes all virtual machines created by this BulkAction Operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    void delete(String resourceGroupName, String location, String name, Boolean deleteInstances, Context context);
-
-    /**
-     * Cancels BulkCreateCustom instances that have not yet launched.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param name The name of the BulkCreateCustom. The value must be an UUID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    void cancel(String resourceGroupName, String location, String name);
-
-    /**
-     * Cancels BulkCreateCustom instances that have not yet launched.
+     * Gets the operation status for virtual machines in a BulkCreateCustom operation.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
@@ -114,8 +91,11 @@ public interface BulkCreateCustoms {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the operation status for virtual machines in a BulkCreateCustom operation as paginated response with
+     * {@link PagedIterable}.
      */
-    void cancel(String resourceGroupName, String location, String name, Context context);
+    PagedIterable<ResourceOperation> virtualMachinesGetOperationStatus(String resourceGroupName, String location,
+        String name, Context context);
 
     /**
      * List BulkCreateCustom resources by resource group.
@@ -188,28 +168,6 @@ public interface BulkCreateCustoms {
      * @return an instance of BulkCreateCustoms along with {@link Response}.
      */
     Response<LocationBasedBulkCreateCustom> getByIdWithResponse(String id, Context context);
-
-    /**
-     * Deletes BulkCreateCustoms.
-     * 
-     * @param id the resource ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    void deleteById(String id);
-
-    /**
-     * Deletes BulkCreateCustoms.
-     * 
-     * @param id the resource ID.
-     * @param deleteInstances When true, deletes all virtual machines created by this BulkAction Operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    void deleteByIdWithResponse(String id, Boolean deleteInstances, Context context);
 
     /**
      * Begins definition for a new LocationBasedBulkCreateCustom resource.

@@ -23,7 +23,7 @@ public final class BackupPoliciesCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"backupPolicyId\":\"otoihiqa\",\"provisioningState\":\"Succeeded\",\"dailyBackupsToKeep\":1733569114,\"weeklyBackupsToKeep\":995984285,\"monthlyBackupsToKeep\":587303890,\"volumesAssigned\":1264970235,\"enabled\":true,\"volumeBackups\":[{\"volumeName\":\"podaq\",\"volumeResourceId\":\"sipi\",\"backupsCount\":1379010451,\"policyEnabled\":false},{\"volumeName\":\"jfulbmoic\",\"volumeResourceId\":\"lpnfpubntnb\",\"backupsCount\":750535410,\"policyEnabled\":true},{\"volumeName\":\"sowsaael\",\"volumeResourceId\":\"ttcjuhplrvkmjc\",\"backupsCount\":1748299697,\"policyEnabled\":false}]},\"etag\":\"fggc\",\"location\":\"yylizrz\",\"tags\":{\"ztlvtmvagbwidqlv\":\"sfxsf\",\"rvjfnmjmvlw\":\"ukoveofi\"},\"id\":\"z\",\"name\":\"iblkujr\",\"type\":\"lfojuidjp\"}";
+            = "{\"properties\":{\"backupPolicyId\":\"wgnxkympqanxrj\",\"provisioningState\":\"Succeeded\",\"dailyBackupsToKeep\":1541316864,\"weeklyBackupsToKeep\":813614646,\"monthlyBackupsToKeep\":1954900988,\"volumesAssigned\":258038156,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"kgmnsghpxyc\",\"volumeResourceId\":\"drwjjkhvyom\",\"backupsCount\":1784777493,\"policyEnabled\":true},{\"volumeName\":\"xnqmhrpqpdfwm\",\"volumeResourceId\":\"isqcssffxuifmcs\",\"backupsCount\":834790015,\"policyEnabled\":true},{\"volumeName\":\"qzrdzsylollg\",\"volumeResourceId\":\"czzydmxzjij\",\"backupsCount\":294173170,\"policyEnabled\":false}]},\"etag\":\"kihcirlde\",\"location\":\"rdcoxnbkkj\",\"tags\":{\"q\":\"rnnqb\",\"rxvbfihwuh\":\"pizxqltgrdogyp\",\"iowxi\":\"ctafsrbxrblm\"},\"id\":\"spnxwqagnepzw\",\"name\":\"klsbsbqqqagw\",\"type\":\"rxaomzisglrrcze\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,22 +33,22 @@ public final class BackupPoliciesCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         BackupPolicy response = manager.backupPolicies()
-            .define("w")
-            .withRegion("vtrrmhwrbfdpyflu")
-            .withExistingNetAppAccount("xmycjimryvwgcw", "pbmz")
-            .withTags(mapOf("ocu", "jgl", "n", "zlwhhmemhooclu", "jk", "qmemc", "rryejylmbkzudnig", "mykyujxsglhs"))
-            .withDailyBackupsToKeep(2037485409)
-            .withWeeklyBackupsToKeep(1456843419)
-            .withMonthlyBackupsToKeep(189675517)
+            .define("dptjgwdtgukranb")
+            .withRegion("wlpaugmrmfjlrxwt")
+            .withExistingNetAppAccount("ctotiowlx", "e")
+            .withTags(mapOf("moaedsxj", "khfkvcisi", "psmgo", "uivedwcgyeewxeiq"))
+            .withDailyBackupsToKeep(755006489)
+            .withWeeklyBackupsToKeep(1606932305)
+            .withMonthlyBackupsToKeep(698419976)
             .withEnabled(true)
             .create();
 
-        Assertions.assertEquals("yylizrz", response.location());
-        Assertions.assertEquals("sfxsf", response.tags().get("ztlvtmvagbwidqlv"));
-        Assertions.assertEquals(1733569114, response.dailyBackupsToKeep());
-        Assertions.assertEquals(995984285, response.weeklyBackupsToKeep());
-        Assertions.assertEquals(587303890, response.monthlyBackupsToKeep());
-        Assertions.assertTrue(response.enabled());
+        Assertions.assertEquals("rdcoxnbkkj", response.location());
+        Assertions.assertEquals("rnnqb", response.tags().get("q"));
+        Assertions.assertEquals(1541316864, response.dailyBackupsToKeep());
+        Assertions.assertEquals(813614646, response.weeklyBackupsToKeep());
+        Assertions.assertEquals(1954900988, response.monthlyBackupsToKeep());
+        Assertions.assertFalse(response.enabled());
     }
 
     // Use "Map.of" if available

@@ -13,22 +13,22 @@ public final class PrivateLinkServiceConnectionStateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateLinkServiceConnectionState model = BinaryData
-            .fromString("{\"status\":\"Rejected\",\"description\":\"pkteo\",\"actionsRequired\":\"lwptfdy\"}")
+            .fromString("{\"status\":\"Rejected\",\"description\":\"aejxd\",\"actionsRequired\":\"tskzbbtdzumveek\"}")
             .toObject(PrivateLinkServiceConnectionState.class);
         Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED, model.status());
-        Assertions.assertEquals("pkteo", model.description());
-        Assertions.assertEquals("lwptfdy", model.actionsRequired());
+        Assertions.assertEquals("aejxd", model.description());
+        Assertions.assertEquals("tskzbbtdzumveek", model.actionsRequired());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PrivateLinkServiceConnectionState model
             = new PrivateLinkServiceConnectionState().withStatus(PrivateEndpointServiceConnectionStatus.REJECTED)
-                .withDescription("pkteo")
-                .withActionsRequired("lwptfdy");
+                .withDescription("aejxd")
+                .withActionsRequired("tskzbbtdzumveek");
         model = BinaryData.fromObject(model).toObject(PrivateLinkServiceConnectionState.class);
         Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED, model.status());
-        Assertions.assertEquals("pkteo", model.description());
-        Assertions.assertEquals("lwptfdy", model.actionsRequired());
+        Assertions.assertEquals("aejxd", model.description());
+        Assertions.assertEquals("tskzbbtdzumveek", model.actionsRequired());
     }
 }

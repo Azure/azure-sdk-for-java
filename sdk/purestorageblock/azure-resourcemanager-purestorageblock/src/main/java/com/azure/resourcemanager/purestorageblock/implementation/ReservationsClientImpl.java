@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.purestorageblock.implementation;
 
+import static com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,22 +27,22 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.purestorageblock.fluent.ReservationsClient;
+import com.azure.resourcemanager.purestorageblock.fluent.models.LatestLinkedSaaSResponseInner;
 import com.azure.resourcemanager.purestorageblock.fluent.models.LimitDetailsInner;
 import com.azure.resourcemanager.purestorageblock.fluent.models.ReservationBillingStatusInner;
 import com.azure.resourcemanager.purestorageblock.fluent.models.ReservationBillingUsageReportInner;
 import com.azure.resourcemanager.purestorageblock.fluent.models.ReservationInner;
 import com.azure.resourcemanager.purestorageblock.implementation.models.ReservationListResult;
+import com.azure.resourcemanager.purestorageblock.models.LinkSaaSRequest;
 import com.azure.resourcemanager.purestorageblock.models.ReservationUpdate;
 import java.nio.ByteBuffer;
 import reactor.core.publisher.Flux;
@@ -249,6 +252,44 @@ public final class ReservationsClientImpl implements ReservationsClient {
             @PathParam("reservationName") String reservationName, @HeaderParam("Accept") String accept,
             Context context);
 
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/PureStorage.Block/reservations/{reservationName}/linkSaaS")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> linkSaaS(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("reservationName") String reservationName, @HeaderParam("Content-Type") String contentType,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") LinkSaaSRequest body, Context context);
+
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/PureStorage.Block/reservations/{reservationName}/linkSaaS")
+        @ExpectedResponses({ 200, 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> linkSaaSSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("reservationName") String reservationName, @HeaderParam("Content-Type") String contentType,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") LinkSaaSRequest body, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/PureStorage.Block/reservations/{reservationName}/latestLinkedSaaS")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<LatestLinkedSaaSResponseInner>> latestLinkedSaaS(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("reservationName") String reservationName, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/PureStorage.Block/reservations/{reservationName}/latestLinkedSaaS")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<LatestLinkedSaaSResponseInner> latestLinkedSaaSSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("reservationName") String reservationName, @HeaderParam("Accept") String accept,
+            Context context);
+
         @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
@@ -282,6 +323,8 @@ public final class ReservationsClientImpl implements ReservationsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a reservation.
      * 
@@ -295,11 +338,10 @@ public final class ReservationsClientImpl implements ReservationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ReservationInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String reservationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, reservationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -318,35 +360,15 @@ public final class ReservationsClientImpl implements ReservationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a reservation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ReservationInner> getByResourceGroupWithResponse(String resourceGroupName, String reservationName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, reservationName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReservationInner getByResourceGroup(String resourceGroupName, String reservationName) {
         return getByResourceGroupWithResponse(resourceGroupName, reservationName, Context.NONE).getValue();
@@ -367,13 +389,9 @@ public final class ReservationsClientImpl implements ReservationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String reservationName,
         ReservationInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, reservationName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -390,11 +408,7 @@ public final class ReservationsClientImpl implements ReservationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String reservationName,
         ReservationInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, reservationName, contentType, accept, resource,
-            Context.NONE);
+        return createWithResponse(resourceGroupName, reservationName, resource, Context.NONE);
     }
 
     /**
@@ -412,11 +426,9 @@ public final class ReservationsClientImpl implements ReservationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String reservationName,
         ReservationInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, reservationName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -438,37 +450,14 @@ public final class ReservationsClientImpl implements ReservationsClient {
             ReservationInner.class, ReservationInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of pure Storage cloud service resource type, also called reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ReservationInner>, ReservationInner> beginCreate(String resourceGroupName,
         String reservationName, ReservationInner resource) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, reservationName, resource);
-        return this.client.<ReservationInner, ReservationInner>getLroResult(response, ReservationInner.class,
-            ReservationInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, reservationName, resource, Context.NONE);
     }
 
-    /**
-     * Create a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of pure Storage cloud service resource type, also called reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ReservationInner>, ReservationInner> beginCreate(String resourceGroupName,
         String reservationName, ReservationInner resource, Context context) {
@@ -496,38 +485,17 @@ public final class ReservationsClientImpl implements ReservationsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return pure Storage cloud service resource type, also called reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReservationInner create(String resourceGroupName, String reservationName, ReservationInner resource) {
-        return beginCreate(resourceGroupName, reservationName, resource).getFinalResult();
+        return create(resourceGroupName, reservationName, resource, Context.NONE);
     }
 
-    /**
-     * Create a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return pure Storage cloud service resource type, also called reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReservationInner create(String resourceGroupName, String reservationName, ReservationInner resource,
         Context context) {
-        return beginCreate(resourceGroupName, reservationName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreate(resourceGroupName, reservationName, resource, context));
     }
 
     /**
@@ -545,13 +513,9 @@ public final class ReservationsClientImpl implements ReservationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String reservationName,
         ReservationUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, reservationName, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -568,11 +532,7 @@ public final class ReservationsClientImpl implements ReservationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String reservationName,
         ReservationUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, reservationName, contentType, accept, properties,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, reservationName, properties, Context.NONE);
     }
 
     /**
@@ -590,11 +550,9 @@ public final class ReservationsClientImpl implements ReservationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String reservationName,
         ReservationUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, reservationName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
@@ -616,37 +574,14 @@ public final class ReservationsClientImpl implements ReservationsClient {
             ReservationInner.class, ReservationInner.class, this.client.getContext());
     }
 
-    /**
-     * Update a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of pure Storage cloud service resource type, also called reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ReservationInner>, ReservationInner> beginUpdate(String resourceGroupName,
         String reservationName, ReservationUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, reservationName, properties);
-        return this.client.<ReservationInner, ReservationInner>getLroResult(response, ReservationInner.class,
-            ReservationInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, reservationName, properties, Context.NONE);
     }
 
-    /**
-     * Update a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of pure Storage cloud service resource type, also called reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ReservationInner>, ReservationInner> beginUpdate(String resourceGroupName,
         String reservationName, ReservationUpdate properties, Context context) {
@@ -674,38 +609,18 @@ public final class ReservationsClientImpl implements ReservationsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return pure Storage cloud service resource type, also called reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReservationInner update(String resourceGroupName, String reservationName, ReservationUpdate properties) {
-        return beginUpdate(resourceGroupName, reservationName, properties).getFinalResult();
+        return update(resourceGroupName, reservationName, properties, Context.NONE);
     }
 
-    /**
-     * Update a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return pure Storage cloud service resource type, also called reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReservationInner update(String resourceGroupName, String reservationName, ReservationUpdate properties,
         Context context) {
-        return beginUpdate(resourceGroupName, reservationName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, reservationName, properties, context));
     }
 
     /**
@@ -720,10 +635,10 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String reservationName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, reservationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, reservationName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -738,8 +653,7 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String reservationName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, reservationName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, reservationName, Context.NONE);
     }
 
     /**
@@ -776,33 +690,13 @@ public final class ReservationsClientImpl implements ReservationsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String reservationName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, reservationName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, reservationName, Context.NONE);
     }
 
-    /**
-     * Delete a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String reservationName,
         Context context) {
@@ -826,33 +720,16 @@ public final class ReservationsClientImpl implements ReservationsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String reservationName) {
-        beginDelete(resourceGroupName, reservationName).getFinalResult();
+        delete(resourceGroupName, reservationName, Context.NONE);
     }
 
-    /**
-     * Delete a reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String reservationName, Context context) {
-        beginDelete(resourceGroupName, reservationName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, reservationName, context));
     }
 
     /**
@@ -867,13 +744,12 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ReservationInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -895,24 +771,6 @@ public final class ReservationsClientImpl implements ReservationsClient {
      * List reservations by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Reservation list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReservationInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<ReservationListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List reservations by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -921,38 +779,18 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<ReservationListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List reservations by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Reservation list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ReservationInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List reservations by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Reservation list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ReservationInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -969,13 +807,12 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ReservationInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -994,22 +831,6 @@ public final class ReservationsClientImpl implements ReservationsClient {
     /**
      * List reservations by Azure subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Reservation list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReservationInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<ReservationListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List reservations by Azure subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1018,34 +839,18 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ReservationListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List reservations by Azure subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Reservation list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ReservationInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List reservations by Azure subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Reservation list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ReservationInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1066,11 +871,10 @@ public final class ReservationsClientImpl implements ReservationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LimitDetailsInner>> getResourceLimitsWithResponseAsync(String resourceGroupName,
         String reservationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getResourceLimits(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, reservationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getResourceLimits(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1089,35 +893,15 @@ public final class ReservationsClientImpl implements ReservationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Limits constraining certain resource properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return limits constraining certain resource properties along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LimitDetailsInner> getResourceLimitsWithResponse(String resourceGroupName, String reservationName,
         Context context) {
-        final String accept = "application/json";
         return service.getResourceLimitsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, reservationName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Limits constraining certain resource properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return limits constraining certain resource properties.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LimitDetailsInner getResourceLimits(String resourceGroupName, String reservationName) {
         return getResourceLimitsWithResponse(resourceGroupName, reservationName, Context.NONE).getValue();
@@ -1137,11 +921,10 @@ public final class ReservationsClientImpl implements ReservationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ReservationBillingStatusInner>> getBillingStatusWithResponseAsync(String resourceGroupName,
         String reservationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBillingStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, reservationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getBillingStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1161,35 +944,15 @@ public final class ReservationsClientImpl implements ReservationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Provides various statistics about resources billed via given reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return latest billing status for this reservation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ReservationBillingStatusInner> getBillingStatusWithResponse(String resourceGroupName,
         String reservationName, Context context) {
-        final String accept = "application/json";
         return service.getBillingStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, reservationName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Provides various statistics about resources billed via given reservation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param reservationName Name of the reservation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return latest billing status for this reservation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReservationBillingStatusInner getBillingStatus(String resourceGroupName, String reservationName) {
         return getBillingStatusWithResponse(resourceGroupName, reservationName, Context.NONE).getValue();
@@ -1209,11 +972,10 @@ public final class ReservationsClientImpl implements ReservationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ReservationBillingUsageReportInner>>
         getBillingReportWithResponseAsync(String resourceGroupName, String reservationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBillingReport(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, reservationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getBillingReport(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1234,39 +996,201 @@ public final class ReservationsClientImpl implements ReservationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<ReservationBillingUsageReportInner> getBillingReportWithResponse(String resourceGroupName,
+        String reservationName, Context context) {
+        return service.getBillingReportSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ReservationBillingUsageReportInner getBillingReport(String resourceGroupName, String reservationName) {
+        return getBillingReportWithResponse(resourceGroupName, reservationName, Context.NONE).getValue();
+    }
+
     /**
-     * Provides a summarized report along with actions for resources billed via given reservation.
+     * Links a new SaaS to the reservation.
+     * 
+     * A long-running resource action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param reservationName Name of the reservation.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> linkSaaSWithResponseAsync(String resourceGroupName, String reservationName,
+        LinkSaaSRequest body) {
+        return withContext(context -> service.linkSaaS(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Links a new SaaS to the reservation.
+     * 
+     * A long-running resource action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param reservationName Name of the reservation.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> linkSaaSWithResponse(String resourceGroupName, String reservationName,
+        LinkSaaSRequest body) {
+        return linkSaaSWithResponse(resourceGroupName, reservationName, body, Context.NONE);
+    }
+
+    /**
+     * Links a new SaaS to the reservation.
+     * 
+     * A long-running resource action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param reservationName Name of the reservation.
+     * @param body The content of the action request.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a billing usage report, including overall status and detailed properties along with
-     * {@link Response}.
+     * @return the response body along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<ReservationBillingUsageReportInner> getBillingReportWithResponse(String resourceGroupName,
-        String reservationName, Context context) {
-        final String accept = "application/json";
-        return service.getBillingReportSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, reservationName, accept, context);
+    private Response<BinaryData> linkSaaSWithResponse(String resourceGroupName, String reservationName,
+        LinkSaaSRequest body, Context context) {
+        return service.linkSaaSSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
-     * Provides a summarized report along with actions for resources billed via given reservation.
+     * Links a new SaaS to the reservation.
+     * 
+     * A long-running resource action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param reservationName Name of the reservation.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<ReservationInner>, ReservationInner> beginLinkSaaSAsync(String resourceGroupName,
+        String reservationName, LinkSaaSRequest body) {
+        Mono<Response<Flux<ByteBuffer>>> mono = linkSaaSWithResponseAsync(resourceGroupName, reservationName, body);
+        return this.client.<ReservationInner, ReservationInner>getLroResult(mono, this.client.getHttpPipeline(),
+            ReservationInner.class, ReservationInner.class, this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ReservationInner>, ReservationInner> beginLinkSaaS(String resourceGroupName,
+        String reservationName, LinkSaaSRequest body) {
+        return beginLinkSaaS(resourceGroupName, reservationName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ReservationInner>, ReservationInner> beginLinkSaaS(String resourceGroupName,
+        String reservationName, LinkSaaSRequest body, Context context) {
+        Response<BinaryData> response = linkSaaSWithResponse(resourceGroupName, reservationName, body, context);
+        return this.client.<ReservationInner, ReservationInner>getLroResult(response, ReservationInner.class,
+            ReservationInner.class, context);
+    }
+
+    /**
+     * Links a new SaaS to the reservation.
+     * 
+     * A long-running resource action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param reservationName Name of the reservation.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<ReservationInner> linkSaaSAsync(String resourceGroupName, String reservationName,
+        LinkSaaSRequest body) {
+        return beginLinkSaaSAsync(resourceGroupName, reservationName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ReservationInner linkSaaS(String resourceGroupName, String reservationName, LinkSaaSRequest body) {
+        return linkSaaS(resourceGroupName, reservationName, body, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ReservationInner linkSaaS(String resourceGroupName, String reservationName, LinkSaaSRequest body,
+        Context context) {
+        return this.client.getLroFinalResultOrError(beginLinkSaaS(resourceGroupName, reservationName, body, context));
+    }
+
+    /**
+     * Returns the latest SaaS linked to the reservation.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param reservationName Name of the reservation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a billing usage report, including overall status and detailed properties.
+     * @return response of get latest linked SaaS resource operation along with {@link Response} on successful
+     * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ReservationBillingUsageReportInner getBillingReport(String resourceGroupName, String reservationName) {
-        return getBillingReportWithResponse(resourceGroupName, reservationName, Context.NONE).getValue();
+    private Mono<Response<LatestLinkedSaaSResponseInner>> latestLinkedSaaSWithResponseAsync(String resourceGroupName,
+        String reservationName) {
+        return withContext(
+            context -> service.latestLinkedSaaS(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Returns the latest SaaS linked to the reservation.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param reservationName Name of the reservation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return response of get latest linked SaaS resource operation on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<LatestLinkedSaaSResponseInner> latestLinkedSaaSAsync(String resourceGroupName,
+        String reservationName) {
+        return latestLinkedSaaSWithResponseAsync(resourceGroupName, reservationName)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<LatestLinkedSaaSResponseInner> latestLinkedSaaSWithResponse(String resourceGroupName,
+        String reservationName, Context context) {
+        return service.latestLinkedSaaSSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, reservationName, APPLICATION_JSON, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public LatestLinkedSaaSResponseInner latestLinkedSaaS(String resourceGroupName, String reservationName) {
+        return latestLinkedSaaSWithResponse(resourceGroupName, reservationName, Context.NONE).getValue();
     }
 
     /**
@@ -1281,13 +1205,10 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReservationInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1301,11 +1222,7 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ReservationListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1320,11 +1237,9 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ReservationListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1339,13 +1254,10 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReservationInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1359,11 +1271,7 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ReservationListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1378,10 +1286,8 @@ public final class ReservationsClientImpl implements ReservationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ReservationListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

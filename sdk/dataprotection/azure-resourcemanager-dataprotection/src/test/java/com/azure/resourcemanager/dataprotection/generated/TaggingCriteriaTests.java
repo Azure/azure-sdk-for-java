@@ -15,23 +15,22 @@ public final class TaggingCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TaggingCriteria model = BinaryData.fromString(
-            "{\"criteria\":[{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"}],\"isDefault\":true,\"taggingPriority\":6534775993251976339,\"tagInfo\":{\"eTag\":\"vsaznqntorudsg\",\"id\":\"hmk\",\"tagName\":\"c\"}}")
+            "{\"criteria\":[{\"objectType\":\"BackupCriteria\"}],\"isDefault\":false,\"taggingPriority\":8325086939855725582,\"tagInfo\":{\"eTag\":\"riiiojnalghfkv\",\"id\":\"sexso\",\"tagName\":\"ueluqhhahhxvrhmz\"}}")
             .toObject(TaggingCriteria.class);
-        Assertions.assertTrue(model.isDefault());
-        Assertions.assertEquals(6534775993251976339L, model.taggingPriority());
-        Assertions.assertEquals("c", model.tagInfo().tagName());
+        Assertions.assertFalse(model.isDefault());
+        Assertions.assertEquals(8325086939855725582L, model.taggingPriority());
+        Assertions.assertEquals("ueluqhhahhxvrhmz", model.tagInfo().tagName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TaggingCriteria model = new TaggingCriteria()
-            .withCriteria(Arrays.asList(new BackupCriteria(), new BackupCriteria(), new BackupCriteria()))
-            .withIsDefault(true)
-            .withTaggingPriority(6534775993251976339L)
-            .withTagInfo(new RetentionTag().withTagName("c"));
+        TaggingCriteria model = new TaggingCriteria().withCriteria(Arrays.asList(new BackupCriteria()))
+            .withIsDefault(false)
+            .withTaggingPriority(8325086939855725582L)
+            .withTagInfo(new RetentionTag().withTagName("ueluqhhahhxvrhmz"));
         model = BinaryData.fromObject(model).toObject(TaggingCriteria.class);
-        Assertions.assertTrue(model.isDefault());
-        Assertions.assertEquals(6534775993251976339L, model.taggingPriority());
-        Assertions.assertEquals("c", model.tagInfo().tagName());
+        Assertions.assertFalse(model.isDefault());
+        Assertions.assertEquals(8325086939855725582L, model.taggingPriority());
+        Assertions.assertEquals("ueluqhhahhxvrhmz", model.tagInfo().tagName());
     }
 }

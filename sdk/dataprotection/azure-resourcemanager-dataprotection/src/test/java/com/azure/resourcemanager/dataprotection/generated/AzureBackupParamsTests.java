@@ -11,16 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class AzureBackupParamsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AzureBackupParams model
-            = BinaryData.fromString("{\"objectType\":\"AzureBackupParams\",\"backupType\":\"lwnwxuqlcvydyp\"}")
-                .toObject(AzureBackupParams.class);
-        Assertions.assertEquals("lwnwxuqlcvydyp", model.backupType());
+        AzureBackupParams model = BinaryData.fromString("{\"objectType\":\"AzureBackupParams\",\"backupType\":\"wrv\"}")
+            .toObject(AzureBackupParams.class);
+        Assertions.assertEquals("wrv", model.backupType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AzureBackupParams model = new AzureBackupParams().withBackupType("lwnwxuqlcvydyp");
+        AzureBackupParams model = new AzureBackupParams().withBackupType("wrv");
         model = BinaryData.fromObject(model).toObject(AzureBackupParams.class);
-        Assertions.assertEquals("lwnwxuqlcvydyp", model.backupType());
+        Assertions.assertEquals("wrv", model.backupType());
     }
 }

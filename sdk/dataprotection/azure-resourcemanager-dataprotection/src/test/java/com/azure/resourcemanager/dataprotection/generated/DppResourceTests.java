@@ -10,8 +10,7 @@ import com.azure.resourcemanager.dataprotection.models.DppResource;
 public final class DppResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DppResource model
-            = BinaryData.fromString("{\"id\":\"vxccedcp\",\"name\":\"dyodnwzxltj\",\"type\":\"nhltiugcxn\"}")
-                .toObject(DppResource.class);
+        DppResource model = BinaryData.fromString("{\"id\":\"v\",\"name\":\"k\",\"type\":\"lqwjygvjayvblm\"}")
+            .toObject(DppResource.class);
     }
 }

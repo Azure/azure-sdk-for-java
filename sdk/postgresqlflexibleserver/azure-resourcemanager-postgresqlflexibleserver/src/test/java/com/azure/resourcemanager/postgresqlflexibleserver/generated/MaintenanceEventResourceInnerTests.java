@@ -11,7 +11,7 @@ public final class MaintenanceEventResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MaintenanceEventResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"maintenanceEventId\":\"haz\",\"maintenanceType\":\"PlannedMaintenance\",\"description\":\"nz\",\"status\":\"Planned\",\"startTime\":\"2021-02-10T22:24:58Z\",\"endTime\":\"2021-10-07T00:06:45Z\",\"estimatedDowntime\":\"ntoe\",\"deferrable\":false,\"deferralDeadline\":\"2021-08-27T04:05:42Z\",\"rescheduledFrom\":\"2021-10-07T23:12:54Z\",\"lastUpdatedTime\":\"2021-09-24T01:53:24Z\",\"originalStartTime\":\"2021-09-28T19:11:53Z\"},\"id\":\"z\",\"name\":\"cmrvexzt\",\"type\":\"bt\"}")
+            "{\"properties\":{\"maintenanceEventId\":\"yuhhziu\",\"maintenanceType\":\"PlannedMaintenance\",\"description\":\"ozbhdmsmlmzq\",\"status\":\"InProgress\",\"startTime\":\"2021-07-06T02:00:48Z\",\"endTime\":\"2021-01-11T18:29:49Z\",\"estimatedDowntime\":\"maequiahxicslfa\",\"deferrable\":false,\"deferralDeadline\":\"2021-04-27T14:59:29Z\",\"rescheduledFrom\":\"2021-10-29T12:24:36Z\",\"lastUpdatedTime\":\"2021-07-09T22:00:16Z\",\"originalStartTime\":\"2021-05-31T05:00:15Z\"},\"id\":\"lnswhcc\",\"name\":\"ph\",\"type\":\"aivwitqscywu\"}")
             .toObject(MaintenanceEventResourceInner.class);
     }
 }

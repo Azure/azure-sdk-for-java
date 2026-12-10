@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.CapacityReservationInstanceView;
 import com.azure.resourcemanager.compute.models.ScheduleProfile;
@@ -61,11 +60,13 @@ public final class CapacityReservationProperties implements JsonSerializable<Cap
     private OffsetDateTime timeCreated;
 
     /*
-     * Defines the schedule for Block-type capacity reservations. Specifies the schedule during which capacity
-     * reservation is active and VM or VMSS resource can be allocated using reservation. This property is required and
-     * only supported when the capacity reservation group type is 'Block'. The scheduleProfile, start, and end fields
-     * are immutable after creation. Minimum API version: 2025-04-01. Please refer to
-     * https://aka.ms/blockcapacityreservation for more details.
+     * Defines the schedule for Block and Future capacity reservations. Specifies the schedule during which capacity
+     * reservation is active and VM or VMSS resource can be allocated using reservation. For Block capacity
+     * reservations, the scheduleProfile, start, and end fields are immutable after creation. Please refer to
+     * https://aka.ms/blockcapacityreservation for more details. Minimum API version for Block capacity reservations:
+     * 2025-04-01. Future capacity reservations must use this property with only a start time, which can be changed
+     * until the ‘modifiableUntil’ time. Please refer to https://aka.ms/futurecapacityreservation for more details.
+     * Minimum API version for Future capacity reservations: 2026-04-01.
      */
     private ScheduleProfile scheduleProfile;
 
@@ -145,11 +146,13 @@ public final class CapacityReservationProperties implements JsonSerializable<Cap
     }
 
     /**
-     * Get the scheduleProfile property: Defines the schedule for Block-type capacity reservations. Specifies the
+     * Get the scheduleProfile property: Defines the schedule for Block and Future capacity reservations. Specifies the
      * schedule during which capacity reservation is active and VM or VMSS resource can be allocated using reservation.
-     * This property is required and only supported when the capacity reservation group type is 'Block'. The
-     * scheduleProfile, start, and end fields are immutable after creation. Minimum API version: 2025-04-01. Please
-     * refer to https://aka.ms/blockcapacityreservation for more details.
+     * For Block capacity reservations, the scheduleProfile, start, and end fields are immutable after creation. Please
+     * refer to https://aka.ms/blockcapacityreservation for more details. Minimum API version for Block capacity
+     * reservations: 2025-04-01. Future capacity reservations must use this property with only a start time, which can
+     * be changed until the ‘modifiableUntil’ time. Please refer to https://aka.ms/futurecapacityreservation for more
+     * details. Minimum API version for Future capacity reservations: 2026-04-01.
      * 
      * @return the scheduleProfile value.
      */
@@ -158,11 +161,13 @@ public final class CapacityReservationProperties implements JsonSerializable<Cap
     }
 
     /**
-     * Set the scheduleProfile property: Defines the schedule for Block-type capacity reservations. Specifies the
+     * Set the scheduleProfile property: Defines the schedule for Block and Future capacity reservations. Specifies the
      * schedule during which capacity reservation is active and VM or VMSS resource can be allocated using reservation.
-     * This property is required and only supported when the capacity reservation group type is 'Block'. The
-     * scheduleProfile, start, and end fields are immutable after creation. Minimum API version: 2025-04-01. Please
-     * refer to https://aka.ms/blockcapacityreservation for more details.
+     * For Block capacity reservations, the scheduleProfile, start, and end fields are immutable after creation. Please
+     * refer to https://aka.ms/blockcapacityreservation for more details. Minimum API version for Block capacity
+     * reservations: 2025-04-01. Future capacity reservations must use this property with only a start time, which can
+     * be changed until the ‘modifiableUntil’ time. Please refer to https://aka.ms/futurecapacityreservation for more
+     * details. Minimum API version for Future capacity reservations: 2026-04-01.
      * 
      * @param scheduleProfile the scheduleProfile value to set.
      * @return the CapacityReservationProperties object itself.
@@ -208,13 +213,8 @@ public final class CapacityReservationProperties implements JsonSerializable<Cap
      * @throws IOException If an error occurs while reading the CapacityReservationProperties.
      */
     public static CapacityReservationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapacityReservationProperties deserializedCapacityReservationProperties
-                = new CapacityReservationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapacityReservationProperties::new, (deserializedCapacityReservationProperties, fieldName, reader) -> {
                 if ("reservationId".equals(fieldName)) {
                     deserializedCapacityReservationProperties.reservationId = reader.getString();
                 } else if ("platformFaultDomainCount".equals(fieldName)) {
@@ -240,9 +240,6 @@ public final class CapacityReservationProperties implements JsonSerializable<Cap
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapacityReservationProperties;
-        });
+            });
     }
 }

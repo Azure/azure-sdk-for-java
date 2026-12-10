@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.computelimit.implementation;
 
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.computelimit.fluent.GuestSubscriptionsClient;
 import com.azure.resourcemanager.computelimit.fluent.models.GuestSubscriptionInner;
 import com.azure.resourcemanager.computelimit.implementation.models.GuestSubscriptionListResult;
@@ -153,6 +154,8 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the properties of a guest subscription.
      * 
@@ -166,11 +169,10 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GuestSubscriptionInner>> getWithResponseAsync(String location, String guestSubscriptionId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, guestSubscriptionId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, guestSubscriptionId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -188,35 +190,15 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
         return getWithResponseAsync(location, guestSubscriptionId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the properties of a guest subscription.
-     * 
-     * @param location The name of the Azure region.
-     * @param guestSubscriptionId The name of the GuestSubscription.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of a guest subscription along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GuestSubscriptionInner> getWithResponse(String location, String guestSubscriptionId,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, guestSubscriptionId, accept, context);
+            location, guestSubscriptionId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the properties of a guest subscription.
-     * 
-     * @param location The name of the Azure region.
-     * @param guestSubscriptionId The name of the GuestSubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of a guest subscription.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GuestSubscriptionInner get(String location, String guestSubscriptionId) {
         return getWithResponse(location, guestSubscriptionId, Context.NONE).getValue();
@@ -237,12 +219,9 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GuestSubscriptionInner>> createWithResponseAsync(String location, String guestSubscriptionId,
         GuestSubscriptionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, guestSubscriptionId, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, guestSubscriptionId, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -263,38 +242,16 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Adds a subscription as a guest to consume the compute limits shared by the host subscription.
-     * 
-     * @param location The name of the Azure region.
-     * @param guestSubscriptionId The name of the GuestSubscription.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return guest subscription that consumes shared compute limits along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GuestSubscriptionInner> createWithResponse(String location, String guestSubscriptionId,
         GuestSubscriptionInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, guestSubscriptionId, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), location, guestSubscriptionId, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
-    /**
-     * Adds a subscription as a guest to consume the compute limits shared by the host subscription.
-     * 
-     * @param location The name of the Azure region.
-     * @param guestSubscriptionId The name of the GuestSubscription.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return guest subscription that consumes shared compute limits.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GuestSubscriptionInner create(String location, String guestSubscriptionId, GuestSubscriptionInner resource) {
         return createWithResponse(location, guestSubscriptionId, resource, Context.NONE).getValue();
@@ -312,10 +269,10 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String location, String guestSubscriptionId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, guestSubscriptionId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, guestSubscriptionId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -333,32 +290,14 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
         return deleteWithResponseAsync(location, guestSubscriptionId).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a subscription as a guest to stop consuming the compute limits shared by the host subscription.
-     * 
-     * @param location The name of the Azure region.
-     * @param guestSubscriptionId The name of the GuestSubscription.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String location, String guestSubscriptionId, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), location, guestSubscriptionId, context);
     }
 
-    /**
-     * Deletes a subscription as a guest to stop consuming the compute limits shared by the host subscription.
-     * 
-     * @param location The name of the Azure region.
-     * @param guestSubscriptionId The name of the GuestSubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String location, String guestSubscriptionId) {
         deleteWithResponse(location, guestSubscriptionId, Context.NONE);
@@ -377,13 +316,12 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GuestSubscriptionInner>>
         listBySubscriptionLocationResourceSinglePageAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResource(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), location, accept, context))
-            .<PagedResponse<GuestSubscriptionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), location, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -405,25 +343,6 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
      * Lists all guest subscriptions in a location.
      * 
      * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GuestSubscription list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<GuestSubscriptionInner> listBySubscriptionLocationResourceSinglePage(String location) {
-        final String accept = "application/json";
-        Response<GuestSubscriptionListResult> res
-            = service.listBySubscriptionLocationResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all guest subscriptions in a location.
-     * 
-     * @param location The name of the Azure region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -433,39 +352,19 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GuestSubscriptionInner> listBySubscriptionLocationResourceSinglePage(String location,
         Context context) {
-        final String accept = "application/json";
         Response<GuestSubscriptionListResult> res
             = service.listBySubscriptionLocationResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all guest subscriptions in a location.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GuestSubscription list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GuestSubscriptionInner> listBySubscriptionLocationResource(String location) {
-        return new PagedIterable<>(() -> listBySubscriptionLocationResourceSinglePage(location),
-            nextLink -> listBySubscriptionLocationResourceNextSinglePage(nextLink));
+        return listBySubscriptionLocationResource(location, Context.NONE);
     }
 
-    /**
-     * Lists all guest subscriptions in a location.
-     * 
-     * @param location The name of the Azure region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GuestSubscription list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GuestSubscriptionInner> listBySubscriptionLocationResource(String location, Context context) {
         return new PagedIterable<>(() -> listBySubscriptionLocationResourceSinglePage(location, context),
@@ -485,13 +384,11 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GuestSubscriptionInner>>
         listBySubscriptionLocationResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<GuestSubscriptionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -505,11 +402,7 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GuestSubscriptionInner> listBySubscriptionLocationResourceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<GuestSubscriptionListResult> res = service.listBySubscriptionLocationResourceNextSync(nextLink,
-            this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionLocationResourceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -525,10 +418,8 @@ public final class GuestSubscriptionsClientImpl implements GuestSubscriptionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GuestSubscriptionInner> listBySubscriptionLocationResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<GuestSubscriptionListResult> res
-            = service.listBySubscriptionLocationResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<GuestSubscriptionListResult> res = service.listBySubscriptionLocationResourceNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

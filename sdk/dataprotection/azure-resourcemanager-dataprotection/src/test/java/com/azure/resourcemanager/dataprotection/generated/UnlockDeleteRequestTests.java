@@ -12,20 +12,20 @@ import org.junit.jupiter.api.Assertions;
 public final class UnlockDeleteRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UnlockDeleteRequest model = BinaryData.fromString(
-            "{\"resourceGuardOperationRequests\":[\"l\",\"wey\",\"qdunvmnnrwrbior\"],\"resourceToBeDeleted\":\"alywjhhgdn\"}")
+        UnlockDeleteRequest model = BinaryData
+            .fromString("{\"resourceGuardOperationRequests\":[\"cyyysfgdot\"],\"resourceToBeDeleted\":\"biipuip\"}")
             .toObject(UnlockDeleteRequest.class);
-        Assertions.assertEquals("l", model.resourceGuardOperationRequests().get(0));
-        Assertions.assertEquals("alywjhhgdn", model.resourceToBeDeleted());
+        Assertions.assertEquals("cyyysfgdot", model.resourceGuardOperationRequests().get(0));
+        Assertions.assertEquals("biipuip", model.resourceToBeDeleted());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         UnlockDeleteRequest model
-            = new UnlockDeleteRequest().withResourceGuardOperationRequests(Arrays.asList("l", "wey", "qdunvmnnrwrbior"))
-                .withResourceToBeDeleted("alywjhhgdn");
+            = new UnlockDeleteRequest().withResourceGuardOperationRequests(Arrays.asList("cyyysfgdot"))
+                .withResourceToBeDeleted("biipuip");
         model = BinaryData.fromObject(model).toObject(UnlockDeleteRequest.class);
-        Assertions.assertEquals("l", model.resourceGuardOperationRequests().get(0));
-        Assertions.assertEquals("alywjhhgdn", model.resourceToBeDeleted());
+        Assertions.assertEquals("cyyysfgdot", model.resourceGuardOperationRequests().get(0));
+        Assertions.assertEquals("biipuip", model.resourceToBeDeleted());
     }
 }

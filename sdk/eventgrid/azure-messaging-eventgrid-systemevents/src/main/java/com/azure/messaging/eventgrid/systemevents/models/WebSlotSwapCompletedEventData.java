@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -166,12 +165,8 @@ public final class WebSlotSwapCompletedEventData implements JsonSerializable<Web
      */
     @Generated
     public static WebSlotSwapCompletedEventData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WebSlotSwapCompletedEventData deserializedWebSlotSwapCompletedEventData
-                = new WebSlotSwapCompletedEventData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            WebSlotSwapCompletedEventData::new, (deserializedWebSlotSwapCompletedEventData, fieldName, reader) -> {
                 if ("appEventTypeDetail".equals(fieldName)) {
                     deserializedWebSlotSwapCompletedEventData.appEventTypeDetail = AppEventTypeDetail.fromJson(reader);
                 } else if ("name".equals(fieldName)) {
@@ -189,8 +184,6 @@ public final class WebSlotSwapCompletedEventData implements JsonSerializable<Web
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedWebSlotSwapCompletedEventData;
-        });
+            });
     }
 }

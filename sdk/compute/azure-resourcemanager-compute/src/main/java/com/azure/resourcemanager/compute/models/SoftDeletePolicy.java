@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -20,6 +19,19 @@ public final class SoftDeletePolicy implements JsonSerializable<SoftDeletePolicy
      * Enables soft-deletion for resources in this gallery, allowing them to be recovered within retention time.
      */
     private Boolean isSoftDeleteEnabled;
+
+    /*
+     * The retention period in days for a soft-deleted resource. After this period elapses, the soft-deleted gallery
+     * image version transitions to a simulated hard-deleted state.
+     */
+    private Integer retentionPeriodInDays;
+
+    /*
+     * The grace period in days for a simulated hard-deleted resource. During this period the gallery image version is
+     * unusable but can still be recovered if required. After this period elapses, the gallery image version is
+     * permanently (hard) deleted.
+     */
+    private Integer gracePeriodInDays;
 
     /**
      * Creates an instance of SoftDeletePolicy class.
@@ -50,6 +62,52 @@ public final class SoftDeletePolicy implements JsonSerializable<SoftDeletePolicy
     }
 
     /**
+     * Get the retentionPeriodInDays property: The retention period in days for a soft-deleted resource. After this
+     * period elapses, the soft-deleted gallery image version transitions to a simulated hard-deleted state.
+     * 
+     * @return the retentionPeriodInDays value.
+     */
+    public Integer retentionPeriodInDays() {
+        return this.retentionPeriodInDays;
+    }
+
+    /**
+     * Set the retentionPeriodInDays property: The retention period in days for a soft-deleted resource. After this
+     * period elapses, the soft-deleted gallery image version transitions to a simulated hard-deleted state.
+     * 
+     * @param retentionPeriodInDays the retentionPeriodInDays value to set.
+     * @return the SoftDeletePolicy object itself.
+     */
+    public SoftDeletePolicy withRetentionPeriodInDays(Integer retentionPeriodInDays) {
+        this.retentionPeriodInDays = retentionPeriodInDays;
+        return this;
+    }
+
+    /**
+     * Get the gracePeriodInDays property: The grace period in days for a simulated hard-deleted resource. During this
+     * period the gallery image version is unusable but can still be recovered if required. After this period elapses,
+     * the gallery image version is permanently (hard) deleted.
+     * 
+     * @return the gracePeriodInDays value.
+     */
+    public Integer gracePeriodInDays() {
+        return this.gracePeriodInDays;
+    }
+
+    /**
+     * Set the gracePeriodInDays property: The grace period in days for a simulated hard-deleted resource. During this
+     * period the gallery image version is unusable but can still be recovered if required. After this period elapses,
+     * the gallery image version is permanently (hard) deleted.
+     * 
+     * @param gracePeriodInDays the gracePeriodInDays value to set.
+     * @return the SoftDeletePolicy object itself.
+     */
+    public SoftDeletePolicy withGracePeriodInDays(Integer gracePeriodInDays) {
+        this.gracePeriodInDays = gracePeriodInDays;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -64,6 +122,8 @@ public final class SoftDeletePolicy implements JsonSerializable<SoftDeletePolicy
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeBooleanField("isSoftDeleteEnabled", this.isSoftDeleteEnabled);
+        jsonWriter.writeNumberField("retentionPeriodInDays", this.retentionPeriodInDays);
+        jsonWriter.writeNumberField("gracePeriodInDays", this.gracePeriodInDays);
         return jsonWriter.writeEndObject();
     }
 
@@ -76,20 +136,17 @@ public final class SoftDeletePolicy implements JsonSerializable<SoftDeletePolicy
      * @throws IOException If an error occurs while reading the SoftDeletePolicy.
      */
     public static SoftDeletePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SoftDeletePolicy deserializedSoftDeletePolicy = new SoftDeletePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SoftDeletePolicy::new, (deserializedSoftDeletePolicy, fieldName, reader) -> {
                 if ("isSoftDeleteEnabled".equals(fieldName)) {
                     deserializedSoftDeletePolicy.isSoftDeleteEnabled = reader.getNullable(JsonReader::getBoolean);
+                } else if ("retentionPeriodInDays".equals(fieldName)) {
+                    deserializedSoftDeletePolicy.retentionPeriodInDays = reader.getNullable(JsonReader::getInt);
+                } else if ("gracePeriodInDays".equals(fieldName)) {
+                    deserializedSoftDeletePolicy.gracePeriodInDays = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSoftDeletePolicy;
-        });
+            });
     }
 }

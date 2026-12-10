@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -63,20 +62,13 @@ public final class DetectorResponseProperties implements JsonSerializable<Detect
      * @throws IOException If an error occurs while reading the DetectorResponseProperties.
      */
     public static DetectorResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DetectorResponseProperties deserializedDetectorResponseProperties = new DetectorResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DetectorResponseProperties::new, (deserializedDetectorResponseProperties, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     deserializedDetectorResponseProperties.value = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDetectorResponseProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -25,6 +24,11 @@ public final class IpTag implements JsonSerializable<IpTag> {
      * The value of the IP tag associated with the public IP. Example: SQL.
      */
     private String tag;
+
+    /*
+     * The resource ID of the first party service tag associated with the IP tag.
+     */
+    private String firstPartyServiceTagId;
 
     /**
      * Creates an instance of IpTag class.
@@ -73,6 +77,28 @@ public final class IpTag implements JsonSerializable<IpTag> {
     }
 
     /**
+     * Get the firstPartyServiceTagId property: The resource ID of the first party service tag associated with the IP
+     * tag.
+     * 
+     * @return the firstPartyServiceTagId value.
+     */
+    public String firstPartyServiceTagId() {
+        return this.firstPartyServiceTagId;
+    }
+
+    /**
+     * Set the firstPartyServiceTagId property: The resource ID of the first party service tag associated with the IP
+     * tag.
+     * 
+     * @param firstPartyServiceTagId the firstPartyServiceTagId value to set.
+     * @return the IpTag object itself.
+     */
+    public IpTag withFirstPartyServiceTagId(String firstPartyServiceTagId) {
+        this.firstPartyServiceTagId = firstPartyServiceTagId;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -88,6 +114,7 @@ public final class IpTag implements JsonSerializable<IpTag> {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("ipTagType", this.ipTagType);
         jsonWriter.writeStringField("tag", this.tag);
+        jsonWriter.writeStringField("firstPartyServiceTagId", this.firstPartyServiceTagId);
         return jsonWriter.writeEndObject();
     }
 
@@ -100,22 +127,17 @@ public final class IpTag implements JsonSerializable<IpTag> {
      * @throws IOException If an error occurs while reading the IpTag.
      */
     public static IpTag fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IpTag deserializedIpTag = new IpTag();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader, IpTag::new,
+            (deserializedIpTag, fieldName, reader) -> {
                 if ("ipTagType".equals(fieldName)) {
                     deserializedIpTag.ipTagType = reader.getString();
                 } else if ("tag".equals(fieldName)) {
                     deserializedIpTag.tag = reader.getString();
+                } else if ("firstPartyServiceTagId".equals(fieldName)) {
+                    deserializedIpTag.firstPartyServiceTagId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIpTag;
-        });
+            });
     }
 }

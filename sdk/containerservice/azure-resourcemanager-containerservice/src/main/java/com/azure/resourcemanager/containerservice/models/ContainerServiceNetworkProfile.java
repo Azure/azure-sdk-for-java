@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -84,10 +83,9 @@ public final class ContainerServiceNetworkProfile implements JsonSerializable<Co
     private ManagedClusterLoadBalancerProfile loadBalancerProfile;
 
     /*
-     * Profile of the Bastion Host associated with the managed cluster.
-     * See https://aka.ms/aks/BastionConnect for more details.
+     * Configuration for accessing the managed cluster API through Bastion or Cloud Shell.
      */
-    private BastionProfile bastionProfile;
+    private ClusterApiConnectivityProfile clusterApiConnectivityProfile;
 
     /*
      * Profile of the cluster NAT gateway.
@@ -407,24 +405,25 @@ public final class ContainerServiceNetworkProfile implements JsonSerializable<Co
     }
 
     /**
-     * Get the bastionProfile property: Profile of the Bastion Host associated with the managed cluster.
-     * See https://aka.ms/aks/BastionConnect for more details.
+     * Get the clusterApiConnectivityProfile property: Configuration for accessing the managed cluster API through
+     * Bastion or Cloud Shell.
      * 
-     * @return the bastionProfile value.
+     * @return the clusterApiConnectivityProfile value.
      */
-    public BastionProfile bastionProfile() {
-        return this.bastionProfile;
+    public ClusterApiConnectivityProfile clusterApiConnectivityProfile() {
+        return this.clusterApiConnectivityProfile;
     }
 
     /**
-     * Set the bastionProfile property: Profile of the Bastion Host associated with the managed cluster.
-     * See https://aka.ms/aks/BastionConnect for more details.
+     * Set the clusterApiConnectivityProfile property: Configuration for accessing the managed cluster API through
+     * Bastion or Cloud Shell.
      * 
-     * @param bastionProfile the bastionProfile value to set.
+     * @param clusterApiConnectivityProfile the clusterApiConnectivityProfile value to set.
      * @return the ContainerServiceNetworkProfile object itself.
      */
-    public ContainerServiceNetworkProfile withBastionProfile(BastionProfile bastionProfile) {
-        this.bastionProfile = bastionProfile;
+    public ContainerServiceNetworkProfile
+        withClusterApiConnectivityProfile(ClusterApiConnectivityProfile clusterApiConnectivityProfile) {
+        this.clusterApiConnectivityProfile = clusterApiConnectivityProfile;
         return this;
     }
 
@@ -636,8 +635,8 @@ public final class ContainerServiceNetworkProfile implements JsonSerializable<Co
         if (loadBalancerProfile() != null) {
             loadBalancerProfile().validate();
         }
-        if (bastionProfile() != null) {
-            bastionProfile().validate();
+        if (clusterApiConnectivityProfile() != null) {
+            clusterApiConnectivityProfile().validate();
         }
         if (natGatewayProfile() != null) {
             natGatewayProfile().validate();
@@ -671,7 +670,7 @@ public final class ContainerServiceNetworkProfile implements JsonSerializable<Co
         jsonWriter.writeStringField("loadBalancerSku",
             this.loadBalancerSku == null ? null : this.loadBalancerSku.toString());
         jsonWriter.writeJsonField("loadBalancerProfile", this.loadBalancerProfile);
-        jsonWriter.writeJsonField("bastionProfile", this.bastionProfile);
+        jsonWriter.writeJsonField("clusterAPIConnectivityProfile", this.clusterApiConnectivityProfile);
         jsonWriter.writeJsonField("natGatewayProfile", this.natGatewayProfile);
         jsonWriter.writeStringField("natGatewayId", this.natGatewayId);
         jsonWriter.writeJsonField("staticEgressGatewayProfile", this.staticEgressGatewayProfile);
@@ -694,13 +693,8 @@ public final class ContainerServiceNetworkProfile implements JsonSerializable<Co
      * @throws IOException If an error occurs while reading the ContainerServiceNetworkProfile.
      */
     public static ContainerServiceNetworkProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerServiceNetworkProfile deserializedContainerServiceNetworkProfile
-                = new ContainerServiceNetworkProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerServiceNetworkProfile::new, (deserializedContainerServiceNetworkProfile, fieldName, reader) -> {
                 if ("networkPlugin".equals(fieldName)) {
                     deserializedContainerServiceNetworkProfile.networkPlugin
                         = NetworkPlugin.fromString(reader.getString());
@@ -732,8 +726,9 @@ public final class ContainerServiceNetworkProfile implements JsonSerializable<Co
                 } else if ("loadBalancerProfile".equals(fieldName)) {
                     deserializedContainerServiceNetworkProfile.loadBalancerProfile
                         = ManagedClusterLoadBalancerProfile.fromJson(reader);
-                } else if ("bastionProfile".equals(fieldName)) {
-                    deserializedContainerServiceNetworkProfile.bastionProfile = BastionProfile.fromJson(reader);
+                } else if ("clusterAPIConnectivityProfile".equals(fieldName)) {
+                    deserializedContainerServiceNetworkProfile.clusterApiConnectivityProfile
+                        = ClusterApiConnectivityProfile.fromJson(reader);
                 } else if ("natGatewayProfile".equals(fieldName)) {
                     deserializedContainerServiceNetworkProfile.natGatewayProfile
                         = ManagedClusterNatGatewayProfile.fromJson(reader);
@@ -760,9 +755,6 @@ public final class ContainerServiceNetworkProfile implements JsonSerializable<Co
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerServiceNetworkProfile;
-        });
+            });
     }
 }

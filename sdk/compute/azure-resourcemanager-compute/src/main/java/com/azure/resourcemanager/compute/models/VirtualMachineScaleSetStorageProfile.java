@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -44,6 +43,12 @@ public final class VirtualMachineScaleSetStorageProfile
      * 2022-08-01
      */
     private DiskControllerTypes diskControllerType;
+
+    /*
+     * Specifies the Disk API version used when applying additionalDiskProperties to managed disks. The value must be in
+     * the format YYYY-MM-DD (e.g., "2026-03-02").
+     */
+    private DiskApiVersion diskApiVersion;
 
     /**
      * Creates an instance of VirtualMachineScaleSetStorageProfile class.
@@ -146,6 +151,28 @@ public final class VirtualMachineScaleSetStorageProfile
     }
 
     /**
+     * Get the diskApiVersion property: Specifies the Disk API version used when applying additionalDiskProperties to
+     * managed disks. The value must be in the format YYYY-MM-DD (e.g., "2026-03-02").
+     * 
+     * @return the diskApiVersion value.
+     */
+    public DiskApiVersion diskApiVersion() {
+        return this.diskApiVersion;
+    }
+
+    /**
+     * Set the diskApiVersion property: Specifies the Disk API version used when applying additionalDiskProperties to
+     * managed disks. The value must be in the format YYYY-MM-DD (e.g., "2026-03-02").
+     * 
+     * @param diskApiVersion the diskApiVersion value to set.
+     * @return the VirtualMachineScaleSetStorageProfile object itself.
+     */
+    public VirtualMachineScaleSetStorageProfile withDiskApiVersion(DiskApiVersion diskApiVersion) {
+        this.diskApiVersion = diskApiVersion;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -173,6 +200,8 @@ public final class VirtualMachineScaleSetStorageProfile
         jsonWriter.writeArrayField("dataDisks", this.dataDisks, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeStringField("diskControllerType",
             this.diskControllerType == null ? null : this.diskControllerType.toString());
+        jsonWriter.writeStringField("diskApiVersion",
+            this.diskApiVersion == null ? null : this.diskApiVersion.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -185,13 +214,9 @@ public final class VirtualMachineScaleSetStorageProfile
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetStorageProfile.
      */
     public static VirtualMachineScaleSetStorageProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineScaleSetStorageProfile deserializedVirtualMachineScaleSetStorageProfile
-                = new VirtualMachineScaleSetStorageProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineScaleSetStorageProfile::new,
+            (deserializedVirtualMachineScaleSetStorageProfile, fieldName, reader) -> {
                 if ("imageReference".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetStorageProfile.imageReference = ImageReference.fromJson(reader);
                 } else if ("osDisk".equals(fieldName)) {
@@ -204,12 +229,12 @@ public final class VirtualMachineScaleSetStorageProfile
                 } else if ("diskControllerType".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetStorageProfile.diskControllerType
                         = DiskControllerTypes.fromString(reader.getString());
+                } else if ("diskApiVersion".equals(fieldName)) {
+                    deserializedVirtualMachineScaleSetStorageProfile.diskApiVersion
+                        = DiskApiVersion.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineScaleSetStorageProfile;
-        });
+            });
     }
 }

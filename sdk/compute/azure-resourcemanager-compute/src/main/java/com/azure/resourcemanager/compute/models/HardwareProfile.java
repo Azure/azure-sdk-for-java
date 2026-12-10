@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -36,6 +35,13 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
      * in [VM Customization](https://aka.ms/vmcustomization) for more details.
      */
     private VMSizeProperties vmSizeProperties;
+
+    /*
+     * Specifies the processor mode for the virtual machine or virtual machine scale set. Optional; if omitted, the
+     * platform default applies (currently Deterministic). This property can be updated on a running VM or VMSS without
+     * deallocation or reboot. Minimum api-version: 2026-04-01.
+     */
+    private ProcessorMode processorMode;
 
     /**
      * Creates an instance of HardwareProfile class.
@@ -108,6 +114,30 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
     }
 
     /**
+     * Get the processorMode property: Specifies the processor mode for the virtual machine or virtual machine scale
+     * set. Optional; if omitted, the platform default applies (currently Deterministic). This property can be updated
+     * on a running VM or VMSS without deallocation or reboot. Minimum api-version: 2026-04-01.
+     * 
+     * @return the processorMode value.
+     */
+    public ProcessorMode processorMode() {
+        return this.processorMode;
+    }
+
+    /**
+     * Set the processorMode property: Specifies the processor mode for the virtual machine or virtual machine scale
+     * set. Optional; if omitted, the platform default applies (currently Deterministic). This property can be updated
+     * on a running VM or VMSS without deallocation or reboot. Minimum api-version: 2026-04-01.
+     * 
+     * @param processorMode the processorMode value to set.
+     * @return the HardwareProfile object itself.
+     */
+    public HardwareProfile withProcessorMode(ProcessorMode processorMode) {
+        this.processorMode = processorMode;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -126,6 +156,7 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("vmSize", this.vmSize == null ? null : this.vmSize.toString());
         jsonWriter.writeJsonField("vmSizeProperties", this.vmSizeProperties);
+        jsonWriter.writeStringField("processorMode", this.processorMode == null ? null : this.processorMode.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -138,22 +169,17 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
      * @throws IOException If an error occurs while reading the HardwareProfile.
      */
     public static HardwareProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HardwareProfile deserializedHardwareProfile = new HardwareProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HardwareProfile::new, (deserializedHardwareProfile, fieldName, reader) -> {
                 if ("vmSize".equals(fieldName)) {
                     deserializedHardwareProfile.vmSize = VirtualMachineSizeTypes.fromString(reader.getString());
                 } else if ("vmSizeProperties".equals(fieldName)) {
                     deserializedHardwareProfile.vmSizeProperties = VMSizeProperties.fromJson(reader);
+                } else if ("processorMode".equals(fieldName)) {
+                    deserializedHardwareProfile.processorMode = ProcessorMode.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHardwareProfile;
-        });
+            });
     }
 }

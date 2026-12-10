@@ -7,9 +7,9 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.InboundNatPool;
+import com.azure.resourcemanager.network.models.LoadBalancerMode;
 import com.azure.resourcemanager.network.models.LoadBalancerScope;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import java.io.IOException;
@@ -77,6 +77,12 @@ public final class LoadBalancerPropertiesFormat implements JsonSerializable<Load
      * Indicates the scope of the load balancer: external (Public) or internal (Private).
      */
     private LoadBalancerScope scope;
+
+    /*
+     * The load balancer mode. Set to `Advanced` to enable additional capabilities on a Standard SKU load balancer.
+     * Advanced mode must be specified at creation and cannot be changed afterward.
+     */
+    private LoadBalancerMode mode;
 
     /**
      * Creates an instance of LoadBalancerPropertiesFormat class.
@@ -282,6 +288,28 @@ public final class LoadBalancerPropertiesFormat implements JsonSerializable<Load
     }
 
     /**
+     * Get the mode property: The load balancer mode. Set to `Advanced` to enable additional capabilities on a Standard
+     * SKU load balancer. Advanced mode must be specified at creation and cannot be changed afterward.
+     * 
+     * @return the mode value.
+     */
+    public LoadBalancerMode mode() {
+        return this.mode;
+    }
+
+    /**
+     * Set the mode property: The load balancer mode. Set to `Advanced` to enable additional capabilities on a Standard
+     * SKU load balancer. Advanced mode must be specified at creation and cannot be changed afterward.
+     * 
+     * @param mode the mode value to set.
+     * @return the LoadBalancerPropertiesFormat object itself.
+     */
+    public LoadBalancerPropertiesFormat withMode(LoadBalancerMode mode) {
+        this.mode = mode;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -329,6 +357,7 @@ public final class LoadBalancerPropertiesFormat implements JsonSerializable<Load
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("outboundRules", this.outboundRules, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeStringField("scope", this.scope == null ? null : this.scope.toString());
+        jsonWriter.writeStringField("mode", this.mode == null ? null : this.mode.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -341,12 +370,8 @@ public final class LoadBalancerPropertiesFormat implements JsonSerializable<Load
      * @throws IOException If an error occurs while reading the LoadBalancerPropertiesFormat.
      */
     public static LoadBalancerPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LoadBalancerPropertiesFormat deserializedLoadBalancerPropertiesFormat = new LoadBalancerPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LoadBalancerPropertiesFormat::new, (deserializedLoadBalancerPropertiesFormat, fieldName, reader) -> {
                 if ("frontendIPConfigurations".equals(fieldName)) {
                     List<FrontendIpConfigurationInner> frontendIpConfigurations
                         = reader.readArray(reader1 -> FrontendIpConfigurationInner.fromJson(reader1));
@@ -381,12 +406,11 @@ public final class LoadBalancerPropertiesFormat implements JsonSerializable<Load
                         = ProvisioningState.fromString(reader.getString());
                 } else if ("scope".equals(fieldName)) {
                     deserializedLoadBalancerPropertiesFormat.scope = LoadBalancerScope.fromString(reader.getString());
+                } else if ("mode".equals(fieldName)) {
+                    deserializedLoadBalancerPropertiesFormat.mode = LoadBalancerMode.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLoadBalancerPropertiesFormat;
-        });
+            });
     }
 }

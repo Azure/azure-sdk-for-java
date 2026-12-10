@@ -10,7 +10,7 @@ import com.azure.resourcemanager.dataprotection.models.UserAssignedIdentity;
 public final class UserAssignedIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UserAssignedIdentity model = BinaryData.fromString("{\"principalId\":\"rzt\",\"clientId\":\"lhbnxkna\"}")
+        UserAssignedIdentity model = BinaryData.fromString("{\"principalId\":\"vcikhnvpamqgx\",\"clientId\":\"u\"}")
             .toObject(UserAssignedIdentity.class);
     }
 

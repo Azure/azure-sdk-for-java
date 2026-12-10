@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -28,7 +27,7 @@ public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
      * for Standard storage. ReadOnly for Premium storage.
      */
     @Generated
-    private CachingType caching;
+    private BatchCachingType caching;
 
     /*
      * The initial disk size in GB when creating new OS disk.
@@ -86,21 +85,8 @@ public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
      * @return the caching value.
      */
     @Generated
-    public CachingType getCaching() {
+    public BatchCachingType getCaching() {
         return this.caching;
-    }
-
-    /**
-     * Set the caching property: Specifies the caching requirements. Possible values are: None, ReadOnly, ReadWrite. The
-     * default values are: None for Standard storage. ReadOnly for Premium storage.
-     *
-     * @param caching the caching value to set.
-     * @return the BatchOsDisk object itself.
-     */
-    @Generated
-    public BatchOsDisk setCaching(CachingType caching) {
-        this.caching = caching;
-        return this;
     }
 
     /**
@@ -196,15 +182,12 @@ public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
      */
     @Generated
     public static BatchOsDisk fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchOsDisk deserializedBatchOsDisk = new BatchOsDisk();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, BatchOsDisk::new,
+            (deserializedBatchOsDisk, fieldName, reader) -> {
                 if ("ephemeralOSDiskSettings".equals(fieldName)) {
                     deserializedBatchOsDisk.ephemeralOSDiskSettings = BatchDiffDiskSettings.fromJson(reader);
                 } else if ("caching".equals(fieldName)) {
-                    deserializedBatchOsDisk.caching = CachingType.fromString(reader.getString());
+                    deserializedBatchOsDisk.caching = BatchCachingType.fromString(reader.getString());
                 } else if ("diskSizeGB".equals(fieldName)) {
                     deserializedBatchOsDisk.diskSizeGB = reader.getNullable(JsonReader::getInt);
                 } else if ("managedDisk".equals(fieldName)) {
@@ -214,8 +197,19 @@ public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchOsDisk;
-        });
+            });
+    }
+
+    /**
+     * Set the caching property: Specifies the caching requirements. Possible values are: None, ReadOnly, ReadWrite. The
+     * default values are: None for Standard storage. ReadOnly for Premium storage.
+     *
+     * @param caching the caching value to set.
+     * @return the BatchOsDisk object itself.
+     */
+    @Generated
+    public BatchOsDisk setCaching(BatchCachingType caching) {
+        this.caching = caching;
+        return this;
     }
 }

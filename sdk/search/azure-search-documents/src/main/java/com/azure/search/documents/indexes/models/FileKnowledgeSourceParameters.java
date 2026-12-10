@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.search.documents.knowledgebases.models.KnowledgeSourceIngestionParameters;
 import java.io.IOException;
@@ -19,8 +18,8 @@ import java.io.IOException;
 public final class FileKnowledgeSourceParameters implements JsonSerializable<FileKnowledgeSourceParameters> {
 
     /*
-     * Consolidates all general ingestion settings. Only 'minimal' content extraction mode and embeddingModel are
-     * supported for file knowledge sources.
+     * Consolidates all general ingestion settings for the File knowledge source, including the content extraction mode
+     * and an optional embeddingModel.
      */
     @Generated
     private KnowledgeSourceIngestionParameters ingestionParameters;
@@ -39,8 +38,8 @@ public final class FileKnowledgeSourceParameters implements JsonSerializable<Fil
     }
 
     /**
-     * Get the ingestionParameters property: Consolidates all general ingestion settings. Only 'minimal' content
-     * extraction mode and embeddingModel are supported for file knowledge sources.
+     * Get the ingestionParameters property: Consolidates all general ingestion settings for the File knowledge source,
+     * including the content extraction mode and an optional embeddingModel.
      *
      * @return the ingestionParameters value.
      */
@@ -50,8 +49,8 @@ public final class FileKnowledgeSourceParameters implements JsonSerializable<Fil
     }
 
     /**
-     * Set the ingestionParameters property: Consolidates all general ingestion settings. Only 'minimal' content
-     * extraction mode and embeddingModel are supported for file knowledge sources.
+     * Set the ingestionParameters property: Consolidates all general ingestion settings for the File knowledge source,
+     * including the content extraction mode and an optional embeddingModel.
      *
      * @param ingestionParameters the ingestionParameters value to set.
      * @return the FileKnowledgeSourceParameters object itself.
@@ -94,12 +93,8 @@ public final class FileKnowledgeSourceParameters implements JsonSerializable<Fil
      */
     @Generated
     public static FileKnowledgeSourceParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileKnowledgeSourceParameters deserializedFileKnowledgeSourceParameters
-                = new FileKnowledgeSourceParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            FileKnowledgeSourceParameters::new, (deserializedFileKnowledgeSourceParameters, fieldName, reader) -> {
                 if ("ingestionParameters".equals(fieldName)) {
                     deserializedFileKnowledgeSourceParameters.ingestionParameters
                         = KnowledgeSourceIngestionParameters.fromJson(reader);
@@ -108,8 +103,6 @@ public final class FileKnowledgeSourceParameters implements JsonSerializable<Fil
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedFileKnowledgeSourceParameters;
-        });
+            });
     }
 }

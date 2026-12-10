@@ -30,9 +30,8 @@ public final class BackupInstancesSuspendBackupsMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.backupInstances()
-            .suspendBackups(
-                "jhlfzswpchwahf", "ousnfepgfewe", "wlyxgncxyk", new SuspendBackupRequest()
-                    .withResourceGuardOperationRequests(Arrays.asList("jhlimmbcxfhbcpo", "xvxcjzhq")),
+            .suspendBackups("abrqnkkzj", "jb", "rgaehvvibrxjj", new SuspendBackupRequest()
+                .withResourceGuardOperationRequests(Arrays.asList("qbeitpkxztmoob", "lftidgfcwqmpim", "qxzhem")),
                 com.azure.core.util.Context.NONE);
 
     }

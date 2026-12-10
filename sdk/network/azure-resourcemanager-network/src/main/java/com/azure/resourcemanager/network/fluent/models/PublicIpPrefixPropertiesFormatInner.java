@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.IpTag;
 import com.azure.resourcemanager.network.models.IpVersion;
@@ -72,6 +71,11 @@ public final class PublicIpPrefixPropertiesFormatInner
      * NatGateway of Public IP Prefix.
      */
     private NatGatewayInner natGateway;
+
+    /*
+     * Whether the public IP prefix SKU has been upgraded from Standard to StandardV2.
+     */
+    private Boolean upgradedToV2;
 
     /**
      * Creates an instance of PublicIpPrefixPropertiesFormatInner class.
@@ -226,6 +230,15 @@ public final class PublicIpPrefixPropertiesFormatInner
     }
 
     /**
+     * Get the upgradedToV2 property: Whether the public IP prefix SKU has been upgraded from Standard to StandardV2.
+     * 
+     * @return the upgradedToV2 value.
+     */
+    public Boolean upgradedToV2() {
+        return this.upgradedToV2;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -266,13 +279,9 @@ public final class PublicIpPrefixPropertiesFormatInner
      * @throws IOException If an error occurs while reading the PublicIpPrefixPropertiesFormatInner.
      */
     public static PublicIpPrefixPropertiesFormatInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PublicIpPrefixPropertiesFormatInner deserializedPublicIpPrefixPropertiesFormatInner
-                = new PublicIpPrefixPropertiesFormatInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PublicIpPrefixPropertiesFormatInner::new,
+            (deserializedPublicIpPrefixPropertiesFormatInner, fieldName, reader) -> {
                 if ("publicIPAddressVersion".equals(fieldName)) {
                     deserializedPublicIpPrefixPropertiesFormatInner.publicIpAddressVersion
                         = IpVersion.fromString(reader.getString());
@@ -300,12 +309,12 @@ public final class PublicIpPrefixPropertiesFormatInner
                         = ProvisioningState.fromString(reader.getString());
                 } else if ("natGateway".equals(fieldName)) {
                     deserializedPublicIpPrefixPropertiesFormatInner.natGateway = NatGatewayInner.fromJson(reader);
+                } else if ("upgradedToV2".equals(fieldName)) {
+                    deserializedPublicIpPrefixPropertiesFormatInner.upgradedToV2
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPublicIpPrefixPropertiesFormatInner;
-        });
+            });
     }
 }

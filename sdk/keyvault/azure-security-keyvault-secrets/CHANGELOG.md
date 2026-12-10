@@ -1,6 +1,6 @@
 # Release History
 
-## 4.12.0-beta.1 (Unreleased)
+## 4.14.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -8,7 +8,48 @@
 
 ### Bugs Fixed
 
+- Validate pagination destinations against the configured endpoint and bind cached authentication challenges to their origin, including during token acquisition.
+  Continuation validation now requires absolute HTTP(S) URIs with ASCII (including punycode) hosts and no user information
+  or fragment; relative continuations and URL-permissive non-URI forms are no longer accepted.
+  Hostnames with underscores, such as `keyvault_emulator`, are still accepted.
+  Configure reverse proxies to return continuation links with the client-facing scheme, host, and effective port.
+- Isolate cached access tokens by endpoint origin and authentication context when acquisitions fail or are retried.
+- Preserve request-local challenge claims when retrying failed token acquisitions.
+
 ### Other Changes
+
+## 4.13.1 (2026-11-02)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.60.0` to version `1.61.0`.
+- Upgraded `azure-core-http-netty` from `1.16.8` to version `1.17.0`.
+
+## 4.12.0 (2026-10-27)
+
+### Other Changes
+
+- Regenerated the library for stable Key Vault API version `2026-04-01`.
+
+## 4.11.3 (2026-10-06)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core-http-netty` from `1.16.6` to version `1.16.8`.
+- Upgraded `azure-core` from `1.59.0` to version `1.60.0`.
+
+## 4.11.2 (2026-08-18)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.58.1` to version `1.59.0`.
+- Upgraded `azure-core-http-netty` from `1.16.5` to version `1.16.6`.
 
 ## 4.11.1 (2026-07-01)
 

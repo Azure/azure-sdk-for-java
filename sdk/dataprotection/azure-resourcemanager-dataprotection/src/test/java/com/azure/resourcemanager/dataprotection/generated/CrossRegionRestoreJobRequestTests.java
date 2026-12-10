@@ -12,21 +12,21 @@ public final class CrossRegionRestoreJobRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CrossRegionRestoreJobRequest model = BinaryData
-            .fromString("{\"sourceRegion\":\"g\",\"sourceBackupVaultId\":\"wzf\",\"jobId\":\"tsttktlahbq\"}")
+            .fromString("{\"sourceRegion\":\"zdwlvwlyoupfgfb\",\"sourceBackupVaultId\":\"jub\",\"jobId\":\"yhgk\"}")
             .toObject(CrossRegionRestoreJobRequest.class);
-        Assertions.assertEquals("g", model.sourceRegion());
-        Assertions.assertEquals("wzf", model.sourceBackupVaultId());
-        Assertions.assertEquals("tsttktlahbq", model.jobId());
+        Assertions.assertEquals("zdwlvwlyoupfgfb", model.sourceRegion());
+        Assertions.assertEquals("jub", model.sourceBackupVaultId());
+        Assertions.assertEquals("yhgk", model.jobId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CrossRegionRestoreJobRequest model = new CrossRegionRestoreJobRequest().withSourceRegion("g")
-            .withSourceBackupVaultId("wzf")
-            .withJobId("tsttktlahbq");
+        CrossRegionRestoreJobRequest model = new CrossRegionRestoreJobRequest().withSourceRegion("zdwlvwlyoupfgfb")
+            .withSourceBackupVaultId("jub")
+            .withJobId("yhgk");
         model = BinaryData.fromObject(model).toObject(CrossRegionRestoreJobRequest.class);
-        Assertions.assertEquals("g", model.sourceRegion());
-        Assertions.assertEquals("wzf", model.sourceBackupVaultId());
-        Assertions.assertEquals("tsttktlahbq", model.jobId());
+        Assertions.assertEquals("zdwlvwlyoupfgfb", model.sourceRegion());
+        Assertions.assertEquals("jub", model.sourceBackupVaultId());
+        Assertions.assertEquals("yhgk", model.jobId());
     }
 }

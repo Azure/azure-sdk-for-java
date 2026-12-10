@@ -13,9 +13,9 @@ public final class RestoreJobRecoveryPointDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RestoreJobRecoveryPointDetails model = BinaryData
-            .fromString("{\"recoveryPointID\":\"plcrpwjxeznoig\",\"recoveryPointTime\":\"2021-05-13T00:39:55Z\"}")
+            .fromString("{\"recoveryPointID\":\"wkojgcyztsfmzn\",\"recoveryPointTime\":\"2021-01-22T17:16Z\"}")
             .toObject(RestoreJobRecoveryPointDetails.class);
-        Assertions.assertEquals("plcrpwjxeznoig", model.recoveryPointId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-13T00:39:55Z"), model.recoveryPointTime());
+        Assertions.assertEquals("wkojgcyztsfmzn", model.recoveryPointId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-22T17:16Z"), model.recoveryPointTime());
     }
 }

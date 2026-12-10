@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -26,6 +25,17 @@ public final class UpdateStageStatus implements JsonSerializable<UpdateStageStat
      * The name of the UpdateStage.
      */
     private String name;
+
+    /*
+     * The total member upgrade failures within the stage.
+     */
+    private Integer failureCount;
+
+    /*
+     * The max number of member upgrade failures allowed within this stage, resolved from the
+     * UpdateStrategy.UpdateStage.maxAllowedFailures value.
+     */
+    private Integer maxAllowedFailures;
 
     /*
      * The max number of upgrades that can run concurrently across all groups in this stage, resolved from the
@@ -75,6 +85,25 @@ public final class UpdateStageStatus implements JsonSerializable<UpdateStageStat
      */
     public String name() {
         return this.name;
+    }
+
+    /**
+     * Get the failureCount property: The total member upgrade failures within the stage.
+     * 
+     * @return the failureCount value.
+     */
+    public Integer failureCount() {
+        return this.failureCount;
+    }
+
+    /**
+     * Get the maxAllowedFailures property: The max number of member upgrade failures allowed within this stage,
+     * resolved from the UpdateStrategy.UpdateStage.maxAllowedFailures value.
+     * 
+     * @return the maxAllowedFailures value.
+     */
+    public Integer maxAllowedFailures() {
+        return this.maxAllowedFailures;
     }
 
     /**
@@ -141,16 +170,16 @@ public final class UpdateStageStatus implements JsonSerializable<UpdateStageStat
      * @throws IOException If an error occurs while reading the UpdateStageStatus.
      */
     public static UpdateStageStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateStageStatus deserializedUpdateStageStatus = new UpdateStageStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils
+            .readObject(jsonReader, UpdateStageStatus::new, (deserializedUpdateStageStatus, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedUpdateStageStatus.status = UpdateStatus.fromJson(reader);
                 } else if ("name".equals(fieldName)) {
                     deserializedUpdateStageStatus.name = reader.getString();
+                } else if ("failureCount".equals(fieldName)) {
+                    deserializedUpdateStageStatus.failureCount = reader.getNullable(JsonReader::getInt);
+                } else if ("maxAllowedFailures".equals(fieldName)) {
+                    deserializedUpdateStageStatus.maxAllowedFailures = reader.getNullable(JsonReader::getInt);
                 } else if ("maxConcurrency".equals(fieldName)) {
                     deserializedUpdateStageStatus.maxConcurrency = reader.getNullable(JsonReader::getInt);
                 } else if ("groups".equals(fieldName)) {
@@ -169,9 +198,6 @@ public final class UpdateStageStatus implements JsonSerializable<UpdateStageStat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateStageStatus;
-        });
+            });
     }
 }

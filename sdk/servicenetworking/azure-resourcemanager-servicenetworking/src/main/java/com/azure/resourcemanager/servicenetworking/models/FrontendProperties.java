@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicenetworking.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -20,6 +19,17 @@ public final class FrontendProperties implements JsonSerializable<FrontendProper
      * The Fully Qualified Domain Name of the DNS record associated to a Traffic Controller frontend.
      */
     private String fqdn;
+
+    /*
+     * Whether public network access is allowed for the frontend. Enabled indicates a public frontend; Disabled
+     * indicates a private frontend.
+     */
+    private PublicNetworkAccess publicNetworkAccess;
+
+    /*
+     * Reference to an Association resource that contains the subnet where the private frontend should be deployed.
+     */
+    private FrontendAssociation association;
 
     /*
      * Frontend Security Policy Configuration
@@ -45,6 +55,50 @@ public final class FrontendProperties implements JsonSerializable<FrontendProper
      */
     public String fqdn() {
         return this.fqdn;
+    }
+
+    /**
+     * Get the publicNetworkAccess property: Whether public network access is allowed for the frontend. Enabled
+     * indicates a public frontend; Disabled indicates a private frontend.
+     * 
+     * @return the publicNetworkAccess value.
+     */
+    public PublicNetworkAccess publicNetworkAccess() {
+        return this.publicNetworkAccess;
+    }
+
+    /**
+     * Set the publicNetworkAccess property: Whether public network access is allowed for the frontend. Enabled
+     * indicates a public frontend; Disabled indicates a private frontend.
+     * 
+     * @param publicNetworkAccess the publicNetworkAccess value to set.
+     * @return the FrontendProperties object itself.
+     */
+    public FrontendProperties withPublicNetworkAccess(PublicNetworkAccess publicNetworkAccess) {
+        this.publicNetworkAccess = publicNetworkAccess;
+        return this;
+    }
+
+    /**
+     * Get the association property: Reference to an Association resource that contains the subnet where the private
+     * frontend should be deployed.
+     * 
+     * @return the association value.
+     */
+    public FrontendAssociation association() {
+        return this.association;
+    }
+
+    /**
+     * Set the association property: Reference to an Association resource that contains the subnet where the private
+     * frontend should be deployed.
+     * 
+     * @param association the association value to set.
+     * @return the FrontendProperties object itself.
+     */
+    public FrontendProperties withAssociation(FrontendAssociation association) {
+        this.association = association;
+        return this;
     }
 
     /**
@@ -83,6 +137,9 @@ public final class FrontendProperties implements JsonSerializable<FrontendProper
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
+        jsonWriter.writeStringField("publicNetworkAccess",
+            this.publicNetworkAccess == null ? null : this.publicNetworkAccess.toString());
+        jsonWriter.writeJsonField("association", this.association);
         jsonWriter.writeJsonField("securityPolicyConfigurations", this.securityPolicyConfigurations);
         return jsonWriter.writeEndObject();
     }
@@ -96,14 +153,15 @@ public final class FrontendProperties implements JsonSerializable<FrontendProper
      * @throws IOException If an error occurs while reading the FrontendProperties.
      */
     public static FrontendProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FrontendProperties deserializedFrontendProperties = new FrontendProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicenetworking.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FrontendProperties::new, (deserializedFrontendProperties, fieldName, reader) -> {
                 if ("fqdn".equals(fieldName)) {
                     deserializedFrontendProperties.fqdn = reader.getString();
+                } else if ("publicNetworkAccess".equals(fieldName)) {
+                    deserializedFrontendProperties.publicNetworkAccess
+                        = PublicNetworkAccess.fromString(reader.getString());
+                } else if ("association".equals(fieldName)) {
+                    deserializedFrontendProperties.association = FrontendAssociation.fromJson(reader);
                 } else if ("securityPolicyConfigurations".equals(fieldName)) {
                     deserializedFrontendProperties.securityPolicyConfigurations
                         = SecurityPolicyConfigurations.fromJson(reader);
@@ -112,9 +170,6 @@ public final class FrontendProperties implements JsonSerializable<FrontendProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFrontendProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,13 +28,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.NetworkVirtualAppliancesClient;
@@ -39,6 +41,9 @@ import com.azure.resourcemanager.network.fluent.models.NetworkVirtualApplianceIn
 import com.azure.resourcemanager.network.fluent.models.NetworkVirtualApplianceInstanceIdsInner;
 import com.azure.resourcemanager.network.implementation.models.NetworkVirtualApplianceListResult;
 import com.azure.resourcemanager.network.models.NetworkVirtualApplianceBootDiagnosticParameters;
+import com.azure.resourcemanager.network.models.NetworkVirtualApplianceCommitMigrationRequest;
+import com.azure.resourcemanager.network.models.NetworkVirtualApplianceExecuteMigrationRequest;
+import com.azure.resourcemanager.network.models.NetworkVirtualAppliancePrepareMigrationRequest;
 import com.azure.resourcemanager.network.models.TagsObject;
 import com.azure.resourcemanager.resources.fluentcore.collection.InnerSupportsDelete;
 import com.azure.resourcemanager.resources.fluentcore.collection.InnerSupportsGet;
@@ -170,6 +175,48 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
             @BodyParam("application/json") NetworkVirtualApplianceBootDiagnosticParameters request, Context context);
 
+        @Headers({ "Accept: application/json;q=0.9" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkVirtualAppliances/{networkVirtualApplianceName}/prepareMigration")
+        @ExpectedResponses({ 202, 204 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> prepareMigration(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("networkVirtualApplianceName") String networkVirtualApplianceName,
+            @HeaderParam("Content-Type") String contentType,
+            @BodyParam("application/json") NetworkVirtualAppliancePrepareMigrationRequest body, Context context);
+
+        @Headers({ "Accept: application/json;q=0.9" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkVirtualAppliances/{networkVirtualApplianceName}/executeMigration")
+        @ExpectedResponses({ 202, 204 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> executeMigration(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("networkVirtualApplianceName") String networkVirtualApplianceName,
+            @HeaderParam("Content-Type") String contentType,
+            @BodyParam("application/json") NetworkVirtualApplianceExecuteMigrationRequest body, Context context);
+
+        @Headers({ "Accept: application/json;q=0.9" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkVirtualAppliances/{networkVirtualApplianceName}/commitMigration")
+        @ExpectedResponses({ 202, 204 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> commitMigration(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("networkVirtualApplianceName") String networkVirtualApplianceName,
+            @HeaderParam("Content-Type") String contentType,
+            @BodyParam("application/json") NetworkVirtualApplianceCommitMigrationRequest body, Context context);
+
+        @Headers({ "Accept: application/json;q=0.9", "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkVirtualAppliances/{networkVirtualApplianceName}/abortMigration")
+        @ExpectedResponses({ 202, 204 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> abortMigration(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("networkVirtualApplianceName") String networkVirtualApplianceName, Context context);
+
         @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
@@ -187,42 +234,39 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param expand Expands referenced resources.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Network Virtual Appliance along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkVirtualApplianceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkVirtualApplianceName, expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -241,39 +285,23 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkVirtualApplianceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, String expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkVirtualApplianceName, expand, accept, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, expand, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Gets the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Network Virtual Appliance on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkVirtualApplianceInner> getByResourceGroupAsync(String resourceGroupName,
         String networkVirtualApplianceName) {
@@ -282,18 +310,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param expand Expands referenced resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Network Virtual Appliance along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkVirtualApplianceInner> getByResourceGroupWithResponse(String resourceGroupName,
         String networkVirtualApplianceName, String expand, Context context) {
@@ -301,16 +318,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .block();
     }
 
-    /**
-     * Gets the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Network Virtual Appliance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkVirtualApplianceInner getByResourceGroup(String resourceGroupName,
         String networkVirtualApplianceName) {
@@ -319,49 +327,29 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .getValue();
     }
 
-    /**
-     * Creates or updates the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to the create or update Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return networkVirtualAppliance Resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, NetworkVirtualApplianceInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkVirtualApplianceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -379,46 +367,28 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, NetworkVirtualApplianceInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkVirtualApplianceName, contentType, accept, parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Creates or updates the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to the create or update Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of networkVirtualAppliance Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<NetworkVirtualApplianceInner>, NetworkVirtualApplianceInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String networkVirtualApplianceName, NetworkVirtualApplianceInner parameters) {
@@ -453,17 +423,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             context);
     }
 
-    /**
-     * Creates or updates the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to the create or update Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of networkVirtualAppliance Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkVirtualApplianceInner>, NetworkVirtualApplianceInner> beginCreateOrUpdate(
         String resourceGroupName, String networkVirtualApplianceName, NetworkVirtualApplianceInner parameters) {
@@ -471,18 +431,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to the create or update Network Virtual Appliance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of networkVirtualAppliance Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkVirtualApplianceInner>, NetworkVirtualApplianceInner> beginCreateOrUpdate(
         String resourceGroupName, String networkVirtualApplianceName, NetworkVirtualApplianceInner parameters,
@@ -491,17 +440,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to the create or update Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return networkVirtualAppliance Resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkVirtualApplianceInner> createOrUpdateAsync(String resourceGroupName,
         String networkVirtualApplianceName, NetworkVirtualApplianceInner parameters) {
@@ -528,84 +467,42 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to the create or update Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return networkVirtualAppliance Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkVirtualApplianceInner createOrUpdate(String resourceGroupName, String networkVirtualApplianceName,
         NetworkVirtualApplianceInner parameters) {
         return createOrUpdateAsync(resourceGroupName, networkVirtualApplianceName, parameters).block();
     }
 
-    /**
-     * Creates or updates the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to the create or update Network Virtual Appliance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return networkVirtualAppliance Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkVirtualApplianceInner createOrUpdate(String resourceGroupName, String networkVirtualApplianceName,
         NetworkVirtualApplianceInner parameters, Context context) {
         return createOrUpdateAsync(resourceGroupName, networkVirtualApplianceName, parameters, context).block();
     }
 
-    /**
-     * Updates a Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to Update Network Virtual Appliance Tags.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return networkVirtualAppliance Resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkVirtualApplianceInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, TagsObject parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, networkVirtualApplianceName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -623,46 +520,28 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkVirtualApplianceInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, TagsObject parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkVirtualApplianceName, contentType, accept, parameters, context);
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Updates a Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to Update Network Virtual Appliance Tags.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return networkVirtualAppliance Resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkVirtualApplianceInner> updateTagsAsync(String resourceGroupName,
         String networkVirtualApplianceName, TagsObject parameters) {
@@ -670,35 +549,14 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates a Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to Update Network Virtual Appliance Tags.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return networkVirtualAppliance Resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkVirtualApplianceInner> updateTagsWithResponse(String resourceGroupName,
         String networkVirtualApplianceName, TagsObject parameters, Context context) {
         return updateTagsWithResponseAsync(resourceGroupName, networkVirtualApplianceName, parameters, context).block();
     }
 
-    /**
-     * Updates a Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param parameters Parameters supplied to Update Network Virtual Appliance Tags.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return networkVirtualAppliance Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkVirtualApplianceInner updateTags(String resourceGroupName, String networkVirtualApplianceName,
         TagsObject parameters) {
@@ -706,40 +564,24 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .getValue();
     }
 
-    /**
-     * Deletes the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -756,38 +598,22 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            networkVirtualApplianceName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, context);
     }
 
-    /**
-     * Deletes the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName,
         String networkVirtualApplianceName) {
@@ -817,49 +643,21 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             context);
     }
 
-    /**
-     * Deletes the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName,
         String networkVirtualApplianceName) {
         return this.beginDeleteAsync(resourceGroupName, networkVirtualApplianceName).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkVirtualApplianceName,
         Context context) {
         return this.beginDeleteAsync(resourceGroupName, networkVirtualApplianceName, context).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String networkVirtualApplianceName) {
         return beginDeleteAsync(resourceGroupName, networkVirtualApplianceName).last()
@@ -883,30 +681,13 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkVirtualApplianceName) {
         deleteAsync(resourceGroupName, networkVirtualApplianceName).block();
     }
 
-    /**
-     * Deletes the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkVirtualApplianceName, Context context) {
         deleteAsync(resourceGroupName, networkVirtualApplianceName, context).block();
@@ -925,26 +706,19 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkVirtualApplianceInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<NetworkVirtualApplianceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -961,37 +735,21 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkVirtualApplianceInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all Network Virtual Appliances in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NetworkVirtualAppliance list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<NetworkVirtualApplianceInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
@@ -1015,32 +773,13 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all Network Virtual Appliances in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NetworkVirtualAppliance list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkVirtualApplianceInner> listByResourceGroup(String resourceGroupName) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
     }
 
-    /**
-     * Lists all Network Virtual Appliances in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NetworkVirtualAppliance list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkVirtualApplianceInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
@@ -1056,22 +795,16 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkVirtualApplianceInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<NetworkVirtualApplianceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1086,29 +819,18 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkVirtualApplianceInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets all Network Virtual Appliances in a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Network Virtual Appliances in a subscription as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<NetworkVirtualApplianceInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listNextSinglePageAsync(nextLink));
@@ -1129,75 +851,39 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets all Network Virtual Appliances in a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Network Virtual Appliances in a subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkVirtualApplianceInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * Gets all Network Virtual Appliances in a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Network Virtual Appliances in a subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkVirtualApplianceInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
     }
 
-    /**
-     * Restarts one or more VMs belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param networkVirtualApplianceInstanceIds Specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies a list of virtual machine instance IDs from the Network Virtual Appliance VM instances along
-     * with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName,
         NetworkVirtualApplianceInstanceIdsInner networkVirtualApplianceInstanceIds) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
         if (networkVirtualApplianceInstanceIds != null) {
             networkVirtualApplianceInstanceIds.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.restart(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, accept,
-                networkVirtualApplianceInstanceIds, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.restart(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
+            networkVirtualApplianceInstanceIds, context), () -> this.client.getContext());
     }
 
     /**
@@ -1218,45 +904,26 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     private Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, NetworkVirtualApplianceInstanceIdsInner networkVirtualApplianceInstanceIds,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
         if (networkVirtualApplianceInstanceIds != null) {
             networkVirtualApplianceInstanceIds.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.restart(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkVirtualApplianceName, accept, networkVirtualApplianceInstanceIds, context);
+        return service.restart(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
+            networkVirtualApplianceInstanceIds, context);
     }
 
-    /**
-     * Restarts one or more VMs belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param networkVirtualApplianceInstanceIds Specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<NetworkVirtualApplianceInstanceIdsInner>, NetworkVirtualApplianceInstanceIdsInner>
         beginRestartAsync(String resourceGroupName, String networkVirtualApplianceName,
@@ -1269,17 +936,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
                 NetworkVirtualApplianceInstanceIdsInner.class, this.client.getContext());
     }
 
-    /**
-     * Restarts one or more VMs belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<NetworkVirtualApplianceInstanceIdsInner>, NetworkVirtualApplianceInstanceIdsInner>
         beginRestartAsync(String resourceGroupName, String networkVirtualApplianceName) {
@@ -1319,17 +976,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
                 NetworkVirtualApplianceInstanceIdsInner.class, context);
     }
 
-    /**
-     * Restarts one or more VMs belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkVirtualApplianceInstanceIdsInner>, NetworkVirtualApplianceInstanceIdsInner>
         beginRestart(String resourceGroupName, String networkVirtualApplianceName) {
@@ -1339,20 +986,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .getSyncPoller();
     }
 
-    /**
-     * Restarts one or more VMs belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param networkVirtualApplianceInstanceIds Specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkVirtualApplianceInstanceIdsInner>, NetworkVirtualApplianceInstanceIdsInner>
         beginRestart(String resourceGroupName, String networkVirtualApplianceName,
@@ -1363,19 +997,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .getSyncPoller();
     }
 
-    /**
-     * Restarts one or more VMs belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param networkVirtualApplianceInstanceIds Specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies a list of virtual machine instance IDs from the Network Virtual Appliance VM instances on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkVirtualApplianceInstanceIdsInner> restartAsync(String resourceGroupName,
         String networkVirtualApplianceName,
@@ -1385,17 +1007,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restarts one or more VMs belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies a list of virtual machine instance IDs from the Network Virtual Appliance VM instances on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkVirtualApplianceInstanceIdsInner> restartAsync(String resourceGroupName,
         String networkVirtualApplianceName) {
@@ -1427,16 +1039,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restarts one or more VMs belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies a list of virtual machine instance IDs from the Network Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkVirtualApplianceInstanceIdsInner restart(String resourceGroupName,
         String networkVirtualApplianceName) {
@@ -1444,19 +1047,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
         return restartAsync(resourceGroupName, networkVirtualApplianceName, networkVirtualApplianceInstanceIds).block();
     }
 
-    /**
-     * Restarts one or more VMs belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param networkVirtualApplianceInstanceIds Specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies a list of virtual machine instance IDs from the Network Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkVirtualApplianceInstanceIdsInner restart(String resourceGroupName, String networkVirtualApplianceName,
         NetworkVirtualApplianceInstanceIdsInner networkVirtualApplianceInstanceIds, Context context) {
@@ -1464,49 +1055,27 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .block();
     }
 
-    /**
-     * Reimages one VM belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param networkVirtualApplianceInstanceIds Specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies a list of virtual machine instance IDs from the Network Virtual Appliance VM instances along
-     * with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> reimageWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName,
         NetworkVirtualApplianceInstanceIdsInner networkVirtualApplianceInstanceIds) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
         if (networkVirtualApplianceInstanceIds != null) {
             networkVirtualApplianceInstanceIds.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reimage(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, accept,
-                networkVirtualApplianceInstanceIds, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reimage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
+            networkVirtualApplianceInstanceIds, context), () -> this.client.getContext());
     }
 
     /**
@@ -1527,45 +1096,26 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     private Mono<Response<Flux<ByteBuffer>>> reimageWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, NetworkVirtualApplianceInstanceIdsInner networkVirtualApplianceInstanceIds,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
         if (networkVirtualApplianceInstanceIds != null) {
             networkVirtualApplianceInstanceIds.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.reimage(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkVirtualApplianceName, accept, networkVirtualApplianceInstanceIds, context);
+        return service.reimage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
+            networkVirtualApplianceInstanceIds, context);
     }
 
-    /**
-     * Reimages one VM belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param networkVirtualApplianceInstanceIds Specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<NetworkVirtualApplianceInstanceIdsInner>, NetworkVirtualApplianceInstanceIdsInner>
         beginReimageAsync(String resourceGroupName, String networkVirtualApplianceName,
@@ -1578,17 +1128,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
                 NetworkVirtualApplianceInstanceIdsInner.class, this.client.getContext());
     }
 
-    /**
-     * Reimages one VM belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<NetworkVirtualApplianceInstanceIdsInner>, NetworkVirtualApplianceInstanceIdsInner>
         beginReimageAsync(String resourceGroupName, String networkVirtualApplianceName) {
@@ -1628,17 +1168,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
                 NetworkVirtualApplianceInstanceIdsInner.class, context);
     }
 
-    /**
-     * Reimages one VM belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkVirtualApplianceInstanceIdsInner>, NetworkVirtualApplianceInstanceIdsInner>
         beginReimage(String resourceGroupName, String networkVirtualApplianceName) {
@@ -1648,20 +1178,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .getSyncPoller();
     }
 
-    /**
-     * Reimages one VM belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param networkVirtualApplianceInstanceIds Specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkVirtualApplianceInstanceIdsInner>, NetworkVirtualApplianceInstanceIdsInner>
         beginReimage(String resourceGroupName, String networkVirtualApplianceName,
@@ -1672,19 +1189,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .getSyncPoller();
     }
 
-    /**
-     * Reimages one VM belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param networkVirtualApplianceInstanceIds Specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies a list of virtual machine instance IDs from the Network Virtual Appliance VM instances on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkVirtualApplianceInstanceIdsInner> reimageAsync(String resourceGroupName,
         String networkVirtualApplianceName,
@@ -1694,17 +1199,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Reimages one VM belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies a list of virtual machine instance IDs from the Network Virtual Appliance VM instances on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkVirtualApplianceInstanceIdsInner> reimageAsync(String resourceGroupName,
         String networkVirtualApplianceName) {
@@ -1736,16 +1231,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Reimages one VM belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies a list of virtual machine instance IDs from the Network Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkVirtualApplianceInstanceIdsInner reimage(String resourceGroupName,
         String networkVirtualApplianceName) {
@@ -1753,19 +1239,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
         return reimageAsync(resourceGroupName, networkVirtualApplianceName, networkVirtualApplianceInstanceIds).block();
     }
 
-    /**
-     * Reimages one VM belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param networkVirtualApplianceInstanceIds Specifies a list of virtual machine instance IDs from the Network
-     * Virtual Appliance VM instances.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies a list of virtual machine instance IDs from the Network Virtual Appliance VM instances.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkVirtualApplianceInstanceIdsInner reimage(String resourceGroupName, String networkVirtualApplianceName,
         NetworkVirtualApplianceInstanceIdsInner networkVirtualApplianceInstanceIds, Context context) {
@@ -1773,49 +1247,29 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .block();
     }
 
-    /**
-     * Retrieves the boot diagnostic logs for a VM instance belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param request Parameters supplied to retrieve boot diagnostic logs for a NVA VM instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getBootDiagnosticLogsWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, NetworkVirtualApplianceBootDiagnosticParameters request) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
-        }
-        if (request == null) {
-            return Mono.error(new IllegalArgumentException("Parameter request is required and cannot be null."));
+        if ((validationError = validateNotNull(request, "request")) != null) {
+            return Mono.error(validationError);
         } else {
             request.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBootDiagnosticLogs(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, contentType, accept,
-                request, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getBootDiagnosticLogs(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkVirtualApplianceName, APPLICATION_JSON, APPLICATION_JSON, request, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1833,46 +1287,28 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getBootDiagnosticLogsWithResponseAsync(String resourceGroupName,
         String networkVirtualApplianceName, NetworkVirtualApplianceBootDiagnosticParameters request, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkVirtualApplianceName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter networkVirtualApplianceName is required and cannot be null."));
-        }
-        if (request == null) {
-            return Mono.error(new IllegalArgumentException("Parameter request is required and cannot be null."));
+        if ((validationError = validateNotNull(request, "request")) != null) {
+            return Mono.error(validationError);
         } else {
             request.validate();
         }
-        final String apiVersion = "2025-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getBootDiagnosticLogs(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkVirtualApplianceName, contentType, accept, request, context);
+        return service.getBootDiagnosticLogs(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON,
+            APPLICATION_JSON, request, context);
     }
 
-    /**
-     * Retrieves the boot diagnostic logs for a VM instance belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param request Parameters supplied to retrieve boot diagnostic logs for a NVA VM instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<NetworkVirtualApplianceInstanceIdInner>, NetworkVirtualApplianceInstanceIdInner>
         beginGetBootDiagnosticLogsAsync(String resourceGroupName, String networkVirtualApplianceName,
@@ -1908,17 +1344,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             NetworkVirtualApplianceInstanceIdInner.class, context);
     }
 
-    /**
-     * Retrieves the boot diagnostic logs for a VM instance belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param request Parameters supplied to retrieve boot diagnostic logs for a NVA VM instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkVirtualApplianceInstanceIdInner>, NetworkVirtualApplianceInstanceIdInner>
         beginGetBootDiagnosticLogs(String resourceGroupName, String networkVirtualApplianceName,
@@ -1927,18 +1353,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .getSyncPoller();
     }
 
-    /**
-     * Retrieves the boot diagnostic logs for a VM instance belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param request Parameters supplied to retrieve boot diagnostic logs for a NVA VM instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkVirtualApplianceInstanceIdInner>, NetworkVirtualApplianceInstanceIdInner>
         beginGetBootDiagnosticLogs(String resourceGroupName, String networkVirtualApplianceName,
@@ -1947,17 +1362,7 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .getSyncPoller();
     }
 
-    /**
-     * Retrieves the boot diagnostic logs for a VM instance belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param request Parameters supplied to retrieve boot diagnostic logs for a NVA VM instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkVirtualApplianceInstanceIdInner> getBootDiagnosticLogsAsync(String resourceGroupName,
         String networkVirtualApplianceName, NetworkVirtualApplianceBootDiagnosticParameters request) {
@@ -1984,39 +1389,602 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Retrieves the boot diagnostic logs for a VM instance belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param request Parameters supplied to retrieve boot diagnostic logs for a NVA VM instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkVirtualApplianceInstanceIdInner getBootDiagnosticLogs(String resourceGroupName,
         String networkVirtualApplianceName, NetworkVirtualApplianceBootDiagnosticParameters request) {
         return getBootDiagnosticLogsAsync(resourceGroupName, networkVirtualApplianceName, request).block();
     }
 
-    /**
-     * Retrieves the boot diagnostic logs for a VM instance belonging to the specified Network Virtual Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
-     * @param request Parameters supplied to retrieve boot diagnostic logs for a NVA VM instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkVirtualApplianceInstanceIdInner getBootDiagnosticLogs(String resourceGroupName,
         String networkVirtualApplianceName, NetworkVirtualApplianceBootDiagnosticParameters request, Context context) {
         return getBootDiagnosticLogsAsync(resourceGroupName, networkVirtualApplianceName, request, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> prepareMigrationWithResponseAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualAppliancePrepareMigrationRequest body) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
+        } else {
+            body.validate();
+        }
+        return withContext(context -> service.prepareMigration(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkVirtualApplianceName, APPLICATION_JSON, body, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Prepares the migration of the specified Network Virtual Appliance. This is the first step of a migration
+     * workflow, such as migrating to a new OS version or to the new internal load balancer architecture.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param body Parameters supplied to prepare the migration of the Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> prepareMigrationWithResponseAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualAppliancePrepareMigrationRequest body, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
+        } else {
+            body.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.prepareMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON, body,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<Void>, Void> beginPrepareMigrationAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualAppliancePrepareMigrationRequest body) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = prepareMigrationWithResponseAsync(resourceGroupName, networkVirtualApplianceName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Prepares the migration of the specified Network Virtual Appliance. This is the first step of a migration
+     * workflow, such as migrating to a new OS version or to the new internal load balancer architecture.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param body Parameters supplied to prepare the migration of the Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginPrepareMigrationAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualAppliancePrepareMigrationRequest body, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = prepareMigrationWithResponseAsync(resourceGroupName, networkVirtualApplianceName, body, context);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginPrepareMigration(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualAppliancePrepareMigrationRequest body) {
+        return this.beginPrepareMigrationAsync(resourceGroupName, networkVirtualApplianceName, body).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginPrepareMigration(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualAppliancePrepareMigrationRequest body, Context context) {
+        return this.beginPrepareMigrationAsync(resourceGroupName, networkVirtualApplianceName, body, context)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> prepareMigrationAsync(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualAppliancePrepareMigrationRequest body) {
+        return beginPrepareMigrationAsync(resourceGroupName, networkVirtualApplianceName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Prepares the migration of the specified Network Virtual Appliance. This is the first step of a migration
+     * workflow, such as migrating to a new OS version or to the new internal load balancer architecture.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param body Parameters supplied to prepare the migration of the Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> prepareMigrationAsync(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualAppliancePrepareMigrationRequest body, Context context) {
+        return beginPrepareMigrationAsync(resourceGroupName, networkVirtualApplianceName, body, context).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void prepareMigration(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualAppliancePrepareMigrationRequest body) {
+        prepareMigrationAsync(resourceGroupName, networkVirtualApplianceName, body).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void prepareMigration(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualAppliancePrepareMigrationRequest body, Context context) {
+        prepareMigrationAsync(resourceGroupName, networkVirtualApplianceName, body, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> executeMigrationWithResponseAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceExecuteMigrationRequest body) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
+        } else {
+            body.validate();
+        }
+        return withContext(context -> service.executeMigration(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkVirtualApplianceName, APPLICATION_JSON, body, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Executes the migration of the specified Network Virtual Appliance. This step performs the migration workflow that
+     * was previously prepared.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param body Parameters supplied to execute the migration of the Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> executeMigrationWithResponseAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceExecuteMigrationRequest body, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
+        } else {
+            body.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.executeMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON, body,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<Void>, Void> beginExecuteMigrationAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceExecuteMigrationRequest body) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = executeMigrationWithResponseAsync(resourceGroupName, networkVirtualApplianceName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Executes the migration of the specified Network Virtual Appliance. This step performs the migration workflow that
+     * was previously prepared.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param body Parameters supplied to execute the migration of the Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginExecuteMigrationAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceExecuteMigrationRequest body, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = executeMigrationWithResponseAsync(resourceGroupName, networkVirtualApplianceName, body, context);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginExecuteMigration(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceExecuteMigrationRequest body) {
+        return this.beginExecuteMigrationAsync(resourceGroupName, networkVirtualApplianceName, body).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginExecuteMigration(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceExecuteMigrationRequest body, Context context) {
+        return this.beginExecuteMigrationAsync(resourceGroupName, networkVirtualApplianceName, body, context)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> executeMigrationAsync(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualApplianceExecuteMigrationRequest body) {
+        return beginExecuteMigrationAsync(resourceGroupName, networkVirtualApplianceName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Executes the migration of the specified Network Virtual Appliance. This step performs the migration workflow that
+     * was previously prepared.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param body Parameters supplied to execute the migration of the Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> executeMigrationAsync(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualApplianceExecuteMigrationRequest body, Context context) {
+        return beginExecuteMigrationAsync(resourceGroupName, networkVirtualApplianceName, body, context).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void executeMigration(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualApplianceExecuteMigrationRequest body) {
+        executeMigrationAsync(resourceGroupName, networkVirtualApplianceName, body).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void executeMigration(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualApplianceExecuteMigrationRequest body, Context context) {
+        executeMigrationAsync(resourceGroupName, networkVirtualApplianceName, body, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> commitMigrationWithResponseAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceCommitMigrationRequest body) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
+        } else {
+            body.validate();
+        }
+        return withContext(context -> service.commitMigration(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkVirtualApplianceName, APPLICATION_JSON, body, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Commits the migration of the specified Network Virtual Appliance. This finalizes a previously executed migration
+     * workflow.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param body Parameters supplied to commit the migration of the Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> commitMigrationWithResponseAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceCommitMigrationRequest body, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
+        } else {
+            body.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.commitMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, APPLICATION_JSON, body,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<Void>, Void> beginCommitMigrationAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceCommitMigrationRequest body) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = commitMigrationWithResponseAsync(resourceGroupName, networkVirtualApplianceName, body);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Commits the migration of the specified Network Virtual Appliance. This finalizes a previously executed migration
+     * workflow.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param body Parameters supplied to commit the migration of the Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginCommitMigrationAsync(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceCommitMigrationRequest body, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = commitMigrationWithResponseAsync(resourceGroupName, networkVirtualApplianceName, body, context);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginCommitMigration(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceCommitMigrationRequest body) {
+        return this.beginCommitMigrationAsync(resourceGroupName, networkVirtualApplianceName, body).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginCommitMigration(String resourceGroupName,
+        String networkVirtualApplianceName, NetworkVirtualApplianceCommitMigrationRequest body, Context context) {
+        return this.beginCommitMigrationAsync(resourceGroupName, networkVirtualApplianceName, body, context)
+            .getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> commitMigrationAsync(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualApplianceCommitMigrationRequest body) {
+        return beginCommitMigrationAsync(resourceGroupName, networkVirtualApplianceName, body).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Commits the migration of the specified Network Virtual Appliance. This finalizes a previously executed migration
+     * workflow.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param body Parameters supplied to commit the migration of the Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> commitMigrationAsync(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualApplianceCommitMigrationRequest body, Context context) {
+        return beginCommitMigrationAsync(resourceGroupName, networkVirtualApplianceName, body, context).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void commitMigration(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualApplianceCommitMigrationRequest body) {
+        commitMigrationAsync(resourceGroupName, networkVirtualApplianceName, body).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void commitMigration(String resourceGroupName, String networkVirtualApplianceName,
+        NetworkVirtualApplianceCommitMigrationRequest body, Context context) {
+        commitMigrationAsync(resourceGroupName, networkVirtualApplianceName, body, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Flux<ByteBuffer>>> abortMigrationWithResponseAsync(String resourceGroupName,
+        String networkVirtualApplianceName) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service.abortMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Aborts an in-progress migration of the specified Network Virtual Appliance and rolls back to the previous state.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> abortMigrationWithResponseAsync(String resourceGroupName,
+        String networkVirtualApplianceName, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(networkVirtualApplianceName, "networkVirtualApplianceName")) != null) {
+            return Mono.error(validationError);
+        }
+        context = this.client.mergeContext(context);
+        return service.abortMigration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkVirtualApplianceName, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public PollerFlux<PollResult<Void>, Void> beginAbortMigrationAsync(String resourceGroupName,
+        String networkVirtualApplianceName) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = abortMigrationWithResponseAsync(resourceGroupName, networkVirtualApplianceName);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    /**
+     * Aborts an in-progress migration of the specified Network Virtual Appliance and rolls back to the previous state.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginAbortMigrationAsync(String resourceGroupName,
+        String networkVirtualApplianceName, Context context) {
+        context = this.client.mergeContext(context);
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = abortMigrationWithResponseAsync(resourceGroupName, networkVirtualApplianceName, context);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginAbortMigration(String resourceGroupName,
+        String networkVirtualApplianceName) {
+        return this.beginAbortMigrationAsync(resourceGroupName, networkVirtualApplianceName).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginAbortMigration(String resourceGroupName,
+        String networkVirtualApplianceName, Context context) {
+        return this.beginAbortMigrationAsync(resourceGroupName, networkVirtualApplianceName, context).getSyncPoller();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> abortMigrationAsync(String resourceGroupName, String networkVirtualApplianceName) {
+        return beginAbortMigrationAsync(resourceGroupName, networkVirtualApplianceName).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    /**
+     * Aborts an in-progress migration of the specified Network Virtual Appliance and rolls back to the previous state.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkVirtualApplianceName The name of Network Virtual Appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> abortMigrationAsync(String resourceGroupName, String networkVirtualApplianceName,
+        Context context) {
+        return beginAbortMigrationAsync(resourceGroupName, networkVirtualApplianceName, context).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void abortMigration(String resourceGroupName, String networkVirtualApplianceName) {
+        abortMigrationAsync(resourceGroupName, networkVirtualApplianceName).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void abortMigration(String resourceGroupName, String networkVirtualApplianceName, Context context) {
+        abortMigrationAsync(resourceGroupName, networkVirtualApplianceName, context).block();
     }
 
     /**
@@ -2031,20 +1999,17 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkVirtualApplianceInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkVirtualApplianceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2061,18 +2026,16 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkVirtualApplianceInner>> listByResourceGroupNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -2087,18 +2050,17 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkVirtualApplianceInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkVirtualApplianceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2115,17 +2077,15 @@ public final class NetworkVirtualAppliancesClientImpl implements InnerSupportsGe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkVirtualApplianceInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

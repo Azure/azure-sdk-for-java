@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -20,6 +19,12 @@ public final class SecuredVMDetails implements JsonSerializable<SecuredVMDetails
      * Gets or Sets Disk Encryption Set Id for Secured VM OS Disk
      */
     private String securedVmosDiskEncryptionSetId;
+
+    /*
+     * Data disk encryption settings for Secured VM. This will be used to provide Disk Encryption Set Id for each data
+     * disk.
+     */
+    private DataDiskEncryptionSettings dataDiskEncryptionSettings;
 
     /**
      * Creates an instance of SecuredVMDetails class.
@@ -48,12 +53,35 @@ public final class SecuredVMDetails implements JsonSerializable<SecuredVMDetails
     }
 
     /**
+     * Get the dataDiskEncryptionSettings property: Data disk encryption settings for Secured VM. This will be used to
+     * provide Disk Encryption Set Id for each data disk.
+     * 
+     * @return the dataDiskEncryptionSettings value.
+     */
+    public DataDiskEncryptionSettings dataDiskEncryptionSettings() {
+        return this.dataDiskEncryptionSettings;
+    }
+
+    /**
+     * Set the dataDiskEncryptionSettings property: Data disk encryption settings for Secured VM. This will be used to
+     * provide Disk Encryption Set Id for each data disk.
+     * 
+     * @param dataDiskEncryptionSettings the dataDiskEncryptionSettings value to set.
+     * @return the SecuredVMDetails object itself.
+     */
+    public SecuredVMDetails withDataDiskEncryptionSettings(DataDiskEncryptionSettings dataDiskEncryptionSettings) {
+        this.dataDiskEncryptionSettings = dataDiskEncryptionSettings;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("securedVMOsDiskEncryptionSetId", this.securedVmosDiskEncryptionSetId);
+        jsonWriter.writeJsonField("dataDiskEncryptionSettings", this.dataDiskEncryptionSettings);
         return jsonWriter.writeEndObject();
     }
 
@@ -66,20 +94,16 @@ public final class SecuredVMDetails implements JsonSerializable<SecuredVMDetails
      * @throws IOException If an error occurs while reading the SecuredVMDetails.
      */
     public static SecuredVMDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecuredVMDetails deserializedSecuredVMDetails = new SecuredVMDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils
+            .readObject(jsonReader, SecuredVMDetails::new, (deserializedSecuredVMDetails, fieldName, reader) -> {
                 if ("securedVMOsDiskEncryptionSetId".equals(fieldName)) {
                     deserializedSecuredVMDetails.securedVmosDiskEncryptionSetId = reader.getString();
+                } else if ("dataDiskEncryptionSettings".equals(fieldName)) {
+                    deserializedSecuredVMDetails.dataDiskEncryptionSettings
+                        = DataDiskEncryptionSettings.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecuredVMDetails;
-        });
+            });
     }
 }

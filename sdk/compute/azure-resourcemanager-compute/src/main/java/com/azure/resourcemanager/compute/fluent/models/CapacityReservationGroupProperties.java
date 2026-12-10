@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.CapacityReservationGroupInstanceView;
 import com.azure.resourcemanager.compute.models.ReservationType;
@@ -39,17 +38,22 @@ public final class CapacityReservationGroupProperties implements JsonSerializabl
 
     /*
      * Specifies the settings to enable sharing across subscriptions for the capacity reservation group resource. The
-     * capacity reservation group resource can generally be shared across subscriptions belonging to a single Azure AAD
-     * tenant or across AAD tenants if there is a trust relationship established between the tenants. Block capacity
-     * reservation does not support sharing across subscriptions. **Note:** Minimum api-version: 2023-09-01. Please
-     * refer to https://aka.ms/computereservationsharing for more details.
+     * capacity reservation group resource can be shared only across subscriptions belonging to the same Microsoft Entra
+     * ID tenant. Sharing across tenants is not supported. Block capacity reservation does not support sharing across
+     * subscriptions. **Note:** Minimum api-version: 2023-09-01. Please refer to
+     * https://aka.ms/computereservationsharing for more details.
      */
     private ResourceSharingProfile sharingProfile;
 
     /*
-     * Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations and
-     * 'Targeted' for reservations that enable a VM to consume a specific capacity reservation when a capacity
-     * reservation group is provided. The reservation type is immutable and cannot be changed after it is assigned.
+     * Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations that
+     * enable a VM to consume capacity only from this capacity block when it is associated using a capacity reservation
+     * group, 'Targeted' for reservations that enable a VM to consume capacity from an explicitly associated capacity
+     * reservation group and fall back to the publicly available capacity if the reservation is full, and 'Open' for
+     * reservations that a VM consumes when it is eligible from an implicitly associated capacity reservation group with
+     * the matching VM size and zone without associating that capacity reservation group and fall back to the publicly
+     * available capacity if the reservation is full. The reservation type is immutable and cannot be changed after the
+     * capacity reservation group is created.
      */
     private ReservationType reservationType;
 
@@ -91,10 +95,10 @@ public final class CapacityReservationGroupProperties implements JsonSerializabl
 
     /**
      * Get the sharingProfile property: Specifies the settings to enable sharing across subscriptions for the capacity
-     * reservation group resource. The capacity reservation group resource can generally be shared across subscriptions
-     * belonging to a single Azure AAD tenant or across AAD tenants if there is a trust relationship established between
-     * the tenants. Block capacity reservation does not support sharing across subscriptions. **Note:** Minimum
-     * api-version: 2023-09-01. Please refer to https://aka.ms/computereservationsharing for more details.
+     * reservation group resource. The capacity reservation group resource can be shared only across subscriptions
+     * belonging to the same Microsoft Entra ID tenant. Sharing across tenants is not supported. Block capacity
+     * reservation does not support sharing across subscriptions. **Note:** Minimum api-version: 2023-09-01. Please
+     * refer to https://aka.ms/computereservationsharing for more details.
      * 
      * @return the sharingProfile value.
      */
@@ -104,10 +108,10 @@ public final class CapacityReservationGroupProperties implements JsonSerializabl
 
     /**
      * Set the sharingProfile property: Specifies the settings to enable sharing across subscriptions for the capacity
-     * reservation group resource. The capacity reservation group resource can generally be shared across subscriptions
-     * belonging to a single Azure AAD tenant or across AAD tenants if there is a trust relationship established between
-     * the tenants. Block capacity reservation does not support sharing across subscriptions. **Note:** Minimum
-     * api-version: 2023-09-01. Please refer to https://aka.ms/computereservationsharing for more details.
+     * reservation group resource. The capacity reservation group resource can be shared only across subscriptions
+     * belonging to the same Microsoft Entra ID tenant. Sharing across tenants is not supported. Block capacity
+     * reservation does not support sharing across subscriptions. **Note:** Minimum api-version: 2023-09-01. Please
+     * refer to https://aka.ms/computereservationsharing for more details.
      * 
      * @param sharingProfile the sharingProfile value to set.
      * @return the CapacityReservationGroupProperties object itself.
@@ -119,9 +123,13 @@ public final class CapacityReservationGroupProperties implements JsonSerializabl
 
     /**
      * Get the reservationType property: Indicates the type of capacity reservation. Allowed values are 'Block' for
-     * block capacity reservations and 'Targeted' for reservations that enable a VM to consume a specific capacity
-     * reservation when a capacity reservation group is provided. The reservation type is immutable and cannot be
-     * changed after it is assigned.
+     * block capacity reservations that enable a VM to consume capacity only from this capacity block when it is
+     * associated using a capacity reservation group, 'Targeted' for reservations that enable a VM to consume capacity
+     * from an explicitly associated capacity reservation group and fall back to the publicly available capacity if the
+     * reservation is full, and 'Open' for reservations that a VM consumes when it is eligible from an implicitly
+     * associated capacity reservation group with the matching VM size and zone without associating that capacity
+     * reservation group and fall back to the publicly available capacity if the reservation is full. The reservation
+     * type is immutable and cannot be changed after the capacity reservation group is created.
      * 
      * @return the reservationType value.
      */
@@ -131,9 +139,13 @@ public final class CapacityReservationGroupProperties implements JsonSerializabl
 
     /**
      * Set the reservationType property: Indicates the type of capacity reservation. Allowed values are 'Block' for
-     * block capacity reservations and 'Targeted' for reservations that enable a VM to consume a specific capacity
-     * reservation when a capacity reservation group is provided. The reservation type is immutable and cannot be
-     * changed after it is assigned.
+     * block capacity reservations that enable a VM to consume capacity only from this capacity block when it is
+     * associated using a capacity reservation group, 'Targeted' for reservations that enable a VM to consume capacity
+     * from an explicitly associated capacity reservation group and fall back to the publicly available capacity if the
+     * reservation is full, and 'Open' for reservations that a VM consumes when it is eligible from an implicitly
+     * associated capacity reservation group with the matching VM size and zone without associating that capacity
+     * reservation group and fall back to the publicly available capacity if the reservation is full. The reservation
+     * type is immutable and cannot be changed after the capacity reservation group is created.
      * 
      * @param reservationType the reservationType value to set.
      * @return the CapacityReservationGroupProperties object itself.
@@ -184,13 +196,9 @@ public final class CapacityReservationGroupProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the CapacityReservationGroupProperties.
      */
     public static CapacityReservationGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapacityReservationGroupProperties deserializedCapacityReservationGroupProperties
-                = new CapacityReservationGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapacityReservationGroupProperties::new,
+            (deserializedCapacityReservationGroupProperties, fieldName, reader) -> {
                 if ("capacityReservations".equals(fieldName)) {
                     List<SubResourceReadOnly> capacityReservations
                         = reader.readArray(reader1 -> SubResourceReadOnly.fromJson(reader1));
@@ -212,9 +220,6 @@ public final class CapacityReservationGroupProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapacityReservationGroupProperties;
-        });
+            });
     }
 }

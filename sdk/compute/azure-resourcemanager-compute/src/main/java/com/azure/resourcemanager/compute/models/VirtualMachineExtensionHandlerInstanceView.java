@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -23,7 +22,8 @@ public final class VirtualMachineExtensionHandlerInstanceView
     private String type;
 
     /*
-     * Specifies the version of the script handler.
+     * Specifies the Major.Minor.Patch.Hotfix version of the script handler. Azure platform will deliver the latest
+     * Patch.Hotfix version in the Major.Minor series.
      */
     private String typeHandlerVersion;
 
@@ -59,7 +59,8 @@ public final class VirtualMachineExtensionHandlerInstanceView
     }
 
     /**
-     * Get the typeHandlerVersion property: Specifies the version of the script handler.
+     * Get the typeHandlerVersion property: Specifies the Major.Minor.Patch.Hotfix version of the script handler. Azure
+     * platform will deliver the latest Patch.Hotfix version in the Major.Minor series.
      * 
      * @return the typeHandlerVersion value.
      */
@@ -68,7 +69,8 @@ public final class VirtualMachineExtensionHandlerInstanceView
     }
 
     /**
-     * Set the typeHandlerVersion property: Specifies the version of the script handler.
+     * Set the typeHandlerVersion property: Specifies the Major.Minor.Patch.Hotfix version of the script handler. Azure
+     * platform will deliver the latest Patch.Hotfix version in the Major.Minor series.
      * 
      * @param typeHandlerVersion the typeHandlerVersion value to set.
      * @return the VirtualMachineExtensionHandlerInstanceView object itself.
@@ -130,13 +132,9 @@ public final class VirtualMachineExtensionHandlerInstanceView
      * @throws IOException If an error occurs while reading the VirtualMachineExtensionHandlerInstanceView.
      */
     public static VirtualMachineExtensionHandlerInstanceView fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineExtensionHandlerInstanceView deserializedVirtualMachineExtensionHandlerInstanceView
-                = new VirtualMachineExtensionHandlerInstanceView();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineExtensionHandlerInstanceView::new,
+            (deserializedVirtualMachineExtensionHandlerInstanceView, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedVirtualMachineExtensionHandlerInstanceView.type = reader.getString();
                 } else if ("typeHandlerVersion".equals(fieldName)) {
@@ -146,9 +144,6 @@ public final class VirtualMachineExtensionHandlerInstanceView
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineExtensionHandlerInstanceView;
-        });
+            });
     }
 }

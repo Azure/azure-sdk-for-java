@@ -104,7 +104,8 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
 
     /*
      * The timeout for allocation of Compute Nodes to the Pool. This is the timeout for the most recent resize
-     * operation. (The initial sizing when the Pool is created counts as a resize.) The default value is 15 minutes.
+     * operation. (The initial sizing when the Pool is created counts as a resize.) The default value is 15 minutes. The
+     * time duration is specified in ISO 8601 format.
      */
     @Generated
     private Duration resizeTimeout;
@@ -158,7 +159,8 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
 
     /*
      * The time interval at which to automatically adjust the Pool size according to the autoscale formula. This
-     * property is set only if the Pool automatically scales, i.e. enableAutoScale is true.
+     * property is set only if the Pool automatically scales, i.e. enableAutoScale is true. The time duration is
+     * specified in ISO 8601 format.
      */
     @Generated
     private Duration autoScaleEvaluationInterval;
@@ -387,7 +389,7 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
     /**
      * Get the resizeTimeout property: The timeout for allocation of Compute Nodes to the Pool. This is the timeout for
      * the most recent resize operation. (The initial sizing when the Pool is created counts as a resize.) The default
-     * value is 15 minutes.
+     * value is 15 minutes. The time duration is specified in ISO 8601 format.
      *
      * @return the resizeTimeout value.
      */
@@ -475,7 +477,7 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
     /**
      * Get the autoScaleEvaluationInterval property: The time interval at which to automatically adjust the Pool size
      * according to the autoscale formula. This property is set only if the Pool automatically scales, i.e.
-     * enableAutoScale is true.
+     * enableAutoScale is true. The time duration is specified in ISO 8601 format.
      *
      * @return the autoScaleEvaluationInterval value.
      */
@@ -678,6 +680,8 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("virtualMachineConfiguration".equals(fieldName)) {
                     deserializedBatchPool.virtualMachineConfiguration = VirtualMachineConfiguration.fromJson(reader);
+                } else if ("vmSkuProfile".equals(fieldName)) {
+                    deserializedBatchPool.vmSkuProfile = VirtualMachineSkuProfile.fromJson(reader);
                 } else if ("resizeTimeout".equals(fieldName)) {
                     deserializedBatchPool.resizeTimeout
                         = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
@@ -755,5 +759,25 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
     @Generated
     public BatchPoolStatistics getPoolStatistics() {
         return this.poolStatistics;
+    }
+
+    /*
+     * Specifies the profile of VM sizes and the allocation strategy used to allocate Compute Nodes for an Instance Mix
+     * Pool. When specified, vmSize must be 'Mix'. This property can only be changed while the Pool has no Compute
+     * Nodes.
+     */
+    @Generated
+    private VirtualMachineSkuProfile vmSkuProfile;
+
+    /**
+     * Get the vmSkuProfile property: Specifies the profile of VM sizes and the allocation strategy used to allocate
+     * Compute Nodes for an Instance Mix Pool. When specified, vmSize must be 'Mix'. This property can only be changed
+     * while the Pool has no Compute Nodes.
+     *
+     * @return the vmSkuProfile value.
+     */
+    @Generated
+    public VirtualMachineSkuProfile getVmSkuProfile() {
+        return this.vmSkuProfile;
     }
 }

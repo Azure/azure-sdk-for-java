@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.fluent.models.AutoImportJobUpdateProperties;
 import java.io.IOException;
@@ -110,12 +109,8 @@ public final class AutoImportJobUpdate implements JsonSerializable<AutoImportJob
      * @throws IOException If an error occurs while reading the AutoImportJobUpdate.
      */
     public static AutoImportJobUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoImportJobUpdate deserializedAutoImportJobUpdate = new AutoImportJobUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoImportJobUpdate::new, (deserializedAutoImportJobUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedAutoImportJobUpdate.tags = tags;
@@ -124,9 +119,6 @@ public final class AutoImportJobUpdate implements JsonSerializable<AutoImportJob
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoImportJobUpdate;
-        });
+            });
     }
 }

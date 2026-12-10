@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -41,6 +40,19 @@ public final class ProjectProperties implements JsonSerializable<ProjectProperti
      * Indicates whether the project is the default project for the account.
      */
     private Boolean isDefault;
+
+    /*
+     * Effective agent capability settings for the project. Optional partial override of the account defaults; omitted
+     * fields inherit from the parent account when present. Settable only at create time.
+     */
+    private CapabilitySettings capabilitySettings;
+
+    /*
+     * The project-level tool access policy. Omitting this property in a PUT request clears the policy. In PATCH
+     * requests, omission preserves the policy and an explicit null clears it. Responses omit this property when no
+     * policy is configured.
+     */
+    private ToolControls toolControls;
 
     /**
      * Creates an instance of ProjectProperties class.
@@ -117,6 +129,54 @@ public final class ProjectProperties implements JsonSerializable<ProjectProperti
     }
 
     /**
+     * Get the capabilitySettings property: Effective agent capability settings for the project. Optional partial
+     * override of the account defaults; omitted fields inherit from the parent account when present. Settable only at
+     * create time.
+     * 
+     * @return the capabilitySettings value.
+     */
+    public CapabilitySettings capabilitySettings() {
+        return this.capabilitySettings;
+    }
+
+    /**
+     * Set the capabilitySettings property: Effective agent capability settings for the project. Optional partial
+     * override of the account defaults; omitted fields inherit from the parent account when present. Settable only at
+     * create time.
+     * 
+     * @param capabilitySettings the capabilitySettings value to set.
+     * @return the ProjectProperties object itself.
+     */
+    public ProjectProperties withCapabilitySettings(CapabilitySettings capabilitySettings) {
+        this.capabilitySettings = capabilitySettings;
+        return this;
+    }
+
+    /**
+     * Get the toolControls property: The project-level tool access policy. Omitting this property in a PUT request
+     * clears the policy. In PATCH requests, omission preserves the policy and an explicit null clears it. Responses
+     * omit this property when no policy is configured.
+     * 
+     * @return the toolControls value.
+     */
+    public ToolControls toolControls() {
+        return this.toolControls;
+    }
+
+    /**
+     * Set the toolControls property: The project-level tool access policy. Omitting this property in a PUT request
+     * clears the policy. In PATCH requests, omission preserves the policy and an explicit null clears it. Responses
+     * omit this property when no policy is configured.
+     * 
+     * @param toolControls the toolControls value to set.
+     * @return the ProjectProperties object itself.
+     */
+    public ProjectProperties withToolControls(ToolControls toolControls) {
+        this.toolControls = toolControls;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -124,6 +184,8 @@ public final class ProjectProperties implements JsonSerializable<ProjectProperti
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("displayName", this.displayName);
         jsonWriter.writeStringField("description", this.description);
+        jsonWriter.writeJsonField("capabilitySettings", this.capabilitySettings);
+        jsonWriter.writeJsonField("toolControls", this.toolControls);
         return jsonWriter.writeEndObject();
     }
 
@@ -136,12 +198,8 @@ public final class ProjectProperties implements JsonSerializable<ProjectProperti
      * @throws IOException If an error occurs while reading the ProjectProperties.
      */
     public static ProjectProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProjectProperties deserializedProjectProperties = new ProjectProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProjectProperties::new, (deserializedProjectProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedProjectProperties.provisioningState = ProvisioningState.fromString(reader.getString());
                 } else if ("displayName".equals(fieldName)) {
@@ -153,12 +211,13 @@ public final class ProjectProperties implements JsonSerializable<ProjectProperti
                     deserializedProjectProperties.endpoints = endpoints;
                 } else if ("isDefault".equals(fieldName)) {
                     deserializedProjectProperties.isDefault = reader.getNullable(JsonReader::getBoolean);
+                } else if ("capabilitySettings".equals(fieldName)) {
+                    deserializedProjectProperties.capabilitySettings = CapabilitySettings.fromJson(reader);
+                } else if ("toolControls".equals(fieldName)) {
+                    deserializedProjectProperties.toolControls = ToolControls.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProjectProperties;
-        });
+            });
     }
 }
