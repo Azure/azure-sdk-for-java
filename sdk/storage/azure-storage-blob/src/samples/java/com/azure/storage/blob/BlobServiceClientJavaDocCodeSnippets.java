@@ -95,7 +95,8 @@ public class BlobServiceClientJavaDocCodeSnippets {
         // BEGIN: com.azure.storage.blob.BlobServiceClient.createBlobContainerWithResponse#String-BlobContainerCreateOptions-Context
         BlobContainerCreateOptions options = new BlobContainerCreateOptions()
             .setMetadata(Collections.singletonMap("metadata", "value"))
-            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
         Context context = new Context("Key", "Value");
 
         BlobContainerClient blobContainerClient = client.createBlobContainerWithResponse("containerName", options,

@@ -414,7 +414,8 @@ public final class BlobContainerAsyncClient {
      * <pre>
      * BlobContainerCreateOptions options = new BlobContainerCreateOptions&#40;&#41;
      *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
-     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;
+     *     .setBlobAccessPointConfigurationUniqueId&#40;&quot;accessPointConfigurationUniqueId&quot;&#41;;
      *
      * client.createWithResponse&#40;options&#41;.subscribe&#40;response -&gt;
      *     System.out.printf&#40;&quot;Create completed with status %d%n&quot;, response.getStatusCode&#40;&#41;&#41;&#41;;

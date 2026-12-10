@@ -71,7 +71,8 @@ public class DataLakeServiceAsyncClientJavaDocCodeSnippets {
         // BEGIN: com.azure.storage.file.datalake.DataLakeServiceAsyncClient.createFileSystemWithResponse#String-DataLakeFileSystemCreateOptions
         DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
             .setMetadata(Collections.singletonMap("metadata", "value"))
-            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
 
         DataLakeFileSystemAsyncClient dataLakeFileSystemAsyncClient = client
             .createFileSystemWithResponse("fileSystemName", options).block().getValue();

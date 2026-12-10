@@ -74,7 +74,8 @@ public class DataLakeServiceClientJavaDocCodeSnippets {
         // BEGIN: com.azure.storage.file.datalake.DataLakeServiceClient.createFileSystemWithResponse#String-DataLakeFileSystemCreateOptions-Context
         DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
             .setMetadata(Collections.singletonMap("metadata", "value"))
-            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
         Context context = new Context("Key", "Value");
 
         DataLakeFileSystemClient dataLakeFileSystemClient = client.createFileSystemWithResponse("fileSystemName",

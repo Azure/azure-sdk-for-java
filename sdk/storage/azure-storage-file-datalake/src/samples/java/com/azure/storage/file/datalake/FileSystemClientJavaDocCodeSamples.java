@@ -121,7 +121,8 @@ public class FileSystemClientJavaDocCodeSamples {
         // BEGIN: com.azure.storage.file.datalake.DataLakeFileSystemClient.createWithResponse#DataLakeFileSystemCreateOptions-Duration-Context
         DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
             .setMetadata(Collections.singletonMap("metadata", "value"))
-            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
         Context context = new Context("Key", "Value");
 
         System.out.printf("Create completed with status %d%n",
@@ -626,7 +627,8 @@ public class FileSystemClientJavaDocCodeSamples {
         // BEGIN: com.azure.storage.file.datalake.DataLakeFileSystemClient.createIfNotExistsWithResponse#DataLakeFileSystemCreateOptions-Duration-Context
         DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
             .setMetadata(Collections.singletonMap("metadata", "value"))
-            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
         Context context = new Context("Key", "Value");
 
         Response<Boolean> response = client.createIfNotExistsWithResponse(options, timeout, context);

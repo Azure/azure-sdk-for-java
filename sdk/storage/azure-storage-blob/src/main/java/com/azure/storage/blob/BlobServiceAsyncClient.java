@@ -233,7 +233,8 @@ public final class BlobServiceAsyncClient {
      * <pre>
      * BlobContainerCreateOptions options = new BlobContainerCreateOptions&#40;&#41;
      *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
-     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;
+     *     .setBlobAccessPointConfigurationUniqueId&#40;&quot;accessPointConfigurationUniqueId&quot;&#41;;
      *
      * BlobContainerAsyncClient containerClient = client
      *     .createBlobContainerWithResponse&#40;&quot;containerName&quot;, options&#41;.block&#40;&#41;.getValue&#40;&#41;;

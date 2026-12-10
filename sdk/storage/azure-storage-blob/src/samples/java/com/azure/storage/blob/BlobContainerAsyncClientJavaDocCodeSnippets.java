@@ -102,7 +102,8 @@ public class BlobContainerAsyncClientJavaDocCodeSnippets {
         // BEGIN: com.azure.storage.blob.BlobContainerAsyncClient.createWithResponse#BlobContainerCreateOptions
         BlobContainerCreateOptions options = new BlobContainerCreateOptions()
             .setMetadata(Collections.singletonMap("metadata", "value"))
-            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
 
         client.createWithResponse(options).subscribe(response ->
             System.out.printf("Create completed with status %d%n", response.getStatusCode()));

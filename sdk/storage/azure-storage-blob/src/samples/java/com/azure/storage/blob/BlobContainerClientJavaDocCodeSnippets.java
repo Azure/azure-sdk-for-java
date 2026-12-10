@@ -110,7 +110,8 @@ public class BlobContainerClientJavaDocCodeSnippets {
         // BEGIN: com.azure.storage.blob.BlobContainerClient.createWithResponse#BlobContainerCreateOptions-Duration-Context
         BlobContainerCreateOptions options = new BlobContainerCreateOptions()
             .setMetadata(Collections.singletonMap("metadata", "value"))
-            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
         Context context = new Context("Key", "Value");
 
         System.out.printf("Create completed with status %d%n",

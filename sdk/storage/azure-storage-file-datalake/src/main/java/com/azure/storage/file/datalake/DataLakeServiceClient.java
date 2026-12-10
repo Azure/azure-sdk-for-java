@@ -191,7 +191,8 @@ public class DataLakeServiceClient {
      * <pre>
      * DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions&#40;&#41;
      *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
-     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;
+     *     .setBlobAccessPointConfigurationUniqueId&#40;&quot;accessPointConfigurationUniqueId&quot;&#41;;
      * Context context = new Context&#40;&quot;Key&quot;, &quot;Value&quot;&#41;;
      *
      * DataLakeFileSystemClient dataLakeFileSystemClient = client.createFileSystemWithResponse&#40;&quot;fileSystemName&quot;,

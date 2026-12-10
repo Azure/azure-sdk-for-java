@@ -108,7 +108,8 @@ public class FileSystemAsyncClientJavaDocCodeSamples {
         // BEGIN: com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createWithResponse#DataLakeFileSystemCreateOptions
         DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
             .setMetadata(Collections.singletonMap("metadata", "value"))
-            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
 
         client.createWithResponse(options).subscribe(response ->
             System.out.printf("Create completed with status %d%n", response.getStatusCode()));
@@ -589,7 +590,8 @@ public class FileSystemAsyncClientJavaDocCodeSamples {
         // BEGIN: com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createIfNotExistsWithResponse#DataLakeFileSystemCreateOptions
         DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
             .setMetadata(Collections.singletonMap("metadata", "value"))
-            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
 
         client.createIfNotExistsWithResponse(options).subscribe(response -> {
             if (response.getStatusCode() == 409) {
