@@ -21,6 +21,18 @@
       "description": "Maximum retry time in seconds. When a request fails due to a throttle error, the service sends back a response that contains a value indicating the client should not retry before the time period has elapsed (Retry-After). The MaxRetryWaitTime flag allows the application to set a maximum wait time for all retry attempts. If the cumulative wait time exceeds the MaxRetryWaitTime, the SDK will stop retrying and return the error to the application."
     },
     {
+      "name": "spring.jms.servicebus.deserialization.allow-list",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Java classes and packages trusted for ObjectMessage deserialization. An empty list trusts no policy-checked types. Replaces the Qpid JVM allow list. Wildcards are not supported.",
+      "defaultValue": []
+    },
+    {
+      "name": "spring.jms.servicebus.deserialization.deny-list",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Java classes and packages denied for ObjectMessage deserialization. A non-empty list replaces the Qpid JVM deny list and takes precedence over the allow list. Use '*' to deny all policy-checked types.",
+      "defaultValue": []
+    },
+    {
       "name": "spring.jms.servicebus.pool.block-if-full",
       "description": "Whether to block when a connection is requested and the pool is full. Set it to false to throw a 'JMSException' instead."
     },
