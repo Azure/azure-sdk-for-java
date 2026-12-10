@@ -5,6 +5,8 @@ package com.azure.core.http;
 
 import com.azure.core.credential.ClientCertificateBinding;
 import com.azure.core.http.clients.NoOpHttpClient;
+import com.azure.core.http.policy.FixedDelay;
+import com.azure.core.http.policy.HttpPipelinePolicy;
 import com.azure.core.http.policy.PortPolicy;
 import com.azure.core.http.policy.ProtocolPolicy;
 import com.azure.core.http.policy.RequestIdPolicy;
@@ -19,6 +21,7 @@ import reactor.test.StepVerifier;
 
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -215,6 +218,34 @@ public class HttpPipelineTests {
         assertThrows(IllegalStateException.class,
             () -> httpPipeline.sendSync(new HttpRequest(HttpMethod.GET, "https://example.com"), context));
         assertEquals(0, sendCount.get());
+    }
+
+    @Test
+    public void boundRequestIsNotRetriedWhenClientCantBind() {
+        AtomicInteger attempts = new AtomicInteger();
+        HttpPipeline httpPipeline = new HttpPipelineBuilder()
+            .policies(new RetryPolicy(new FixedDelay(3, Duration.ofMillis(1))), new HttpPipelinePolicy() {
+                @Override
+                public Mono<HttpResponse> process(HttpPipelineCallContext context, HttpPipelineNextPolicy next) {
+                    attempts.incrementAndGet();
+                    return next.process();
+                }
+
+                @Override
+                public HttpResponse processSync(HttpPipelineCallContext context, HttpPipelineNextSyncPolicy next) {
+                    attempts.incrementAndGet();
+                    return next.processSync();
+                }
+            })
+            .httpClient(new NoOpHttpClient())
+            .build();
+        Context context = Contexts.empty().setClientCertificateBinding(BINDING).getContext();
+
+        StepVerifier.create(httpPipeline.send(new HttpRequest(HttpMethod.GET, "https://example.com"), context))
+            .verifyError(IllegalStateException.class);
+        assertThrows(IllegalStateException.class,
+            () -> httpPipeline.sendSync(new HttpRequest(HttpMethod.GET, "https://example.com"), context));
+        assertEquals(2, attempts.get());
     }
 
     @Test

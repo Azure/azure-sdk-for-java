@@ -16,6 +16,7 @@ import com.azure.core.http.netty.implementation.NettyUtility;
 import com.azure.core.implementation.util.BinaryDataContent;
 import com.azure.core.implementation.util.BinaryDataHelper;
 import com.azure.core.implementation.util.ByteArrayContent;
+import com.azure.core.implementation.util.ClientCertificateBindingException;
 import com.azure.core.implementation.util.FileContent;
 import com.azure.core.implementation.util.HttpUtils;
 import com.azure.core.implementation.util.InputStreamContent;
@@ -313,9 +314,10 @@ class NettyAsyncHttpClient implements HttpClient {
 
         String problem
             = presented == null ? "didn't present a client certificate" : "presented a different client certificate";
-        return LOGGER.logExceptionAsError(new IllegalStateException("The connection to '" + request.getUrl().getHost()
-            + "' " + problem + ", but the request's access token is bound to the client certificate with key ID '"
-            + binding.getKeyId() + "', so the request wasn't sent."));
+        return LOGGER.logExceptionAsError(
+            new ClientCertificateBindingException("The connection to '" + request.getUrl().getHost() + "' " + problem
+                + ", but the request's access token is bound to the client certificate with key ID '"
+                + binding.getKeyId() + "', so the request wasn't sent."));
     }
 
     // Gets the client certificate the connection's TLS session presented. A resumed session keeps the certificate

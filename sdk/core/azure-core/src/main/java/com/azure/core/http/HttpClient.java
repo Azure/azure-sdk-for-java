@@ -50,7 +50,7 @@ public interface HttpClient {
      * access token is bound to a client certificate (see
      * {@link com.azure.core.util.Contexts#getClientCertificateBinding()}). The {@link HttpPipeline} fails such a
      * request without sending it if this method returns false, so that the token is never sent without its
-     * certificate.
+     * certificate, and {@link com.azure.core.http.policy.RetryPolicy} doesn't retry it.
      * <p>
      * A client that returns true must send each bound request only over a TLS connection that presents the binding's
      * certificate:

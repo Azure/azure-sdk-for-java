@@ -8,8 +8,8 @@
   client certificate, used for mutual TLS (mTLS) proof-of-possession.
 - Added `HttpClient.supportsClientCertificateBinding()` and `Contexts.setClientCertificateBinding` and
   `getClientCertificateBinding`, so that HTTP clients can send a request only over a TLS connection that presents the
-  certificate its access token is bound to. The HTTP pipeline fails a request that carries a binding, without sending
-  it, when its HTTP client doesn't support certificate binding.
+  certificate its access token is bound to. The HTTP pipeline fails a request that carries a binding, without sending or
+  retrying it, when its HTTP client doesn't support certificate binding.
 - Added proof-of-possession support to `BearerTokenAuthenticationPolicy`. When the token request asks for a
   proof-of-possession token, or the token is bound to a TLS client certificate, the policy uses the token's type as the
   authorization scheme, such as `mtls_pop`, and passes the certificate binding to the HTTP client with the request.

@@ -14,6 +14,7 @@ import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.http.MockHttpResponse;
 import com.azure.core.http.clients.NoOpHttpClient;
+import com.azure.core.implementation.util.ClientCertificateBindingException;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
 import com.azure.core.util.CoreUtils;
@@ -444,6 +445,32 @@ public class RetryPolicyTests {
             assertTrue(hasAttempt1, "Did not find suppressed with 'Attempt 1' in message.");
             assertTrue(hasAttempt2, "Did not find suppressed with 'Attempt 2' in message.");
         }
+    }
+
+    @SyncAsyncTest
+    public void requestRefusedForItsCertificateBindingIsNotRetried() {
+        AtomicInteger count = new AtomicInteger();
+        // HTTP clients may wrap the refusal, so it's only the cause here.
+        final HttpPipeline pipeline
+            = new HttpPipelineBuilder().policies(new RetryPolicy(new FixedDelay(2, Duration.ofMillis(1))))
+                .httpClient(new NoOpHttpClient() {
+                    @Override
+                    public HttpResponse sendSync(HttpRequest request, Context context) {
+                        throw new UncheckedIOException(new IOException("Attempt " + count.incrementAndGet(),
+                            new ClientCertificateBindingException("Refused")));
+                    }
+
+                    @Override
+                    public Mono<HttpResponse> send(HttpRequest request) {
+                        return Mono.error(new UncheckedIOException(new IOException("Attempt " + count.incrementAndGet(),
+                            new ClientCertificateBindingException("Refused"))));
+                    }
+                })
+                .build();
+
+        Assertions.assertThrows(UncheckedIOException.class,
+            () -> SyncAsyncExtension.execute(() -> sendRequestSync(pipeline), () -> sendRequest(pipeline)));
+        assertEquals(1, count.get());
     }
 
     @ParameterizedTest
