@@ -95,6 +95,8 @@ public final class EntityHealthAnalysisImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Calculate health-state durations and evaluate the entity's configured Health Objective over one or more lookback
      * windows.
@@ -157,13 +159,12 @@ public final class EntityHealthAnalysisImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getHealthAnalysisWithResponseAsync(String entityName, List<String> lookbacks,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         String lookbacksConverted = lookbacks.stream()
             .map(paramItemValue -> Objects.toString(paramItemValue, ""))
             .collect(Collectors.joining(","));
         return FluxUtil.withContext(context -> service.getHealthAnalysis(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), entityName, lookbacksConverted, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), entityName, lookbacksConverted, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -227,11 +228,10 @@ public final class EntityHealthAnalysisImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getHealthAnalysisWithResponse(String entityName, List<String> lookbacks,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         String lookbacksConverted = lookbacks.stream()
             .map(paramItemValue -> Objects.toString(paramItemValue, ""))
             .collect(Collectors.joining(","));
         return service.getHealthAnalysisSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            entityName, lookbacksConverted, accept, requestOptions, Context.NONE);
+            entityName, lookbacksConverted, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 }

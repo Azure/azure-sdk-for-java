@@ -97,6 +97,8 @@ public final class HealthReportIngestionsImpl {
             @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Durably accept a health report for asynchronous processing.
      * A successful response confirms that the report is safely queued, not that downstream health evaluation has
@@ -167,8 +169,6 @@ public final class HealthReportIngestionsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> ingestHealthReportWithResponseAsync(String entityName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getHeaders().get(HttpHeaderName.fromString("repeatability-request-id")) == null) {
@@ -184,8 +184,8 @@ public final class HealthReportIngestionsImpl {
             }
         });
         return FluxUtil.withContext(context -> service.ingestHealthReport(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), entityName, contentType, accept, body, requestOptionsLocal,
-            context));
+            this.client.getServiceVersion().getVersion(), entityName, APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptionsLocal, context));
     }
 
     /**
@@ -257,8 +257,6 @@ public final class HealthReportIngestionsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> ingestHealthReportWithResponse(String entityName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getHeaders().get(HttpHeaderName.fromString("repeatability-request-id")) == null) {
@@ -274,6 +272,6 @@ public final class HealthReportIngestionsImpl {
             }
         });
         return service.ingestHealthReportSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            entityName, contentType, accept, body, requestOptionsLocal, Context.NONE);
+            entityName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptionsLocal, Context.NONE);
     }
 }
