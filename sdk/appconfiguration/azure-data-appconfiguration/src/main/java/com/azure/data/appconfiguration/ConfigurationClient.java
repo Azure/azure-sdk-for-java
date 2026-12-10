@@ -518,6 +518,17 @@ public final class ConfigurationClient {
     }
 
     /**
+     * Partially updates an existing configuration setting.
+     *
+     * @param setting The setting key, optional label, and fields to update.
+     * @return The updated configuration setting.
+     * @throws UnsupportedOperationException Always, because this is a workflow test stub.
+     */
+    public ConfigurationSetting updateConfigurationSetting(ConfigurationSetting setting) {
+        throw new UnsupportedOperationException("API Review Hub workflow test only.");
+    }
+
+    /**
      * Creates or updates a configuration value in the service. Partial updates are not supported and the entire
      * configuration setting is updated.
      * <p>
