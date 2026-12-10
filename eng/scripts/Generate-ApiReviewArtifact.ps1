@@ -51,6 +51,9 @@ if ($nameParts.Count -eq 2) {
         }
     )
 }
+if ($nameParts.Count -eq 1 -and $packages.Count -gt 1) {
+    throw "Package name '$PackageName' matches $($packages.Count) Maven modules. Specify the full Maven coordinate (groupId:artifactId) with --package-name."
+}
 if ($packages.Count -ne 1) {
     throw "Expected one package directory for $PackageName; found $($packages.Count)."
 }

@@ -145,7 +145,7 @@ exit 1
         {
             & $script:GenerateScript -RepositoryRoot $root -PackageName azure-example -ToolJar $tool `
                 -SourcesJar $sources -OutputDirectory $script:Output
-        } | Should -Throw '*found 2*'
+        } | Should -Throw '*matches 2 Maven modules*'
         {
             & $script:GenerateScript -RepositoryRoot $root -PackageName 'com.other:azure-example' -ToolJar $tool `
                 -SourcesJar $sources -OutputDirectory $script:Output
@@ -198,13 +198,14 @@ exit 1
         Get-Content -LiteralPath (Join-Path $script:Output 'api.metadata.yml') | Should -Be 'previous metadata'
     }
 
-    It 'rejects duplicate package directories before generation' {
+    It 'asks for a full Maven coordinate when a bare name is ambiguous' {
         $other = Join-Path $root 'sdk' 'other' 'azure-example'
         New-Item -ItemType Directory -Path $other -Force | Out-Null
         Copy-Item -LiteralPath (Join-Path $package 'pom.xml') -Destination $other
 
         { & $script:GenerateScript -RepositoryRoot $root -PackageName azure-example -ToolJar $tool `
-            -SourcesJar $sources -OutputDirectory $script:Output } | Should -Throw '*found 2*'
+            -SourcesJar $sources -OutputDirectory $script:Output } |
+            Should -Throw "Package name 'azure-example' matches 2 Maven modules. Specify the full Maven coordinate (groupId:artifactId) with --package-name."
 
         Should -Invoke java -Times 0
     }
