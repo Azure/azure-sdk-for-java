@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -98,12 +97,8 @@ public final class ContainerAppSecret implements JsonSerializable<ContainerAppSe
      * @throws IOException If an error occurs while reading the ContainerAppSecret.
      */
     public static ContainerAppSecret fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerAppSecret deserializedContainerAppSecret = new ContainerAppSecret();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerAppSecret::new, (deserializedContainerAppSecret, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedContainerAppSecret.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class ContainerAppSecret implements JsonSerializable<ContainerAppSe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerAppSecret;
-        });
+            });
     }
 }

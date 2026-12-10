@@ -28,7 +28,7 @@ public final class SnapshotsDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.snapshots()
-            .delete("xaurs", "ftibtyibuyvpirfq", "pnqn", "owsbedenrexkxbh", "vucnulgmnh",
+            .delete("voxczytpr", "nwvroevytlyokrr", "o", "uxvnsasbcrymodi", "rxklobdxnazpmk",
                 com.azure.core.util.Context.NONE);
 
     }

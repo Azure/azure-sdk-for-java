@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.IpAllocationMethod;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -162,13 +161,9 @@ public final class VirtualNetworkGatewayIpConfigurationPropertiesFormat
      */
     public static VirtualNetworkGatewayIpConfigurationPropertiesFormat fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkGatewayIpConfigurationPropertiesFormat deserializedVirtualNetworkGatewayIpConfigurationPropertiesFormat
-                = new VirtualNetworkGatewayIpConfigurationPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualNetworkGatewayIpConfigurationPropertiesFormat::new,
+            (deserializedVirtualNetworkGatewayIpConfigurationPropertiesFormat, fieldName, reader) -> {
                 if ("privateIPAllocationMethod".equals(fieldName)) {
                     deserializedVirtualNetworkGatewayIpConfigurationPropertiesFormat.privateIpAllocationMethod
                         = IpAllocationMethod.fromString(reader.getString());
@@ -187,9 +182,6 @@ public final class VirtualNetworkGatewayIpConfigurationPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkGatewayIpConfigurationPropertiesFormat;
-        });
+            });
     }
 }

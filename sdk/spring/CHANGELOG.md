@@ -1,13 +1,19 @@
 # Release History
 
 ## 7.6.0-beta.1 (Unreleased)
+Upgrade Spring Boot dependencies version to 4.2.0 and Spring Cloud dependencies version to 2026.0.0
 
 ### Spring Cloud Azure Autoconfigure
+
+#### Breaking Changes
+
+- Auto-configured Azure Service Bus JMS connections no longer trust Java object types for deserialization by default. Applications that consume Java `ObjectMessage` payloads must explicitly configure `spring.jms.servicebus.deserialization.allow-list` for the required types. See the [Service Bus JMS configuration guidance](https://learn.microsoft.com/azure/developer/java/spring-framework/spring-jms-support#configuration). ([#51550](https://github.com/Azure/azure-sdk-for-java/pull/51550))
 
 #### Bugs Fixed
 
 - Recognized Spring Boot 4.2.x in the compatibility verifier, even without manifest metadata. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 - Fixed passwordless Kafka configuration on Spring Boot 4.2 and Spring Cloud Stream 5.1 while keeping earlier versions compatible. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Defaulted `metadata.cluster.check.enable` to `false` for Spring Boot and Spring Cloud Stream Kafka producers and consumers connecting to Azure Event Hubs, preserving explicit settings and older Kafka client behavior. ([#51502](https://github.com/Azure/azure-sdk-for-java/pull/51502))
 - Switched default Microsoft Entra ID and Azure AD B2C authentication requests to `RestClient`, preserving OAuth2 errors and honoring explicit legacy transport customizations, including interceptors and SSL bundles. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 - Rejected HTTP error responses during OIDC discovery and signing key retrieval, even when a custom handler suppresses the error. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 - Preserved encoded pagination links when using `RestClient` for Microsoft Graph membership requests. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))

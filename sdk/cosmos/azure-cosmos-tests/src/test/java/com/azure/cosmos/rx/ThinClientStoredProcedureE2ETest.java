@@ -29,7 +29,7 @@ public class ThinClientStoredProcedureE2ETest extends ThinClientTestBase {
         super(clientBuilder);
     }
 
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = CONTROL_PLANE_TIMEOUT)
     public void testThinClientStoredProcedure() {
         String sprocId = "createDocSproc_" + UUID.randomUUID();
         String pkValue = UUID.randomUUID().toString();
@@ -52,8 +52,8 @@ public class ThinClientStoredProcedureE2ETest extends ThinClientTestBase {
                 + "}"
         );
 
-        CosmosStoredProcedureResponse createResponse = container.getScripts()
-            .createStoredProcedure(storedProcedureDef).block();
+        CosmosStoredProcedureResponse createResponse = executeControlPlaneWithRetry(() ->
+            container.getScripts().createStoredProcedure(storedProcedureDef).block());
         assertThat(createResponse).isNotNull();
         assertThat(createResponse.getStatusCode()).isEqualTo(201);
 
@@ -76,14 +76,14 @@ public class ThinClientStoredProcedureE2ETest extends ThinClientTestBase {
         assertThat(readResponse.getItem().get(ID_FIELD).asText()).isEqualTo(docId);
     }
 
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = CONTROL_PLANE_TIMEOUT)
     public void testStoredProcedureExecutionWithoutPartitionKeyThrows() {
         String sprocId = "noPartitionKeySproc_" + UUID.randomUUID();
 
         CosmosStoredProcedureProperties storedProcedureDef = new CosmosStoredProcedureProperties(
             sprocId, "function() { getContext().getResponse().setBody('Hello'); }");
 
-        container.getScripts().createStoredProcedure(storedProcedureDef).block();
+        executeControlPlaneWithRetry(() -> container.getScripts().createStoredProcedure(storedProcedureDef).block());
 
         CosmosStoredProcedureRequestOptions options = new CosmosStoredProcedureRequestOptions();
 
@@ -95,14 +95,14 @@ public class ThinClientStoredProcedureE2ETest extends ThinClientTestBase {
         }
     }
 
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = CONTROL_PLANE_TIMEOUT)
     public void testThinClientStoredProcedureWithPartitionKeyNone() {
         String sprocId = "pkNoneSproc_" + UUID.randomUUID();
 
         CosmosStoredProcedureProperties storedProcedureDef = new CosmosStoredProcedureProperties(
             sprocId, "function() { getContext().getResponse().setBody('Hello from PK.NONE'); }");
 
-        container.getScripts().createStoredProcedure(storedProcedureDef).block();
+        executeControlPlaneWithRetry(() -> container.getScripts().createStoredProcedure(storedProcedureDef).block());
 
         CosmosStoredProcedureRequestOptions options = new CosmosStoredProcedureRequestOptions();
         options.setPartitionKey(PartitionKey.NONE);

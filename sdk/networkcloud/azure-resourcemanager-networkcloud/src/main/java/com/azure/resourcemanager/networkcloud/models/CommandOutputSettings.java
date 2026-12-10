@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -130,12 +129,8 @@ public final class CommandOutputSettings implements JsonSerializable<CommandOutp
      * @throws IOException If an error occurs while reading the CommandOutputSettings.
      */
     public static CommandOutputSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CommandOutputSettings deserializedCommandOutputSettings = new CommandOutputSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CommandOutputSettings::new, (deserializedCommandOutputSettings, fieldName, reader) -> {
                 if ("associatedIdentity".equals(fieldName)) {
                     deserializedCommandOutputSettings.associatedIdentity = IdentitySelector.fromJson(reader);
                 } else if ("containerUrl".equals(fieldName)) {
@@ -147,9 +142,6 @@ public final class CommandOutputSettings implements JsonSerializable<CommandOutp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCommandOutputSettings;
-        });
+            });
     }
 }

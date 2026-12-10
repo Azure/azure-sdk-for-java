@@ -12,7 +12,7 @@ public final class SvmPeerCommandResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SvmPeerCommandResponseProperties model
-            = BinaryData.fromString("{\"svmPeeringCommand\":\"xw\"}").toObject(SvmPeerCommandResponseProperties.class);
-        Assertions.assertEquals("xw", model.svmPeeringCommand());
+            = BinaryData.fromString("{\"svmPeeringCommand\":\"kl\"}").toObject(SvmPeerCommandResponseProperties.class);
+        Assertions.assertEquals("kl", model.svmPeeringCommand());
     }
 }

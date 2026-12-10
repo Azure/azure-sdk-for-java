@@ -12,10 +12,10 @@ public final class BackupVaultsListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupVaultsList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"vkhbejdznx\"},\"location\":\"dsrhnjiv\",\"tags\":{\"ltducea\":\"tnovqfzgemjdftul\"},\"id\":\"tmczuomejwcwwqi\",\"name\":\"knssxmojm\",\"type\":\"vpkjpr\"},{\"properties\":{\"provisioningState\":\"cfzq\"},\"location\":\"yxgtczh\",\"tags\":{\"ripltf\":\"bsdshmkxmaehvbbx\",\"kgxywr\":\"htba\"},\"id\":\"kpyklyhp\",\"name\":\"uodpv\",\"type\":\"uudl\"},{\"properties\":{\"provisioningState\":\"bth\"},\"location\":\"tgk\",\"tags\":{\"zedqbcvhzlhplo\":\"vdxec\",\"qfbumlkxtrqjf\":\"qkdlw\",\"coezbrhubskh\":\"mlmbtxhwgfwsrta\"},\"id\":\"dyg\",\"name\":\"ookk\",\"type\":\"fqjbvleo\"}],\"nextLink\":\"ml\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"ujbazpjuohminyfl\"},\"location\":\"rwm\",\"tags\":{\"ygdxpgpqchis\":\"wpklvxw\",\"bjcrxgibbdaxco\":\"epn\",\"kwbqplhlvnuu\":\"fozauorsuk\",\"soldweyuqdunv\":\"pzlrphw\"},\"id\":\"nnrwrbiork\",\"name\":\"alywjhhgdn\",\"type\":\"xmsivfomiloxggdu\"},{\"properties\":{\"provisioningState\":\"ndieuzaofj\"},\"location\":\"vcyy\",\"tags\":{\"onmacjekniz\":\"gdotcubiipuipwo\"},\"id\":\"hqvcimpevfgmblr\",\"name\":\"ilbywdxsm\",\"type\":\"ccwr\"}],\"nextLink\":\"scjfnyns\"}")
             .toObject(BackupVaultsList.class);
-        Assertions.assertEquals("dsrhnjiv", model.value().get(0).location());
-        Assertions.assertEquals("tnovqfzgemjdftul", model.value().get(0).tags().get("ltducea"));
-        Assertions.assertEquals("ml", model.nextLink());
+        Assertions.assertEquals("rwm", model.value().get(0).location());
+        Assertions.assertEquals("wpklvxw", model.value().get(0).tags().get("ygdxpgpqchis"));
+        Assertions.assertEquals("scjfnyns", model.nextLink());
     }
 }

@@ -20,7 +20,7 @@ public final class BackupsGetLatestStatusWithResponseMockTests {
     @Test
     public void testGetLatestStatusWithResponse() throws Exception {
         String responseStr
-            = "{\"healthy\":true,\"relationshipStatus\":\"Unknown\",\"mirrorState\":\"Mirrored\",\"unhealthyReason\":\"jsydgrhydkygywez\",\"errorMessage\":\"iecafygzmxi\",\"lastTransferSize\":1858957266906217567,\"lastTransferType\":\"makli\",\"totalTransferBytes\":5924293982384481265,\"transferProgressBytes\":330622041052177048}";
+            = "{\"healthy\":false,\"relationshipStatus\":\"Transferring\",\"mirrorState\":\"Broken\",\"unhealthyReason\":\"l\",\"errorMessage\":\"akdkifmjnnawtqab\",\"lastTransferSize\":5710243161782085788,\"lastTransferType\":\"p\",\"totalTransferBytes\":1385586736295567708,\"transferProgressBytes\":3463317591194771944}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,8 @@ public final class BackupsGetLatestStatusWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         BackupStatus response = manager.backups()
-            .getLatestStatusWithResponse("uqi", "ijiitns", "xlzdesygrijwa", "ufanray", com.azure.core.util.Context.NONE)
+            .getLatestStatusWithResponse("qtobaxkjeyt", "nlb", "jkwrusnkq", "hsyrqunj",
+                com.azure.core.util.Context.NONE)
             .getValue();
 
     }

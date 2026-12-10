@@ -23,7 +23,7 @@ public final class OperationsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"name\":\"ckbbcc\",\"display\":{\"provider\":\"praoxn\",\"resource\":\"ffatsgftipw\",\"operation\":\"byubhiqdxyurnpn\",\"description\":\"zafccnuhiigb\"},\"origin\":\"bui\",\"properties\":{\"serviceSpecification\":{\"metricSpecifications\":[{\"name\":\"vcrk\",\"displayName\":\"b\",\"displayDescription\":\"qxvhcsyhzlwxa\",\"unit\":\"ov\",\"supportedAggregationTypes\":[\"Average\",\"Average\"],\"supportedTimeGrainTypes\":[\"sbdweaderzmwnt\"],\"internalMetricName\":\"agttm\",\"enableRegionalMdmAccount\":true,\"sourceMdmAccount\":\"goaqylkjztj\",\"sourceMdmNamespace\":\"azjcgmxitpfin\",\"dimensions\":[{},{}],\"aggregationType\":\"ltkrl\",\"fillGapWithZero\":true,\"category\":\"bd\",\"resourceIdDimensionNameOverride\":\"cqguef\",\"isInternal\":true},{\"name\":\"p\",\"displayName\":\"qdurelyujlfyoum\",\"displayDescription\":\"kyeclcdigpta\",\"unit\":\"rzmq\",\"supportedAggregationTypes\":[\"Average\",\"Average\",\"Average\"],\"supportedTimeGrainTypes\":[\"clxiutg\",\"cyzyzjdnrqjbt\"],\"internalMetricName\":\"eaoqaqbzgyhf\",\"enableRegionalMdmAccount\":false,\"sourceMdmAccount\":\"atbwbqam\",\"sourceMdmNamespace\":\"uliyslpkcv\",\"dimensions\":[{}],\"aggregationType\":\"uxx\",\"fillGapWithZero\":false,\"category\":\"wbormcqmi\",\"resourceIdDimensionNameOverride\":\"ijqpkzfbojxjmcs\",\"isInternal\":true},{\"name\":\"ixvcpwnkwywzwo\",\"displayName\":\"lickduoi\",\"displayDescription\":\"amt\",\"unit\":\"sknxrwzawnvsbcf\",\"supportedAggregationTypes\":[\"Average\",\"Average\",\"Average\",\"Average\"],\"supportedTimeGrainTypes\":[\"cvd\",\"mwrzregzgyufutrw\"],\"internalMetricName\":\"eryekzkdhmeottaw\",\"enableRegionalMdmAccount\":false,\"sourceMdmAccount\":\"xwwhnh\",\"sourceMdmNamespace\":\"fv\",\"dimensions\":[{},{}],\"aggregationType\":\"miljpnwynud\",\"fillGapWithZero\":false,\"category\":\"sauzpjlx\",\"resourceIdDimensionNameOverride\":\"huxiqhzlraymez\",\"isInternal\":true}],\"logSpecifications\":[{\"name\":\"mxrfdsa\",\"displayName\":\"ednwyyshtu\"},{\"name\":\"mevuafpwzy\",\"displayName\":\"rkgwltxeqip\"},{\"name\":\"zdyi\",\"displayName\":\"fayorpravkjoges\"},{\"name\":\"bnsmjkwynqxaek\",\"displayName\":\"ykvwjtqpkevmyltj\"}]}}}]}";
+            = "{\"value\":[{\"name\":\"nzvdfbzdixzmq\",\"display\":{\"provider\":\"d\",\"resource\":\"opqhewjptmc\",\"operation\":\"bostzel\",\"description\":\"la\"},\"origin\":\"tmzlbiojlv\",\"properties\":{\"serviceSpecification\":{\"metricSpecifications\":[{\"name\":\"neqvcwwyyurmo\",\"displayName\":\"ppr\",\"displayDescription\":\"snmokayzej\",\"unit\":\"lbkpb\",\"supportedAggregationTypes\":[\"Average\",\"Average\"],\"supportedTimeGrainTypes\":[\"hahzvechndbnwi\"],\"internalMetricName\":\"olewjwi\",\"enableRegionalMdmAccount\":true,\"sourceMdmAccount\":\"efqsfapaqtferrqw\",\"sourceMdmNamespace\":\"jkmfxapjwo\",\"dimensions\":[{},{}],\"aggregationType\":\"o\",\"fillGapWithZero\":true,\"category\":\"cdabtqwpwya\",\"resourceIdDimensionNameOverride\":\"zasqbucljgkyexao\",\"isInternal\":true},{\"name\":\"i\",\"displayName\":\"dsdaultxijjumf\",\"displayDescription\":\"azlnqnmcjngzqdqx\",\"unit\":\"jw\",\"supportedAggregationTypes\":[\"Average\"],\"supportedTimeGrainTypes\":[\"fzsvtuikzh\"],\"internalMetricName\":\"qglcfhmlrqryxynq\",\"enableRegionalMdmAccount\":false,\"sourceMdmAccount\":\"p\",\"sourceMdmNamespace\":\"vwxzn\",\"dimensions\":[{},{},{},{}],\"aggregationType\":\"eiybbabpfhvfsl\",\"fillGapWithZero\":false,\"category\":\"jlrigjkskyrioovz\",\"resourceIdDimensionNameOverride\":\"sxwaabzm\",\"isInternal\":true},{\"name\":\"gznmmaxrizkzob\",\"displayName\":\"pxl\",\"displayDescription\":\"lnelxieixynl\",\"unit\":\"ecwcrojphslhcawj\",\"supportedAggregationTypes\":[\"Average\"],\"supportedTimeGrainTypes\":[\"fmvigorqjbttzh\",\"aglkafhon\",\"juj\"],\"internalMetricName\":\"ckpzvcpopmxeln\",\"enableRegionalMdmAccount\":true,\"sourceMdmAccount\":\"yjede\",\"sourceMdmNamespace\":\"mlfmkqs\",\"dimensions\":[{},{},{},{}],\"aggregationType\":\"awx\",\"fillGapWithZero\":false,\"category\":\"uamwabzxrvxc\",\"resourceIdDimensionNameOverride\":\"hsphaivmxyas\",\"isInternal\":true},{\"name\":\"sgzwywakoihknsm\",\"displayName\":\"lmljhlnymzotq\",\"displayDescription\":\"yuzcbmqqvxmvw\",\"unit\":\"tayx\",\"supportedAggregationTypes\":[\"Average\"],\"supportedTimeGrainTypes\":[\"ujlzqnhcvsqltn\"],\"internalMetricName\":\"ibg\",\"enableRegionalMdmAccount\":false,\"sourceMdmAccount\":\"xfyqonmpqoxwdo\",\"sourceMdmNamespace\":\"bxiqxeiiqbimht\",\"dimensions\":[{},{},{}],\"aggregationType\":\"nhe\",\"fillGapWithZero\":false,\"category\":\"ofvwbcb\",\"resourceIdDimensionNameOverride\":\"mbnkb\",\"isInternal\":false}],\"logSpecifications\":[{\"name\":\"divqi\",\"displayName\":\"b\"}]}}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,19 +34,19 @@ public final class OperationsListMockTests {
 
         PagedIterable<Operation> response = manager.operations().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ckbbcc", response.iterator().next().name());
-        Assertions.assertEquals("praoxn", response.iterator().next().display().provider());
-        Assertions.assertEquals("ffatsgftipw", response.iterator().next().display().resource());
-        Assertions.assertEquals("byubhiqdxyurnpn", response.iterator().next().display().operation());
-        Assertions.assertEquals("zafccnuhiigb", response.iterator().next().display().description());
-        Assertions.assertEquals("bui", response.iterator().next().origin());
-        Assertions.assertEquals("vcrk",
+        Assertions.assertEquals("nzvdfbzdixzmq", response.iterator().next().name());
+        Assertions.assertEquals("d", response.iterator().next().display().provider());
+        Assertions.assertEquals("opqhewjptmc", response.iterator().next().display().resource());
+        Assertions.assertEquals("bostzel", response.iterator().next().display().operation());
+        Assertions.assertEquals("la", response.iterator().next().display().description());
+        Assertions.assertEquals("tmzlbiojlv", response.iterator().next().origin());
+        Assertions.assertEquals("neqvcwwyyurmo",
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).name());
-        Assertions.assertEquals("b",
+        Assertions.assertEquals("ppr",
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).displayName());
-        Assertions.assertEquals("qxvhcsyhzlwxa",
+        Assertions.assertEquals("snmokayzej",
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).displayDescription());
-        Assertions.assertEquals("ov",
+        Assertions.assertEquals("lbkpb",
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).unit());
         Assertions.assertEquals(MetricAggregationType.AVERAGE,
             response.iterator()
@@ -56,7 +56,7 @@ public final class OperationsListMockTests {
                 .get(0)
                 .supportedAggregationTypes()
                 .get(0));
-        Assertions.assertEquals("sbdweaderzmwnt",
+        Assertions.assertEquals("hahzvechndbnwi",
             response.iterator()
                 .next()
                 .serviceSpecification()
@@ -64,21 +64,21 @@ public final class OperationsListMockTests {
                 .get(0)
                 .supportedTimeGrainTypes()
                 .get(0));
-        Assertions.assertEquals("agttm",
+        Assertions.assertEquals("olewjwi",
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).internalMetricName());
         Assertions.assertTrue(
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).enableRegionalMdmAccount());
-        Assertions.assertEquals("goaqylkjztj",
+        Assertions.assertEquals("efqsfapaqtferrqw",
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).sourceMdmAccount());
-        Assertions.assertEquals("azjcgmxitpfin",
+        Assertions.assertEquals("jkmfxapjwo",
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).sourceMdmNamespace());
-        Assertions.assertEquals("ltkrl",
+        Assertions.assertEquals("o",
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).aggregationType());
         Assertions.assertTrue(
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).fillGapWithZero());
-        Assertions.assertEquals("bd",
+        Assertions.assertEquals("cdabtqwpwya",
             response.iterator().next().serviceSpecification().metricSpecifications().get(0).category());
-        Assertions.assertEquals("cqguef",
+        Assertions.assertEquals("zasqbucljgkyexao",
             response.iterator()
                 .next()
                 .serviceSpecification()
@@ -87,9 +87,9 @@ public final class OperationsListMockTests {
                 .resourceIdDimensionNameOverride());
         Assertions
             .assertTrue(response.iterator().next().serviceSpecification().metricSpecifications().get(0).isInternal());
-        Assertions.assertEquals("mxrfdsa",
+        Assertions.assertEquals("divqi",
             response.iterator().next().serviceSpecification().logSpecifications().get(0).name());
-        Assertions.assertEquals("ednwyyshtu",
+        Assertions.assertEquals("b",
             response.iterator().next().serviceSpecification().logSpecifications().get(0).displayName());
     }
 }

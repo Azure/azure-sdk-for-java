@@ -16,8 +16,6 @@ import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLinkInteg
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLinkProperties;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
-import java.util.HashMap;
-import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
@@ -26,7 +24,7 @@ public final class RuntimeLinksCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"orchestratorBindingResourceId\":\"kv\",\"executionBindingResourceId\":\"elmqk\",\"integrationProfile\":{\"managedIdentityResourceId\":\"hvljuahaquh\"},\"capacityProfile\":{\"minimumNodes\":1312333731,\"maximumNodes\":1056080026},\"provisioningState\":\"Succeeded\",\"providerResourceId\":\"laexqp\"},\"location\":\"adm\",\"tags\":{\"lf\":\"crgvxpvgom\",\"ali\":\"isgwbnbbeldawkz\"},\"id\":\"urqhaka\",\"name\":\"hashsfwxosow\",\"type\":\"xcug\"}";
+            = "{\"properties\":{\"orchestratorBindingResourceId\":\"rwdmhdlxyjrxsa\",\"executionBindingResourceId\":\"fcnihgwq\",\"subnetResourceId\":\"nedgfbc\",\"integrationProfile\":{\"managedIdentityResourceId\":\"vq\"},\"capacityProfile\":{\"minimumNodes\":1489059266,\"maximumNodes\":1206327897},\"provisioningState\":\"Succeeded\",\"providerResourceId\":\"vdrhvoo\",\"state\":\"Ready\",\"message\":\"bobzdopcjwvnhd\"},\"id\":\"wmgxcxrsl\",\"name\":\"mutwuoe\",\"type\":\"rpkhjwn\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,35 +34,21 @@ public final class RuntimeLinksCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RuntimeLink response = manager.runtimeLinks()
-            .define("uscrpabgyepsb")
-            .withRegion("vwfudwpzntxhd")
-            .withExistingWorkloadSpace("nermcl", "plpho")
-            .withTags(mapOf("rxsbkyvp", "rqjbhckfrl", "uzbpzkafku", "ca", "rnwb", "b"))
-            .withProperties(new RuntimeLinkProperties().withOrchestratorBindingResourceId("azqugxywpmueefj")
-                .withExecutionBindingResourceId("fqkquj")
+            .define("jefuzmuvpbttdumo")
+            .withExistingWorkloadSpace("oievseotgqrlltm", "wlauwzizxbmpg")
+            .withProperties(new RuntimeLinkProperties().withOrchestratorBindingResourceId("p")
+                .withExecutionBindingResourceId("ebmnzbtbhjpglk")
+                .withSubnetResourceId("ohdneuel")
                 .withIntegrationProfile(
-                    new RuntimeLinkIntegrationProfile().withManagedIdentityResourceId("uyonobglaoc"))
-                .withCapacityProfile(new CapacityProfile().withMinimumNodes(744784295).withMaximumNodes(676078143)))
+                    new RuntimeLinkIntegrationProfile().withManagedIdentityResourceId("sdyhtozfikdowwq"))
+                .withCapacityProfile(new CapacityProfile().withMinimumNodes(180318621).withMaximumNodes(1098606122)))
             .create();
 
-        Assertions.assertEquals("adm", response.location());
-        Assertions.assertEquals("crgvxpvgom", response.tags().get("lf"));
-        Assertions.assertEquals("kv", response.properties().orchestratorBindingResourceId());
-        Assertions.assertEquals("elmqk", response.properties().executionBindingResourceId());
-        Assertions.assertEquals("hvljuahaquh", response.properties().integrationProfile().managedIdentityResourceId());
-        Assertions.assertEquals(1312333731, response.properties().capacityProfile().minimumNodes());
-        Assertions.assertEquals(1056080026, response.properties().capacityProfile().maximumNodes());
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
+        Assertions.assertEquals("rwdmhdlxyjrxsa", response.properties().orchestratorBindingResourceId());
+        Assertions.assertEquals("fcnihgwq", response.properties().executionBindingResourceId());
+        Assertions.assertEquals("nedgfbc", response.properties().subnetResourceId());
+        Assertions.assertEquals("vq", response.properties().integrationProfile().managedIdentityResourceId());
+        Assertions.assertEquals(1489059266, response.properties().capacityProfile().minimumNodes());
+        Assertions.assertEquals(1206327897, response.properties().capacityProfile().maximumNodes());
     }
 }

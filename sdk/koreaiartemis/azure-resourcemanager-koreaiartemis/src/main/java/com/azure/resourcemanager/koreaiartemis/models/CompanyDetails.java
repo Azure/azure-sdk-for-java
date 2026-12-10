@@ -7,7 +7,6 @@ package com.azure.resourcemanager.koreaiartemis.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -196,12 +195,8 @@ public final class CompanyDetails implements JsonSerializable<CompanyDetails> {
      * @throws IOException If an error occurs while reading the CompanyDetails.
      */
     public static CompanyDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CompanyDetails deserializedCompanyDetails = new CompanyDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.koreaiartemis.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CompanyDetails::new, (deserializedCompanyDetails, fieldName, reader) -> {
                 if ("companyName".equals(fieldName)) {
                     deserializedCompanyDetails.companyName = reader.getString();
                 } else if ("officeAddress".equals(fieldName)) {
@@ -217,9 +212,6 @@ public final class CompanyDetails implements JsonSerializable<CompanyDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCompanyDetails;
-        });
+            });
     }
 }

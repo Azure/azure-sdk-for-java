@@ -17,6 +17,11 @@ public final class CapabilityKind extends ExpandableStringEnum<CapabilityKind> {
     public static final CapabilityKind AGENT_SANDBOX = fromString("AgentSandbox");
 
     /**
+     * Enables workload pod snapshot and restore.
+     */
+    public static final CapabilityKind POD_SNAPSHOT_RESTORE = fromString("PodSnapshotRestore");
+
+    /**
      * Creates a new instance of CapabilityKind value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.

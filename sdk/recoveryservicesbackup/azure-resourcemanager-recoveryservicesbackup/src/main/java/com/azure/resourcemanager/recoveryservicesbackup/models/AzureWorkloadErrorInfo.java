@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -117,12 +116,8 @@ public final class AzureWorkloadErrorInfo implements JsonSerializable<AzureWorkl
      * @throws IOException If an error occurs while reading the AzureWorkloadErrorInfo.
      */
     public static AzureWorkloadErrorInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureWorkloadErrorInfo deserializedAzureWorkloadErrorInfo = new AzureWorkloadErrorInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AzureWorkloadErrorInfo::new, (deserializedAzureWorkloadErrorInfo, fieldName, reader) -> {
                 if ("errorCode".equals(fieldName)) {
                     deserializedAzureWorkloadErrorInfo.errorCode = reader.getNullable(JsonReader::getInt);
                 } else if ("errorString".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class AzureWorkloadErrorInfo implements JsonSerializable<AzureWorkl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureWorkloadErrorInfo;
-        });
+            });
     }
 }

@@ -12,27 +12,27 @@ public final class WeeklyScheduleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WeeklySchedule model = BinaryData.fromString(
-            "{\"snapshotsToKeep\":625929025,\"day\":\"udflvkgjubgdknn\",\"hour\":974608303,\"minute\":1989846717,\"usedBytes\":8761404710437342780}")
+            "{\"snapshotsToKeep\":153808073,\"day\":\"doamciodhkha\",\"hour\":157531111,\"minute\":427383283,\"usedBytes\":2966375038599626694}")
             .toObject(WeeklySchedule.class);
-        Assertions.assertEquals(625929025, model.snapshotsToKeep());
-        Assertions.assertEquals("udflvkgjubgdknn", model.day());
-        Assertions.assertEquals(974608303, model.hour());
-        Assertions.assertEquals(1989846717, model.minute());
-        Assertions.assertEquals(8761404710437342780L, model.usedBytes());
+        Assertions.assertEquals(153808073, model.snapshotsToKeep());
+        Assertions.assertEquals("doamciodhkha", model.day());
+        Assertions.assertEquals(157531111, model.hour());
+        Assertions.assertEquals(427383283, model.minute());
+        Assertions.assertEquals(2966375038599626694L, model.usedBytes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        WeeklySchedule model = new WeeklySchedule().withSnapshotsToKeep(625929025)
-            .withDay("udflvkgjubgdknn")
-            .withHour(974608303)
-            .withMinute(1989846717)
-            .withUsedBytes(8761404710437342780L);
+        WeeklySchedule model = new WeeklySchedule().withSnapshotsToKeep(153808073)
+            .withDay("doamciodhkha")
+            .withHour(157531111)
+            .withMinute(427383283)
+            .withUsedBytes(2966375038599626694L);
         model = BinaryData.fromObject(model).toObject(WeeklySchedule.class);
-        Assertions.assertEquals(625929025, model.snapshotsToKeep());
-        Assertions.assertEquals("udflvkgjubgdknn", model.day());
-        Assertions.assertEquals(974608303, model.hour());
-        Assertions.assertEquals(1989846717, model.minute());
-        Assertions.assertEquals(8761404710437342780L, model.usedBytes());
+        Assertions.assertEquals(153808073, model.snapshotsToKeep());
+        Assertions.assertEquals("doamciodhkha", model.day());
+        Assertions.assertEquals(157531111, model.hour());
+        Assertions.assertEquals(427383283, model.minute());
+        Assertions.assertEquals(2966375038599626694L, model.usedBytes());
     }
 }

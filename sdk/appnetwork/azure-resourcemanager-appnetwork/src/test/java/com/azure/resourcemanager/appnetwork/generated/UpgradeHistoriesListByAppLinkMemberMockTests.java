@@ -22,7 +22,7 @@ public final class UpgradeHistoriesListByAppLinkMemberMockTests {
     @Test
     public void testListByAppLinkMember() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"startTimestamp\":\"2021-01-07T21:40:15Z\",\"endTimestamp\":\"2021-07-30T17:00:54Z\",\"initiatedBy\":\"erscdntne\",\"fromVersion\":\"fiwjmygtdssls\",\"toVersion\":\"tmweriofzpyq\",\"provisioningState\":\"Canceled\"},\"id\":\"abnetshh\",\"name\":\"zhedplvwiw\",\"type\":\"bmwmbesldnkw\"}]}";
+            = "{\"value\":[{\"properties\":{\"startTimestamp\":\"2021-06-06T06:31:54Z\",\"endTimestamp\":\"2021-05-13T18:51:38Z\",\"initiatedBy\":\"eqqkdltfzxm\",\"fromVersion\":\"hvhgureod\",\"toVersion\":\"wobdagxtibqdx\",\"provisioningState\":\"Deleting\"},\"id\":\"kbogqxndlkzgx\",\"name\":\"uriplbpodxunkb\",\"type\":\"bxmubyynt\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,14 +32,14 @@ public final class UpgradeHistoriesListByAppLinkMemberMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<UpgradeHistory> response = manager.upgradeHistories()
-            .listByAppLinkMember("od", "xzb", "cblylpstdbhhxsr", com.azure.core.util.Context.NONE);
+            .listByAppLinkMember("pp", "flcxoga", "konzmnsik", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-07T21:40:15Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-06T06:31:54Z"),
             response.iterator().next().properties().startTimestamp());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-30T17:00:54Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-13T18:51:38Z"),
             response.iterator().next().properties().endTimestamp());
-        Assertions.assertEquals("erscdntne", response.iterator().next().properties().initiatedBy());
-        Assertions.assertEquals("fiwjmygtdssls", response.iterator().next().properties().fromVersion());
-        Assertions.assertEquals("tmweriofzpyq", response.iterator().next().properties().toVersion());
+        Assertions.assertEquals("eqqkdltfzxm", response.iterator().next().properties().initiatedBy());
+        Assertions.assertEquals("hvhgureod", response.iterator().next().properties().fromVersion());
+        Assertions.assertEquals("wobdagxtibqdx", response.iterator().next().properties().toVersion());
     }
 }

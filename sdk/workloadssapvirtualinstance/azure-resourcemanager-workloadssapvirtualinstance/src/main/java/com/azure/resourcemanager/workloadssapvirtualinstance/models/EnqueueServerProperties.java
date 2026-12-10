@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,12 +95,8 @@ public final class EnqueueServerProperties implements JsonSerializable<EnqueueSe
      * @throws IOException If an error occurs while reading the EnqueueServerProperties.
      */
     public static EnqueueServerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnqueueServerProperties deserializedEnqueueServerProperties = new EnqueueServerProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
+            jsonReader, EnqueueServerProperties::new, (deserializedEnqueueServerProperties, fieldName, reader) -> {
                 if ("hostname".equals(fieldName)) {
                     deserializedEnqueueServerProperties.hostname = reader.getString();
                 } else if ("ipAddress".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class EnqueueServerProperties implements JsonSerializable<EnqueueSe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnqueueServerProperties;
-        });
+            });
     }
 }

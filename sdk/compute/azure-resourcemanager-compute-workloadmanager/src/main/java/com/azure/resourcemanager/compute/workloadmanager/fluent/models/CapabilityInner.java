@@ -5,7 +5,7 @@
 package com.azure.resourcemanager.compute.workloadmanager.fluent.models;
 
 import com.azure.core.annotation.Fluent;
-import com.azure.core.management.Resource;
+import com.azure.core.management.ProxyResource;
 import com.azure.core.management.SystemData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
@@ -13,22 +13,19 @@ import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityKind;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityProperties;
 import java.io.IOException;
-import java.util.Map;
 
 /**
  * A capability enabled for a workload space.
  */
 @Fluent
-public final class CapabilityInner extends Resource {
+public final class CapabilityInner extends ProxyResource {
     /*
      * The resource-specific properties for this resource.
      */
     private CapabilityProperties properties;
 
     /*
-     * Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g.
-     * ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist
-     * this value.
+     * The capability to enable, fixed when the capability is created.
      */
     private CapabilityKind kind;
 
@@ -79,9 +76,7 @@ public final class CapabilityInner extends Resource {
     }
 
     /**
-     * Get the kind property: Metadata used by portal/tooling/etc to render different UX experiences for resources of
-     * the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must
-     * validate and persist this value.
+     * Get the kind property: The capability to enable, fixed when the capability is created.
      * 
      * @return the kind value.
      */
@@ -90,9 +85,7 @@ public final class CapabilityInner extends Resource {
     }
 
     /**
-     * Set the kind property: Metadata used by portal/tooling/etc to render different UX experiences for resources of
-     * the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must
-     * validate and persist this value.
+     * Set the kind property: The capability to enable, fixed when the capability is created.
      * 
      * @param kind the kind value to set.
      * @return the CapabilityInner object itself.
@@ -145,28 +138,8 @@ public final class CapabilityInner extends Resource {
      * {@inheritDoc}
      */
     @Override
-    public CapabilityInner withLocation(String location) {
-        super.withLocation(location);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public CapabilityInner withTags(Map<String, String> tags) {
-        super.withTags(tags);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeStringField("location", location());
-        jsonWriter.writeMapField("tags", tags(), (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("properties", this.properties);
         jsonWriter.writeStringField("kind", this.kind == null ? null : this.kind.toString());
         return jsonWriter.writeEndObject();
@@ -194,11 +167,6 @@ public final class CapabilityInner extends Resource {
                     deserializedCapabilityInner.name = reader.getString();
                 } else if ("type".equals(fieldName)) {
                     deserializedCapabilityInner.type = reader.getString();
-                } else if ("location".equals(fieldName)) {
-                    deserializedCapabilityInner.withLocation(reader.getString());
-                } else if ("tags".equals(fieldName)) {
-                    Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedCapabilityInner.withTags(tags);
                 } else if ("properties".equals(fieldName)) {
                     deserializedCapabilityInner.properties = CapabilityProperties.fromJson(reader);
                 } else if ("kind".equals(fieldName)) {

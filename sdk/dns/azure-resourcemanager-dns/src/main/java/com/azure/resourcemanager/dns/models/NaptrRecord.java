@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dns.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -234,12 +233,8 @@ public final class NaptrRecord implements JsonSerializable<NaptrRecord> {
      * @throws IOException If an error occurs while reading the NaptrRecord.
      */
     public static NaptrRecord fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NaptrRecord deserializedNaptrRecord = new NaptrRecord();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dns.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NaptrRecord::new, (deserializedNaptrRecord, fieldName, reader) -> {
                 if ("order".equals(fieldName)) {
                     deserializedNaptrRecord.order = reader.getNullable(JsonReader::getInt);
                 } else if ("preference".equals(fieldName)) {
@@ -255,9 +250,6 @@ public final class NaptrRecord implements JsonSerializable<NaptrRecord> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNaptrRecord;
-        });
+            });
     }
 }

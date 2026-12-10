@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -177,14 +176,9 @@ public final class IntegrationRuntimeVNetProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the IntegrationRuntimeVNetProperties.
      */
     public static IntegrationRuntimeVNetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IntegrationRuntimeVNetProperties deserializedIntegrationRuntimeVNetProperties
-                = new IntegrationRuntimeVNetProperties();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IntegrationRuntimeVNetProperties::new,
+            (deserializedIntegrationRuntimeVNetProperties, fieldName, reader) -> {
                 if ("vNetId".equals(fieldName)) {
                     deserializedIntegrationRuntimeVNetProperties.vNetId = reader.getString();
                 } else if ("subnet".equals(fieldName)) {
@@ -195,16 +189,13 @@ public final class IntegrationRuntimeVNetProperties implements JsonSerializable<
                 } else if ("subnetId".equals(fieldName)) {
                     deserializedIntegrationRuntimeVNetProperties.subnetId = reader.getString();
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedIntegrationRuntimeVNetProperties.additionalProperties == null) {
+                        deserializedIntegrationRuntimeVNetProperties.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedIntegrationRuntimeVNetProperties.additionalProperties.put(fieldName,
+                        reader.readUntyped());
                 }
-            }
-            deserializedIntegrationRuntimeVNetProperties.additionalProperties = additionalProperties;
-
-            return deserializedIntegrationRuntimeVNetProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabricmanagedclusters.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -182,12 +181,8 @@ public final class ProxyAgentSettings implements JsonSerializable<ProxyAgentSett
      * @throws IOException If an error occurs while reading the ProxyAgentSettings.
      */
     public static ProxyAgentSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProxyAgentSettings deserializedProxyAgentSettings = new ProxyAgentSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ProxyAgentSettings::new, (deserializedProxyAgentSettings, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedProxyAgentSettings.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("keyIncarnationId".equals(fieldName)) {
@@ -201,9 +196,6 @@ public final class ProxyAgentSettings implements JsonSerializable<ProxyAgentSett
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProxyAgentSettings;
-        });
+            });
     }
 }

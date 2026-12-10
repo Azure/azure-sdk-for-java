@@ -26,7 +26,7 @@ public final class VolumesListReplicationsMockTests {
     @Test
     public void testListReplications() throws Exception {
         String responseStr
-            = "{\"value\":[{\"replicationId\":\"wjoe\",\"endpointType\":\"dst\",\"replicationSchedule\":\"_10minutely\",\"remoteVolumeResourceId\":\"aifpaurwwgil\",\"remoteVolumeRegion\":\"qqa\",\"mirrorState\":\"Mirrored\",\"replicationCreationTime\":\"2021-05-30T22:07:48Z\",\"replicationDeletionTime\":\"2021-09-28T16:45:06Z\"}]}";
+            = "{\"value\":[{\"replicationId\":\"onwpnga\",\"endpointType\":\"src\",\"replicationSchedule\":\"daily\",\"remoteVolumeResourceId\":\"jawrtmjfjmyc\",\"remoteVolumeRegion\":\"lzhcoxovnekh\",\"mirrorState\":\"Broken\",\"replicationCreationTime\":\"2021-10-02T04:03:46Z\",\"replicationDeletionTime\":\"2021-09-10T05:41:09Z\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,12 +36,12 @@ public final class VolumesListReplicationsMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Replication> response = manager.volumes()
-            .listReplications("gaxwmzwdfkbnrzo", "pdltbq", "tqjfgxxsaet", "zdgvpyigdaqqilz",
-                new ListReplicationsRequest().withExclude(Exclude.NONE), com.azure.core.util.Context.NONE);
+            .listReplications("fypococtfjgti", "rjvzuyt", "rmlmuowo", "bauiropi",
+                new ListReplicationsRequest().withExclude(Exclude.DELETED), com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(EndpointType.DST, response.iterator().next().endpointType());
-        Assertions.assertEquals(ReplicationSchedule.ONE_ZEROMINUTELY, response.iterator().next().replicationSchedule());
-        Assertions.assertEquals("aifpaurwwgil", response.iterator().next().remoteVolumeResourceId());
-        Assertions.assertEquals("qqa", response.iterator().next().remoteVolumeRegion());
+        Assertions.assertEquals(EndpointType.SRC, response.iterator().next().endpointType());
+        Assertions.assertEquals(ReplicationSchedule.DAILY, response.iterator().next().replicationSchedule());
+        Assertions.assertEquals("jawrtmjfjmyc", response.iterator().next().remoteVolumeResourceId());
+        Assertions.assertEquals("lzhcoxovnekh", response.iterator().next().remoteVolumeRegion());
     }
 }

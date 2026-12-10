@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,11 +76,8 @@ public final class WebKnowledgeSourceParameters implements JsonSerializable<WebK
      */
     @Generated
     public static WebKnowledgeSourceParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WebKnowledgeSourceParameters deserializedWebKnowledgeSourceParameters = new WebKnowledgeSourceParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            WebKnowledgeSourceParameters::new, (deserializedWebKnowledgeSourceParameters, fieldName, reader) -> {
                 if ("domains".equals(fieldName)) {
                     deserializedWebKnowledgeSourceParameters.domains = WebKnowledgeSourceDomains.fromJson(reader);
                 } else if ("language".equals(fieldName)) {
@@ -95,9 +91,7 @@ public final class WebKnowledgeSourceParameters implements JsonSerializable<WebK
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedWebKnowledgeSourceParameters;
-        });
+            });
     }
 
     /*

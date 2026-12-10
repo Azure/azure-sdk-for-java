@@ -17,12 +17,12 @@ public final class RuntimeBindingPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuntimeBindingProperties model = BinaryData.fromString(
-            "{\"provisioningMode\":\"RuntimeBindingProperties\",\"provisioningState\":\"Canceled\",\"providerResourceId\":\"azakl\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"ryffdfdosy\",\"egressMode\":\"CustomerManaged\"}}")
+            "{\"provisioningMode\":\"RuntimeBindingProperties\",\"provisioningState\":\"Canceled\",\"providerResourceId\":\"xmqci\",\"state\":\"Provisioning\",\"ownership\":\"Referenced\",\"message\":\"ixuigdtopbobj\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"w\",\"egressMode\":\"ServiceManaged\"}}")
             .toObject(RuntimeBindingProperties.class);
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             model.identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("ryffdfdosy", model.networkProfile().subnetResourceId());
-        Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.networkProfile().egressMode());
+        Assertions.assertEquals("w", model.networkProfile().subnetResourceId());
+        Assertions.assertEquals(EgressMode.SERVICE_MANAGED, model.networkProfile().egressMode());
     }
 
     @org.junit.jupiter.api.Test
@@ -30,12 +30,12 @@ public final class RuntimeBindingPropertiesTests {
         RuntimeBindingProperties model = new RuntimeBindingProperties()
             .withIdentityProfile(new RuntimeIdentityProfile()
                 .withExecutionIdentity(new ExecutionIdentity().withScope(ExecutionIdentityScope.SANDBOX_GROUP)))
-            .withNetworkProfile(new RuntimeNetworkProfile().withSubnetResourceId("ryffdfdosy")
-                .withEgressMode(EgressMode.CUSTOMER_MANAGED));
+            .withNetworkProfile(
+                new RuntimeNetworkProfile().withSubnetResourceId("w").withEgressMode(EgressMode.SERVICE_MANAGED));
         model = BinaryData.fromObject(model).toObject(RuntimeBindingProperties.class);
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             model.identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("ryffdfdosy", model.networkProfile().subnetResourceId());
-        Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.networkProfile().egressMode());
+        Assertions.assertEquals("w", model.networkProfile().subnetResourceId());
+        Assertions.assertEquals(EgressMode.SERVICE_MANAGED, model.networkProfile().egressMode());
     }
 }
