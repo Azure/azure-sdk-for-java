@@ -13,10 +13,10 @@ public final class RegionInfoResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegionInfoResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"storageToNetworkProximity\":\"T1\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"iacegfnmn\",\"isAvailable\":true}]},\"id\":\"vm\",\"name\":\"mfnczd\",\"type\":\"vvbalx\"}")
+            "{\"properties\":{\"storageToNetworkProximity\":\"Default\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"dtutnwldu\",\"isAvailable\":false},{\"availabilityZone\":\"zhyrmewipmve\",\"isAvailable\":false},{\"availabilityZone\":\"kuqgsjjxundxgket\",\"isAvailable\":false}]},\"id\":\"zjhfjmhvv\",\"name\":\"uvgp\",\"type\":\"uneqsxvmhf\"}")
             .toObject(RegionInfoResourceInner.class);
-        Assertions.assertEquals(RegionStorageToNetworkProximity.T1, model.storageToNetworkProximity());
-        Assertions.assertEquals("iacegfnmn", model.availabilityZoneMappings().get(0).availabilityZone());
-        Assertions.assertTrue(model.availabilityZoneMappings().get(0).isAvailable());
+        Assertions.assertEquals(RegionStorageToNetworkProximity.DEFAULT, model.storageToNetworkProximity());
+        Assertions.assertEquals("dtutnwldu", model.availabilityZoneMappings().get(0).availabilityZone());
+        Assertions.assertFalse(model.availabilityZoneMappings().get(0).isAvailable());
     }
 }

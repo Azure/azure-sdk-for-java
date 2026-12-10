@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.fluent.models.VolumePatchProperties;
 import java.io.IOException;
@@ -631,12 +630,8 @@ public final class VolumePatch implements JsonSerializable<VolumePatch> {
      * @throws IOException If an error occurs while reading the VolumePatch.
      */
     public static VolumePatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VolumePatch deserializedVolumePatch = new VolumePatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VolumePatch::new, (deserializedVolumePatch, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedVolumePatch.location = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -653,9 +648,6 @@ public final class VolumePatch implements JsonSerializable<VolumePatch> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVolumePatch;
-        });
+            });
     }
 }

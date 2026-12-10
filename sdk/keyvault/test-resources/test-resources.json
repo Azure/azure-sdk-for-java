@@ -157,11 +157,11 @@
       "type": "string",
       "defaultValue": "[utcNow()]"
     },
-    "attestationImage": {
+    "attestationSource": {
       "type": "string",
-      "defaultValue": "keyvault-mock-attestation:latest",
+      "defaultValue": "https://raw.githubusercontent.com/Azure/azure-sdk-tools/main/tools/keyvault-mock-attestation/server.js",
       "metadata": {
-        "description": "The attestation image to use. The default is 'keyvault-mock-attestation:latest'."
+        "description": "The URL of the mock attestation service script. The default is the latest version in azure-sdk-tools."
       }
     },
     "storageEndpointSuffix": {
@@ -176,7 +176,6 @@
     "kvApiVersion": "2019-09-01",
     "attestationFarm": "[concat(parameters('baseName'), 'farm')]",
     "attestationSite": "[concat(parameters('baseName'), 'site')]",
-    "attestationImageUri": "[concat('DOCKER|azsdkengsys.azurecr.io/', parameters('attestationImage'))]",
     "kvName": "[parameters('baseName')]",
     "hsmApiVersion": "2021-04-01-preview",
     "hsmName": "[concat(parameters('baseName'), 'hsm')]",
@@ -468,11 +467,12 @@
         "siteConfig": {
           "name": "[variables('attestationSite')]",
           "alwaysOn": true,
-          "linuxFxVersion": "[variables('attestationImageUri')]",
+          "linuxFxVersion": "NODE|24-lts",
+          "appCommandLine": "node -e \"fetch(process.env.MOCK_ATTESTATION_SOURCE).then(r => r.text()).then(eval)\"",
           "appSettings": [
             {
-              "name": "WEBSITES_ENABLE_APP_SERVICE_STORAGE",
-              "value": "false"
+              "name": "MOCK_ATTESTATION_SOURCE",
+              "value": "[parameters('attestationSource')]"
             }
           ]
         }

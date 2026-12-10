@@ -12,9 +12,9 @@ public final class SnapshotsListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SnapshotsList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"snapshotId\":\"drhvoodsotbo\",\"created\":\"2021-02-17T19:25:45Z\",\"provisioningState\":\"pcjwv\"},\"location\":\"hdldwmgxcxrsl\",\"id\":\"utwu\",\"name\":\"egrpkhj\",\"type\":\"niyqslui\"}],\"nextLink\":\"dggkzzlvmbmpa\"}")
+            "{\"value\":[{\"properties\":{\"snapshotId\":\"rxxle\",\"created\":\"2021-08-27T15:19:39Z\",\"provisioningState\":\"mxjezwlw\"},\"location\":\"wxuqlcvydypatdoo\",\"id\":\"jkniodko\",\"name\":\"ebwnujhe\",\"type\":\"msbvdkcrodtjinf\"},{\"properties\":{\"snapshotId\":\"fltkacjv\",\"created\":\"2021-07-09T02:05:01Z\",\"provisioningState\":\"lfoakg\"},\"location\":\"kfpagao\",\"id\":\"ulpqblylsyxkqjn\",\"name\":\"jervtia\",\"type\":\"xsdszuempsb\"}],\"nextLink\":\"f\"}")
             .toObject(SnapshotsList.class);
-        Assertions.assertEquals("hdldwmgxcxrsl", model.value().get(0).location());
-        Assertions.assertEquals("dggkzzlvmbmpa", model.nextLink());
+        Assertions.assertEquals("wxuqlcvydypatdoo", model.value().get(0).location());
+        Assertions.assertEquals("f", model.nextLink());
     }
 }

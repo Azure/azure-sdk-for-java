@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.selfhelp.implementation;
 
+import static com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.selfhelp.fluent.SolutionSelfHelpsClient;
 import com.azure.resourcemanager.selfhelp.fluent.models.SolutionResourceSelfHelpInner;
 import reactor.core.publisher.Mono;
@@ -74,6 +75,8 @@ public final class SolutionSelfHelpsClientImpl implements SolutionSelfHelpsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets Self Help Solutions for a given solutionId. Self Help Solutions consist of rich instructional video
      * tutorials, links and guides to public documentation related to a specific problem that enables users to
@@ -90,10 +93,8 @@ public final class SolutionSelfHelpsClientImpl implements SolutionSelfHelpsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SolutionResourceSelfHelpInner>> getWithResponseAsync(String solutionId) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), solutionId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), solutionId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -117,8 +118,8 @@ public final class SolutionSelfHelpsClientImpl implements SolutionSelfHelpsClien
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SolutionResourceSelfHelpInner> getWithResponse(String solutionId, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), solutionId, accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), solutionId, APPLICATION_JSON,
+            context);
     }
 
     @Override

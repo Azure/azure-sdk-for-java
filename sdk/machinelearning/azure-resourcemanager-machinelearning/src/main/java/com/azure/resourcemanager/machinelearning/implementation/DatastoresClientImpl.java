@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.machinelearning.implementation;
 
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.machinelearning.fluent.DatastoresClient;
 import com.azure.resourcemanager.machinelearning.fluent.models.DatastoreInner;
 import com.azure.resourcemanager.machinelearning.fluent.models.DatastoreSecretsInner;
@@ -188,6 +189,8 @@ public final class DatastoresClientImpl implements DatastoresClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get datastore.
      * 
@@ -202,11 +205,10 @@ public final class DatastoresClientImpl implements DatastoresClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DatastoreInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -230,9 +232,8 @@ public final class DatastoresClientImpl implements DatastoresClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DatastoreInner> getWithResponse(String resourceGroupName, String workspaceName, String name,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, name, accept, context);
+            resourceGroupName, workspaceName, name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -258,13 +259,9 @@ public final class DatastoresClientImpl implements DatastoresClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DatastoreInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String name, DatastoreInner body, Boolean skipValidation) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, skipValidation, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, skipValidation, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -291,11 +288,9 @@ public final class DatastoresClientImpl implements DatastoresClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DatastoreInner> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String name, DatastoreInner body, Boolean skipValidation, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, skipValidation, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, skipValidation, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -320,10 +315,10 @@ public final class DatastoresClientImpl implements DatastoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -378,19 +373,18 @@ public final class DatastoresClientImpl implements DatastoresClient {
     private Mono<PagedResponse<DatastoreInner>> listSinglePageAsync(String resourceGroupName, String workspaceName,
         String skip, Integer count, Boolean isDefault, List<String> names, String searchText, String orderBy,
         Boolean orderByAsc) {
-        final String accept = "application/json";
         String namesConverted = (names == null)
             ? null
             : names.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, skip, count, isDefault,
-                namesConverted, searchText, orderBy, orderByAsc, accept, context))
-            .<PagedResponse<DatastoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, skip, count, isDefault, namesConverted, searchText, orderBy,
+                    orderByAsc, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -452,30 +446,6 @@ public final class DatastoresClientImpl implements DatastoresClient {
      * @param searchText Text to search for in the datastore names.
      * @param orderBy Order by property (createdtime | modifiedtime | name).
      * @param orderByAsc Order by property in ascending order.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of Datastore entities along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DatastoreInner> listSinglePage(String resourceGroupName, String workspaceName, String skip,
-        Integer count, Boolean isDefault, List<String> names, String searchText, String orderBy, Boolean orderByAsc) {
-        return listSinglePage(resourceGroupName, workspaceName, skip, count, isDefault, names, searchText, orderBy,
-            orderByAsc, Context.NONE);
-    }
-
-    /**
-     * List datastores.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param skip Continuation token for pagination.
-     * @param count Maximum number of results to return.
-     * @param isDefault Filter down to the workspace default datastore.
-     * @param names Names of datastores to return.
-     * @param searchText Text to search for in the datastore names.
-     * @param orderBy Order by property (createdtime | modifiedtime | name).
-     * @param orderByAsc Order by property in ascending order.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -486,7 +456,6 @@ public final class DatastoresClientImpl implements DatastoresClient {
     private PagedResponse<DatastoreInner> listSinglePage(String resourceGroupName, String workspaceName, String skip,
         Integer count, Boolean isDefault, List<String> names, String searchText, String orderBy, Boolean orderByAsc,
         Context context) {
-        final String accept = "application/json";
         String namesConverted = (names == null)
             ? null
             : names.stream()
@@ -494,9 +463,8 @@ public final class DatastoresClientImpl implements DatastoresClient {
                 .collect(Collectors.joining(","));
         Response<DatastoreResourceArmPaginatedResult> res = service.listSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName, skip, count,
-            isDefault, namesConverted, searchText, orderBy, orderByAsc, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            isDefault, namesConverted, searchText, orderBy, orderByAsc, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -537,11 +505,9 @@ public final class DatastoresClientImpl implements DatastoresClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DatastoreSecretsInner>> listSecretsWithResponseAsync(String resourceGroupName,
         String workspaceName, String name, SecretExpiry body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSecrets(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSecrets(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -566,9 +532,8 @@ public final class DatastoresClientImpl implements DatastoresClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DatastoreSecretsInner> listSecretsWithResponse(String resourceGroupName, String workspaceName,
         String name, SecretExpiry body, Context context) {
-        final String accept = "application/json";
         return service.listSecretsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -592,11 +557,10 @@ public final class DatastoresClientImpl implements DatastoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DatastoreInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DatastoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -629,10 +593,8 @@ public final class DatastoresClientImpl implements DatastoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DatastoreInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DatastoreResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

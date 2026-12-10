@@ -149,6 +149,73 @@ def update_changelog(changelog_file, changelog):
     logging.info("[Changelog][Success] Write to changelog")
 
 
+def update_changelog_api_versions(sdk_root: str, sdk_folder: str, module: str):
+    module_folder = os.path.join(sdk_root, sdk_folder)
+    metadata_file = os.path.join(module_folder, "src", "main", "resources", "META-INF", f"{module}_metadata.json")
+    try:
+        with open(metadata_file, encoding="utf-8") as fin:
+            metadata = json.load(fin)
+    except (OSError, ValueError) as error:
+        logging.warning("[Changelog][Skip] Cannot read metadata from %s: %s", metadata_file, error)
+        return
+
+    api_versions = metadata.get("apiVersions") if isinstance(metadata, dict) else None
+    if not isinstance(api_versions, dict) or not api_versions or not all(
+        name.strip() and isinstance(version, str) and version.strip() for name, version in api_versions.items()
+    ):
+        logging.warning("[Changelog][Skip] No valid apiVersions found in %s", metadata_file)
+        return
+
+    entries = [f"{name} to `{version}`" for name, version in api_versions.items()]
+    if len(entries) == 1:
+        bullet = f"- Package API version: {entries[0]}."
+    elif len(entries) == 2:
+        bullet = f"- Package API versions: {entries[0]} and {entries[1]}."
+    else:
+        bullet = f"- Package API versions: {', '.join(entries[:-1])}, and {entries[-1]}."
+
+    changelog_file = os.path.join(module_folder, "CHANGELOG.md")
+    if not os.path.isfile(changelog_file):
+        logging.warning("[Changelog][Skip] Cannot find %s", changelog_file)
+        return
+    with open(changelog_file, encoding="utf-8") as fin:
+        changelog = fin.read()
+        newline = "\r\n" if fin.newlines == "\r\n" else "\n"
+
+    release = re.search(r"^## \d+\.\d+\.\d+(?:-[\w.]+)? \([^\n]*\)[ \t]*$", changelog, re.M)
+    if not release:
+        logging.warning("[Changelog][Skip] Cannot read first version from %s", changelog_file)
+        return
+    rest = changelog[release.end() :]
+    next_heading = re.search(r"^#{1,2}[ \t]", rest, re.M)
+    end = next_heading.start() if next_heading else len(rest)
+    section = rest[:end]
+    section = re.sub(
+        r"^[*+-][ \t]+(?:\*\*)?Package API(?: versions?[ \t]*:|-versions?\b)[^\n]*(?:\n|$)",
+        "",
+        section,
+        flags=re.M | re.I,
+    )
+    features = re.search(r"^### Features Added[ \t]*$", section, re.M)
+    if features:
+        before = section[: features.start()].rstrip("\n") + "\n\n" + features.group()
+        after = section[features.end() :]
+    else:
+        first_subsection = re.search(r"^### ", section, re.M)
+        insert_at = first_subsection.start() if first_subsection else len(section)
+        before = section[:insert_at].rstrip("\n") + "\n\n### Features Added"
+        after = section[insert_at:]
+    after = re.sub(r"^(?:[ \t]*\n)+", "", after)
+    separator = "\n"
+    if (after or next_heading) and not re.match(r"^[-*+][ \t]", after):
+        separator = "\n\n"
+    updated = changelog[: release.end()] + before + "\n\n" + bullet + separator + after + rest[end:]
+
+    if updated != changelog:
+        with open(changelog_file, "w", encoding="utf-8", newline=newline) as fout:
+            fout.write(updated)
+
+
 def compare_with_maven_package(
     sdk_root: str, group_id: str, service: str, previous_version: str, current_version: str, module: str
 ):

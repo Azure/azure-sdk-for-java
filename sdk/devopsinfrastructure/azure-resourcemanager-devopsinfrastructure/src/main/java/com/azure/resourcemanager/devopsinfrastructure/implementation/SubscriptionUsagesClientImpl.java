@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.devopsinfrastructure.implementation;
 
+import static com.azure.resourcemanager.devopsinfrastructure.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.devopsinfrastructure.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.devopsinfrastructure.fluent.SubscriptionUsagesClient;
 import com.azure.resourcemanager.devopsinfrastructure.fluent.models.QuotaInner;
 import com.azure.resourcemanager.devopsinfrastructure.implementation.models.PagedQuota;
@@ -93,6 +94,8 @@ public final class SubscriptionUsagesClientImpl implements SubscriptionUsagesCli
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List Quota resources by subscription ID.
      * 
@@ -105,13 +108,12 @@ public final class SubscriptionUsagesClientImpl implements SubscriptionUsagesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<QuotaInner>> usagesSinglePageAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.usages(this.client.getEndpoint(), this.client.getSubscriptionId(), location,
-                this.client.getApiVersion(), accept, context))
-            .<PagedResponse<QuotaInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .usages(this.client.getEndpoint(), this.client.getSubscriptionId(), location,
+                    this.client.getApiVersion(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -132,20 +134,6 @@ public final class SubscriptionUsagesClientImpl implements SubscriptionUsagesCli
      * List Quota resources by subscription ID.
      * 
      * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of Quota items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<QuotaInner> usagesSinglePage(String location) {
-        return usagesSinglePage(location, Context.NONE);
-    }
-
-    /**
-     * List Quota resources by subscription ID.
-     * 
-     * @param location The name of the Azure region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -154,11 +142,9 @@ public final class SubscriptionUsagesClientImpl implements SubscriptionUsagesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<QuotaInner> usagesSinglePage(String location, Context context) {
-        final String accept = "application/json";
         Response<PagedQuota> res = service.usagesSync(this.client.getEndpoint(), this.client.getSubscriptionId(),
-            location, this.client.getApiVersion(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            location, this.client.getApiVersion(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -186,11 +172,10 @@ public final class SubscriptionUsagesClientImpl implements SubscriptionUsagesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<QuotaInner>> usagesNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.usagesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<QuotaInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.usagesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -219,9 +204,8 @@ public final class SubscriptionUsagesClientImpl implements SubscriptionUsagesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<QuotaInner> usagesNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<PagedQuota> res = service.usagesNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<PagedQuota> res
+            = service.usagesNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

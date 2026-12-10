@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.fluent.models.AutoscaleProfileInner;
 import com.azure.resourcemanager.monitor.fluent.models.AutoscaleSetting;
@@ -303,13 +302,8 @@ public final class AutoscaleSettingResourcePatch implements JsonSerializable<Aut
      * @throws IOException If an error occurs while reading the AutoscaleSettingResourcePatch.
      */
     public static AutoscaleSettingResourcePatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoscaleSettingResourcePatch deserializedAutoscaleSettingResourcePatch
-                = new AutoscaleSettingResourcePatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoscaleSettingResourcePatch::new, (deserializedAutoscaleSettingResourcePatch, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedAutoscaleSettingResourcePatch.tags = tags;
@@ -320,9 +314,6 @@ public final class AutoscaleSettingResourcePatch implements JsonSerializable<Aut
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoscaleSettingResourcePatch;
-        });
+            });
     }
 }

@@ -16,20 +16,17 @@ public final class ManagedServiceIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedServiceIdentity model = BinaryData.fromString(
-            "{\"principalId\":\"f6a1ea12-08de-4a4c-bbb3-7d659117c9b4\",\"tenantId\":\"3ad39e3b-829b-48ed-9a81-6c4b03e26727\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"hmgorffukiscv\":{\"principalId\":\"be94ac91-41ee-42e5-bfa0-45301521685f\",\"clientId\":\"a5e2bcde-4dad-48a0-9483-592db9f1906d\"},\"hwplefaxvx\":{\"principalId\":\"b818e97a-e4be-4653-9d26-af1c018532dd\",\"clientId\":\"2b7907cd-f94d-4966-ad37-0803d2337c95\"},\"btgn\":{\"principalId\":\"2b62e5b9-9664-49ad-8585-0fa76dafbd26\",\"clientId\":\"63b5c3f0-527d-4142-bd2e-4141554a6e81\"},\"eyqxtjjfzql\":{\"principalId\":\"039e1d97-5f85-4a4e-bc6b-a2c7fc6a7eb7\",\"clientId\":\"c513f475-5b14-48d2-9c78-a30bc30fbc5a\"}}}")
+            "{\"principalId\":\"ab607a51-cd4a-48b4-9c62-2ebdd86f44dd\",\"tenantId\":\"aaa3948a-6e83-451a-aad8-aa904c1a4f18\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"sckdlp\":{\"principalId\":\"0b4fb027-7aed-4dee-947a-0f2ff08c681a\",\"clientId\":\"fd97c4aa-fe27-4986-a3f2-49ed1b09c4b5\"}}}")
             .toObject(ManagedServiceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ManagedServiceIdentity model
-            = new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                .withUserAssignedIdentities(
-                    mapOf("hmgorffukiscv", new UserAssignedIdentity(), "hwplefaxvx", new UserAssignedIdentity(), "btgn",
-                        new UserAssignedIdentity(), "eyqxtjjfzql", new UserAssignedIdentity()));
+        ManagedServiceIdentity model = new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
+            .withUserAssignedIdentities(mapOf("sckdlp", new UserAssignedIdentity()));
         model = BinaryData.fromObject(model).toObject(ManagedServiceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
     }
 
     // Use "Map.of" if available

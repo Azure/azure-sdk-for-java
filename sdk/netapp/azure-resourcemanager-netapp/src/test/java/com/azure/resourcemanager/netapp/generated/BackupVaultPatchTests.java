@@ -13,17 +13,18 @@ import org.junit.jupiter.api.Assertions;
 public final class BackupVaultPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BackupVaultPatch model
-            = BinaryData.fromString("{\"tags\":{\"tmtdhtmdvypgik\":\"fq\",\"irryuzhlh\":\"gszywk\"}}")
-                .toObject(BackupVaultPatch.class);
-        Assertions.assertEquals("fq", model.tags().get("tmtdhtmdvypgik"));
+        BackupVaultPatch model = BinaryData.fromString(
+            "{\"tags\":{\"utacoe\":\"vvhmxtdrj\",\"guaadraufactkahz\":\"jvewzcjznmwcp\",\"jjziuxxpsh\":\"v\",\"enr\":\"eekulfgslqubkwd\"}}")
+            .toObject(BackupVaultPatch.class);
+        Assertions.assertEquals("vvhmxtdrj", model.tags().get("utacoe"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupVaultPatch model = new BackupVaultPatch().withTags(mapOf("tmtdhtmdvypgik", "fq", "irryuzhlh", "gszywk"));
+        BackupVaultPatch model = new BackupVaultPatch().withTags(mapOf("utacoe", "vvhmxtdrj", "guaadraufactkahz",
+            "jvewzcjznmwcp", "jjziuxxpsh", "v", "enr", "eekulfgslqubkwd"));
         model = BinaryData.fromObject(model).toObject(BackupVaultPatch.class);
-        Assertions.assertEquals("fq", model.tags().get("tmtdhtmdvypgik"));
+        Assertions.assertEquals("vvhmxtdrj", model.tags().get("utacoe"));
     }
 
     // Use "Map.of" if available

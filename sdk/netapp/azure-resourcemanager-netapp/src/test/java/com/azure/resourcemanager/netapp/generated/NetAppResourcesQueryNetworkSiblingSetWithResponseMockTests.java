@@ -23,7 +23,7 @@ public final class NetAppResourcesQueryNetworkSiblingSetWithResponseMockTests {
     @Test
     public void testQueryNetworkSiblingSetWithResponse() throws Exception {
         String responseStr
-            = "{\"networkSiblingSetId\":\"relyujlfyoum\",\"subnetId\":\"kyeclcdigpta\",\"networkSiblingSetStateId\":\"rzmq\",\"networkFeatures\":\"Basic_Standard\",\"provisioningState\":\"Succeeded\",\"nicInfoList\":[{\"ipAddress\":\"clxiutg\",\"volumeResourceIds\":[\"z\",\"zjd\"]},{\"ipAddress\":\"qjbtxjeaoqaqbzgy\",\"volumeResourceIds\":[\"wvua\"]},{\"ipAddress\":\"wbqamteuliy\",\"volumeResourceIds\":[\"kcvmwfauxxepmy\",\"bormcqmiciijqpkz\"]},{\"ipAddress\":\"ojxjmcsmyqwix\",\"volumeResourceIds\":[\"wnkwywzwo\",\"alickduoi\",\"tamtyv\"]}]}";
+            = "{\"networkSiblingSetId\":\"ueqfrojsyd\",\"subnetId\":\"h\",\"networkSiblingSetStateId\":\"k\",\"networkFeatures\":\"Standard_Basic\",\"provisioningState\":\"Updating\",\"nicInfoList\":[{\"ipAddress\":\"iecafygzmxi\",\"volumeResourceIds\":[\"dsmaklixqcahyhxa\",\"ybxawoijpodtblx\",\"kkwjdjodq\"]},{\"ipAddress\":\"kincnremeh\",\"volumeResourceIds\":[\"zhceumoqodk\",\"dppyibngqlady\",\"rxwhydtlu\",\"vadswzs\"]}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,18 @@ public final class NetAppResourcesQueryNetworkSiblingSetWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        NetworkSiblingSet response = manager.netAppResources()
-            .queryNetworkSiblingSetWithResponse("cpdltkrlg",
-                new QueryNetworkSiblingSetRequest().withNetworkSiblingSetId("mtbdrvcqgu").withSubnetId("fzhompheq"),
-                com.azure.core.util.Context.NONE)
-            .getValue();
+        NetworkSiblingSet response
+            = manager.netAppResources()
+                .queryNetworkSiblingSetWithResponse("yguqigijiitns",
+                    new QueryNetworkSiblingSetRequest().withNetworkSiblingSetId("xlzdesygrijwa")
+                        .withSubnetId("ufanray"),
+                    com.azure.core.util.Context.NONE)
+                .getValue();
 
-        Assertions.assertEquals("relyujlfyoum", response.networkSiblingSetId());
-        Assertions.assertEquals("kyeclcdigpta", response.subnetId());
-        Assertions.assertEquals("rzmq", response.networkSiblingSetStateId());
-        Assertions.assertEquals(NetworkFeatures.BASIC_STANDARD, response.networkFeatures());
-        Assertions.assertEquals("z", response.nicInfoList().get(0).volumeResourceIds().get(0));
+        Assertions.assertEquals("ueqfrojsyd", response.networkSiblingSetId());
+        Assertions.assertEquals("h", response.subnetId());
+        Assertions.assertEquals("k", response.networkSiblingSetStateId());
+        Assertions.assertEquals(NetworkFeatures.STANDARD_BASIC, response.networkFeatures());
+        Assertions.assertEquals("dsmaklixqcahyhxa", response.nicInfoList().get(0).volumeResourceIds().get(0));
     }
 }

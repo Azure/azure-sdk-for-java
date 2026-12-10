@@ -7,7 +7,6 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -119,12 +118,8 @@ public final class FirewallResourceUpdate implements JsonSerializable<FirewallRe
      * @throws IOException If an error occurs while reading the FirewallResourceUpdate.
      */
     public static FirewallResourceUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FirewallResourceUpdate deserializedFirewallResourceUpdate = new FirewallResourceUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.readObject(
+            jsonReader, FirewallResourceUpdate::new, (deserializedFirewallResourceUpdate, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedFirewallResourceUpdate.identity
                         = AzureResourceManagerManagedIdentityProperties.fromJson(reader);
@@ -136,9 +131,6 @@ public final class FirewallResourceUpdate implements JsonSerializable<FirewallRe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFirewallResourceUpdate;
-        });
+            });
     }
 }

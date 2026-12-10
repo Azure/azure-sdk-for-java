@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.models.AccountEncryptionPatch;
 import com.azure.resourcemanager.netapp.models.ActiveDirectory;
@@ -169,12 +168,8 @@ public final class AccountPropertiesPatch implements JsonSerializable<AccountPro
      * @throws IOException If an error occurs while reading the AccountPropertiesPatch.
      */
     public static AccountPropertiesPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccountPropertiesPatch deserializedAccountPropertiesPatch = new AccountPropertiesPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccountPropertiesPatch::new, (deserializedAccountPropertiesPatch, fieldName, reader) -> {
                 if ("activeDirectories".equals(fieldName)) {
                     List<ActiveDirectory> activeDirectories
                         = reader.readArray(reader1 -> ActiveDirectory.fromJson(reader1));
@@ -188,9 +183,6 @@ public final class AccountPropertiesPatch implements JsonSerializable<AccountPro
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccountPropertiesPatch;
-        });
+            });
     }
 }

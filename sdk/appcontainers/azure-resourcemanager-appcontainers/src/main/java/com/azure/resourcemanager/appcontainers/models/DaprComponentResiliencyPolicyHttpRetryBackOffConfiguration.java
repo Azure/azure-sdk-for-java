@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,13 +100,9 @@ public final class DaprComponentResiliencyPolicyHttpRetryBackOffConfiguration
      */
     public static DaprComponentResiliencyPolicyHttpRetryBackOffConfiguration fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            DaprComponentResiliencyPolicyHttpRetryBackOffConfiguration deserializedDaprComponentResiliencyPolicyHttpRetryBackOffConfiguration
-                = new DaprComponentResiliencyPolicyHttpRetryBackOffConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DaprComponentResiliencyPolicyHttpRetryBackOffConfiguration::new,
+            (deserializedDaprComponentResiliencyPolicyHttpRetryBackOffConfiguration, fieldName, reader) -> {
                 if ("initialDelayInMilliseconds".equals(fieldName)) {
                     deserializedDaprComponentResiliencyPolicyHttpRetryBackOffConfiguration.initialDelayInMilliseconds
                         = reader.getNullable(JsonReader::getInt);
@@ -117,9 +112,6 @@ public final class DaprComponentResiliencyPolicyHttpRetryBackOffConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDaprComponentResiliencyPolicyHttpRetryBackOffConfiguration;
-        });
+            });
     }
 }

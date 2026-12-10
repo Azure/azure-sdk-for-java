@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -127,13 +126,9 @@ public final class AmazonRedshiftTableDatasetTypeProperties
      * @throws IOException If an error occurs while reading the AmazonRedshiftTableDatasetTypeProperties.
      */
     public static AmazonRedshiftTableDatasetTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AmazonRedshiftTableDatasetTypeProperties deserializedAmazonRedshiftTableDatasetTypeProperties
-                = new AmazonRedshiftTableDatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AmazonRedshiftTableDatasetTypeProperties::new,
+            (deserializedAmazonRedshiftTableDatasetTypeProperties, fieldName, reader) -> {
                 if ("tableName".equals(fieldName)) {
                     deserializedAmazonRedshiftTableDatasetTypeProperties.tableName = reader.readUntyped();
                 } else if ("table".equals(fieldName)) {
@@ -143,9 +138,6 @@ public final class AmazonRedshiftTableDatasetTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAmazonRedshiftTableDatasetTypeProperties;
-        });
+            });
     }
 }

@@ -13,54 +13,35 @@ import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingKi
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeIdentityProfile;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeNetworkProfile;
-import java.util.HashMap;
-import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 
 public final class RuntimeBindingInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuntimeBindingInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningMode\":\"RuntimeBindingProperties\",\"provisioningState\":\"Deleting\",\"providerResourceId\":\"yemkkvnip\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"chgejspodm\",\"egressMode\":\"CustomerManaged\"}},\"kind\":\"Kubernetes\",\"location\":\"eho\",\"tags\":{\"njaqwixjspro\":\"ahuxinpm\",\"wmfdatscmdvpjhul\":\"vcputegj\"},\"id\":\"uuvmkjozkrwfnd\",\"name\":\"odjpslwejd\",\"type\":\"vwryoqpso\"}")
+            "{\"properties\":{\"provisioningMode\":\"RuntimeBindingProperties\",\"provisioningState\":\"Canceled\",\"providerResourceId\":\"ummajtjaod\",\"state\":\"Failed\",\"ownership\":\"Referenced\",\"message\":\"xkqpxo\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"npime\",\"egressMode\":\"ServiceManaged\"}},\"kind\":\"ServerlessContainers\",\"id\":\"gcpo\",\"name\":\"gmaajrm\",\"type\":\"djwzrlov\"}")
             .toObject(RuntimeBindingInner.class);
-        Assertions.assertEquals("eho", model.location());
-        Assertions.assertEquals("ahuxinpm", model.tags().get("njaqwixjspro"));
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             model.properties().identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("chgejspodm", model.properties().networkProfile().subnetResourceId());
-        Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.properties().networkProfile().egressMode());
-        Assertions.assertEquals(RuntimeBindingKind.KUBERNETES, model.kind());
+        Assertions.assertEquals("npime", model.properties().networkProfile().subnetResourceId());
+        Assertions.assertEquals(EgressMode.SERVICE_MANAGED, model.properties().networkProfile().egressMode());
+        Assertions.assertEquals(RuntimeBindingKind.SERVERLESS_CONTAINERS, model.kind());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RuntimeBindingInner model = new RuntimeBindingInner().withLocation("eho")
-            .withTags(mapOf("njaqwixjspro", "ahuxinpm", "wmfdatscmdvpjhul", "vcputegj"))
+        RuntimeBindingInner model = new RuntimeBindingInner()
             .withProperties(new RuntimeBindingProperties()
                 .withIdentityProfile(new RuntimeIdentityProfile()
                     .withExecutionIdentity(new ExecutionIdentity().withScope(ExecutionIdentityScope.SANDBOX_GROUP)))
-                .withNetworkProfile(new RuntimeNetworkProfile().withSubnetResourceId("chgejspodm")
-                    .withEgressMode(EgressMode.CUSTOMER_MANAGED)))
-            .withKind(RuntimeBindingKind.KUBERNETES);
+                .withNetworkProfile(new RuntimeNetworkProfile().withSubnetResourceId("npime")
+                    .withEgressMode(EgressMode.SERVICE_MANAGED)))
+            .withKind(RuntimeBindingKind.SERVERLESS_CONTAINERS);
         model = BinaryData.fromObject(model).toObject(RuntimeBindingInner.class);
-        Assertions.assertEquals("eho", model.location());
-        Assertions.assertEquals("ahuxinpm", model.tags().get("njaqwixjspro"));
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             model.properties().identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("chgejspodm", model.properties().networkProfile().subnetResourceId());
-        Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.properties().networkProfile().egressMode());
-        Assertions.assertEquals(RuntimeBindingKind.KUBERNETES, model.kind());
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
+        Assertions.assertEquals("npime", model.properties().networkProfile().subnetResourceId());
+        Assertions.assertEquals(EgressMode.SERVICE_MANAGED, model.properties().networkProfile().egressMode());
+        Assertions.assertEquals(RuntimeBindingKind.SERVERLESS_CONTAINERS, model.kind());
     }
 }

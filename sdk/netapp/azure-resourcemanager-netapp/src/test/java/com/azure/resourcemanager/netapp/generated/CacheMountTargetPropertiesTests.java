@@ -11,7 +11,7 @@ public final class CacheMountTargetPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CacheMountTargetProperties model = BinaryData
-            .fromString("{\"mountTargetId\":\"nrdsutujbazpjuoh\",\"ipAddress\":\"nyfln\",\"smbServerFqdn\":\"wmd\"}")
+            .fromString("{\"mountTargetId\":\"oz\",\"ipAddress\":\"hcxgkmoyx\",\"smbServerFqdn\":\"yuibhm\"}")
             .toObject(CacheMountTargetProperties.class);
     }
 }

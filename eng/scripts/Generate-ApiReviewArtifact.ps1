@@ -15,46 +15,82 @@ Optional prebuilt sources JAR for local validation. Otherwise builds the selecte
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][string]$RepositoryRoot,
-    [ValidatePattern('^sdk/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')]
-    [string]$PackagePath,
-    [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_.-]*$')][string]$PackageName,
+    [Parameter(Mandatory)][ValidatePattern('^(?:[A-Za-z0-9][A-Za-z0-9_.-]*:)?[A-Za-z0-9][A-Za-z0-9_.-]*$')][string]$PackageName,
     [Parameter(Mandatory)][string]$ToolJar,
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [string]$SourcesJar
+    [string]$SourcesJar,
+    [ValidatePattern('^sdk/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')][string]$PackagePath
 )
 
 Set-StrictMode -Version 4
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
+function Get-ProjectGroupId([xml]$Pom) {
+    $project = $Pom.DocumentElement
+    $group = $project.SelectSingleNode("*[local-name()='groupId']")
+    if (-not $group) {
+        $group = $project.SelectSingleNode("*[local-name()='parent']/*[local-name()='groupId']")
+    }
+    if ($group) {
+        return $group.InnerText.Trim()
+    }
+}
+
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 $tool = (Resolve-Path -LiteralPath $ToolJar).Path
 if (-not (Test-Path -LiteralPath $tool -PathType Leaf)) {
     throw "Expected an executable Java API review JAR: $tool"
 }
-$sdkRoot = (Resolve-Path -LiteralPath (Join-Path $root 'sdk')).Path.TrimEnd('\', '/')
+$sdkRoot = Join-Path $root 'sdk'
+$nameParts = $PackageName.Split(':')
+$artifactId = $nameParts[-1]
+$groupId = if ($nameParts.Count -eq 2) { $nameParts[0] }
 if ($PackagePath) {
+    $sdkPrefix = (Resolve-Path -LiteralPath $sdkRoot).Path.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
     $package = (Resolve-Path -LiteralPath (Join-Path $root $PackagePath)).Path
-    if (-not $package.StartsWith("$sdkRoot$([IO.Path]::DirectorySeparatorChar)", [StringComparison]::Ordinal)) {
+    if (-not $package.StartsWith($sdkPrefix, [StringComparison]::Ordinal)) {
         throw "Package path is outside the SDK directory: $PackagePath"
     }
     $relativePath = $PackagePath
+    $pomPath = Join-Path $package 'pom.xml'
+    if (-not (Test-Path -LiteralPath $pomPath -PathType Leaf)) {
+        throw "Expected a package POM at $PackagePath/pom.xml."
+    }
+    $pom = [xml](Get-Content -LiteralPath $pomPath -Raw)
+    if ($groupId -and (Get-ProjectGroupId $pom) -cne $groupId) {
+        throw "The package POM at $PackagePath/pom.xml must declare the expected group ID '$groupId'."
+    }
 } else {
-    $packages = @(Get-ChildItem -Path (Join-Path $sdkRoot '*' $PackageName 'pom.xml') -File)
+    $packages = @(Get-ChildItem -Path (Join-Path $sdkRoot '*' $artifactId 'pom.xml') -File)
+    $pom = $null
+    if ($groupId) {
+        $packages = @(
+            foreach ($candidate in $packages) {
+                $candidatePom = [xml](Get-Content -LiteralPath $candidate.FullName -Raw)
+                $candidateArtifact = $candidatePom.DocumentElement.SelectSingleNode("*[local-name()='artifactId']")
+                if ((Get-ProjectGroupId $candidatePom) -ceq $groupId -and
+                    $candidateArtifact -and $candidateArtifact.InnerText.Trim() -ceq $artifactId) {
+                    $pom = $candidatePom
+                    $candidate
+                }
+            }
+        )
+    } elseif ($packages.Count -gt 1) {
+        throw "Package name '$PackageName' matches $($packages.Count) Maven modules. Specify the full Maven coordinate (groupId:artifactId) with --package-name."
+    }
     if ($packages.Count -ne 1) {
         throw "Expected one package directory for $PackageName; found $($packages.Count)."
     }
     $package = $packages[0].Directory.FullName
     $relativePath = [IO.Path]::GetRelativePath($root, $package).Replace('\', '/')
+    if (-not $pom) {
+        $pom = [xml](Get-Content -LiteralPath $packages[0].FullName -Raw)
+    }
 }
-$pomPath = Join-Path $package 'pom.xml'
-if (-not (Test-Path -LiteralPath $pomPath -PathType Leaf)) {
-    throw "Expected a package POM at $PackagePath/pom.xml."
-}
-$pom = [xml](Get-Content -LiteralPath $pomPath -Raw)
 $artifact = $pom.SelectSingleNode("/*[local-name()='project']/*[local-name()='artifactId']")
 $version = $pom.SelectSingleNode("/*[local-name()='project']/*[local-name()='version']")
-if (-not $artifact -or $artifact.InnerText -ne $PackageName -or -not $version -or
+if (-not $artifact -or $artifact.InnerText.Trim() -cne $artifactId -or -not $version -or
     [string]::IsNullOrWhiteSpace($version.InnerText) -or $version.InnerText.Contains('${')) {
     throw 'The package POM must declare the expected artifact ID and a literal project version.'
 }
@@ -82,10 +118,11 @@ foreach ($name in @('api.md', 'api.metadata.yml')) {
 $temporary = Join-Path ([IO.Path]::GetTempPath()) "java-api-review-$([guid]::NewGuid().ToString('N'))"
 try {
     if (-not $SourcesJar) {
+        # Some reactor modules package shared test classes for downstream modules.
         $arguments = @(
             '--batch-mode', '--no-transfer-progress',
             'clean', 'package', '-f', (Join-Path $root 'pom.xml'), '-pl', $relativePath, '-am',
-            '-Dmaven.javadoc.skip=true', '-Dgpg.skip=true', '-Dmaven.test.skip=true', '-DskipTestCompile=true',
+            '-Dmaven.javadoc.skip=true', '-Dgpg.skip=true', '-DskipTests=true',
             '-Djacoco.skip=true', '-Drevapi.skip=true', '-Dcheckstyle.skip=true', '-Dspotbugs.skip=true',
             '-Dspotless.skip=true', '-Dcodesnippet.skip=true', '-Danimal.sniffer.skip=true'
         )
@@ -100,7 +137,7 @@ try {
         $SourcesJar = $archives[0].FullName
     }
     if (-not (Test-Path -LiteralPath $SourcesJar -PathType Leaf) -or
-        [IO.Path]::GetFileName($SourcesJar) -ne "$PackageName-$packageVersion-sources.jar") {
+        [IO.Path]::GetFileName($SourcesJar) -ne "$artifactId-$packageVersion-sources.jar") {
         throw 'The sources JAR filename must match the checked-out package artifact ID and version.'
     }
     New-Item -ItemType Directory -Path $temporary -Force | Out-Null

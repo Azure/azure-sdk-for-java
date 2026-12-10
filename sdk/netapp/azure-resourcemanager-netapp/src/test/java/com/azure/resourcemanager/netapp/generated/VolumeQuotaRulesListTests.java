@@ -13,13 +13,13 @@ public final class VolumeQuotaRulesListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeQuotaRulesList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\",\"quotaSizeInKiBs\":5780541735101767778,\"quotaType\":\"IndividualGroupQuota\",\"quotaTarget\":\"lstvlzywe\"},\"location\":\"zrncsdt\",\"tags\":{\"gytguslfead\":\"siypbs\"},\"id\":\"ygqukyhejh\",\"name\":\"isxgfp\",\"type\":\"lolp\"},{\"properties\":{\"provisioningState\":\"Succeeded\",\"quotaSizeInKiBs\":8128051497759597763,\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"zraehtwd\"},\"location\":\"ftswibyrcdlbhsh\",\"tags\":{\"hevxcced\":\"racstwity\"},\"id\":\"pnmdyodnwzxltjcv\",\"name\":\"hlt\",\"type\":\"ugcxnavvwxq\"}],\"nextLink\":\"y\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\",\"quotaSizeInKiBs\":2090164582842967702,\"quotaType\":\"IndividualUserQuota\",\"quotaTarget\":\"hqxvcxgfrpdsofbs\"},\"location\":\"nsvbuswdv\",\"tags\":{\"wnopqgikyzirtx\":\"bycnunvjsrtkf\",\"ilqu\":\"yuxzejntpsewgi\",\"eoxorggufhyao\":\"rydxtqm\"},\"id\":\"tbghhavgrvkf\",\"name\":\"ovjzhpjbibgjmfx\",\"type\":\"mv\"},{\"properties\":{\"provisioningState\":\"Updating\",\"quotaSizeInKiBs\":6109993492117712320,\"quotaType\":\"IndividualGroupQuota\",\"quotaTarget\":\"bkfezzxscyhwzdgi\"},\"location\":\"jbzbomvzzbtdcq\",\"tags\":{\"n\":\"iyujviylwdshfs\",\"rymsgaojfmw\":\"bgye\"},\"id\":\"cotmr\",\"name\":\"hirctymoxoftpipi\",\"type\":\"yczuhxacpq\"}],\"nextLink\":\"ihhyuspskasd\"}")
             .toObject(VolumeQuotaRulesList.class);
-        Assertions.assertEquals("zrncsdt", model.value().get(0).location());
-        Assertions.assertEquals("siypbs", model.value().get(0).tags().get("gytguslfead"));
-        Assertions.assertEquals(5780541735101767778L, model.value().get(0).quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.INDIVIDUAL_GROUP_QUOTA, model.value().get(0).quotaType());
-        Assertions.assertEquals("lstvlzywe", model.value().get(0).quotaTarget());
-        Assertions.assertEquals("y", model.nextLink());
+        Assertions.assertEquals("nsvbuswdv", model.value().get(0).location());
+        Assertions.assertEquals("bycnunvjsrtkf", model.value().get(0).tags().get("wnopqgikyzirtx"));
+        Assertions.assertEquals(2090164582842967702L, model.value().get(0).quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.INDIVIDUAL_USER_QUOTA, model.value().get(0).quotaType());
+        Assertions.assertEquals("hqxvcxgfrpdsofbs", model.value().get(0).quotaTarget());
+        Assertions.assertEquals("ihhyuspskasd", model.nextLink());
     }
 }

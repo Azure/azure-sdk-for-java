@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicebus.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,12 +104,8 @@ public final class NWRuleSetVirtualNetworkRules implements JsonSerializable<NWRu
      * @throws IOException If an error occurs while reading the NWRuleSetVirtualNetworkRules.
      */
     public static NWRuleSetVirtualNetworkRules fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NWRuleSetVirtualNetworkRules deserializedNWRuleSetVirtualNetworkRules = new NWRuleSetVirtualNetworkRules();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NWRuleSetVirtualNetworkRules::new, (deserializedNWRuleSetVirtualNetworkRules, fieldName, reader) -> {
                 if ("subnet".equals(fieldName)) {
                     deserializedNWRuleSetVirtualNetworkRules.subnet = Subnet.fromJson(reader);
                 } else if ("ignoreMissingVnetServiceEndpoint".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class NWRuleSetVirtualNetworkRules implements JsonSerializable<NWRu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNWRuleSetVirtualNetworkRules;
-        });
+            });
     }
 }

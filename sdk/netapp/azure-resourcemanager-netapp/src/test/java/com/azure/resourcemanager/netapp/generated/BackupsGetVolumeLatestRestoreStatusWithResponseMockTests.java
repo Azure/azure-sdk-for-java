@@ -20,7 +20,7 @@ public final class BackupsGetVolumeLatestRestoreStatusWithResponseMockTests {
     @Test
     public void testGetVolumeLatestRestoreStatusWithResponse() throws Exception {
         String responseStr
-            = "{\"healthy\":true,\"relationshipStatus\":\"Idle\",\"mirrorState\":\"Uninitialized\",\"unhealthyReason\":\"wogqqnobpudcdab\",\"errorMessage\":\"wpwyawbz\",\"totalTransferBytes\":8220819758969462257}";
+            = "{\"healthy\":true,\"relationshipStatus\":\"Idle\",\"mirrorState\":\"Broken\",\"unhealthyReason\":\"xpxiwfcngjs\",\"errorMessage\":\"sii\",\"totalTransferBytes\":1512491022088425256}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,8 +30,7 @@ public final class BackupsGetVolumeLatestRestoreStatusWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RestoreStatus response = manager.backups()
-            .getVolumeLatestRestoreStatusWithResponse("ndbnwieh", "lewjwiuubwef", "sfapaqtferrq", "ex",
-                com.azure.core.util.Context.NONE)
+            .getVolumeLatestRestoreStatusWithResponse("ird", "lisn", "wfl", "qmp", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

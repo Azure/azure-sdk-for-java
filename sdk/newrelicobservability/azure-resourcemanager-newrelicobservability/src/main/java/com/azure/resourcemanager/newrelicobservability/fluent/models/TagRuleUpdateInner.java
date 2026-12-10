@@ -7,7 +7,6 @@ package com.azure.resourcemanager.newrelicobservability.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.newrelicobservability.models.LogRules;
 import java.io.IOException;
@@ -102,20 +101,13 @@ public final class TagRuleUpdateInner implements JsonSerializable<TagRuleUpdateI
      * @throws IOException If an error occurs while reading the TagRuleUpdateInner.
      */
     public static TagRuleUpdateInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TagRuleUpdateInner deserializedTagRuleUpdateInner = new TagRuleUpdateInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils
+            .readObject(jsonReader, TagRuleUpdateInner::new, (deserializedTagRuleUpdateInner, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedTagRuleUpdateInner.innerProperties = TagRuleUpdatePropertiesInner.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTagRuleUpdateInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.deployments.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class TemplateHashResultInner implements JsonSerializable<TemplateH
      * @throws IOException If an error occurs while reading the TemplateHashResultInner.
      */
     public static TemplateHashResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TemplateHashResultInner deserializedTemplateHashResultInner = new TemplateHashResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.deployments.implementation.ResourceManagerUtils.readObject(
+            jsonReader, TemplateHashResultInner::new, (deserializedTemplateHashResultInner, fieldName, reader) -> {
                 if ("minifiedTemplate".equals(fieldName)) {
                     deserializedTemplateHashResultInner.minifiedTemplate = reader.getString();
                 } else if ("templateHash".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class TemplateHashResultInner implements JsonSerializable<TemplateH
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTemplateHashResultInner;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.RestoresClient;
@@ -88,6 +89,8 @@ public final class RestoresClientImpl implements RestoresClient {
             @BodyParam("application/json") RestoreRequestResource parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Restores the specified backed up data. This is an asynchronous operation. To know the status of this API call,
      * use
@@ -109,12 +112,11 @@ public final class RestoresClientImpl implements RestoresClient {
     private Mono<Response<Flux<ByteBuffer>>> triggerWithResponseAsync(String vaultName, String resourceGroupName,
         String fabricName, String containerName, String protectedItemName, String recoveryPointId,
         RestoreRequestResource parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.trigger(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.trigger(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName,
-                protectedItemName, recoveryPointId, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                protectedItemName, recoveryPointId, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -163,10 +165,9 @@ public final class RestoresClientImpl implements RestoresClient {
     private Response<BinaryData> triggerWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String protectedItemName, String recoveryPointId, RestoreRequestResource parameters,
         Context context) {
-        final String contentType = "application/json";
         return service.triggerSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
-            recoveryPointId, contentType, parameters, context);
+            recoveryPointId, APPLICATION_JSON, parameters, context);
     }
 
     /**

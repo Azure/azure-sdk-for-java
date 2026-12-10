@@ -1,12 +1,14 @@
 import copy
+import json
 import os
 import shutil
 import tempfile
 import unittest
+from pathlib import Path
 import yaml
 
 from generate import update_revapi_skip
-from generate_utils import should_remove_generated_source_code
+from generate_utils import should_remove_generated_source_code, update_changelog_api_versions
 from utils import is_first_release, update_ci_path_filters, update_service_files_for_new_lib
 
 POM_WITH_REVAPI_TRUE = """\
@@ -145,6 +147,87 @@ class TestGeneratedSourceCleanup(unittest.TestCase):
 
     def test_other_module_cleanup_is_enabled(self):
         self.assertTrue(should_remove_generated_source_code("azure-resourcemanager-compute"))
+
+
+class TestChangelogApiVersions(unittest.TestCase):
+
+    HEADER = "# Release History\n\n## 2.0.1 (Unreleased)\n\n"
+
+    def setUp(self):
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.sdk_root = Path(root.name)
+        self.sdk_folder = Path("sdk", "compute", "azure-resourcemanager-compute")
+        package = self.sdk_root / self.sdk_folder
+        self.changelog = package / "CHANGELOG.md"
+        self.metadata = package / "src" / "main" / "resources" / "META-INF" / f"{self.sdk_folder.name}_metadata.json"
+        self.metadata.parent.mkdir(parents=True)
+
+    def update(self):
+        update_changelog_api_versions(self.sdk_root, self.sdk_folder, self.sdk_folder.name)
+
+    def test_creates_features_section_and_preserves_older_release(self):
+        old_release = "## 2.0.0 (2025-01-01)\n\n- Package API version: Compute to `2025-01-01`.\n"
+        self.changelog.write_text(self.HEADER + "### Bugs Fixed\n\n- Fix.\n\n" + old_release, encoding="utf-8")
+        self.metadata.write_text(json.dumps({"apiVersions": {"Compute": "2026-03-01"}}), encoding="utf-8")
+
+        self.update()
+
+        self.assertEqual(
+            self.changelog.read_text(encoding="utf-8"),
+            self.HEADER + "### Features Added\n\n- Package API version: Compute to `2026-03-01`.\n\n"
+            "### Bugs Fixed\n\n- Fix.\n\n" + old_release,
+        )
+
+    def test_replaces_existing_bullets_and_places_new_bullet_first(self):
+        self.changelog.write_text(
+            self.HEADER + "- Package api-version Compute: 2025-01-01.\n\n"
+            "### Features Added\n\n- Other feature.\n- Package API version: Compute to `2025-01-01`.\n",
+            encoding="utf-8",
+        )
+        self.metadata.write_text(
+            json.dumps({"apiVersions": {"Compute": "2026-03-01", "Disk": "2026-03-02", "Gallery": "2025-12-03"}}),
+            encoding="utf-8",
+        )
+
+        self.update()
+        self.update()
+
+        self.assertEqual(
+            self.changelog.read_text(encoding="utf-8"),
+            self.HEADER + "### Features Added\n\n"
+            "- Package API versions: Compute to `2026-03-01`, Disk to `2026-03-02`, and Gallery to `2025-12-03`.\n"
+            "- Other feature.\n",
+        )
+
+    def test_updates_plural_bullet_for_two_services(self):
+        self.changelog.write_text(
+            self.HEADER + "### Features Added\n\n- Package API versions: Old entry.\n",
+            encoding="utf-8",
+        )
+        self.metadata.write_text(
+            json.dumps({"apiVersions": {"Compute": "2026-03-01", "Disk": "2026-03-02"}}),
+            encoding="utf-8",
+        )
+
+        self.update()
+
+        self.assertEqual(
+            self.changelog.read_text(encoding="utf-8"),
+            self.HEADER + "### Features Added\n\n- Package API versions: Compute to `2026-03-01` and Disk to `2026-03-02`.\n",
+        )
+
+    def test_missing_api_versions_leaves_changelog_unchanged(self):
+        original = (self.HEADER + "### Features Added\n\n- Existing note.\n").encode()
+        self.changelog.write_bytes(original)
+
+        for metadata in (None, {}, {"apiVersions": {}}):
+            with self.subTest(metadata=metadata):
+                if metadata is not None:
+                    self.metadata.write_text(json.dumps(metadata), encoding="utf-8")
+                with self.assertLogs(level="WARNING"):
+                    self.update()
+                self.assertEqual(self.changelog.read_bytes(), original)
 
 
 class TestUpdateCiPathFilters(unittest.TestCase):

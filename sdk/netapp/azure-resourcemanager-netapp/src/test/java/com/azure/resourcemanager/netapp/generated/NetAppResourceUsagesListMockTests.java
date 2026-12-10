@@ -21,7 +21,7 @@ public final class NetAppResourceUsagesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"id\":\"sajrednwyysht\",\"name\":{\"value\":\"mevuafpwzy\",\"localizedValue\":\"rkgwltxeqip\"},\"properties\":{\"currentValue\":1931684247,\"limit\":96698288,\"unit\":\"sfayorpravkjoges\"}}]}";
+            = "{\"value\":[{\"id\":\"njt\",\"name\":{\"value\":\"llywpvtiotzbp\",\"localizedValue\":\"ollgry\"},\"properties\":{\"currentValue\":1441651500,\"limit\":2115571928,\"unit\":\"growsoc\"}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class NetAppResourceUsagesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<UsageResult> response
-            = manager.netAppResourceUsages().list("zxlskihmxr", com.azure.core.util.Context.NONE);
+            = manager.netAppResourceUsages().list("jrhuzgf", com.azure.core.util.Context.NONE);
 
     }
 }

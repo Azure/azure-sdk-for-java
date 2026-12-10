@@ -7,7 +7,6 @@ package com.azure.resourcemanager.commvaultcontentstore.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -248,12 +247,8 @@ public final class CompanyProfile implements JsonSerializable<CompanyProfile> {
      * @throws IOException If an error occurs while reading the CompanyProfile.
      */
     public static CompanyProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CompanyProfile deserializedCompanyProfile = new CompanyProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.commvaultcontentstore.implementation.ResourceManagerUtils
+            .readObject(jsonReader, CompanyProfile::new, (deserializedCompanyProfile, fieldName, reader) -> {
                 if ("jobTitle".equals(fieldName)) {
                     deserializedCompanyProfile.jobTitle = reader.getString();
                 } else if ("companyName".equals(fieldName)) {
@@ -273,9 +268,6 @@ public final class CompanyProfile implements JsonSerializable<CompanyProfile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCompanyProfile;
-        });
+            });
     }
 }

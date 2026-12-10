@@ -1,11 +1,15 @@
 ## Release History
 
-### 2.13.0-beta.1 (Unreleased)
+### 3.0.0-beta.1 (Unreleased)
 
 #### Features Added
 * Added `azure.cosmos.source.changeFeed.poll.delay.ms` to space polls after no change-feed changes are found. - See [PR 51149](https://github.com/Azure/azure-sdk-for-java/pull/51149)
 
+* Added the `AccessTokenProvider` auth type, which takes Microsoft Entra ID access tokens from a custom `CosmosAccessTokenProvider` implementation configured with `azure.cosmos.auth.accessTokenProvider.class`. This supports identities whose tokens are issued and refreshed outside the connector, such as Fabric workspace identity. - See [PR 51329](https://github.com/Azure/azure-sdk-for-java/pull/51329)
+
 #### Breaking Changes
+
+* Requires Java 17 or newer and Kafka Connect 4.2.2 or newer. Integration tests target Confluent Platform 8.2.5. See the 2.x to 3.x migration guide (`docs/migration-2-to-3.md`). - See [PR 51430](https://github.com/Azure/azure-sdk-for-java/pull/51430)
 
 #### Bugs Fixed
 
@@ -14,6 +18,10 @@
 * Prevented blocked source change-feed polls from retaining task and Cosmos client generations during connector restarts. - See [PR 50560](https://github.com/Azure/azure-sdk-for-java/pull/50560)
 
 #### Other Changes
+
+* Updated Kafka Connect API/runtime to 4.2.2 and test Log4j dependencies to 2.25.5. - See [PR 51430](https://github.com/Azure/azure-sdk-for-java/pull/51430)
+* Use the shared SDK Jackson 2.18.12 security patch, including matching modules in the test JVM, without connector-specific Jackson version exceptions. - See [PR 51430](https://github.com/Azure/azure-sdk-for-java/pull/51430)
+* Updated integration-test containers and the contributor Docker sample to Confluent Platform 8.2.5 with KRaft. - See [PR 51430](https://github.com/Azure/azure-sdk-for-java/pull/51430)
 
 ### 2.12.0 (2026-09-22)
 

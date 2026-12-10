@@ -21,7 +21,7 @@ public final class NetAppResourceQuotaLimitsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"current\":1656441426,\"default\":1834900965,\"usage\":1637243329},\"id\":\"dwckygroe\",\"name\":\"n\",\"type\":\"dljdjuskb\"}]}";
+            = "{\"value\":[{\"properties\":{\"current\":2012519510,\"default\":2129723537,\"usage\":282961321},\"id\":\"w\",\"name\":\"jgckbbc\",\"type\":\"cgzpraoxnyu\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class NetAppResourceQuotaLimitsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<SubscriptionQuotaItem> response
-            = manager.netAppResourceQuotaLimits().list("kfaoytehq", com.azure.core.util.Context.NONE);
+            = manager.netAppResourceQuotaLimits().list("bgqnz", com.azure.core.util.Context.NONE);
 
     }
 }

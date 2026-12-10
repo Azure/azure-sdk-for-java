@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computelimit.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,12 +68,8 @@ public final class FeatureProperties implements JsonSerializable<FeatureProperti
      * @throws IOException If an error occurs while reading the FeatureProperties.
      */
     public static FeatureProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FeatureProperties deserializedFeatureProperties = new FeatureProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FeatureProperties::new, (deserializedFeatureProperties, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedFeatureProperties.state = FeatureState.fromString(reader.getString());
                 } else if ("provisioningState".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class FeatureProperties implements JsonSerializable<FeatureProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFeatureProperties;
-        });
+            });
     }
 }

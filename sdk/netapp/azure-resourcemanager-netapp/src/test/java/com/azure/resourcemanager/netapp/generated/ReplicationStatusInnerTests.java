@@ -14,12 +14,12 @@ public final class ReplicationStatusInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ReplicationStatusInner model = BinaryData.fromString(
-            "{\"healthy\":true,\"relationshipStatus\":\"Transferring\",\"mirrorState\":\"Broken\",\"totalProgress\":\"mcwyhzdxssadb\",\"errorMessage\":\"nvdfznuda\"}")
+            "{\"healthy\":true,\"relationshipStatus\":\"Transferring\",\"mirrorState\":\"Broken\",\"totalProgress\":\"ioxiysuiizyn\",\"errorMessage\":\"dy\"}")
             .toObject(ReplicationStatusInner.class);
         Assertions.assertTrue(model.healthy());
         Assertions.assertEquals(VolumeReplicationRelationshipStatus.TRANSFERRING, model.relationshipStatus());
         Assertions.assertEquals(MirrorState.BROKEN, model.mirrorState());
-        Assertions.assertEquals("mcwyhzdxssadb", model.totalProgress());
-        Assertions.assertEquals("nvdfznuda", model.errorMessage());
+        Assertions.assertEquals("ioxiysuiizyn", model.totalProgress());
+        Assertions.assertEquals("dy", model.errorMessage());
     }
 }
