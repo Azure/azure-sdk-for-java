@@ -64,10 +64,9 @@ public class TextAnalyticsClientBuilderUnitTest {
      */
     @Test
     public void nullApiKey() {
-        AzureKeyCredential azureKeyCredential = null;
         assertThrows(NullPointerException.class, () -> {
             final TextAnalyticsClientBuilder builder = new TextAnalyticsClientBuilder();
-            builder.endpoint(VALID_HTTPS_LOCALHOST).credential(azureKeyCredential);
+            builder.endpoint(VALID_HTTPS_LOCALHOST).credential((AzureKeyCredential) null);
         });
     }
 
@@ -76,10 +75,9 @@ public class TextAnalyticsClientBuilderUnitTest {
      */
     @Test
     public void nullAADCredential() {
-        TokenCredential tokenCredential = null;
         assertThrows(NullPointerException.class, () -> {
             final TextAnalyticsClientBuilder builder = new TextAnalyticsClientBuilder();
-            builder.endpoint(VALID_HTTPS_LOCALHOST).credential(tokenCredential);
+            builder.endpoint(VALID_HTTPS_LOCALHOST).credential((TokenCredential) null);
         });
     }
 
