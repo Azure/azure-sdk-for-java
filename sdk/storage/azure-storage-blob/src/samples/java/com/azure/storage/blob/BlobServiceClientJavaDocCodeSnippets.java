@@ -89,6 +89,22 @@ public class BlobServiceClientJavaDocCodeSnippets {
     }
 
     /**
+     * Code snippet for {@link BlobServiceClient#createBlobContainerWithResponse(String, BlobContainerCreateOptions, Context)}
+     */
+    public void createContainerWithResponseOptions() {
+        // BEGIN: com.azure.storage.blob.BlobServiceClient.createBlobContainerWithResponse#String-BlobContainerCreateOptions-Context
+        BlobContainerCreateOptions options = new BlobContainerCreateOptions()
+            .setMetadata(Collections.singletonMap("metadata", "value"))
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
+        Context context = new Context("Key", "Value");
+
+        BlobContainerClient blobContainerClient = client.createBlobContainerWithResponse("containerName", options,
+            context).getValue();
+        // END: com.azure.storage.blob.BlobServiceClient.createBlobContainerWithResponse#String-BlobContainerCreateOptions-Context
+    }
+
+    /**
      * Code snippet for {@link BlobServiceClient#deleteBlobContainer(String)}
      */
     public void deleteContainer() {

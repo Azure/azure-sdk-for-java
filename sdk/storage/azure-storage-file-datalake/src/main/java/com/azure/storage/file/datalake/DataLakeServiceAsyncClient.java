@@ -25,10 +25,12 @@ import com.azure.storage.common.sas.AccountSasSignatureValues;
 import com.azure.storage.file.datalake.implementation.util.DataLakeImplUtils;
 import com.azure.storage.file.datalake.models.DataLakeRequestConditions;
 import com.azure.storage.file.datalake.models.DataLakeServiceProperties;
+import com.azure.storage.file.datalake.models.DataLakeStorageException;
 import com.azure.storage.file.datalake.models.FileSystemItem;
 import com.azure.storage.file.datalake.models.ListFileSystemsOptions;
 import com.azure.storage.file.datalake.models.PublicAccessType;
 import com.azure.storage.file.datalake.models.UserDelegationKey;
+import com.azure.storage.file.datalake.options.DataLakeFileSystemCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakeGetUserDelegationKeyOptions;
 import com.azure.storage.file.datalake.options.FileSystemUndeleteOptions;
 import reactor.core.publisher.Flux;
@@ -197,6 +199,41 @@ public class DataLakeServiceAsyncClient {
         DataLakeFileSystemAsyncClient dataLakeFileSystemAsyncClient = getFileSystemAsyncClient(fileSystemName);
 
         return dataLakeFileSystemAsyncClient.createWithResponse(metadata, accessType)
+            .map(response -> new SimpleResponse<>(response, dataLakeFileSystemAsyncClient));
+    }
+
+    /**
+     * Creates a new file system within a storage account. If a file system with the same name already exists, the
+     * operation fails. For more information, see the
+     * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
+     *
+     * <p><strong>Code Samples</strong></p>
+     *
+     * <!-- src_embed com.azure.storage.file.datalake.DataLakeServiceAsyncClient.createFileSystemWithResponse#String-DataLakeFileSystemCreateOptions -->
+     * <pre>
+     * DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions&#40;&#41;
+     *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;
+     *     .setBlobAccessPointConfigurationUniqueId&#40;&quot;accessPointConfigurationUniqueId&quot;&#41;;
+     *
+     * DataLakeFileSystemAsyncClient dataLakeFileSystemAsyncClient = client
+     *     .createFileSystemWithResponse&#40;&quot;fileSystemName&quot;, options&#41;.block&#40;&#41;.getValue&#40;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.file.datalake.DataLakeServiceAsyncClient.createFileSystemWithResponse#String-DataLakeFileSystemCreateOptions -->
+     *
+     * @param fileSystemName Name of the file system to create
+     * @param options {@link DataLakeFileSystemCreateOptions}
+     * @return A {@link Mono} containing a {@link Response} whose {@link Response#getValue() value} contains a {@link
+     * DataLakeFileSystemAsyncClient} used to interact with the file system created.
+     * Errors with a {@link DataLakeStorageException} if the file system could not be created, for example because a
+     * file system with the same name already exists (status code 409, error code ContainerAlreadyExists).
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<DataLakeFileSystemAsyncClient>> createFileSystemWithResponse(String fileSystemName,
+        DataLakeFileSystemCreateOptions options) {
+        DataLakeFileSystemAsyncClient dataLakeFileSystemAsyncClient = getFileSystemAsyncClient(fileSystemName);
+
+        return dataLakeFileSystemAsyncClient.createWithResponse(options)
             .map(response -> new SimpleResponse<>(response, dataLakeFileSystemAsyncClient));
     }
 

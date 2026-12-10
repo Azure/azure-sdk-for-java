@@ -16,6 +16,7 @@ import com.azure.storage.file.datalake.models.DataLakeServiceProperties;
 import com.azure.storage.file.datalake.models.FileSystemListDetails;
 import com.azure.storage.file.datalake.models.ListFileSystemsOptions;
 import com.azure.storage.file.datalake.models.PublicAccessType;
+import com.azure.storage.file.datalake.options.DataLakeFileSystemCreateOptions;
 import com.azure.storage.file.datalake.options.FileSystemUndeleteOptions;
 
 import java.time.Duration;
@@ -64,6 +65,22 @@ public class DataLakeServiceClientJavaDocCodeSnippets {
             PublicAccessType.CONTAINER,
             context).getValue();
         // END: com.azure.storage.file.datalake.DataLakeServiceClient.createFileSystemWithResponse#String-Map-PublicAccessType-Context
+    }
+
+    /**
+     * Code snippet for {@link DataLakeServiceClient#createFileSystemWithResponse(String, DataLakeFileSystemCreateOptions, Context)}
+     */
+    public void createFileSystemWithOptions() {
+        // BEGIN: com.azure.storage.file.datalake.DataLakeServiceClient.createFileSystemWithResponse#String-DataLakeFileSystemCreateOptions-Context
+        DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
+            .setMetadata(Collections.singletonMap("metadata", "value"))
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
+        Context context = new Context("Key", "Value");
+
+        DataLakeFileSystemClient dataLakeFileSystemClient = client.createFileSystemWithResponse("fileSystemName",
+            options, context).getValue();
+        // END: com.azure.storage.file.datalake.DataLakeServiceClient.createFileSystemWithResponse#String-DataLakeFileSystemCreateOptions-Context
     }
 
     /**

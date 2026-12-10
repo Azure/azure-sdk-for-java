@@ -718,6 +718,27 @@ public final class BlobErrorCode extends ExpandableStringEnum<BlobErrorCode> {
         = fromString("BlobAccessTierNotSupportedForAccountType");
 
     /**
+     * Static value BlobAccessPointConfigurationNameNotFound for BlobErrorCode.
+     */
+    @Generated
+    public static final BlobErrorCode BLOB_ACCESS_POINT_CONFIGURATION_NAME_NOT_FOUND
+        = fromString("BlobAccessPointConfigurationNameNotFound");
+
+    /**
+     * Static value BlobAccessPointConfigurationUniqueIdMismatch for BlobErrorCode.
+     */
+    @Generated
+    public static final BlobErrorCode BLOB_ACCESS_POINT_CONFIGURATION_UNIQUE_ID_MISMATCH
+        = fromString("BlobAccessPointConfigurationUniqueIdMismatch");
+
+    /**
+     * Static value OperationNotSupportedForBlobAccessPoint for BlobErrorCode.
+     */
+    @Generated
+    public static final BlobErrorCode OPERATION_NOT_SUPPORTED_FOR_BLOB_ACCESS_POINT
+        = fromString("OperationNotSupportedForBlobAccessPoint");
+
+    /**
      * Static value SnapshotOperationRateExceeded for BlobErrorCode.
      *
      * @deprecated Please use {@link BlobErrorCode#SNAPSHOT_OPERATION_RATE_EXCEEDED}

@@ -4,6 +4,8 @@
 package com.azure.storage.blob.models;
 
 import com.azure.core.annotation.Immutable;
+import com.azure.storage.blob.implementation.accesshelpers.BlobContainerPropertiesConstructorProxy;
+import com.azure.storage.blob.implementation.models.ContainersGetPropertiesHeaders;
 
 import java.time.OffsetDateTime;
 import java.util.Map;
@@ -26,6 +28,13 @@ public final class BlobContainerProperties {
     private final String defaultEncryptionScope;
     private final Boolean encryptionScopeOverridePrevented;
     private final Boolean isImmutableStorageWithVersioningEnabled;
+    private final Boolean isBlobAccessPointContainer;
+    private final String blobAccessPointConfigurationName;
+    private final String blobAccessPointConfigurationUniqueId;
+
+    static {
+        BlobContainerPropertiesConstructorProxy.setAccessor(BlobContainerProperties::new);
+    }
 
     /**
      * Constructs a {@link BlobContainerProperties}.
@@ -106,6 +115,27 @@ public final class BlobContainerProperties {
         this.defaultEncryptionScope = defaultEncryptionScope;
         this.encryptionScopeOverridePrevented = encryptionScopeOverridePrevented;
         this.isImmutableStorageWithVersioningEnabled = isImmutableStorageWithVersioningEnabled;
+        this.isBlobAccessPointContainer = null;
+        this.blobAccessPointConfigurationName = null;
+        this.blobAccessPointConfigurationUniqueId = null;
+    }
+
+    private BlobContainerProperties(ContainersGetPropertiesHeaders hd) {
+        this.metadata = hd.getXMsMeta();
+        this.eTag = hd.getETag();
+        this.lastModified = hd.getLastModified();
+        this.leaseDuration = hd.getXMsLeaseDuration();
+        this.leaseState = hd.getXMsLeaseState();
+        this.leaseStatus = hd.getXMsLeaseStatus();
+        this.blobPublicAccess = hd.getXMsBlobPublicAccess();
+        this.hasImmutabilityPolicy = Boolean.TRUE.equals(hd.isXMsHasImmutabilityPolicy());
+        this.hasLegalHold = Boolean.TRUE.equals(hd.isXMsHasLegalHold());
+        this.defaultEncryptionScope = hd.getXMsDefaultEncryptionScope();
+        this.encryptionScopeOverridePrevented = hd.isXMsDenyEncryptionScopeOverride();
+        this.isImmutableStorageWithVersioningEnabled = hd.isXMsImmutableStorageWithVersioningEnabled();
+        this.isBlobAccessPointContainer = hd.isXMsIsBlobAccessPointContainer();
+        this.blobAccessPointConfigurationName = hd.getXMsBlobAccessPointConfigurationName();
+        this.blobAccessPointConfigurationUniqueId = hd.getXMsBlobAccessPointConfigurationUniqueId();
     }
 
     /**
@@ -214,5 +244,34 @@ public final class BlobContainerProperties {
      */
     public Boolean isImmutableStorageWithVersioningEnabled() {
         return isImmutableStorageWithVersioningEnabled;
+    }
+
+    /**
+     * Gets whether this is a Blob Access Point container.
+     *
+     * @return Whether this is a Blob Access Point container, or {@code null} for ordinary containers.
+     */
+    public Boolean isBlobAccessPointContainer() {
+        return isBlobAccessPointContainer;
+    }
+
+    /**
+     * Gets the name of the Blob Access Point configuration bound to the container.
+     *
+     * @return The name of the Blob Access Point configuration bound to the container, or {@code null} for ordinary
+     * containers.
+     */
+    public String getBlobAccessPointConfigurationName() {
+        return blobAccessPointConfigurationName;
+    }
+
+    /**
+     * Gets the unique ID of the Blob Access Point configuration bound to the container.
+     *
+     * @return The unique ID of the Blob Access Point configuration bound to the container, or {@code null} for
+     * ordinary containers.
+     */
+    public String getBlobAccessPointConfigurationUniqueId() {
+        return blobAccessPointConfigurationUniqueId;
     }
 }

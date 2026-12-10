@@ -118,6 +118,24 @@ public final class ContainersGetPropertiesHeaders {
     @Generated
     private Boolean xMsImmutableStorageWithVersioningEnabled;
 
+    /*
+     * The x-ms-is-blob-access-point-container property.
+     */
+    @Generated
+    private Boolean xMsIsBlobAccessPointContainer;
+
+    /*
+     * The x-ms-blob-access-point-configuration-name property.
+     */
+    @Generated
+    private String xMsBlobAccessPointConfigurationName;
+
+    /*
+     * The x-ms-blob-access-point-configuration-unique-id property.
+     */
+    @Generated
+    private String xMsBlobAccessPointConfigurationUniqueId;
+
     private static final HttpHeaderName X_MS_LEASE_DURATION = HttpHeaderName.fromString("x-ms-lease-duration");
 
     private static final HttpHeaderName X_MS_LEASE_STATE = HttpHeaderName.fromString("x-ms-lease-state");
@@ -141,6 +159,15 @@ public final class ContainersGetPropertiesHeaders {
 
     private static final HttpHeaderName X_MS_IMMUTABLE_STORAGE_WITH_VERSIONING_ENABLED
         = HttpHeaderName.fromString("x-ms-immutable-storage-with-versioning-enabled");
+
+    private static final HttpHeaderName X_MS_IS_BLOB_ACCESS_POINT_CONTAINER
+        = HttpHeaderName.fromString("x-ms-is-blob-access-point-container");
+
+    private static final HttpHeaderName X_MS_BLOB_ACCESS_POINT_CONFIGURATION_NAME
+        = HttpHeaderName.fromString("x-ms-blob-access-point-configuration-name");
+
+    private static final HttpHeaderName X_MS_BLOB_ACCESS_POINT_CONFIGURATION_UNIQUE_ID
+        = HttpHeaderName.fromString("x-ms-blob-access-point-configuration-unique-id");
 
     // HttpHeaders containing the raw property values.
     /**
@@ -216,6 +243,15 @@ public final class ContainersGetPropertiesHeaders {
         } else {
             this.xMsImmutableStorageWithVersioningEnabled = null;
         }
+        String xMsIsBlobAccessPointContainer = rawHeaders.getValue(X_MS_IS_BLOB_ACCESS_POINT_CONTAINER);
+        if (xMsIsBlobAccessPointContainer != null) {
+            this.xMsIsBlobAccessPointContainer = Boolean.parseBoolean(xMsIsBlobAccessPointContainer);
+        } else {
+            this.xMsIsBlobAccessPointContainer = null;
+        }
+        this.xMsBlobAccessPointConfigurationName = rawHeaders.getValue(X_MS_BLOB_ACCESS_POINT_CONFIGURATION_NAME);
+        this.xMsBlobAccessPointConfigurationUniqueId
+            = rawHeaders.getValue(X_MS_BLOB_ACCESS_POINT_CONFIGURATION_UNIQUE_ID);
         Map<String, String> xMsMetaHeaderCollection = new LinkedHashMap<>();
 
         rawHeaders.stream().forEach(header -> {
@@ -593,6 +629,76 @@ public final class ContainersGetPropertiesHeaders {
     public ContainersGetPropertiesHeaders
         setXMsImmutableStorageWithVersioningEnabled(Boolean xMsImmutableStorageWithVersioningEnabled) {
         this.xMsImmutableStorageWithVersioningEnabled = xMsImmutableStorageWithVersioningEnabled;
+        return this;
+    }
+
+    /**
+     * Get the xMsIsBlobAccessPointContainer property: The x-ms-is-blob-access-point-container property.
+     * 
+     * @return the xMsIsBlobAccessPointContainer value.
+     */
+    @Generated
+    public Boolean isXMsIsBlobAccessPointContainer() {
+        return this.xMsIsBlobAccessPointContainer;
+    }
+
+    /**
+     * Set the xMsIsBlobAccessPointContainer property: The x-ms-is-blob-access-point-container property.
+     * 
+     * @param xMsIsBlobAccessPointContainer the xMsIsBlobAccessPointContainer value to set.
+     * @return the ContainersGetPropertiesHeaders object itself.
+     */
+    @Generated
+    public ContainersGetPropertiesHeaders setXMsIsBlobAccessPointContainer(Boolean xMsIsBlobAccessPointContainer) {
+        this.xMsIsBlobAccessPointContainer = xMsIsBlobAccessPointContainer;
+        return this;
+    }
+
+    /**
+     * Get the xMsBlobAccessPointConfigurationName property: The x-ms-blob-access-point-configuration-name property.
+     * 
+     * @return the xMsBlobAccessPointConfigurationName value.
+     */
+    @Generated
+    public String getXMsBlobAccessPointConfigurationName() {
+        return this.xMsBlobAccessPointConfigurationName;
+    }
+
+    /**
+     * Set the xMsBlobAccessPointConfigurationName property: The x-ms-blob-access-point-configuration-name property.
+     * 
+     * @param xMsBlobAccessPointConfigurationName the xMsBlobAccessPointConfigurationName value to set.
+     * @return the ContainersGetPropertiesHeaders object itself.
+     */
+    @Generated
+    public ContainersGetPropertiesHeaders
+        setXMsBlobAccessPointConfigurationName(String xMsBlobAccessPointConfigurationName) {
+        this.xMsBlobAccessPointConfigurationName = xMsBlobAccessPointConfigurationName;
+        return this;
+    }
+
+    /**
+     * Get the xMsBlobAccessPointConfigurationUniqueId property: The x-ms-blob-access-point-configuration-unique-id
+     * property.
+     * 
+     * @return the xMsBlobAccessPointConfigurationUniqueId value.
+     */
+    @Generated
+    public String getXMsBlobAccessPointConfigurationUniqueId() {
+        return this.xMsBlobAccessPointConfigurationUniqueId;
+    }
+
+    /**
+     * Set the xMsBlobAccessPointConfigurationUniqueId property: The x-ms-blob-access-point-configuration-unique-id
+     * property.
+     * 
+     * @param xMsBlobAccessPointConfigurationUniqueId the xMsBlobAccessPointConfigurationUniqueId value to set.
+     * @return the ContainersGetPropertiesHeaders object itself.
+     */
+    @Generated
+    public ContainersGetPropertiesHeaders
+        setXMsBlobAccessPointConfigurationUniqueId(String xMsBlobAccessPointConfigurationUniqueId) {
+        this.xMsBlobAccessPointConfigurationUniqueId = xMsBlobAccessPointConfigurationUniqueId;
         return this;
     }
 }

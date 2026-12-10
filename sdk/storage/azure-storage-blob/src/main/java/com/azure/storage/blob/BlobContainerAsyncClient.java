@@ -19,6 +19,7 @@ import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.blob.implementation.AzureBlobStorageImpl;
 import com.azure.storage.blob.implementation.AzureBlobStorageImplBuilder;
+import com.azure.storage.blob.implementation.accesshelpers.BlobContainerPropertiesConstructorProxy;
 import com.azure.storage.blob.implementation.accesshelpers.BlobItemConstructorProxy;
 import com.azure.storage.blob.implementation.models.BlobHierarchyListSegment;
 import com.azure.storage.blob.implementation.models.ContainersGetAccountInfoHeaders;
@@ -409,6 +410,51 @@ public final class BlobContainerAsyncClient {
      *
      * <p><strong>Code Samples</strong></p>
      *
+     * <!-- src_embed com.azure.storage.blob.BlobContainerAsyncClient.createWithResponse#BlobContainerCreateOptions -->
+     * <pre>
+     * BlobContainerCreateOptions options = new BlobContainerCreateOptions&#40;&#41;
+     *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;
+     *     .setBlobAccessPointConfigurationUniqueId&#40;&quot;accessPointConfigurationUniqueId&quot;&#41;;
+     *
+     * client.createWithResponse&#40;options&#41;.subscribe&#40;response -&gt;
+     *     System.out.printf&#40;&quot;Create completed with status %d%n&quot;, response.getStatusCode&#40;&#41;&#41;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.blob.BlobContainerAsyncClient.createWithResponse#BlobContainerCreateOptions -->
+     *
+     * @param options {@link BlobContainerCreateOptions}
+     * @return A reactive response signalling completion.
+     * Errors with a {@link BlobStorageException} if the container could not be created, for example because a container
+     * with the same name already exists (status code 409, error code ContainerAlreadyExists) or is still being deleted
+     * (status code 409, error code ContainerBeingDeleted).
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> createWithResponse(BlobContainerCreateOptions options) {
+        try {
+            return withContext(context -> createWithResponseInternal(options, context));
+        } catch (RuntimeException ex) {
+            return monoError(LOGGER, ex);
+        }
+    }
+
+    Mono<Response<Void>> createWithResponseInternal(BlobContainerCreateOptions options, Context context) {
+        BlobContainerCreateOptions finalOptions = options == null ? new BlobContainerCreateOptions() : options;
+        context = context == null ? Context.NONE : context;
+        return this.azureBlobStorage.getContainers()
+            .createNoCustomHeadersWithResponseAsync(containerName, null, finalOptions.getMetadata(),
+                finalOptions.getPublicAccessType(), null, finalOptions.getBlobAccessPointConfigurationName(),
+                finalOptions.getBlobAccessPointConfigurationUniqueId(), blobContainerEncryptionScope, context);
+    }
+
+    /**
+     * Creates a new container within a storage account. If a container with the same name already exists, the operation
+     * fails. For more information, see the
+     * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
+     *
+     * <p>A container with the same name can't be created for at least 30 seconds after it is deleted. See {@link #delete()}.</p>
+     *
+     * <p><strong>Code Samples</strong></p>
+     *
      * <!-- src_embed com.azure.storage.blob.BlobContainerAsyncClient.createWithResponse#Map-PublicAccessType -->
      * <pre>
      * Map&lt;String, String&gt; metadata = Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;;
@@ -437,10 +483,8 @@ public final class BlobContainerAsyncClient {
 
     Mono<Response<Void>> createWithResponse(Map<String, String> metadata, PublicAccessType accessType,
         Context context) {
-        context = context == null ? Context.NONE : context;
-        return this.azureBlobStorage.getContainers()
-            .createNoCustomHeadersWithResponseAsync(containerName, null, metadata, accessType, null,
-                blobContainerEncryptionScope, context);
+        return createWithResponseInternal(
+            new BlobContainerCreateOptions().setMetadata(metadata).setPublicAccessType(accessType), context);
     }
 
     /**
@@ -515,7 +559,7 @@ public final class BlobContainerAsyncClient {
     Mono<Response<Boolean>> createIfNotExistsWithResponse(BlobContainerCreateOptions options, Context context) {
         try {
             options = options == null ? new BlobContainerCreateOptions() : options;
-            return createWithResponse(options.getMetadata(), options.getPublicAccessType(), context)
+            return createWithResponseInternal(options, context)
                 .map(response -> (Response<Boolean>) new SimpleResponse<>(response, true))
                 .onErrorResume(t -> ModelHelper.isConflictWithErrorCode(t, BlobErrorCode.CONTAINER_ALREADY_EXISTS),
                     t -> {
@@ -766,11 +810,7 @@ public final class BlobContainerAsyncClient {
             .getPropertiesWithResponseAsync(containerName, null, leaseId, null, context)
             .map(rb -> {
                 ContainersGetPropertiesHeaders hd = rb.getDeserializedHeaders();
-                BlobContainerProperties properties = new BlobContainerProperties(hd.getXMsMeta(), hd.getETag(),
-                    hd.getLastModified(), hd.getXMsLeaseDuration(), hd.getXMsLeaseState(), hd.getXMsLeaseStatus(),
-                    hd.getXMsBlobPublicAccess(), Boolean.TRUE.equals(hd.isXMsHasImmutabilityPolicy()),
-                    Boolean.TRUE.equals(hd.isXMsHasLegalHold()), hd.getXMsDefaultEncryptionScope(),
-                    hd.isXMsDenyEncryptionScopeOverride(), hd.isXMsImmutableStorageWithVersioningEnabled());
+                BlobContainerProperties properties = BlobContainerPropertiesConstructorProxy.create(hd);
                 return new SimpleResponse<>(rb, properties);
             });
     }

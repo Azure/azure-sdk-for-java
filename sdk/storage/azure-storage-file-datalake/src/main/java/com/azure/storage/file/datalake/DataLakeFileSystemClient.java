@@ -49,6 +49,7 @@ import com.azure.storage.file.datalake.models.PathInfo;
 import com.azure.storage.file.datalake.models.PathItem;
 import com.azure.storage.file.datalake.models.PublicAccessType;
 import com.azure.storage.file.datalake.models.UserDelegationKey;
+import com.azure.storage.file.datalake.options.DataLakeFileSystemCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakePathCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakePathDeleteOptions;
 import com.azure.storage.file.datalake.sas.DataLakeServiceSasSignatureValues;
@@ -337,6 +338,40 @@ public class DataLakeFileSystemClient {
     }
 
     /**
+     * Creates a new file system within a storage account. If a file system with the same name already exists, the
+     * operation fails. For more information, see the
+     * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
+     *
+     * <p><strong>Code Samples</strong></p>
+     *
+     * <!-- src_embed com.azure.storage.file.datalake.DataLakeFileSystemClient.createWithResponse#DataLakeFileSystemCreateOptions-Duration-Context -->
+     * <pre>
+     * DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions&#40;&#41;
+     *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;
+     *     .setBlobAccessPointConfigurationUniqueId&#40;&quot;accessPointConfigurationUniqueId&quot;&#41;;
+     * Context context = new Context&#40;&quot;Key&quot;, &quot;Value&quot;&#41;;
+     *
+     * System.out.printf&#40;&quot;Create completed with status %d%n&quot;,
+     *     client.createWithResponse&#40;options, timeout, context&#41;.getStatusCode&#40;&#41;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.file.datalake.DataLakeFileSystemClient.createWithResponse#DataLakeFileSystemCreateOptions-Duration-Context -->
+     *
+     * @param options {@link DataLakeFileSystemCreateOptions}
+     * @param timeout An optional timeout value beyond which a {@link RuntimeException} will be raised.
+     * @param context Additional context that is passed through the Http pipeline during the service call.
+     * @return A response containing status code and HTTP headers
+     * @throws DataLakeStorageException If the file system could not be created, for example because a file system with
+     * the same name already exists (status code 409, error code ContainerAlreadyExists).
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<Void> createWithResponse(DataLakeFileSystemCreateOptions options, Duration timeout,
+        Context context) {
+        return DataLakeImplUtils.returnOrConvertException(() -> blobContainerClient
+            .createWithResponse(Transforms.toBlobContainerCreateOptions(options), timeout, context), LOGGER);
+    }
+
+    /**
      * Creates a new file system within a storage account if it does not exist. For more information, see the
      * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
      *
@@ -406,6 +441,52 @@ public class DataLakeFileSystemClient {
             .setPublicAccessType(Transforms.toBlobPublicAccessType(accessType));
         return DataLakeImplUtils.returnOrConvertException(
             () -> blobContainerClient.createIfNotExistsWithResponse(options, timeout, context), LOGGER);
+    }
+
+    /**
+     * Creates a new file system within a storage account if it does not exist. For more information, see the
+     * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
+     *
+     * <p>Only a 409 {@code ContainerAlreadyExists} is treated as the file system already existing. If the file system
+     * is being deleted, the call fails with a {@link DataLakeStorageException} (409 {@code ContainerBeingDeleted}):
+     * after a delete, a file system with the same name can't be created for at least 30 seconds, and possibly longer if
+     * the service is still processing the request.</p>
+     *
+     * <p><strong>Code Samples</strong></p>
+     *
+     * <!-- src_embed com.azure.storage.file.datalake.DataLakeFileSystemClient.createIfNotExistsWithResponse#DataLakeFileSystemCreateOptions-Duration-Context -->
+     * <pre>
+     * DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions&#40;&#41;
+     *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;
+     *     .setBlobAccessPointConfigurationUniqueId&#40;&quot;accessPointConfigurationUniqueId&quot;&#41;;
+     * Context context = new Context&#40;&quot;Key&quot;, &quot;Value&quot;&#41;;
+     *
+     * Response&lt;Boolean&gt; response = client.createIfNotExistsWithResponse&#40;options, timeout, context&#41;;
+     * if &#40;response.getStatusCode&#40;&#41; == 409&#41; &#123;
+     *     System.out.println&#40;&quot;Already existed.&quot;&#41;;
+     * &#125; else &#123;
+     *     System.out.printf&#40;&quot;Create completed with status %d%n&quot;, response.getStatusCode&#40;&#41;&#41;;
+     * &#125;
+     * </pre>
+     * <!-- end com.azure.storage.file.datalake.DataLakeFileSystemClient.createIfNotExistsWithResponse#DataLakeFileSystemCreateOptions-Duration-Context -->
+     *
+     * @param options {@link DataLakeFileSystemCreateOptions}
+     * @param timeout An optional timeout value beyond which a {@link RuntimeException} will be raised.
+     * @param context Additional context that is passed through the Http pipeline during the service call.
+     * @return A response containing status code and HTTP headers. If {@link Response}'s status code is 201, a new
+     * file system was successfully created. If status code is 409, a file system already existed at this location.
+     * @throws DataLakeStorageException If the file system could not be created for any other reason, for example when
+     * it is being deleted (status code 409, error code ContainerBeingDeleted).
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<Boolean> createIfNotExistsWithResponse(DataLakeFileSystemCreateOptions options, Duration timeout,
+        Context context) {
+        return DataLakeImplUtils
+            .returnOrConvertException(
+                () -> blobContainerClient
+                    .createIfNotExistsWithResponse(Transforms.toBlobContainerCreateOptions(options), timeout, context),
+                LOGGER);
     }
 
     /**
