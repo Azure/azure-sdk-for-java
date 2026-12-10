@@ -12,19 +12,21 @@ import org.junit.jupiter.api.Assertions;
 public final class SnapshotRestoreFilesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        SnapshotRestoreFiles model
-            = BinaryData.fromString("{\"filePaths\":[\"ramxjezwlwnw\",\"uqlcvydy\"],\"destinationPath\":\"tdooaoj\"}")
-                .toObject(SnapshotRestoreFiles.class);
-        Assertions.assertEquals("ramxjezwlwnw", model.filePaths().get(0));
-        Assertions.assertEquals("tdooaoj", model.destinationPath());
+        SnapshotRestoreFiles model = BinaryData
+            .fromString(
+                "{\"filePaths\":[\"eyvpnqicvinvkj\",\"xdxr\",\"uukzclewyhmlw\",\"aztz\"],\"destinationPath\":\"fn\"}")
+            .toObject(SnapshotRestoreFiles.class);
+        Assertions.assertEquals("eyvpnqicvinvkj", model.filePaths().get(0));
+        Assertions.assertEquals("fn", model.destinationPath());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SnapshotRestoreFiles model = new SnapshotRestoreFiles().withFilePaths(Arrays.asList("ramxjezwlwnw", "uqlcvydy"))
-            .withDestinationPath("tdooaoj");
+        SnapshotRestoreFiles model
+            = new SnapshotRestoreFiles().withFilePaths(Arrays.asList("eyvpnqicvinvkj", "xdxr", "uukzclewyhmlw", "aztz"))
+                .withDestinationPath("fn");
         model = BinaryData.fromObject(model).toObject(SnapshotRestoreFiles.class);
-        Assertions.assertEquals("ramxjezwlwnw", model.filePaths().get(0));
-        Assertions.assertEquals("tdooaoj", model.destinationPath());
+        Assertions.assertEquals("eyvpnqicvinvkj", model.filePaths().get(0));
+        Assertions.assertEquals("fn", model.destinationPath());
     }
 }

@@ -8,6 +8,11 @@
 
 ### Bugs Fixed
 
+- Fixed `JdkHttpClient` logging a warning that the restricted `Content-Length` header would be ignored on every request
+  with a body. When the value matches the request body length, or `Expect: 100-continue` enables the JDK's expect
+  continue handling, the header is applied by the client, so this is now logged at verbose level.
+  ([#51584](https://github.com/Azure/azure-sdk-for-java/issues/51584))
+
 ### Other Changes
 
 ## 1.4.0 (2026-12-02)

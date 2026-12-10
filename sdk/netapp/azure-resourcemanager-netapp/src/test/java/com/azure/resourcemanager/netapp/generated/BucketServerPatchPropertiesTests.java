@@ -13,21 +13,21 @@ public final class BucketServerPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BucketServerPatchProperties model = BinaryData
-            .fromString("{\"fqdn\":\"yhgk\",\"certificateObject\":\"in\",\"onCertificateConflictAction\":\"Fail\"}")
+            .fromString("{\"fqdn\":\"i\",\"certificateObject\":\"fhoqca\",\"onCertificateConflictAction\":\"Fail\"}")
             .toObject(BucketServerPatchProperties.class);
-        Assertions.assertEquals("yhgk", model.fqdn());
-        Assertions.assertEquals("in", model.certificateObject());
+        Assertions.assertEquals("i", model.fqdn());
+        Assertions.assertEquals("fhoqca", model.certificateObject());
         Assertions.assertEquals(OnCertificateConflictAction.FAIL, model.onCertificateConflictAction());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BucketServerPatchProperties model = new BucketServerPatchProperties().withFqdn("yhgk")
-            .withCertificateObject("in")
+        BucketServerPatchProperties model = new BucketServerPatchProperties().withFqdn("i")
+            .withCertificateObject("fhoqca")
             .withOnCertificateConflictAction(OnCertificateConflictAction.FAIL);
         model = BinaryData.fromObject(model).toObject(BucketServerPatchProperties.class);
-        Assertions.assertEquals("yhgk", model.fqdn());
-        Assertions.assertEquals("in", model.certificateObject());
+        Assertions.assertEquals("i", model.fqdn());
+        Assertions.assertEquals("fhoqca", model.certificateObject());
         Assertions.assertEquals(OnCertificateConflictAction.FAIL, model.onCertificateConflictAction());
     }
 }

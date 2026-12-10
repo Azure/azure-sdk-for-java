@@ -12,24 +12,24 @@ public final class BackupPolicyPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupPolicyProperties model = BinaryData.fromString(
-            "{\"backupPolicyId\":\"ivwitqscywugg\",\"provisioningState\":\"luhczbw\",\"dailyBackupsToKeep\":1174203733,\"weeklyBackupsToKeep\":19957652,\"monthlyBackupsToKeep\":1127329459,\"volumesAssigned\":538424722,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"swe\",\"volumeResourceId\":\"qwdxggicc\",\"backupsCount\":1758343782,\"policyEnabled\":false},{\"volumeName\":\"exmk\",\"volumeResourceId\":\"lstvlzywe\",\"backupsCount\":1722395859,\"policyEnabled\":true},{\"volumeName\":\"sdtclusiypbs\",\"volumeResourceId\":\"ytguslf\",\"backupsCount\":1285451884,\"policyEnabled\":true}]}")
+            "{\"backupPolicyId\":\"szrnwo\",\"provisioningState\":\"ndfpwpj\",\"dailyBackupsToKeep\":1007403747,\"weeklyBackupsToKeep\":1108840022,\"monthlyBackupsToKeep\":85653434,\"volumesAssigned\":775770123,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"szfjvfbgofelja\",\"volumeResourceId\":\"qmqhldvriii\",\"backupsCount\":1756672367,\"policyEnabled\":false},{\"volumeName\":\"hfkvtvsexsowuel\",\"volumeResourceId\":\"hhahhxvrhmzkwpjg\",\"backupsCount\":856431804,\"policyEnabled\":false}]}")
             .toObject(BackupPolicyProperties.class);
-        Assertions.assertEquals(1174203733, model.dailyBackupsToKeep());
-        Assertions.assertEquals(19957652, model.weeklyBackupsToKeep());
-        Assertions.assertEquals(1127329459, model.monthlyBackupsToKeep());
+        Assertions.assertEquals(1007403747, model.dailyBackupsToKeep());
+        Assertions.assertEquals(1108840022, model.weeklyBackupsToKeep());
+        Assertions.assertEquals(85653434, model.monthlyBackupsToKeep());
         Assertions.assertFalse(model.enabled());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupPolicyProperties model = new BackupPolicyProperties().withDailyBackupsToKeep(1174203733)
-            .withWeeklyBackupsToKeep(19957652)
-            .withMonthlyBackupsToKeep(1127329459)
+        BackupPolicyProperties model = new BackupPolicyProperties().withDailyBackupsToKeep(1007403747)
+            .withWeeklyBackupsToKeep(1108840022)
+            .withMonthlyBackupsToKeep(85653434)
             .withEnabled(false);
         model = BinaryData.fromObject(model).toObject(BackupPolicyProperties.class);
-        Assertions.assertEquals(1174203733, model.dailyBackupsToKeep());
-        Assertions.assertEquals(19957652, model.weeklyBackupsToKeep());
-        Assertions.assertEquals(1127329459, model.monthlyBackupsToKeep());
+        Assertions.assertEquals(1007403747, model.dailyBackupsToKeep());
+        Assertions.assertEquals(1108840022, model.weeklyBackupsToKeep());
+        Assertions.assertEquals(85653434, model.monthlyBackupsToKeep());
         Assertions.assertFalse(model.enabled());
     }
 }

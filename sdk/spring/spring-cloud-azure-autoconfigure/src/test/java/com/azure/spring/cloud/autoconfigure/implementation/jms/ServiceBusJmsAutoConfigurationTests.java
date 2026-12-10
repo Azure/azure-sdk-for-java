@@ -3,6 +3,8 @@
 
 package com.azure.spring.cloud.autoconfigure.implementation.jms;
 
+import com.azure.core.credential.AccessToken;
+import com.azure.identity.extensions.implementation.credential.provider.TokenCredentialProvider;
 import com.azure.servicebus.jms.ServiceBusJmsConnectionFactory;
 import com.azure.spring.cloud.autoconfigure.implementation.context.properties.AzureGlobalProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.jms.properties.AzureServiceBusJmsProperties;
@@ -11,10 +13,15 @@ import com.azure.spring.cloud.core.service.AzureServiceType;
 import jakarta.jms.ConnectionFactory;
 import jakarta.jms.Session;
 import org.apache.qpid.jms.JmsConnectionFactory;
+import org.apache.qpid.jms.policy.JmsDefaultDeserializationPolicy;
+import org.apache.qpid.jms.policy.JmsDeserializationPolicy;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.messaginghub.pooled.jms.JmsPoolConnectionFactory;
+import org.mockito.MockedStatic;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.jms.autoconfigure.DefaultJmsListenerContainerFactoryConfigurer;
 import org.springframework.boot.jms.autoconfigure.JmsAutoConfiguration;
@@ -29,13 +36,24 @@ import org.springframework.jms.config.JmsListenerEndpoint;
 import org.springframework.jms.connection.CachingConnectionFactory;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.jms.listener.DefaultMessageListenerContainer;
+import org.springframework.test.util.ReflectionTestUtils;
+import reactor.core.publisher.Mono;
 
+import java.net.URI;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.Date;
+import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 class ServiceBusJmsAutoConfigurationTests {
 
@@ -47,6 +65,120 @@ class ServiceBusJmsAutoConfigurationTests {
         .withConfiguration(AutoConfigurations.of(
             JmsAutoConfiguration.class,
             ServiceBusJmsAutoConfiguration.class));
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    void rejectsUnlistedObjectTypesByDefault(boolean passwordless) {
+        TokenCredentialProvider provider = mock(TokenCredentialProvider.class);
+        when(provider.get()).thenReturn(request -> Mono.just(
+            new AccessToken("test-token", OffsetDateTime.now().plusHours(1))));
+        try (MockedStatic<TokenCredentialProvider> providers = mockStatic(TokenCredentialProvider.class)) {
+            providers.when(() -> TokenCredentialProvider.createDefault(any())).thenReturn(provider);
+            this.contextRunner
+                .withPropertyValues(
+                    "spring.jms.servicebus.pricing-tier=premium",
+                    "spring.jms.servicebus.connection-string=" + CONNECTION_STRING,
+                    "spring.jms.servicebus.passwordless-enabled=" + passwordless,
+                    "spring.jms.servicebus.namespace=test-namespace")
+                .withSystemProperties(
+                    JmsDefaultDeserializationPolicy.ALLOWLIST_PROPERTY + "=*",
+                    JmsDefaultDeserializationPolicy.DENYLIST_PROPERTY + "=")
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    CachingConnectionFactory templateFactory
+                        = (CachingConnectionFactory) context.getBean(JmsTemplate.class).getConnectionFactory();
+                    assertThat(deserializationPolicy(templateFactory.getTargetConnectionFactory())
+                        .isTrustedType(null, UUID.class)).as("template rejects an unlisted type").isFalse();
+                    for (String bean : new String[] {"jmsListenerContainerFactory", "topicJmsListenerContainerFactory"}) {
+                        DefaultMessageListenerContainer container = context.getBean(bean, DefaultJmsListenerContainerFactory.class)
+                            .createListenerContainer(mock(JmsListenerEndpoint.class));
+                        assertThat(deserializationPolicy(container.getConnectionFactory()).isTrustedType(null, UUID.class))
+                            .as("%s rejects an unlisted type", bean).isFalse();
+                    }
+                });
+        }
+    }
+
+    @Test
+    void appliesDeserializationEntriesAddedProgrammatically() {
+        AzureServiceBusJmsProperties properties = new AzureServiceBusJmsProperties();
+        properties.setConnectionString(CONNECTION_STRING);
+        properties.getDeserialization().getAllowList().add(UUID.class.getName());
+        properties.getDeserialization().getAllowList().add(Date.class.getName());
+        properties.getDeserialization().getDenyList().add(Date.class.getName());
+
+        ServiceBusJmsConnectionFactory factory = new ServiceBusJmsConnectionFactoryProvider(properties, List.of())
+            .createDefaultServiceBusJmsConnectionFactory();
+
+        JmsDeserializationPolicy policy = deserializationPolicy(factory);
+        assertThat(policy.isTrustedType(null, UUID.class)).isTrue();
+        assertThat(policy.isTrustedType(null, Date.class)).isFalse();
+    }
+
+    @Test
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    void appliesBoundAllowListAndRetainsUnspecifiedJvmDenyList() {
+        this.contextRunner
+            .withPropertyValues(
+                "spring.jms.servicebus.pricing-tier=premium",
+                "spring.jms.servicebus.connection-string=" + CONNECTION_STRING,
+                "spring.jms.servicebus.pool.enabled=true",
+                "spring.jms.servicebus.deserialization.allow-list[0]=java.util",
+                "spring.jms.servicebus.deserialization.allow-list[1]=java.net.URI")
+            .withSystemProperties(
+                JmsDefaultDeserializationPolicy.ALLOWLIST_PROPERTY + "=java.time",
+                JmsDefaultDeserializationPolicy.DENYLIST_PROPERTY + "=java.util.Date")
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                JmsPoolConnectionFactory pooledFactory = context.getBean(JmsPoolConnectionFactory.class);
+                JmsDeserializationPolicy policy = deserializationPolicy(pooledFactory.getConnectionFactory());
+                assertThat(policy.isTrustedType(null, UUID.class)).isTrue();
+                assertThat(policy.isTrustedType(null, URI.class)).isTrue();
+                assertThat(policy.isTrustedType(null, Date.class)).isFalse();
+                assertThat(policy.isTrustedType(null, LocalDate.class)).isFalse();
+            });
+    }
+
+    @Test
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    void explicitDenyListReplacesJvmDenyListAndTakesPrecedence() {
+        this.contextRunner
+            .withPropertyValues(
+                "spring.jms.servicebus.pricing-tier=premium",
+                "spring.jms.servicebus.connection-string=" + CONNECTION_STRING,
+                "spring.jms.cache.enabled=false",
+                "spring.jms.servicebus.deserialization.allow-list=java.util",
+                "spring.jms.servicebus.deserialization.deny-list=java.util.Date")
+            .withSystemProperties(JmsDefaultDeserializationPolicy.DENYLIST_PROPERTY + "=java.util.UUID")
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                JmsDeserializationPolicy policy = deserializationPolicy(context.getBean(ServiceBusJmsConnectionFactory.class));
+                assertThat(policy.isTrustedType(null, UUID.class)).isTrue();
+                assertThat(policy.isTrustedType(null, Date.class)).isFalse();
+            });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "*", "java.util.*", "java..util", "java. util", "java.util&other=value"})
+    void rejectsMalformedAllowListEntryAtStartup(String entry) {
+        this.contextRunner
+            .withPropertyValues(
+                "spring.jms.servicebus.pricing-tier=premium",
+                "spring.jms.servicebus.connection-string=" + CONNECTION_STRING,
+                "spring.jms.servicebus.deserialization.allow-list[0]=java.util.UUID",
+                "spring.jms.servicebus.deserialization.allow-list[1]=" + entry)
+            .run(context -> assertThat(context.getStartupFailure())
+                .hasRootCauseInstanceOf(IllegalArgumentException.class)
+                .hasStackTraceContaining("Invalid entry at 'spring.jms.servicebus.deserialization.allow-list[1]'"));
+    }
+
+    private static JmsDeserializationPolicy deserializationPolicy(Object factory) {
+        assertThat(factory).isInstanceOf(ServiceBusJmsConnectionFactory.class);
+        JmsConnectionFactory delegate = (JmsConnectionFactory) ReflectionTestUtils.getField(factory, "factory");
+        assertThat(delegate).isNotNull();
+        return delegate.getDeserializationPolicy();
+    }
 
     private void testQueueJmsListenerContainerFactoryWithCustomSettings(AssertableApplicationContext loaded) {
         DefaultJmsListenerContainerFactory listenerContainerFactory =

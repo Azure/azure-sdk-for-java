@@ -1,6 +1,16 @@
 # Release History
 
-## 1.7.0 (Unreleased)
+## 1.8.0-beta.1 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
+## 1.7.0 (2026-12-15)
 
 ### Features Added
 

@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class GetGroupIdListForLdapUserRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        GetGroupIdListForLdapUserRequest model
-            = BinaryData.fromString("{\"username\":\"q\"}").toObject(GetGroupIdListForLdapUserRequest.class);
-        Assertions.assertEquals("q", model.username());
+        GetGroupIdListForLdapUserRequest model = BinaryData.fromString("{\"username\":\"synljphuopxodl\"}")
+            .toObject(GetGroupIdListForLdapUserRequest.class);
+        Assertions.assertEquals("synljphuopxodl", model.username());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        GetGroupIdListForLdapUserRequest model = new GetGroupIdListForLdapUserRequest().withUsername("q");
+        GetGroupIdListForLdapUserRequest model = new GetGroupIdListForLdapUserRequest().withUsername("synljphuopxodl");
         model = BinaryData.fromObject(model).toObject(GetGroupIdListForLdapUserRequest.class);
-        Assertions.assertEquals("q", model.username());
+        Assertions.assertEquals("synljphuopxodl", model.username());
     }
 }

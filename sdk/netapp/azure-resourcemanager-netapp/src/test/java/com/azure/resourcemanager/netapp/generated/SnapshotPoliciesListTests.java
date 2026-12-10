@@ -12,28 +12,28 @@ public final class SnapshotPoliciesListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SnapshotPoliciesList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1275486297,\"minute\":1506529335,\"usedBytes\":8800148813353893737},\"dailySchedule\":{\"snapshotsToKeep\":1074129183,\"hour\":888912465,\"minute\":1784889478,\"usedBytes\":8769953465229116721},\"weeklySchedule\":{\"snapshotsToKeep\":2077702872,\"day\":\"kby\",\"hour\":189482477,\"minute\":2069495604,\"usedBytes\":5278865850444538799},\"monthlySchedule\":{\"snapshotsToKeep\":145025413,\"daysOfMonth\":\"r\",\"hour\":1595958724,\"minute\":803916344,\"usedBytes\":5556617074832466147},\"enabled\":true,\"provisioningState\":\"kgtdlmkkze\"},\"etag\":\"l\",\"location\":\"wpusdsttwvogv\",\"tags\":{\"akufgmjz\":\"jdcngqqm\",\"grtwae\":\"wr\",\"zkopb\":\"u\",\"hziuiefozbhdms\":\"inrfdwoyu\"},\"id\":\"l\",\"name\":\"zqhof\",\"type\":\"rmaequ\"}],\"nextLink\":\"hxicslfaoqz\"}")
+            "{\"value\":[{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1411362875,\"minute\":466480272,\"usedBytes\":2056167437836032196},\"dailySchedule\":{\"snapshotsToKeep\":674060065,\"hour\":1894418598,\"minute\":997534180,\"usedBytes\":5718593450165440906},\"weeklySchedule\":{\"snapshotsToKeep\":243894800,\"day\":\"iyylhalnswhccsp\",\"hour\":896458989,\"minute\":185919180,\"usedBytes\":8638352314407754364},\"monthlySchedule\":{\"snapshotsToKeep\":264431505,\"daysOfMonth\":\"wuggwolu\",\"hour\":1547983325,\"minute\":600880906,\"usedBytes\":7841100755136998741},\"enabled\":false,\"provisioningState\":\"sbrgz\"},\"etag\":\"msweypqwdxggicc\",\"location\":\"xqhuexm\",\"tags\":{\"hz\":\"lstvlzywe\",\"sfgytguslfead\":\"ncsdtclusiyp\",\"isxgfp\":\"ygqukyhejh\"},\"id\":\"lolp\",\"name\":\"vk\",\"type\":\"r\"},{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1097425723,\"minute\":2128211402,\"usedBytes\":6123215158263005628},\"dailySchedule\":{\"snapshotsToKeep\":27049555,\"hour\":992992630,\"minute\":1778813982,\"usedBytes\":6178652880729547644},\"weeklySchedule\":{\"snapshotsToKeep\":1720208183,\"day\":\"cdl\",\"hour\":1538697515,\"minute\":523065183,\"usedBytes\":885852348663181026},\"monthlySchedule\":{\"snapshotsToKeep\":1289831716,\"daysOfMonth\":\"wity\",\"hour\":56359046,\"minute\":1356416379,\"usedBytes\":375127635730332608},\"enabled\":true,\"provisioningState\":\"nmdyodnwzxl\"},\"etag\":\"cvnhltiugc\",\"location\":\"avvwxqi\",\"tags\":{\"djrkvfgbvfvpd\":\"unyowxwl\",\"q\":\"odacizs\",\"ibdeibq\":\"hkr\",\"kghv\":\"p\"},\"id\":\"ndzwmkrefa\",\"name\":\"pjorwkqnyhg\",\"type\":\"ij\"},{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1921447285,\"minute\":2036493170,\"usedBytes\":7084483368919468609},\"dailySchedule\":{\"snapshotsToKeep\":193774859,\"hour\":804108375,\"minute\":1037462008,\"usedBytes\":8328263583849174000},\"weeklySchedule\":{\"snapshotsToKeep\":1095825236,\"day\":\"pvkvpbjxbk\",\"hour\":2094987442,\"minute\":1081578625,\"usedBytes\":2436693610971493867},\"monthlySchedule\":{\"snapshotsToKeep\":576283685,\"daysOfMonth\":\"durgkakmokz\",\"hour\":523614486,\"minute\":615814676,\"usedBytes\":6968945377256829434},\"enabled\":false,\"provisioningState\":\"wqlgzrf\"},\"etag\":\"eyebizikayuhql\",\"location\":\"bs\",\"tags\":{\"vm\":\"qwrvtldgmfp\",\"wbdsr\":\"ipaslthaqfxssmwu\",\"owqkdwytisi\":\"zpdrhneu\"},\"id\":\"ircgpikpz\",\"name\":\"mejzanlfzxia\",\"type\":\"rmbzo\"}],\"nextLink\":\"kixrj\"}")
             .toObject(SnapshotPoliciesList.class);
-        Assertions.assertEquals("wpusdsttwvogv", model.value().get(0).location());
-        Assertions.assertEquals("jdcngqqm", model.value().get(0).tags().get("akufgmjz"));
-        Assertions.assertEquals(1275486297, model.value().get(0).hourlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(1506529335, model.value().get(0).hourlySchedule().minute());
-        Assertions.assertEquals(8800148813353893737L, model.value().get(0).hourlySchedule().usedBytes());
-        Assertions.assertEquals(1074129183, model.value().get(0).dailySchedule().snapshotsToKeep());
-        Assertions.assertEquals(888912465, model.value().get(0).dailySchedule().hour());
-        Assertions.assertEquals(1784889478, model.value().get(0).dailySchedule().minute());
-        Assertions.assertEquals(8769953465229116721L, model.value().get(0).dailySchedule().usedBytes());
-        Assertions.assertEquals(2077702872, model.value().get(0).weeklySchedule().snapshotsToKeep());
-        Assertions.assertEquals("kby", model.value().get(0).weeklySchedule().day());
-        Assertions.assertEquals(189482477, model.value().get(0).weeklySchedule().hour());
-        Assertions.assertEquals(2069495604, model.value().get(0).weeklySchedule().minute());
-        Assertions.assertEquals(5278865850444538799L, model.value().get(0).weeklySchedule().usedBytes());
-        Assertions.assertEquals(145025413, model.value().get(0).monthlySchedule().snapshotsToKeep());
-        Assertions.assertEquals("r", model.value().get(0).monthlySchedule().daysOfMonth());
-        Assertions.assertEquals(1595958724, model.value().get(0).monthlySchedule().hour());
-        Assertions.assertEquals(803916344, model.value().get(0).monthlySchedule().minute());
-        Assertions.assertEquals(5556617074832466147L, model.value().get(0).monthlySchedule().usedBytes());
-        Assertions.assertTrue(model.value().get(0).enabled());
-        Assertions.assertEquals("hxicslfaoqz", model.nextLink());
+        Assertions.assertEquals("xqhuexm", model.value().get(0).location());
+        Assertions.assertEquals("lstvlzywe", model.value().get(0).tags().get("hz"));
+        Assertions.assertEquals(1411362875, model.value().get(0).hourlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(466480272, model.value().get(0).hourlySchedule().minute());
+        Assertions.assertEquals(2056167437836032196L, model.value().get(0).hourlySchedule().usedBytes());
+        Assertions.assertEquals(674060065, model.value().get(0).dailySchedule().snapshotsToKeep());
+        Assertions.assertEquals(1894418598, model.value().get(0).dailySchedule().hour());
+        Assertions.assertEquals(997534180, model.value().get(0).dailySchedule().minute());
+        Assertions.assertEquals(5718593450165440906L, model.value().get(0).dailySchedule().usedBytes());
+        Assertions.assertEquals(243894800, model.value().get(0).weeklySchedule().snapshotsToKeep());
+        Assertions.assertEquals("iyylhalnswhccsp", model.value().get(0).weeklySchedule().day());
+        Assertions.assertEquals(896458989, model.value().get(0).weeklySchedule().hour());
+        Assertions.assertEquals(185919180, model.value().get(0).weeklySchedule().minute());
+        Assertions.assertEquals(8638352314407754364L, model.value().get(0).weeklySchedule().usedBytes());
+        Assertions.assertEquals(264431505, model.value().get(0).monthlySchedule().snapshotsToKeep());
+        Assertions.assertEquals("wuggwolu", model.value().get(0).monthlySchedule().daysOfMonth());
+        Assertions.assertEquals(1547983325, model.value().get(0).monthlySchedule().hour());
+        Assertions.assertEquals(600880906, model.value().get(0).monthlySchedule().minute());
+        Assertions.assertEquals(7841100755136998741L, model.value().get(0).monthlySchedule().usedBytes());
+        Assertions.assertFalse(model.value().get(0).enabled());
+        Assertions.assertEquals("kixrj", model.nextLink());
     }
 }
