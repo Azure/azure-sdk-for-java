@@ -13,27 +13,28 @@ public final class DestinationAddrTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DestinationAddr model = BinaryData.fromString(
-            "{\"cidrs\":[\"pxebmnzbt\"],\"countries\":[\"pglkf\",\"ohdneuel\",\"phsdyhto\"],\"feeds\":[\"kd\",\"wwquuvxzxclvithh\",\"zonosgg\"],\"prefixLists\":[\"ohfwds\"],\"fqdnLists\":[\"aljutiiswac\"]}")
+            "{\"cidrs\":[\"k\",\"joxafnndlpi\",\"hkoymkcdyhbp\",\"kpw\"],\"countries\":[\"q\",\"ovvqfovljxywsu\",\"syrsndsytgadgvra\"],\"feeds\":[\"neqn\"],\"prefixLists\":[\"rwlqu\",\"ijfqkacewiipfp\",\"bjibwwiftohq\",\"vpuvks\"],\"fqdnLists\":[\"saknynfsyn\"]}")
             .toObject(DestinationAddr.class);
-        Assertions.assertEquals("pxebmnzbt", model.cidrs().get(0));
-        Assertions.assertEquals("pglkf", model.countries().get(0));
-        Assertions.assertEquals("kd", model.feeds().get(0));
-        Assertions.assertEquals("ohfwds", model.prefixLists().get(0));
-        Assertions.assertEquals("aljutiiswac", model.fqdnLists().get(0));
+        Assertions.assertEquals("k", model.cidrs().get(0));
+        Assertions.assertEquals("q", model.countries().get(0));
+        Assertions.assertEquals("neqn", model.feeds().get(0));
+        Assertions.assertEquals("rwlqu", model.prefixLists().get(0));
+        Assertions.assertEquals("saknynfsyn", model.fqdnLists().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DestinationAddr model = new DestinationAddr().withCidrs(Arrays.asList("pxebmnzbt"))
-            .withCountries(Arrays.asList("pglkf", "ohdneuel", "phsdyhto"))
-            .withFeeds(Arrays.asList("kd", "wwquuvxzxclvithh", "zonosgg"))
-            .withPrefixLists(Arrays.asList("ohfwds"))
-            .withFqdnLists(Arrays.asList("aljutiiswac"));
+        DestinationAddr model
+            = new DestinationAddr().withCidrs(Arrays.asList("k", "joxafnndlpi", "hkoymkcdyhbp", "kpw"))
+                .withCountries(Arrays.asList("q", "ovvqfovljxywsu", "syrsndsytgadgvra"))
+                .withFeeds(Arrays.asList("neqn"))
+                .withPrefixLists(Arrays.asList("rwlqu", "ijfqkacewiipfp", "bjibwwiftohq", "vpuvks"))
+                .withFqdnLists(Arrays.asList("saknynfsyn"));
         model = BinaryData.fromObject(model).toObject(DestinationAddr.class);
-        Assertions.assertEquals("pxebmnzbt", model.cidrs().get(0));
-        Assertions.assertEquals("pglkf", model.countries().get(0));
-        Assertions.assertEquals("kd", model.feeds().get(0));
-        Assertions.assertEquals("ohfwds", model.prefixLists().get(0));
-        Assertions.assertEquals("aljutiiswac", model.fqdnLists().get(0));
+        Assertions.assertEquals("k", model.cidrs().get(0));
+        Assertions.assertEquals("q", model.countries().get(0));
+        Assertions.assertEquals("neqn", model.feeds().get(0));
+        Assertions.assertEquals("rwlqu", model.prefixLists().get(0));
+        Assertions.assertEquals("saknynfsyn", model.fqdnLists().get(0));
     }
 }

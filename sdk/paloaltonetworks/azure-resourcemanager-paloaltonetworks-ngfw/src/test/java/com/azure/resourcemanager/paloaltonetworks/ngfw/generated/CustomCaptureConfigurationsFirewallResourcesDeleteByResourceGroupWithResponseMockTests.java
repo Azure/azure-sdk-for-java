@@ -10,18 +10,15 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.models.AzureCloud;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager;
-import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ProductSerialNumberStatus;
-import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ProductSerialStatusValues;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
 
-public final class PaloAltoNetworksCloudngfwOperationsListProductSerialNumberStatusWithResMockTests {
+public final class CustomCaptureConfigurationsFirewallResourcesDeleteByResourceGroupWithResponseMockTests {
     @Test
-    public void testListProductSerialNumberStatusWithResponse() throws Exception {
-        String responseStr = "{\"serialNumber\":\"vnjobfelhldiuhzz\",\"status\":\"Allocated\"}";
+    public void testDeleteWithResponse() throws Exception {
+        String responseStr = "{}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,11 +27,8 @@ public final class PaloAltoNetworksCloudngfwOperationsListProductSerialNumberSta
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        ProductSerialNumberStatus response = manager.paloAltoNetworksCloudngfwOperations()
-            .listProductSerialNumberStatusWithResponse(com.azure.core.util.Context.NONE)
-            .getValue();
+        manager.customCaptureConfigurationsFirewallResources()
+            .deleteByResourceGroupWithResponse("xylrjvmtygjbmz", "ospspshckf", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("vnjobfelhldiuhzz", response.serialNumber());
-        Assertions.assertEquals(ProductSerialStatusValues.ALLOCATED, response.status());
     }
 }
