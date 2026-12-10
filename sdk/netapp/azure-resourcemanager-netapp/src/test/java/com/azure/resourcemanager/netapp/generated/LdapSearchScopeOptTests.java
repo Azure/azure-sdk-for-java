@@ -12,21 +12,21 @@ public final class LdapSearchScopeOptTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LdapSearchScopeOpt model = BinaryData
-            .fromString("{\"userDN\":\"wijymr\",\"groupDN\":\"guzozkyew\",\"groupMembershipFilter\":\"nzhhhqos\"}")
+            .fromString("{\"userDN\":\"kgfmocwahpq\",\"groupDN\":\"tjeaahhvjhh\",\"groupMembershipFilter\":\"kzyb\"}")
             .toObject(LdapSearchScopeOpt.class);
-        Assertions.assertEquals("wijymr", model.userDN());
-        Assertions.assertEquals("guzozkyew", model.groupDN());
-        Assertions.assertEquals("nzhhhqos", model.groupMembershipFilter());
+        Assertions.assertEquals("kgfmocwahpq", model.userDN());
+        Assertions.assertEquals("tjeaahhvjhh", model.groupDN());
+        Assertions.assertEquals("kzyb", model.groupMembershipFilter());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        LdapSearchScopeOpt model = new LdapSearchScopeOpt().withUserDN("wijymr")
-            .withGroupDN("guzozkyew")
-            .withGroupMembershipFilter("nzhhhqos");
+        LdapSearchScopeOpt model = new LdapSearchScopeOpt().withUserDN("kgfmocwahpq")
+            .withGroupDN("tjeaahhvjhh")
+            .withGroupMembershipFilter("kzyb");
         model = BinaryData.fromObject(model).toObject(LdapSearchScopeOpt.class);
-        Assertions.assertEquals("wijymr", model.userDN());
-        Assertions.assertEquals("guzozkyew", model.groupDN());
-        Assertions.assertEquals("nzhhhqos", model.groupMembershipFilter());
+        Assertions.assertEquals("kgfmocwahpq", model.userDN());
+        Assertions.assertEquals("tjeaahhvjhh", model.groupDN());
+        Assertions.assertEquals("kzyb", model.groupMembershipFilter());
     }
 }

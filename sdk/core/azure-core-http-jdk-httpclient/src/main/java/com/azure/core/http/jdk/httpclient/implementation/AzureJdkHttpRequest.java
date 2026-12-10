@@ -86,9 +86,10 @@ public final class AzureJdkHttpRequest extends HttpRequest {
             throw logger.logExceptionAsError(Exceptions.propagate(e));
         }
 
-        this.headers = HttpHeaders
-            .of(new HeaderFilteringMap(HttpHeadersAccessHelper.getRawHeaderMap(azureCoreRequest.getHeaders()),
-                restrictedHeaders, logger), (ignored1, ignored2) -> true);
+        this.headers = HttpHeaders.of(
+            new HeaderFilteringMap(HttpHeadersAccessHelper.getRawHeaderMap(azureCoreRequest.getHeaders()),
+                restrictedHeaders, logger, bodyPublisher.contentLength(), expectContinue),
+            (ignored1, ignored2) -> true);
         // The JDK does not subscribe to a zero-length publisher, so keep its native deadline for bodiless requests.
         // Non-empty uploads use the completion callback instead; a native deadline would also time out the upload.
         this.responseTimeout = (writeCompletedCallback == null || !hasBody)

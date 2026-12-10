@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class NfsUserTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        NfsUser model = BinaryData.fromString("{\"userId\":928202540530969399,\"groupId\":4258159930427537161}")
+        NfsUser model = BinaryData.fromString("{\"userId\":2480792794843854129,\"groupId\":8244538228733572684}")
             .toObject(NfsUser.class);
-        Assertions.assertEquals(928202540530969399L, model.userId());
-        Assertions.assertEquals(4258159930427537161L, model.groupId());
+        Assertions.assertEquals(2480792794843854129L, model.userId());
+        Assertions.assertEquals(8244538228733572684L, model.groupId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NfsUser model = new NfsUser().withUserId(928202540530969399L).withGroupId(4258159930427537161L);
+        NfsUser model = new NfsUser().withUserId(2480792794843854129L).withGroupId(8244538228733572684L);
         model = BinaryData.fromObject(model).toObject(NfsUser.class);
-        Assertions.assertEquals(928202540530969399L, model.userId());
-        Assertions.assertEquals(4258159930427537161L, model.groupId());
+        Assertions.assertEquals(2480792794843854129L, model.userId());
+        Assertions.assertEquals(8244538228733572684L, model.groupId());
     }
 }

@@ -12,9 +12,9 @@ public final class RegionInfoAvailabilityZoneMappingsItemTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegionInfoAvailabilityZoneMappingsItem model
-            = BinaryData.fromString("{\"availabilityZone\":\"rdixt\",\"isAvailable\":false}")
+            = BinaryData.fromString("{\"availabilityZone\":\"zjyi\",\"isAvailable\":false}")
                 .toObject(RegionInfoAvailabilityZoneMappingsItem.class);
-        Assertions.assertEquals("rdixt", model.availabilityZone());
+        Assertions.assertEquals("zjyi", model.availabilityZone());
         Assertions.assertFalse(model.isAvailable());
     }
 }

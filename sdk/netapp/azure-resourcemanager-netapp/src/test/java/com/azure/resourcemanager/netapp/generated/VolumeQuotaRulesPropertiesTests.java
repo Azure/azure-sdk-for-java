@@ -13,21 +13,21 @@ public final class VolumeQuotaRulesPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeQuotaRulesProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Updating\",\"quotaSizeInKiBs\":4492012952865829049,\"quotaType\":\"DefaultUserQuota\",\"quotaTarget\":\"dkow\"}")
+            "{\"provisioningState\":\"Failed\",\"quotaSizeInKiBs\":6057091848782960858,\"quotaType\":\"IndividualGroupQuota\",\"quotaTarget\":\"jbypel\"}")
             .toObject(VolumeQuotaRulesProperties.class);
-        Assertions.assertEquals(4492012952865829049L, model.quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.DEFAULT_USER_QUOTA, model.quotaType());
-        Assertions.assertEquals("dkow", model.quotaTarget());
+        Assertions.assertEquals(6057091848782960858L, model.quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.INDIVIDUAL_GROUP_QUOTA, model.quotaType());
+        Assertions.assertEquals("jbypel", model.quotaTarget());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumeQuotaRulesProperties model = new VolumeQuotaRulesProperties().withQuotaSizeInKiBs(4492012952865829049L)
-            .withQuotaType(QuotaType.DEFAULT_USER_QUOTA)
-            .withQuotaTarget("dkow");
+        VolumeQuotaRulesProperties model = new VolumeQuotaRulesProperties().withQuotaSizeInKiBs(6057091848782960858L)
+            .withQuotaType(QuotaType.INDIVIDUAL_GROUP_QUOTA)
+            .withQuotaTarget("jbypel");
         model = BinaryData.fromObject(model).toObject(VolumeQuotaRulesProperties.class);
-        Assertions.assertEquals(4492012952865829049L, model.quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.DEFAULT_USER_QUOTA, model.quotaType());
-        Assertions.assertEquals("dkow", model.quotaTarget());
+        Assertions.assertEquals(6057091848782960858L, model.quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.INDIVIDUAL_GROUP_QUOTA, model.quotaType());
+        Assertions.assertEquals("jbypel", model.quotaTarget());
     }
 }

@@ -11,8 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class SvmPeerCommandResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        SvmPeerCommandResponseInner model = BinaryData.fromString("{\"properties\":{\"svmPeeringCommand\":\"mfnjh\"}}")
-            .toObject(SvmPeerCommandResponseInner.class);
-        Assertions.assertEquals("mfnjh", model.properties().svmPeeringCommand());
+        SvmPeerCommandResponseInner model
+            = BinaryData.fromString("{\"properties\":{\"svmPeeringCommand\":\"aenwabf\"}}")
+                .toObject(SvmPeerCommandResponseInner.class);
+        Assertions.assertEquals("aenwabf", model.properties().svmPeeringCommand());
     }
 }

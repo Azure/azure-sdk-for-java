@@ -11,7 +11,7 @@ public final class UsagePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsageProperties model
-            = BinaryData.fromString("{\"currentValue\":1536605508,\"limit\":324493870,\"unit\":\"qcujpd\"}")
+            = BinaryData.fromString("{\"currentValue\":60129740,\"limit\":15684677,\"unit\":\"xeyskonqzinkfkbg\"}")
                 .toObject(UsageProperties.class);
     }
 }
