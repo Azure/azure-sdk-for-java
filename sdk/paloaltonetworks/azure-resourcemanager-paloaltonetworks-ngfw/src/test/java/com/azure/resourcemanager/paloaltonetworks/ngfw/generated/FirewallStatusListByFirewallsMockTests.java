@@ -22,7 +22,7 @@ public final class FirewallStatusListByFirewallsMockTests {
     @Test
     public void testListByFirewalls() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"isPanoramaManaged\":\"TRUE\",\"healthStatus\":\"INITIALIZING\",\"healthReason\":\"cwjjxsgmbawvif\",\"panoramaStatus\":{\"panoramaServerStatus\":\"UP\",\"panoramaServer2Status\":\"UP\"},\"provisioningState\":\"Succeeded\",\"isStrataCloudManaged\":\"FALSE\",\"strataCloudManagerInfo\":{\"folderName\":\"wkloozr\",\"hubUrl\":\"xvcmufunlcp\"}},\"id\":\"vir\",\"name\":\"eyngjg\",\"type\":\"rquv\"}]}";
+            = "{\"value\":[{\"properties\":{\"isPanoramaManaged\":\"FALSE\",\"healthStatus\":\"GREEN\",\"healthReason\":\"bdbfgrlp\",\"panoramaStatus\":{\"panoramaServerStatus\":\"DOWN\",\"panoramaServer2Status\":\"UP\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"TRUE\",\"strataCloudManagerInfo\":{\"folderName\":\"athu\",\"hubUrl\":\"ah\"}},\"id\":\"an\",\"name\":\"iwllbvgwzsffted\",\"type\":\"us\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,9 +32,9 @@ public final class FirewallStatusListByFirewallsMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<FirewallStatusResource> response
-            = manager.firewallStatus().listByFirewalls("bzbcyksiv", "fogdrtbfcm", com.azure.core.util.Context.NONE);
+            = manager.firewallStatus().listByFirewalls("nxolriyehqb", "iv", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("wkloozr", response.iterator().next().strataCloudManagerInfo().folderName());
-        Assertions.assertEquals("xvcmufunlcp", response.iterator().next().strataCloudManagerInfo().hubUrl());
+        Assertions.assertEquals("athu", response.iterator().next().strataCloudManagerInfo().folderName());
+        Assertions.assertEquals("ah", response.iterator().next().strataCloudManagerInfo().hubUrl());
     }
 }

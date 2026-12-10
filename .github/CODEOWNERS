@@ -963,10 +963,9 @@
 /eng/versioning/external_dependencies.txt                          @alzimmermsft @g2vinay @jonathangiles @domainname @dingmeng-xue @moarychan @Azure/azure-java-sdk
 /.github/                                                          @Azure/azure-java-sdk
 /.github/CODEOWNERS                                                @Azure/azure-sdk-eng @Azure/azure-java-sdk
-/.github/workflows/                                                @Azure/azure-sdk-eng
-/.github/copilot-instructions.md                                   @praveenkuttappan
-/.github/skills/                                                   @Azure/azsdk-cli
-/eng/tools/mcp/                                                    @weidongxu-microsoft @haolingdong-msft @XiaofeiCao @praveenkuttappan @Azure/azure-sdk-eng
+/.github/workflows/                                                @Azure/azure-sdk-eng @Azure/azure-java-sdk
+/.github/copilot-instructions.md                                   @praveenkuttappan @Azure/azure-java-sdk
+/.github/skills/                                                   @Azure/azsdk-cli @Azure/azure-java-sdk
 
 # Removing owners for this file to not require codeowner approval for changes to them given they are shared with project
 /eng/versioning/version_client.txt

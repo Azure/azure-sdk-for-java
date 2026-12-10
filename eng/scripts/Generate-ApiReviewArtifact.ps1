@@ -12,7 +12,7 @@ Optional prebuilt sources JAR for local validation. Otherwise builds the selecte
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][string]$RepositoryRoot,
-    [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_.-]*$')][string]$PackageName,
+    [Parameter(Mandatory)][ValidatePattern('^(?:[A-Za-z0-9][A-Za-z0-9_.-]*:)?[A-Za-z0-9][A-Za-z0-9_.-]*$')][string]$PackageName,
     [Parameter(Mandatory)][string]$ToolJar,
     [Parameter(Mandatory)][string]$OutputDirectory,
     [string]$SourcesJar
@@ -28,15 +28,42 @@ if (-not (Test-Path -LiteralPath $tool -PathType Leaf)) {
     throw "Expected an executable Java API review JAR: $tool"
 }
 $sdkRoot = Join-Path $root 'sdk'
-$packages = @(Get-ChildItem -Path (Join-Path $sdkRoot '*' $PackageName 'pom.xml') -File)
+$nameParts = $PackageName.Split(':')
+$artifactId = $nameParts[-1]
+$packages = @(Get-ChildItem -Path (Join-Path $sdkRoot '*' $artifactId 'pom.xml') -File)
+$pom = $null
+if ($nameParts.Count -eq 2) {
+    $groupId = $nameParts[0]
+    $packages = @(
+        foreach ($candidate in $packages) {
+            $candidatePom = [xml](Get-Content -LiteralPath $candidate.FullName -Raw)
+            $project = $candidatePom.DocumentElement
+            $group = $project.SelectSingleNode("*[local-name()='groupId']")
+            if (-not $group) {
+                $group = $project.SelectSingleNode("*[local-name()='parent']/*[local-name()='groupId']")
+            }
+            $candidateArtifact = $project.SelectSingleNode("*[local-name()='artifactId']")
+            if ($group -and $candidateArtifact -and $group.InnerText.Trim() -ceq $groupId -and
+                $candidateArtifact.InnerText.Trim() -ceq $artifactId) {
+                $pom = $candidatePom
+                $candidate
+            }
+        }
+    )
+}
+if ($nameParts.Count -eq 1 -and $packages.Count -gt 1) {
+    throw "Package name '$PackageName' matches $($packages.Count) Maven modules. Specify the full Maven coordinate (groupId:artifactId) with --package-name."
+}
 if ($packages.Count -ne 1) {
     throw "Expected one package directory for $PackageName; found $($packages.Count)."
 }
 $package = $packages[0].Directory.FullName
-$pom = [xml](Get-Content -LiteralPath $packages[0].FullName -Raw)
+if (-not $pom) {
+    $pom = [xml](Get-Content -LiteralPath $packages[0].FullName -Raw)
+}
 $artifact = $pom.SelectSingleNode("/*[local-name()='project']/*[local-name()='artifactId']")
 $version = $pom.SelectSingleNode("/*[local-name()='project']/*[local-name()='version']")
-if (-not $artifact -or $artifact.InnerText -ne $PackageName -or -not $version -or
+if (-not $artifact -or $artifact.InnerText.Trim() -cne $artifactId -or -not $version -or
     [string]::IsNullOrWhiteSpace($version.InnerText) -or $version.InnerText.Contains('${')) {
     throw 'The package POM must declare the expected artifact ID and a literal project version.'
 }
@@ -84,7 +111,7 @@ try {
         $SourcesJar = $archives[0].FullName
     }
     if (-not (Test-Path -LiteralPath $SourcesJar -PathType Leaf) -or
-        [IO.Path]::GetFileName($SourcesJar) -ne "$PackageName-$packageVersion-sources.jar") {
+        [IO.Path]::GetFileName($SourcesJar) -ne "$artifactId-$packageVersion-sources.jar") {
         throw 'The sources JAR filename must match the checked-out package artifact ID and version.'
     }
     New-Item -ItemType Directory -Path $temporary -Force | Out-Null
