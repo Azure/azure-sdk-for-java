@@ -18,9 +18,6 @@ with a success status.
 .PARAMETER Parallelization
 The number of parallel jobs to run. The default is the number of processors on the machine. If unspecified or
 less than 1, it will default to 1.
-
-.PARAMETER UseJdk17
-Use the Linux agent's JAVA_HOME_17_X64 for TypeSpec generation only.
 #>
 
 param(
@@ -28,9 +25,7 @@ param(
   [string]$ServiceDirectories,
 
   [Parameter(Mandatory = $false)]
-  [int]$Parallelization = [Environment]::ProcessorCount,
-
-  [switch]$UseJdk17
+  [int]$Parallelization = [Environment]::ProcessorCount
 )
 
 $sdkFolder = Join-Path -Path $PSScriptRoot ".." ".." "sdk"
@@ -139,10 +134,10 @@ if ($generationInformations.Count -eq 0) {
 
 $tspClientCommand = 'npx'
 $tspClientArguments = @('--no', '--prefix', $tspClientFolder, 'tsp-client', 'update')
-if ($UseJdk17) {
-  $javaHome = $env:JAVA_HOME_17_X64
-  if (-not $javaHome -or -not (Test-Path -LiteralPath (Join-Path $javaHome 'bin/java') -PathType Leaf)) {
-    throw 'JDK 17 is required for TypeSpec generation. Check JAVA_HOME_17_X64 on the agent.'
+if ($env:TYPESPEC_JAVA_HOME) {
+  $javaHome = $env:TYPESPEC_JAVA_HOME
+  if (-not (Test-Path -LiteralPath (Join-Path $javaHome 'bin/java') -PathType Leaf)) {
+    throw "TypeSpec generation cannot find Java under TYPESPEC_JAVA_HOME: $javaHome"
   }
 
   # Set the emitter's JDK without changing the environment for the Maven snippet update.
