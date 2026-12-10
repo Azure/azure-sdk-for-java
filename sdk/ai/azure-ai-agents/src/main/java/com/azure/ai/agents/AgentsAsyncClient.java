@@ -178,7 +178,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -664,7 +664,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -778,7 +778,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -954,7 +954,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -1149,7 +1149,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -1305,7 +1305,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -1842,7 +1842,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -2505,7 +2505,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -2619,7 +2619,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -4514,7 +4514,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -4662,7 +4662,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -6592,7 +6592,7 @@ public final class AgentsAsyncClient {
      *         }
      *         authorization_schemes (Optional): [
      *              (Optional){
-     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant) (Required)
+     *                 type: String(Entra/BotService/BotServiceRbac/BotServiceTenant/AccessBoundary) (Required)
      *             }
      *         ]
      *         publish_approval_status: String(not_published/pending/approved/rejected/no_approval_needed) (Optional)
@@ -6817,5 +6817,63 @@ public final class AgentsAsyncClient {
         // Generated convenience method for downloadOptimizationJobFileWithResponse
         RequestOptions requestOptions = new RequestOptions();
         return downloadOptimizationJobFileWithResponse(jobId, path, requestOptions).flatMap(FluxUtil::toMono);
+    }
+
+    /**
+     * Unpublish an agent from Microsoft 365
+     *
+     * Unpublishes a Foundry agent from Microsoft 365 / Microsoft Teams.
+     *
+     * Tenant-scoped agent unpublishing is not supported. Requests to unpublish a Tenant publication fail with
+     * `400 Bad Request` and root error code `TenantScopedAgentUnpublishingNotSupported`.
+     * The caller must be authorized to unpublish the agent in its Foundry project.
+     * Authorization to the Foundry agent and authorization to remove the Microsoft 365 title are separate checks.
+     * In legacy delegated-user cleanup flows, if the published title is owned by a delegated publisher, the caller must
+     * also be authorized to remove that title. This is a conditional legacy ownership requirement, not a universal
+     * requirement for all unpublish operations.
+     *
+     * @param agentName The name of the agent to unpublish.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> unpublishAgentFromMicrosoft365WithResponse(String agentName,
+        RequestOptions requestOptions) {
+        return this.serviceClient.unpublishAgentFromMicrosoft365WithResponseAsync(agentName, requestOptions);
+    }
+
+    /**
+     * Unpublish an agent from Microsoft 365
+     *
+     * Unpublishes a Foundry agent from Microsoft 365 / Microsoft Teams.
+     *
+     * Tenant-scoped agent unpublishing is not supported. Requests to unpublish a Tenant publication fail with
+     * `400 Bad Request` and root error code `TenantScopedAgentUnpublishingNotSupported`.
+     * The caller must be authorized to unpublish the agent in its Foundry project.
+     * Authorization to the Foundry agent and authorization to remove the Microsoft 365 title are separate checks.
+     * In legacy delegated-user cleanup flows, if the published title is owned by a delegated publisher, the caller must
+     * also be authorized to remove that title. This is a conditional legacy ownership requirement, not a universal
+     * requirement for all unpublish operations.
+     *
+     * @param agentName The name of the agent to unpublish.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> unpublishAgentFromMicrosoft365(String agentName) {
+        // Generated convenience method for unpublishAgentFromMicrosoft365WithResponse
+        RequestOptions requestOptions = new RequestOptions();
+        return unpublishAgentFromMicrosoft365WithResponse(agentName, requestOptions).flatMap(FluxUtil::toMono);
     }
 }
