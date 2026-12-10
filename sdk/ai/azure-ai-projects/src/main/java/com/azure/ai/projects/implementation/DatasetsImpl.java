@@ -85,7 +85,7 @@ public final class DatasetsImpl {
      * The interface defining all the services for AIProjectClientDatasets to be used by the proxy service to perform
      * REST calls.
      */
-    @Host("{project_endpoint}")
+    @Host("{endpoint}")
     @ServiceInterface(name = "AIProjectClientDatasets")
     public interface DatasetsService {
 
@@ -2259,6 +2259,7 @@ public final class DatasetsImpl {
             () -> this.createGenerationJobWithResponseAsync(job, requestOptions),
             new com.azure.ai.projects.implementation.OperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2404,6 +2405,7 @@ public final class DatasetsImpl {
             () -> this.createGenerationJobWithResponse(job, requestOptions),
             new com.azure.ai.projects.implementation.SyncOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2549,6 +2551,7 @@ public final class DatasetsImpl {
             () -> this.createGenerationJobWithResponseAsync(job, requestOptions),
             new com.azure.ai.projects.implementation.OperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2692,6 +2695,7 @@ public final class DatasetsImpl {
             () -> this.createGenerationJobWithResponse(job, requestOptions),
             new com.azure.ai.projects.implementation.SyncOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)

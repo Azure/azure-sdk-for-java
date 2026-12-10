@@ -80,7 +80,7 @@ public final class BetaInsightsImpl {
      * The interface defining all the services for AIProjectClientBetaInsights to be used by the proxy service to
      * perform REST calls.
      */
-    @Host("{project_endpoint}")
+    @Host("{endpoint}")
     @ServiceInterface(name = "AIProjectClientBetaInsights")
     public interface BetaInsightsService {
 

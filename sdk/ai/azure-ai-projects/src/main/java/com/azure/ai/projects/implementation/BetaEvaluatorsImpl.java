@@ -77,7 +77,7 @@ public final class BetaEvaluatorsImpl {
      * The interface defining all the services for AIProjectClientBetaEvaluators to be used by the proxy service to
      * perform REST calls.
      */
-    @Host("{project_endpoint}")
+    @Host("{endpoint}")
     @ServiceInterface(name = "AIProjectClientBetaEvaluators")
     public interface BetaEvaluatorsService {
 

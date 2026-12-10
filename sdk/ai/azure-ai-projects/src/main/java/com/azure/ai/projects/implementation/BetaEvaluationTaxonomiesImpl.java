@@ -78,7 +78,7 @@ public final class BetaEvaluationTaxonomiesImpl {
      * The interface defining all the services for AIProjectClientBetaEvaluationTaxonomies to be used by the proxy
      * service to perform REST calls.
      */
-    @Host("{project_endpoint}")
+    @Host("{endpoint}")
     @ServiceInterface(name = "AIProjectClientBetaEvaluationTaxonomies")
     public interface BetaEvaluationTaxonomiesService {
 

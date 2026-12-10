@@ -68,18 +68,14 @@ public class SkillsAsyncClientTests extends ClientTestBase {
         String skillName = testResourceNamer.randomName("java-skills-upload-async-", 48);
 
         try {
-            StepVerifier
-                .create(client.createSkillVersionFromFiles(skillName, createSkillPackageBody(skillName))
-                    .flatMap(imported -> {
-                        Assertions.assertEquals(skillName, imported.getName());
-                        return client.getSkill(imported.getName());
-                    })
-                    .flatMap(fetched -> {
-                        Assertions.assertEquals(skillName, fetched.getName());
-                        return client.getSkillContent(fetched.getName());
-                    }))
-                .assertNext(downloaded -> Assertions.assertTrue(downloaded.toBytes().length > 0))
-                .verifyComplete();
+            StepVerifier.create(
+                client.createSkillVersionFromFiles(skillName, createSkillPackageBody(skillName)).flatMap(imported -> {
+                    Assertions.assertEquals(skillName, imported.getName());
+                    return client.getSkill(imported.getName());
+                }).flatMap(fetched -> {
+                    Assertions.assertEquals(skillName, fetched.getName());
+                    return client.getSkillContent(fetched.getName());
+                })).assertNext(downloaded -> Assertions.assertTrue(downloaded.toBytes().length > 0)).verifyComplete();
         } finally {
             StepVerifier
                 .create(client.deleteSkill(skillName)

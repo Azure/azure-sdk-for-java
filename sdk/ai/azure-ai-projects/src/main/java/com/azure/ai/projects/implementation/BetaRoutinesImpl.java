@@ -78,7 +78,7 @@ public final class BetaRoutinesImpl {
      * The interface defining all the services for AIProjectClientBetaRoutines to be used by the proxy service to
      * perform REST calls.
      */
-    @Host("{project_endpoint}")
+    @Host("{endpoint}")
     @ServiceInterface(name = "AIProjectClientBetaRoutines")
     public interface BetaRoutinesService {
 

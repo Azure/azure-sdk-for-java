@@ -77,7 +77,7 @@ public final class SkillsImpl {
      * The interface defining all the services for AIProjectClientSkills to be used by the proxy service to perform REST
      * calls.
      */
-    @Host("{project_endpoint}")
+    @Host("{endpoint}")
     @ServiceInterface(name = "AIProjectClientSkills")
     public interface SkillsService {
 

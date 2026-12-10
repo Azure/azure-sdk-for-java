@@ -76,7 +76,7 @@ public final class VoiceAgentsConversationsImpl {
      * The interface defining all the services for AgentsClientVoiceAgentsConversations to be used by the proxy service
      * to perform REST calls.
      */
-    @Host("{project_endpoint}")
+    @Host("{endpoint}")
     @ServiceInterface(name = "AgentsClientVoiceAgentsConversations")
     public interface VoiceAgentsConversationsService {
 

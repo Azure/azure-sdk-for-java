@@ -86,7 +86,7 @@ public final class AgentInsightMonitorsImpl {
      * The interface defining all the services for AIProjectClientAgentInsightMonitors to be used by the proxy service
      * to perform REST calls.
      */
-    @Host("{project_endpoint}")
+    @Host("{endpoint}")
     @ServiceInterface(name = "AIProjectClientAgentInsightMonitors")
     public interface AgentInsightMonitorsService {
 
@@ -1471,6 +1471,7 @@ public final class AgentInsightMonitorsImpl {
             () -> this.createAgentInsightRunWithResponseAsync(monitorId, createRunRequest, requestOptions),
             new com.azure.ai.projects.implementation.OperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -1577,6 +1578,7 @@ public final class AgentInsightMonitorsImpl {
             () -> this.createAgentInsightRunWithResponse(monitorId, createRunRequest, requestOptions),
             new com.azure.ai.projects.implementation.SyncOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -1683,6 +1685,7 @@ public final class AgentInsightMonitorsImpl {
             () -> this.createAgentInsightRunWithResponseAsync(monitorId, createRunRequest, requestOptions),
             new com.azure.ai.projects.implementation.OperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -1788,6 +1791,7 @@ public final class AgentInsightMonitorsImpl {
             () -> this.createAgentInsightRunWithResponse(monitorId, createRunRequest, requestOptions),
             new com.azure.ai.projects.implementation.SyncOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)

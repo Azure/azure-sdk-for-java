@@ -66,8 +66,7 @@ public class SkillsClientTests extends ClientTestBase {
         String skillName = testResourceNamer.randomName("java-skills-upload-", 48);
 
         try {
-            SkillVersion imported
-                = client.createSkillVersionFromFiles(skillName, createSkillPackageBody(skillName));
+            SkillVersion imported = client.createSkillVersionFromFiles(skillName, createSkillPackageBody(skillName));
             Assertions.assertEquals(skillName, imported.getName());
 
             SkillDetails fetched = client.getSkill(imported.getName());

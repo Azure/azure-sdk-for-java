@@ -86,7 +86,7 @@ public final class AgentsImpl {
      * The interface defining all the services for AgentsClientAgents to be used by the proxy service to perform REST
      * calls.
      */
-    @Host("{project_endpoint}")
+    @Host("{endpoint}")
     @ServiceInterface(name = "AgentsClientAgents")
     public interface AgentsService {
 
@@ -8531,6 +8531,7 @@ public final class AgentsImpl {
             () -> this.createOptimizationJobWithResponseAsync(job, requestOptions),
             new com.azure.ai.agents.implementation.AgentOptimizationOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -8743,6 +8744,7 @@ public final class AgentsImpl {
             () -> this.createOptimizationJobWithResponse(job, requestOptions),
             new com.azure.ai.agents.implementation.SyncAgentOptimizationOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -8955,6 +8957,7 @@ public final class AgentsImpl {
             () -> this.createOptimizationJobWithResponseAsync(job, requestOptions),
             new com.azure.ai.agents.implementation.AgentOptimizationOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -9166,6 +9169,7 @@ public final class AgentsImpl {
             () -> this.createOptimizationJobWithResponse(job, requestOptions),
             new com.azure.ai.agents.implementation.SyncAgentOptimizationOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
+                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)

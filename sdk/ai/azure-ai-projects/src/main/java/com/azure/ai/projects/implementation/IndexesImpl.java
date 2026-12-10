@@ -76,7 +76,7 @@ public final class IndexesImpl {
      * The interface defining all the services for AIProjectClientIndexes to be used by the proxy service to perform
      * REST calls.
      */
-    @Host("{project_endpoint}")
+    @Host("{endpoint}")
     @ServiceInterface(name = "AIProjectClientIndexes")
     public interface IndexesService {
 
