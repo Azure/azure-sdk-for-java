@@ -139,41 +139,36 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
         }
 
         HttpRequest request = getAccountAddressedRequest(context);
-        BlobUrlParts parts = getEligibleRequestParts(request);
-        if (parts == null || !sessionAcquirer.isRequestForSessionEndpoint(request)) {
+        if (!isEligibleRequest(request) || !sessionAcquirer.isRequestForSessionEndpoint(request)) {
             return null;
         }
 
-        return new SessionRequestContext(parts.getBlobContainerName(), sessionAcquirer, context.getContext());
+        return new SessionRequestContext(request.getUrl(), sessionAcquirer, context.getContext());
     }
 
     /**
-     * Gets the parsed URL parts of a request that is eligible for session authentication: a GET of a blob, without a
-     * {@code comp} or {@code restype} query parameter.
+     * Determines whether a request is eligible for session authentication: a GET of a blob, without a {@code comp} or
+     * {@code restype} query parameter.
      *
      * @param request The request to evaluate.
-     * @return The parsed URL parts if the request is eligible; otherwise, {@code null}.
+     * @return Whether the request is eligible.
      */
-    static BlobUrlParts getEligibleRequestParts(HttpRequest request) {
+    static boolean isEligibleRequest(HttpRequest request) {
         if (request == null || request.getHttpMethod() != HttpMethod.GET) {
-            return null;
+            return false;
         }
 
         BlobUrlParts parts;
         try {
             parts = BlobUrlParts.parse(request.getUrl());
         } catch (RuntimeException ex) {
-            return null;
+            return false;
         }
 
-        if (CoreUtils.isNullOrEmpty(parts.getBlobContainerName())
-            || CoreUtils.isNullOrEmpty(parts.getBlobName())
-            || parts.getUnparsedParameters().containsKey("comp")
-            || parts.getUnparsedParameters().containsKey("restype")) {
-            return null;
-        }
-
-        return parts;
+        return !CoreUtils.isNullOrEmpty(parts.getBlobContainerName())
+            && !CoreUtils.isNullOrEmpty(parts.getBlobName())
+            && !parts.getUnparsedParameters().containsKey("comp")
+            && !parts.getUnparsedParameters().containsKey("restype");
     }
 
     /**

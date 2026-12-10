@@ -19,6 +19,8 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import reactor.test.StepVerifier;
 
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -173,7 +175,13 @@ public class TokenCredentialSessionCacheApiTests extends BlobTestBase {
     private static SessionRequestContext contextFor(String containerName, HttpPipeline pipeline) {
         SessionAcquirer acquirer = new SessionAcquirer(ENVIRONMENT.getPrimaryAccount().getBlobEndpoint(),
             BlobServiceVersion.getLatest(), ENVIRONMENT.getPrimaryAccount().getName(), null).bind(pipeline);
-        return new SessionRequestContext(containerName, acquirer, Context.NONE);
+        try {
+            return new SessionRequestContext(
+                new URL(ENVIRONMENT.getPrimaryAccount().getBlobEndpoint() + "/" + containerName + "/blob"), acquirer,
+                Context.NONE);
+        } catch (MalformedURLException ex) {
+            throw new IllegalArgumentException(ex);
+        }
     }
 
     private String generateUserDelegationContainerSas(BlobContainerClient containerClient) {

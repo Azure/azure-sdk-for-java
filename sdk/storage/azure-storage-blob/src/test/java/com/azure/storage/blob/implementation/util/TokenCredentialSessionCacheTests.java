@@ -37,6 +37,8 @@ import reactor.core.scheduler.Schedulers;
 import reactor.test.StepVerifier;
 
 import java.lang.reflect.Field;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -1058,14 +1060,22 @@ public class TokenCredentialSessionCacheTests {
     }
 
     private SessionRequestContext contextFor(String containerName) {
-        return new SessionRequestContext(containerName, acquirer, Context.NONE);
+        return new SessionRequestContext(blobUrl(containerName), acquirer, Context.NONE);
     }
 
     private SessionRequestContext contextFor(String containerName, String accountName) {
         SessionAcquirer accountAcquirer
             = new SessionAcquirer("https://" + ACCOUNT_NAME + ".blob.core.windows.net", BlobServiceVersion.getLatest(),
                 accountName, null).bind(new HttpPipelineBuilder().httpClient(httpClient).build());
-        return new SessionRequestContext(containerName, accountAcquirer, Context.NONE);
+        return new SessionRequestContext(blobUrl(containerName), accountAcquirer, Context.NONE);
+    }
+
+    private static URL blobUrl(String containerName) {
+        try {
+            return new URL("https://" + ACCOUNT_NAME + ".blob.core.windows.net/" + containerName + "/blob");
+        } catch (MalformedURLException ex) {
+            throw new IllegalArgumentException(ex);
+        }
     }
 
     private OffsetDateTime now() {

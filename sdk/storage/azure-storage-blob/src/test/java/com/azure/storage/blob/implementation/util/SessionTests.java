@@ -33,7 +33,6 @@ import com.azure.storage.blob.BlobServiceAsyncClient;
 import com.azure.storage.blob.BlobServiceClient;
 import com.azure.storage.blob.BlobServiceClientBuilder;
 import com.azure.storage.blob.BlobServiceVersion;
-import com.azure.storage.blob.BlobUrlParts;
 import com.azure.storage.blob.SessionContext;
 import com.azure.storage.blob.implementation.accesshelpers.SessionContextAccessor;
 import com.azure.storage.blob.models.BlobStorageException;
@@ -62,6 +61,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -328,7 +329,7 @@ public class SessionTests {
             .verifyComplete();
 
         assertTrue(isSessionAuthenticated(request), "Expected the routed request to be session-authenticated.");
-        verify(sessionCache).getSessionAsync(argThat(context -> "mycontainer".equals(context.getContainerName())));
+        verify(sessionCache).getSessionAsync(argThat(SessionTests::isAddressedToAccount));
         verify(bearerPolicy, never()).process(any(), any());
         assertRoutedRequestUnchanged(request);
     }
@@ -348,7 +349,7 @@ public class SessionTests {
         }
 
         assertTrue(isSessionAuthenticated(request), "Expected the routed request to be session-authenticated.");
-        verify(sessionCache).getSession(argThat(ctx -> "mycontainer".equals(ctx.getContainerName())));
+        verify(sessionCache).getSession(argThat(SessionTests::isAddressedToAccount));
         verify(bearerPolicy, never()).processSync(any(), any());
         assertRoutedRequestUnchanged(request);
     }
@@ -392,13 +393,8 @@ public class SessionTests {
         "GET,https://testaccount.blob.core.windows.net/mycontainer/myblob?comp=tags,false",
         "GET,https://testaccount.blob.core.windows.net/mycontainer?restype=container&comp=list,false" })
     public void policyDecidesRequestEligibility(String method, String url, boolean eligible) {
-        BlobUrlParts parts
-            = SessionAuthenticationPolicy.getEligibleRequestParts(new HttpRequest(HttpMethod.valueOf(method), url));
-
-        assertEquals(eligible, parts != null);
-        if (eligible) {
-            assertEquals("mycontainer", parts.getBlobContainerName());
-        }
+        assertEquals(eligible,
+            SessionAuthenticationPolicy.isEligibleRequest(new HttpRequest(HttpMethod.valueOf(method), url)));
     }
 
     @Test
@@ -412,6 +408,27 @@ public class SessionTests {
 
         assertFalse(isSessionAuthenticated(request));
         verifyNoInteractions(sessionCache);
+        verify(bearerPolicy).process(any(), any());
+    }
+
+    @Test
+    public void ineligibleRequestThenEligibleRequestForSameContainerUsesSession() {
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        HttpPipeline pipeline = buildPipeline(successTransport());
+        HttpRequest ineligible
+            = new HttpRequest(HttpMethod.GET, "https://testaccount.blob.core.windows.net/mycontainer/myblob?comp=tags");
+        HttpRequest eligible = blobGetRequest();
+
+        StepVerifier.create(pipeline.send(ineligible))
+            .assertNext(r -> assertEquals(200, r.getStatusCode()))
+            .verifyComplete();
+        StepVerifier.create(pipeline.send(eligible))
+            .assertNext(r -> assertEquals(200, r.getStatusCode()))
+            .verifyComplete();
+
+        assertFalse(isSessionAuthenticated(ineligible));
+        assertTrue(isSessionAuthenticated(eligible));
+        verify(sessionCache).getSessionAsync(argThat(SessionTests::isForBlob));
         verify(bearerPolicy).process(any(), any());
     }
 
@@ -740,7 +757,7 @@ public class SessionTests {
         assertTrue(isSessionAuthenticated(request));
         verify(sessionCache)
             .getSession(argThat(context -> "testaccount".equals(context.getAcquirer().getAccountName())
-                && "mycontainer".equals(context.getContainerName())));
+                && isForBlob(context)));
         verify(sessionCache, never()).getSessionAsync(any());
         verify(bearerPolicy, never()).processSync(any(), any());
     }
@@ -787,7 +804,7 @@ public class SessionTests {
         assertTrue(isSessionAuthenticated(request));
         verify(sessionCache)
             .getSessionAsync(argThat(context -> "testaccount".equals(context.getAcquirer().getAccountName())
-                && "mycontainer".equals(context.getContainerName())));
+                && isForBlob(context)));
         verify(sessionCache, never()).getSession(any());
         verify(bearerPolicy, never()).process(any(), any());
     }
@@ -804,7 +821,7 @@ public class SessionTests {
             response.close();
         }).verifyComplete();
 
-        verify(sessionCache).getSessionAsync(argThat(context -> "mycontainer".equals(context.getContainerName())));
+        verify(sessionCache).getSessionAsync(argThat(SessionTests::isForBlob));
     }
 
     @Test
@@ -1296,17 +1313,20 @@ public class SessionTests {
         }
 
         @Test
-        public void requestContextRequiresContainerAndAcquirer() {
+        public void requestContextRequiresUrlAndAcquirer() throws MalformedURLException {
             SessionAcquirer acquirer
                 = new SessionAcquirer("https://testaccount.blob.core.windows.net", null, "testaccount", null);
+            URL url = new URL("https://testaccount.blob.core.windows.net/container/blob");
 
-            assertThrows(IllegalArgumentException.class, () -> new SessionRequestContext(null, acquirer, Context.NONE));
-            assertThrows(IllegalArgumentException.class, () -> new SessionRequestContext("", acquirer, Context.NONE));
-            assertThrows(NullPointerException.class, () -> new SessionRequestContext("container", null, Context.NONE));
-            assertThrows(NullPointerException.class, () -> new SessionRequestContext("container", acquirer, null));
+            assertThrows(NullPointerException.class, () -> new SessionRequestContext(null, acquirer, Context.NONE));
+            assertThrows(IllegalArgumentException.class, () -> new SessionRequestContext(
+                new URL("https://testaccount.blob.core.windows.net"), acquirer, Context.NONE));
+            assertThrows(NullPointerException.class, () -> new SessionRequestContext(url, null, Context.NONE));
+            assertThrows(NullPointerException.class, () -> new SessionRequestContext(url, acquirer, null));
 
             Context originatingContext = new Context("test-key", "test-value");
-            SessionRequestContext context = new SessionRequestContext("container", acquirer, originatingContext);
+            SessionRequestContext context = new SessionRequestContext(url, acquirer, originatingContext);
+            assertSame(url, context.getUrl());
             assertEquals("container", context.getContainerName());
             assertSame(acquirer, context.getAcquirer());
             assertSame(originatingContext, context.getContext());
@@ -1574,6 +1594,15 @@ public class SessionTests {
         private void advance(Duration duration) {
             instant = instant.plus(duration);
         }
+    }
+
+    private static boolean isForBlob(SessionRequestContext context) {
+        return "/mycontainer/myblob".equals(context.getUrl().getPath())
+            && "mycontainer".equals(context.getContainerName());
+    }
+
+    private static boolean isAddressedToAccount(SessionRequestContext context) {
+        return ACCOUNT_AUTHORITY.equals(context.getUrl().getAuthority()) && isForBlob(context);
     }
 
     private static void assertRoutedRequestUnchanged(HttpRequest request) {
