@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -82,7 +83,6 @@ public final class KnowledgeBaseRetrievalResult implements JsonSerializable<Know
         jsonWriter.writeArrayField("response", this.response, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("activity", this.activity, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("references", this.references, (writer, element) -> writer.writeJson(element));
-        jsonWriter.writeJsonField("responseSensitivityLabelInfo", this.responseSensitivityLabelInfo);
         return jsonWriter.writeEndObject();
     }
 
@@ -96,8 +96,11 @@ public final class KnowledgeBaseRetrievalResult implements JsonSerializable<Know
      */
     @Generated
     public static KnowledgeBaseRetrievalResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
-            KnowledgeBaseRetrievalResult::new, (deserializedKnowledgeBaseRetrievalResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KnowledgeBaseRetrievalResult deserializedKnowledgeBaseRetrievalResult = new KnowledgeBaseRetrievalResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("response".equals(fieldName)) {
                     List<KnowledgeBaseMessage> response
                         = reader.readArray(reader1 -> KnowledgeBaseMessage.fromJson(reader1));
@@ -110,28 +113,11 @@ public final class KnowledgeBaseRetrievalResult implements JsonSerializable<Know
                     List<KnowledgeBaseReference> references
                         = reader.readArray(reader1 -> KnowledgeBaseReference.fromJson(reader1));
                     deserializedKnowledgeBaseRetrievalResult.references = references;
-                } else if ("responseSensitivityLabelInfo".equals(fieldName)) {
-                    deserializedKnowledgeBaseRetrievalResult.responseSensitivityLabelInfo
-                        = PurviewSensitivityLabelInfo.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
-    }
-
-    /*
-     * The sensitivity label information for the overall response.
-     */
-    @Generated
-    private PurviewSensitivityLabelInfo responseSensitivityLabelInfo;
-
-    /**
-     * Get the responseSensitivityLabelInfo property: The sensitivity label information for the overall response.
-     *
-     * @return the responseSensitivityLabelInfo value.
-     */
-    @Generated
-    public PurviewSensitivityLabelInfo getResponseSensitivityLabelInfo() {
-        return this.responseSensitivityLabelInfo;
+            }
+            return deserializedKnowledgeBaseRetrievalResult;
+        });
     }
 }

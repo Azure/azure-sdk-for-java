@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Arrays;
@@ -86,8 +87,11 @@ public final class IndexerResyncBody implements JsonSerializable<IndexerResyncBo
      */
     @Generated
     public static IndexerResyncBody fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, IndexerResyncBody::new,
-            (deserializedIndexerResyncBody, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            IndexerResyncBody deserializedIndexerResyncBody = new IndexerResyncBody();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("options".equals(fieldName)) {
                     List<IndexerResyncOption> options
                         = reader.readArray(reader1 -> IndexerResyncOption.fromString(reader1.getString()));
@@ -95,6 +99,8 @@ public final class IndexerResyncBody implements JsonSerializable<IndexerResyncBo
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedIndexerResyncBody;
+        });
     }
 }

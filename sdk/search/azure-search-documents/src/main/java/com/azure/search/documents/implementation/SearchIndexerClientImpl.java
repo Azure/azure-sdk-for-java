@@ -4,8 +4,6 @@
 
 package com.azure.search.documents.implementation;
 
-import static com.azure.search.documents.implementation.ClientUtils.createPagedResponse;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -25,7 +23,6 @@ import com.azure.core.exception.ClientAuthenticationException;
 import com.azure.core.exception.HttpResponseException;
 import com.azure.core.exception.ResourceModifiedException;
 import com.azure.core.exception.ResourceNotFoundException;
-import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.HttpPipelineBuilder;
 import com.azure.core.http.policy.RetryPolicy;
@@ -33,6 +30,7 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -307,26 +305,6 @@ public final class SearchIndexerClientImpl {
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData indexerResync,
             RequestOptions requestOptions, Context context);
 
-        @Post("/indexers('{indexerName}')/search.resetdocs")
-        @ExpectedResponses({ 204 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<Void>> resetDocuments(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Post("/indexers('{indexerName}')/search.resetdocs")
-        @ExpectedResponses({ 204 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<Void> resetDocumentsSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
         @Post("/indexers('{indexerName}')/search.run")
         @ExpectedResponses({ 202 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
@@ -575,28 +553,6 @@ public final class SearchIndexerClientImpl {
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData skillset,
             RequestOptions requestOptions, Context context);
 
-        @Post("/skillsets('{skillsetName}')/search.resetskills")
-        @ExpectedResponses({ 204 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<Void>> resetSkills(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("skillsetName") String name,
-            @HeaderParam("Accept") String accept, @HeaderParam("Content-Type") String contentType,
-            @BodyParam("application/json") BinaryData skillNames, RequestOptions requestOptions, Context context);
-
-        @Post("/skillsets('{skillsetName}')/search.resetskills")
-        @ExpectedResponses({ 204 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<Void> resetSkillsSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("skillsetName") String name,
-            @HeaderParam("Accept") String accept, @HeaderParam("Content-Type") String contentType,
-            @BodyParam("application/json") BinaryData skillNames, RequestOptions requestOptions, Context context);
-
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
@@ -658,21 +614,8 @@ public final class SearchIndexerClientImpl {
             Context context);
     }
 
-    private static final String APPLICATION_JSON_ODATA_METADATA_MINIMAL = "application/json;odata.metadata=minimal";
-
-    private static final String RETURN_REPRESENTATION = "return=representation";
-
-    private static final String APPLICATION_JSON = "application/json";
-
     /**
      * Creates a new datasource or updates a datasource if it already exists.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>ignoreResetRequirements</td><td>Boolean</td><td>No</td><td>Ignores cache reset requirements.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Header Parameters</strong></p>
      * <table border="1">
      * <caption>Header Parameters</caption>
@@ -691,7 +634,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -703,7 +645,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -721,7 +663,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -735,7 +676,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -747,7 +687,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -765,7 +705,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -784,20 +723,16 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateDataSourceConnectionWithResponseAsync(String name,
         BinaryData dataSource, RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
+        final String prefer = "return=representation";
+        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.createOrUpdateDataSourceConnection(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION,
-            APPLICATION_JSON, dataSource, requestOptions, context));
+            this.getServiceVersion().getVersion(), name, accept, prefer, contentType, dataSource, requestOptions,
+            context));
     }
 
     /**
      * Creates a new datasource or updates a datasource if it already exists.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>ignoreResetRequirements</td><td>Boolean</td><td>No</td><td>Ignores cache reset requirements.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Header Parameters</strong></p>
      * <table border="1">
      * <caption>Header Parameters</caption>
@@ -816,7 +751,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -828,7 +762,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -846,7 +780,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -860,7 +793,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -872,7 +804,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -890,7 +822,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -909,9 +840,11 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateDataSourceConnectionWithResponse(String name, BinaryData dataSource,
         RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
+        final String prefer = "return=representation";
+        final String contentType = "application/json";
         return service.createOrUpdateDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION, APPLICATION_JSON, dataSource,
-            requestOptions, Context.NONE);
+            name, accept, prefer, contentType, dataSource, requestOptions, Context.NONE);
     }
 
     /**
@@ -937,9 +870,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteDataSourceConnectionWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.deleteDataSourceConnection(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        return FluxUtil.withContext(context -> service.deleteDataSourceConnection(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
     }
 
     /**
@@ -964,8 +897,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteDataSourceConnectionWithResponse(String name, RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
         return service.deleteDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+            accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -978,7 +912,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -990,7 +923,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1008,7 +941,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -1026,9 +958,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDataSourceConnectionWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getDataSourceConnection(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        return FluxUtil.withContext(context -> service.getDataSourceConnection(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
     }
 
     /**
@@ -1041,7 +973,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -1053,7 +984,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1071,7 +1002,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -1088,8 +1018,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDataSourceConnectionWithResponse(String name, RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
         return service.getDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+            accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -1117,7 +1048,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -1129,7 +1059,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1147,7 +1077,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -1163,12 +1092,12 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDataSourceConnectionsSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
         return FluxUtil
-            .withContext(
-                context -> service.listDataSourceConnections(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                    APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .withContext(context -> service.listDataSourceConnections(this.getEndpoint(),
+                this.getServiceVersion().getVersion(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -1196,7 +1125,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -1208,7 +1136,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1226,7 +1154,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -1273,7 +1200,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -1285,7 +1211,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1303,7 +1229,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -1318,11 +1243,11 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDataSourceConnectionsSinglePage(RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listDataSourceConnectionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"),
-            getNextLink(res.getValue(), "@odata.nextLink"), null);
+        final String accept = "application/json;odata.metadata=minimal";
+        Response<BinaryData> res = service.listDataSourceConnectionsSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     /**
@@ -1350,7 +1275,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -1362,7 +1286,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1380,7 +1304,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -1412,7 +1335,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -1424,7 +1346,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1442,7 +1364,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -1456,7 +1377,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -1468,7 +1388,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1486,7 +1406,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -1504,9 +1423,10 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createDataSourceConnectionWithResponseAsync(BinaryData dataSourceConnection,
         RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
+        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.createDataSourceConnection(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON,
-            dataSourceConnection, requestOptions, context));
+            this.getServiceVersion().getVersion(), accept, contentType, dataSourceConnection, requestOptions, context));
     }
 
     /**
@@ -1519,7 +1439,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -1531,7 +1450,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1549,7 +1468,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -1563,7 +1481,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -1575,7 +1492,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1593,7 +1510,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -1611,9 +1527,10 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createDataSourceConnectionWithResponse(BinaryData dataSourceConnection,
         RequestOptions requestOptions) {
-        return service.createDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, dataSourceConnection, requestOptions,
-            Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        final String contentType = "application/json";
+        return service.createDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
+            contentType, dataSourceConnection, requestOptions, Context.NONE);
     }
 
     /**
@@ -1629,9 +1546,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> resetIndexerWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.resetIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        return FluxUtil.withContext(context -> service.resetIndexer(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
     }
 
     /**
@@ -1647,8 +1564,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> resetIndexerWithResponse(String name, RequestOptions requestOptions) {
-        return service.resetIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        return service.resetIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -1677,8 +1595,10 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> resyncWithResponseAsync(String name, BinaryData indexerResync,
         RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
+        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.resync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, indexerResync, requestOptions, context));
+            name, accept, contentType, indexerResync, requestOptions, context));
     }
 
     /**
@@ -1706,115 +1626,10 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> resyncWithResponse(String name, BinaryData indexerResync, RequestOptions requestOptions) {
-        return service.resyncSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, indexerResync, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Resets specific documents in the datasource to be selectively re-ingested by the indexer.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>overwrite</td><td>Boolean</td><td>No</td><td>If false, keys or ids will be appended to existing ones. If
-     * true, only the keys or ids in this payload will be queued to be re-ingested.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     documentKeys (Optional): [
-     *         String (Optional)
-     *     ]
-     *     datasourceDocumentIds (Optional): [
-     *         String (Optional)
-     *     ]
-     * }
-     * }
-     * </pre>
-     * 
-     * @param name The name of the indexer.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> resetDocumentsWithResponseAsync(String name, RequestOptions requestOptions) {
-        RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
-        requestOptionsLocal.addRequestCallback(requestLocal -> {
-            if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
-                requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
-            }
-        });
-        return FluxUtil
-            .withContext(context -> service.resetDocuments(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptionsLocal, context));
-    }
-
-    /**
-     * Resets specific documents in the datasource to be selectively re-ingested by the indexer.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>overwrite</td><td>Boolean</td><td>No</td><td>If false, keys or ids will be appended to existing ones. If
-     * true, only the keys or ids in this payload will be queued to be re-ingested.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     documentKeys (Optional): [
-     *         String (Optional)
-     *     ]
-     *     datasourceDocumentIds (Optional): [
-     *         String (Optional)
-     *     ]
-     * }
-     * }
-     * </pre>
-     * 
-     * @param name The name of the indexer.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> resetDocumentsWithResponse(String name, RequestOptions requestOptions) {
-        RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
-        requestOptionsLocal.addRequestCallback(requestLocal -> {
-            if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
-                requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
-            }
-        });
-        return service.resetDocumentsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptionsLocal, Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        final String contentType = "application/json";
+        return service.resyncSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name, accept, contentType,
+            indexerResync, requestOptions, Context.NONE);
     }
 
     /**
@@ -1830,9 +1645,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> runIndexerWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.runIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        return FluxUtil.withContext(context -> service.runIndexer(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
     }
 
     /**
@@ -1848,21 +1663,13 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> runIndexerWithResponse(String name, RequestOptions requestOptions) {
-        return service.runIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        return service.runIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
      * Creates a new indexer or updates an indexer if it already exists.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>ignoreResetRequirements</td><td>Boolean</td><td>No</td><td>Ignores cache reset requirements.</td></tr>
-     * <tr><td>disableCacheReprocessingChangeDetection</td><td>Boolean</td><td>No</td><td>Disables cache reprocessing
-     * change detection.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Header Parameters</strong></p>
      * <table border="1">
      * <caption>Header Parameters</caption>
@@ -1944,13 +1751,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -2027,13 +1827,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -2051,22 +1844,16 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateIndexerWithResponseAsync(String name, BinaryData indexer,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.createOrUpdateIndexer(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION,
-            APPLICATION_JSON, indexer, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        final String prefer = "return=representation";
+        final String contentType = "application/json";
+        return FluxUtil.withContext(
+            context -> service.createOrUpdateIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+                accept, prefer, contentType, indexer, requestOptions, context));
     }
 
     /**
      * Creates a new indexer or updates an indexer if it already exists.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>ignoreResetRequirements</td><td>Boolean</td><td>No</td><td>Ignores cache reset requirements.</td></tr>
-     * <tr><td>disableCacheReprocessingChangeDetection</td><td>Boolean</td><td>No</td><td>Disables cache reprocessing
-     * change detection.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Header Parameters</strong></p>
      * <table border="1">
      * <caption>Header Parameters</caption>
@@ -2148,13 +1935,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -2231,13 +2011,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -2255,9 +2028,11 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateIndexerWithResponse(String name, BinaryData indexer,
         RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
+        final String prefer = "return=representation";
+        final String contentType = "application/json";
         return service.createOrUpdateIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION, APPLICATION_JSON, indexer, requestOptions,
-            Context.NONE);
+            accept, prefer, contentType, indexer, requestOptions, Context.NONE);
     }
 
     /**
@@ -2282,9 +2057,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteIndexerWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.deleteIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        return FluxUtil.withContext(context -> service.deleteIndexer(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
     }
 
     /**
@@ -2309,8 +2084,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteIndexerWithResponse(String name, RequestOptions requestOptions) {
-        return service.deleteIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        return service.deleteIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -2386,13 +2162,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -2408,9 +2177,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getIndexerWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.getIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        return FluxUtil.withContext(context -> service.getIndexer(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
     }
 
     /**
@@ -2486,13 +2255,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -2508,8 +2270,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getIndexerWithResponse(String name, RequestOptions requestOptions) {
-        return service.getIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        return service.getIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -2600,13 +2363,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -2622,11 +2378,12 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listIndexersSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
         return FluxUtil
             .withContext(context -> service.listIndexers(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "@odata.nextLink"), null));
+                accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -2717,13 +2474,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -2833,13 +2583,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -2854,10 +2597,11 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listIndexersSinglePage(RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
         Response<BinaryData> res = service.listIndexersSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"),
-            getNextLink(res.getValue(), "@odata.nextLink"), null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     /**
@@ -2948,13 +2692,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -3049,13 +2786,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -3132,13 +2862,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -3155,9 +2878,10 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createIndexerWithResponseAsync(BinaryData indexer,
         RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.createIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, indexer, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        final String contentType = "application/json";
+        return FluxUtil.withContext(context -> service.createIndexer(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), accept, contentType, indexer, requestOptions, context));
     }
 
     /**
@@ -3233,13 +2957,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -3316,13 +3033,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -3338,8 +3048,10 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createIndexerWithResponse(BinaryData indexer, RequestOptions requestOptions) {
-        return service.createIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, indexer, requestOptions, Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        final String contentType = "application/json";
+        return service.createIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, contentType,
+            indexer, requestOptions, Context.NONE);
     }
 
     /**
@@ -3359,8 +3071,6 @@ public final class SearchIndexerClientImpl {
      *     }
      *     lastResult (Optional): {
      *         status: String(transientFailure/success/inProgress/reset) (Required)
-     *         statusDetail: String(resetDocs/resync) (Optional)
-     *         mode: String(indexingAllDocs/indexingResetDocs/indexingResync) (Optional)
      *         errorMessage: String (Optional)
      *         startTime: OffsetDateTime (Optional)
      *         endTime: OffsetDateTime (Optional)
@@ -3395,21 +3105,6 @@ public final class SearchIndexerClientImpl {
      *         maxRunTime: Duration (Optional)
      *         maxDocumentExtractionSize: Long (Optional)
      *         maxDocumentContentCharactersToExtract: Long (Optional)
-     *     }
-     *     currentState (Optional): {
-     *         mode: String(indexingAllDocs/indexingResetDocs/indexingResync) (Optional)
-     *         allDocsInitialTrackingState: String (Optional)
-     *         allDocsFinalTrackingState: String (Optional)
-     *         resetDocsInitialTrackingState: String (Optional)
-     *         resetDocsFinalTrackingState: String (Optional)
-     *         resyncInitialTrackingState: String (Optional)
-     *         resyncFinalTrackingState: String (Optional)
-     *         resetDocumentKeys (Optional): [
-     *             String (Optional)
-     *         ]
-     *         resetDatasourceDocumentIds (Optional): [
-     *             String (Optional)
-     *         ]
      *     }
      * }
      * }
@@ -3426,9 +3121,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getIndexerStatusWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.getIndexerStatus(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        return FluxUtil.withContext(context -> service.getIndexerStatus(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
     }
 
     /**
@@ -3448,8 +3143,6 @@ public final class SearchIndexerClientImpl {
      *     }
      *     lastResult (Optional): {
      *         status: String(transientFailure/success/inProgress/reset) (Required)
-     *         statusDetail: String(resetDocs/resync) (Optional)
-     *         mode: String(indexingAllDocs/indexingResetDocs/indexingResync) (Optional)
      *         errorMessage: String (Optional)
      *         startTime: OffsetDateTime (Optional)
      *         endTime: OffsetDateTime (Optional)
@@ -3485,21 +3178,6 @@ public final class SearchIndexerClientImpl {
      *         maxDocumentExtractionSize: Long (Optional)
      *         maxDocumentContentCharactersToExtract: Long (Optional)
      *     }
-     *     currentState (Optional): {
-     *         mode: String(indexingAllDocs/indexingResetDocs/indexingResync) (Optional)
-     *         allDocsInitialTrackingState: String (Optional)
-     *         allDocsFinalTrackingState: String (Optional)
-     *         resetDocsInitialTrackingState: String (Optional)
-     *         resetDocsFinalTrackingState: String (Optional)
-     *         resyncInitialTrackingState: String (Optional)
-     *         resyncFinalTrackingState: String (Optional)
-     *         resetDocumentKeys (Optional): [
-     *             String (Optional)
-     *         ]
-     *         resetDatasourceDocumentIds (Optional): [
-     *             String (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -3514,21 +3192,13 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getIndexerStatusWithResponse(String name, RequestOptions requestOptions) {
-        return service.getIndexerStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        return service.getIndexerStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
      * Creates a new skillset in a search service or updates the skillset if it already exists.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>ignoreResetRequirements</td><td>Boolean</td><td>No</td><td>Ignores cache reset requirements.</td></tr>
-     * <tr><td>disableCacheReprocessingChangeDetection</td><td>Boolean</td><td>No</td><td>Disables cache reprocessing
-     * change detection.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Header Parameters</strong></p>
      * <table border="1">
      * <caption>Header Parameters</caption>
@@ -3619,12 +3289,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -3654,7 +3318,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -3740,12 +3403,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -3775,7 +3432,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -3793,22 +3449,16 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateSkillsetWithResponseAsync(String name, BinaryData skillset,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.createOrUpdateSkillset(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION,
-            APPLICATION_JSON, skillset, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        final String prefer = "return=representation";
+        final String contentType = "application/json";
+        return FluxUtil.withContext(
+            context -> service.createOrUpdateSkillset(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+                accept, prefer, contentType, skillset, requestOptions, context));
     }
 
     /**
      * Creates a new skillset in a search service or updates the skillset if it already exists.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>ignoreResetRequirements</td><td>Boolean</td><td>No</td><td>Ignores cache reset requirements.</td></tr>
-     * <tr><td>disableCacheReprocessingChangeDetection</td><td>Boolean</td><td>No</td><td>Disables cache reprocessing
-     * change detection.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Header Parameters</strong></p>
      * <table border="1">
      * <caption>Header Parameters</caption>
@@ -3899,12 +3549,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -3934,7 +3578,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -4020,12 +3663,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -4055,7 +3692,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -4073,9 +3709,11 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateSkillsetWithResponse(String name, BinaryData skillset,
         RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
+        final String prefer = "return=representation";
+        final String contentType = "application/json";
         return service.createOrUpdateSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION, APPLICATION_JSON, skillset, requestOptions,
-            Context.NONE);
+            accept, prefer, contentType, skillset, requestOptions, Context.NONE);
     }
 
     /**
@@ -4100,9 +3738,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteSkillsetWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.deleteSkillset(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        return FluxUtil.withContext(context -> service.deleteSkillset(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
     }
 
     /**
@@ -4127,8 +3765,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteSkillsetWithResponse(String name, RequestOptions requestOptions) {
-        return service.deleteSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        return service.deleteSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4213,12 +3852,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -4248,7 +3881,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -4264,9 +3896,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSkillsetWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.getSkillset(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        return FluxUtil.withContext(context -> service.getSkillset(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
     }
 
     /**
@@ -4351,12 +3983,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -4386,7 +4012,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -4402,8 +4027,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSkillsetWithResponse(String name, RequestOptions requestOptions) {
-        return service.getSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        return service.getSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4503,12 +4129,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -4538,7 +4158,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -4554,11 +4173,12 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listSkillsetsSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
         return FluxUtil
             .withContext(context -> service.listSkillsets(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "@odata.nextLink"), null));
+                accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -4658,12 +4278,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -4693,7 +4307,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -4812,12 +4425,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -4847,7 +4454,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -4862,10 +4468,11 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listSkillsetsSinglePage(RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
         Response<BinaryData> res = service.listSkillsetsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"),
-            getNextLink(res.getValue(), "@odata.nextLink"), null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     /**
@@ -4965,12 +4572,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -5000,7 +4601,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -5104,12 +4704,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -5139,7 +4733,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -5225,12 +4818,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -5260,7 +4847,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -5277,9 +4863,10 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createSkillsetWithResponseAsync(BinaryData skillset,
         RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.createSkillset(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, skillset, requestOptions, context));
+        final String accept = "application/json;odata.metadata=minimal";
+        final String contentType = "application/json";
+        return FluxUtil.withContext(context -> service.createSkillset(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), accept, contentType, skillset, requestOptions, context));
     }
 
     /**
@@ -5364,12 +4951,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -5399,7 +4980,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -5485,12 +5065,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -5520,7 +5094,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -5536,68 +5109,10 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createSkillsetWithResponse(BinaryData skillset, RequestOptions requestOptions) {
-        return service.createSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, skillset, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Reset an existing skillset in a search service.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     skillNames (Optional): [
-     *         String (Optional)
-     *     ]
-     * }
-     * }
-     * </pre>
-     * 
-     * @param name The name of the skillset.
-     * @param skillNames The names of the skills to reset. If not specified, all skills in the skillset will be reset.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> resetSkillsWithResponseAsync(String name, BinaryData skillNames,
-        RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.resetSkills(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, skillNames, requestOptions, context));
-    }
-
-    /**
-     * Reset an existing skillset in a search service.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     skillNames (Optional): [
-     *         String (Optional)
-     *     ]
-     * }
-     * }
-     * </pre>
-     * 
-     * @param name The name of the skillset.
-     * @param skillNames The names of the skills to reset. If not specified, all skills in the skillset will be reset.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> resetSkillsWithResponse(String name, BinaryData skillNames, RequestOptions requestOptions) {
-        return service.resetSkillsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, skillNames, requestOptions, Context.NONE);
+        final String accept = "application/json;odata.metadata=minimal";
+        final String contentType = "application/json";
+        return service.createSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
+            contentType, skillset, requestOptions, Context.NONE);
     }
 
     /**
@@ -5610,7 +5125,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -5622,7 +5136,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -5640,7 +5154,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -5658,11 +5171,12 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDataSourceConnectionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
         return FluxUtil
-            .withContext(context -> service.listDataSourceConnectionsNext(nextLink, this.getEndpoint(),
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .withContext(context -> service.listDataSourceConnectionsNext(nextLink, this.getEndpoint(), accept,
+                requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -5675,7 +5189,6 @@ public final class SearchIndexerClientImpl {
      *     name: String (Required)
      *     description: String (Optional)
      *     type: String(azuresql/cosmosdb/azureblob/azuretable/mysql/adlsgen2/onelake/sharepoint) (Required)
-     *     subType: String (Optional)
      *     credentials (Required): {
      *         connectionString: String (Optional)
      *     }
@@ -5687,7 +5200,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
+     *         String(userIds/groupIds/rbacScope) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -5705,7 +5218,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -5722,10 +5234,11 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDataSourceConnectionsNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listDataSourceConnectionsNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"),
-            getNextLink(res.getValue(), "@odata.nextLink"), null);
+        final String accept = "application/json;odata.metadata=minimal";
+        Response<BinaryData> res = service.listDataSourceConnectionsNextSync(nextLink, this.getEndpoint(), accept,
+            requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     /**
@@ -5801,13 +5314,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -5825,11 +5331,12 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listIndexersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
         return FluxUtil
-            .withContext(context -> service.listIndexersNext(nextLink, this.getEndpoint(),
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .withContext(
+                context -> service.listIndexersNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -5905,13 +5412,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         isServiceLevelKey: Boolean (Optional)
-     *     }
-     *     cache (Optional): {
-     *         id: String (Optional)
-     *         storageConnectionString: String (Optional)
-     *         enableReprocessing: Boolean (Optional)
-     *         identity (Optional): (recursive schema, see identity above)
      *     }
      * }
      * }
@@ -5927,10 +5427,11 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listIndexersNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listIndexersNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"),
-            getNextLink(res.getValue(), "@odata.nextLink"), null);
+        final String accept = "application/json;odata.metadata=minimal";
+        Response<BinaryData> res
+            = service.listIndexersNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     /**
@@ -6015,12 +5516,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -6050,7 +5545,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -6068,11 +5562,12 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listSkillsetsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json;odata.metadata=minimal";
         return FluxUtil
-            .withContext(context -> service.listSkillsetsNext(nextLink, this.getEndpoint(),
-                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .withContext(
+                context -> service.listSkillsetsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -6157,12 +5652,6 @@ public final class SearchIndexerClientImpl {
      *         identity (Optional): {
      *             &#64;odata.type: String (Required)
      *         }
-     *         parameters (Optional): {
-     *             synthesizeGeneratedKeyName: Boolean (Optional)
-     *              (Optional): {
-     *                 String: Object (Required)
-     *             }
-     *         }
      *     }
      *     indexProjections (Optional): {
      *         selectors (Required): [
@@ -6192,7 +5681,6 @@ public final class SearchIndexerClientImpl {
      *             applicationSecret: String (Optional)
      *         }
      *         identity (Optional): (recursive schema, see identity above)
-     *         isServiceLevelKey: Boolean (Optional)
      *     }
      * }
      * }
@@ -6208,10 +5696,11 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listSkillsetsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listSkillsetsNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"),
-            getNextLink(res.getValue(), "@odata.nextLink"), null);
+        final String accept = "application/json;odata.metadata=minimal";
+        Response<BinaryData> res
+            = service.listSkillsetsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

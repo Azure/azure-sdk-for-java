@@ -8,6 +8,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -242,8 +243,11 @@ public final class WebApiVectorizerParameters implements JsonSerializable<WebApi
      */
     @Generated
     public static WebApiVectorizerParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
-            WebApiVectorizerParameters::new, (deserializedWebApiVectorizerParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            WebApiVectorizerParameters deserializedWebApiVectorizerParameters = new WebApiVectorizerParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("uri".equals(fieldName)) {
                     deserializedWebApiVectorizerParameters.url = reader.getString();
                 } else if ("httpHeaders".equals(fieldName)) {
@@ -261,6 +265,8 @@ public final class WebApiVectorizerParameters implements JsonSerializable<WebApi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedWebApiVectorizerParameters;
+        });
     }
 }

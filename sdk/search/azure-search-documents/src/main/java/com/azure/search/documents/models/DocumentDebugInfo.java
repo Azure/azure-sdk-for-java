@@ -7,10 +7,9 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Contains debugging information that can be used to further explore your search results.
@@ -61,52 +60,18 @@ public final class DocumentDebugInfo implements JsonSerializable<DocumentDebugIn
      */
     @Generated
     public static DocumentDebugInfo fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, DocumentDebugInfo::new,
-            (deserializedDocumentDebugInfo, fieldName, reader) -> {
-                if ("semantic".equals(fieldName)) {
-                    deserializedDocumentDebugInfo.semantic = SemanticDebugInfo.fromJson(reader);
-                } else if ("vectors".equals(fieldName)) {
+        return jsonReader.readObject(reader -> {
+            DocumentDebugInfo deserializedDocumentDebugInfo = new DocumentDebugInfo();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+                if ("vectors".equals(fieldName)) {
                     deserializedDocumentDebugInfo.vectors = VectorsDebugInfo.fromJson(reader);
-                } else if ("innerHits".equals(fieldName)) {
-                    Map<String, List<QueryResultDocumentInnerHit>> innerHits = reader.readMap(
-                        reader1 -> reader1.readArray(reader2 -> QueryResultDocumentInnerHit.fromJson(reader2)));
-                    deserializedDocumentDebugInfo.innerHits = innerHits;
                 } else {
                     reader.skipChildren();
                 }
-            });
-    }
-
-    /*
-     * Contains debugging information specific to semantic ranking requests.
-     */
-    @Generated
-    private SemanticDebugInfo semantic;
-
-    /*
-     * Contains debugging information specific to vectors matched within a collection of complex types.
-     */
-    @Generated
-    private Map<String, List<QueryResultDocumentInnerHit>> innerHits;
-
-    /**
-     * Get the semantic property: Contains debugging information specific to semantic ranking requests.
-     *
-     * @return the semantic value.
-     */
-    @Generated
-    public SemanticDebugInfo getSemantic() {
-        return this.semantic;
-    }
-
-    /**
-     * Get the innerHits property: Contains debugging information specific to vectors matched within a collection of
-     * complex types.
-     *
-     * @return the innerHits value.
-     */
-    @Generated
-    public Map<String, List<QueryResultDocumentInnerHit>> getInnerHits() {
-        return this.innerHits;
+            }
+            return deserializedDocumentDebugInfo;
+        });
     }
 }

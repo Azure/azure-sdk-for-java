@@ -32,12 +32,6 @@ public final class KnowledgeSourceIngestionPermissionOption
     public static final KnowledgeSourceIngestionPermissionOption RBAC_SCOPE = fromString("rbacScope");
 
     /**
-     * Ingest Microsoft Purview sensitivity labels alongside document content.
-     */
-    @Generated
-    public static final KnowledgeSourceIngestionPermissionOption SENSITIVITY_LABELS = fromString("sensitivityLabels");
-
-    /**
      * Creates a new instance of KnowledgeSourceIngestionPermissionOption value.
      *
      * @deprecated Use the {@link #fromString(String)} factory method.
@@ -67,20 +61,4 @@ public final class KnowledgeSourceIngestionPermissionOption
     public static Collection<KnowledgeSourceIngestionPermissionOption> values() {
         return values(KnowledgeSourceIngestionPermissionOption.class);
     }
-
-    /**
-     * Ingest OneLake parent folder paths and enable OneLake permission filtering on the generated index. Only supported
-     * for indexed OneLake knowledge sources.
-     */
-    @Generated
-    public static final KnowledgeSourceIngestionPermissionOption ONE_LAKE_PARENT_FOLDERS
-        = fromString("oneLakeParentFolders");
-
-    /**
-     * Ingest the source item's OneLake lakehouse ID and enable OneLake permission filtering on the generated index.
-     * Only supported for indexed OneLake knowledge sources.
-     */
-    @Generated
-    public static final KnowledgeSourceIngestionPermissionOption ONE_LAKE_LAKEHOUSE_ID
-        = fromString("oneLakeLakehouseId");
 }

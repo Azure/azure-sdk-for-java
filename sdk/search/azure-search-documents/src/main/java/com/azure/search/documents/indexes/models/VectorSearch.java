@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Arrays;
@@ -198,8 +199,6 @@ public final class VectorSearch implements JsonSerializable<VectorSearch> {
         jsonWriter.writeArrayField("algorithms", this.algorithms, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("vectorizers", this.vectorizers, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("compressions", this.compressions, (writer, element) -> writer.writeJson(element));
-        jsonWriter.writeArrayField("topicGraphProfiles", this.topicGraphProfiles,
-            (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -213,8 +212,11 @@ public final class VectorSearch implements JsonSerializable<VectorSearch> {
      */
     @Generated
     public static VectorSearch fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, VectorSearch::new,
-            (deserializedVectorSearch, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VectorSearch deserializedVectorSearch = new VectorSearch();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("profiles".equals(fieldName)) {
                     List<VectorSearchProfile> profiles
                         = reader.readArray(reader1 -> VectorSearchProfile.fromJson(reader1));
@@ -231,41 +233,11 @@ public final class VectorSearch implements JsonSerializable<VectorSearch> {
                     List<VectorSearchCompression> compressions
                         = reader.readArray(reader1 -> VectorSearchCompression.fromJson(reader1));
                     deserializedVectorSearch.compressions = compressions;
-                } else if ("topicGraphProfiles".equals(fieldName)) {
-                    List<VectorSearchTopicGraphProfile> topicGraphProfiles
-                        = reader.readArray(reader1 -> VectorSearchTopicGraphProfile.fromJson(reader1));
-                    deserializedVectorSearch.topicGraphProfiles = topicGraphProfiles;
                 } else {
                     reader.skipChildren();
                 }
-            });
-    }
-
-    /*
-     * Contains profiles for topic graph vector search.
-     */
-    @Generated
-    private List<VectorSearchTopicGraphProfile> topicGraphProfiles;
-
-    /**
-     * Get the topicGraphProfiles property: Contains profiles for topic graph vector search.
-     *
-     * @return the topicGraphProfiles value.
-     */
-    @Generated
-    public List<VectorSearchTopicGraphProfile> getTopicGraphProfiles() {
-        return this.topicGraphProfiles;
-    }
-
-    /**
-     * Set the topicGraphProfiles property: Contains profiles for topic graph vector search.
-     *
-     * @param topicGraphProfiles the topicGraphProfiles value to set.
-     * @return the VectorSearch object itself.
-     */
-    @Generated
-    public VectorSearch setTopicGraphProfiles(List<VectorSearchTopicGraphProfile> topicGraphProfiles) {
-        this.topicGraphProfiles = topicGraphProfiles;
-        return this;
+            }
+            return deserializedVectorSearch;
+        });
     }
 }

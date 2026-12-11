@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -104,18 +105,25 @@ public final class QueryCaptionResult implements JsonSerializable<QueryCaptionRe
      */
     @Generated
     public static QueryCaptionResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, QueryCaptionResult::new,
-            (deserializedQueryCaptionResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            QueryCaptionResult deserializedQueryCaptionResult = new QueryCaptionResult();
+            Map<String, Object> additionalProperties = null;
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("text".equals(fieldName)) {
                     deserializedQueryCaptionResult.text = reader.getString();
                 } else if ("highlights".equals(fieldName)) {
                     deserializedQueryCaptionResult.highlights = reader.getString();
                 } else {
-                    if (deserializedQueryCaptionResult.additionalProperties == null) {
-                        deserializedQueryCaptionResult.additionalProperties = new LinkedHashMap<>();
+                    if (additionalProperties == null) {
+                        additionalProperties = new LinkedHashMap<>();
                     }
-                    deserializedQueryCaptionResult.additionalProperties.put(fieldName, reader.readUntyped());
+                    additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            });
+            }
+            deserializedQueryCaptionResult.additionalProperties = additionalProperties;
+            return deserializedQueryCaptionResult;
+        });
     }
 }

@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -66,12 +67,19 @@ public final class LookupDocument implements JsonSerializable<LookupDocument> {
      */
     @Generated
     public static LookupDocument fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, LookupDocument::new,
-            (deserializedLookupDocument, fieldName, reader) -> {
-                if (deserializedLookupDocument.additionalProperties == null) {
-                    deserializedLookupDocument.additionalProperties = new LinkedHashMap<>();
+        return jsonReader.readObject(reader -> {
+            LookupDocument deserializedLookupDocument = new LookupDocument();
+            Map<String, Object> additionalProperties = null;
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+                if (additionalProperties == null) {
+                    additionalProperties = new LinkedHashMap<>();
                 }
-                deserializedLookupDocument.additionalProperties.put(fieldName, reader.readUntyped());
-            });
+                additionalProperties.put(fieldName, reader.readUntyped());
+            }
+            deserializedLookupDocument.additionalProperties = additionalProperties;
+            return deserializedLookupDocument;
+        });
     }
 }

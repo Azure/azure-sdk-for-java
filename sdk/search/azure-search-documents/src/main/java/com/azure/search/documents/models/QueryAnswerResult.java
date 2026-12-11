@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -151,8 +152,12 @@ public final class QueryAnswerResult implements JsonSerializable<QueryAnswerResu
      */
     @Generated
     public static QueryAnswerResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, QueryAnswerResult::new,
-            (deserializedQueryAnswerResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            QueryAnswerResult deserializedQueryAnswerResult = new QueryAnswerResult();
+            Map<String, Object> additionalProperties = null;
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("score".equals(fieldName)) {
                     deserializedQueryAnswerResult.score = reader.getNullable(JsonReader::getDouble);
                 } else if ("key".equals(fieldName)) {
@@ -162,11 +167,14 @@ public final class QueryAnswerResult implements JsonSerializable<QueryAnswerResu
                 } else if ("highlights".equals(fieldName)) {
                     deserializedQueryAnswerResult.highlights = reader.getString();
                 } else {
-                    if (deserializedQueryAnswerResult.additionalProperties == null) {
-                        deserializedQueryAnswerResult.additionalProperties = new LinkedHashMap<>();
+                    if (additionalProperties == null) {
+                        additionalProperties = new LinkedHashMap<>();
                     }
-                    deserializedQueryAnswerResult.additionalProperties.put(fieldName, reader.readUntyped());
+                    additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            });
+            }
+            deserializedQueryAnswerResult.additionalProperties = additionalProperties;
+            return deserializedQueryAnswerResult;
+        });
     }
 }

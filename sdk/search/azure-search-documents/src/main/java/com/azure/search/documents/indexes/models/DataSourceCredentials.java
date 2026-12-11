@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,13 +78,18 @@ public final class DataSourceCredentials implements JsonSerializable<DataSourceC
      */
     @Generated
     public static DataSourceCredentials fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, DataSourceCredentials::new,
-            (deserializedDataSourceCredentials, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DataSourceCredentials deserializedDataSourceCredentials = new DataSourceCredentials();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("connectionString".equals(fieldName)) {
                     deserializedDataSourceCredentials.connectionString = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedDataSourceCredentials;
+        });
     }
 }

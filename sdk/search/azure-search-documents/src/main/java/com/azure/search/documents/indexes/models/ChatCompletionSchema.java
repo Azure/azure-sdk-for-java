@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Arrays;
@@ -181,8 +182,11 @@ public final class ChatCompletionSchema implements JsonSerializable<ChatCompleti
      */
     @Generated
     public static ChatCompletionSchema fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, ChatCompletionSchema::new,
-            (deserializedChatCompletionSchema, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ChatCompletionSchema deserializedChatCompletionSchema = new ChatCompletionSchema();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("type".equals(fieldName)) {
                     deserializedChatCompletionSchema.type = reader.getString();
                 } else if ("properties".equals(fieldName)) {
@@ -195,6 +199,8 @@ public final class ChatCompletionSchema implements JsonSerializable<ChatCompleti
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedChatCompletionSchema;
+        });
     }
 }

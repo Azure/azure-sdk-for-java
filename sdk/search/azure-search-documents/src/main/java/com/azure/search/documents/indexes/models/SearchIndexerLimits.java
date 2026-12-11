@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -94,8 +95,11 @@ public final class SearchIndexerLimits implements JsonSerializable<SearchIndexer
      */
     @Generated
     public static SearchIndexerLimits fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, SearchIndexerLimits::new,
-            (deserializedSearchIndexerLimits, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SearchIndexerLimits deserializedSearchIndexerLimits = new SearchIndexerLimits();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("maxRunTime".equals(fieldName)) {
                     deserializedSearchIndexerLimits.maxRunTime
                         = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
@@ -107,6 +111,8 @@ public final class SearchIndexerLimits implements JsonSerializable<SearchIndexer
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedSearchIndexerLimits;
+        });
     }
 }
