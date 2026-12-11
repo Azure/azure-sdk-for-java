@@ -183,6 +183,7 @@ public final class AnalyzeTextOptions implements JsonSerializable<AnalyzeTextOpt
             (writer, element) -> writer.writeString(element));
         jsonWriter.writeBooleanField("haltOnBlocklistHit", this.haltOnBlocklistHit);
         jsonWriter.writeStringField("outputType", this.outputType == null ? null : this.outputType.toString());
+        jsonWriter.writeBooleanField("includeCategoryDescriptions", this.includeCategoryDescriptions);
         return jsonWriter.writeEndObject();
     }
 
@@ -203,6 +204,7 @@ public final class AnalyzeTextOptions implements JsonSerializable<AnalyzeTextOpt
             List<String> blocklistNames = null;
             Boolean haltOnBlocklistHit = null;
             AnalyzeTextOutputType outputType = null;
+            Boolean includeCategoryDescriptions = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -216,6 +218,8 @@ public final class AnalyzeTextOptions implements JsonSerializable<AnalyzeTextOpt
                     haltOnBlocklistHit = reader.getNullable(JsonReader::getBoolean);
                 } else if ("outputType".equals(fieldName)) {
                     outputType = AnalyzeTextOutputType.fromString(reader.getString());
+                } else if ("includeCategoryDescriptions".equals(fieldName)) {
+                    includeCategoryDescriptions = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
@@ -225,7 +229,39 @@ public final class AnalyzeTextOptions implements JsonSerializable<AnalyzeTextOpt
             deserializedAnalyzeTextOptions.blocklistNames = blocklistNames;
             deserializedAnalyzeTextOptions.haltOnBlocklistHit = haltOnBlocklistHit;
             deserializedAnalyzeTextOptions.outputType = outputType;
+            deserializedAnalyzeTextOptions.includeCategoryDescriptions = includeCategoryDescriptions;
             return deserializedAnalyzeTextOptions;
         });
+    }
+
+    /*
+     * When set to true, each category analysis result can include a description of the category. When omitted or set to
+     * false, descriptions are not returned.
+     */
+    @Generated
+    private Boolean includeCategoryDescriptions;
+
+    /**
+     * Get the includeCategoryDescriptions property: When set to true, each category analysis result can include a
+     * description of the category. When omitted or set to false, descriptions are not returned.
+     *
+     * @return the includeCategoryDescriptions value.
+     */
+    @Generated
+    public Boolean isIncludeCategoryDescriptions() {
+        return this.includeCategoryDescriptions;
+    }
+
+    /**
+     * Set the includeCategoryDescriptions property: When set to true, each category analysis result can include a
+     * description of the category. When omitted or set to false, descriptions are not returned.
+     *
+     * @param includeCategoryDescriptions the includeCategoryDescriptions value to set.
+     * @return the AnalyzeTextOptions object itself.
+     */
+    @Generated
+    public AnalyzeTextOptions setIncludeCategoryDescriptions(Boolean includeCategoryDescriptions) {
+        this.includeCategoryDescriptions = includeCategoryDescriptions;
+        return this;
     }
 }

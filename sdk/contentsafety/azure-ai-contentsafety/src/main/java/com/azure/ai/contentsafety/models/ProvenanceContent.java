@@ -18,8 +18,7 @@ import java.io.IOException;
 public final class ProvenanceContent implements JsonSerializable<ProvenanceContent> {
 
     /*
-     * Blob URI of the media to inspect. Media up to 100 MB is supported. Supported formats: image (JPEG, PNG, GIF,
-     * WebP), audio (MP3, WAV), and video (MP4).
+     * Blob URI of the content to inspect. Supported content: image, audio, video, and text.
      */
     @Generated
     private final String uri;
@@ -35,8 +34,7 @@ public final class ProvenanceContent implements JsonSerializable<ProvenanceConte
     }
 
     /**
-     * Get the uri property: Blob URI of the media to inspect. Media up to 100 MB is supported. Supported formats: image
-     * (JPEG, PNG, GIF, WebP), audio (MP3, WAV), and video (MP4).
+     * Get the uri property: Blob URI of the content to inspect. Supported content: image, audio, video, and text.
      *
      * @return the uri value.
      */

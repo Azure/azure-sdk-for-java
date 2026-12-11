@@ -4,6 +4,8 @@
 package com.azure.ai.contentsafety;
 
 import com.azure.ai.contentsafety.implementation.ContentSafetyClientImpl;
+import com.azure.ai.contentsafety.models.AgentContext;
+import com.azure.ai.contentsafety.models.AgentEvaluationResult;
 import com.azure.ai.contentsafety.models.AnalyzeImageOptions;
 import com.azure.ai.contentsafety.models.AnalyzeImageResult;
 import com.azure.ai.contentsafety.models.AnalyzeTextOptions;
@@ -13,8 +15,6 @@ import com.azure.ai.contentsafety.models.DetectTextProtectedMaterialOptions;
 import com.azure.ai.contentsafety.models.DetectTextProtectedMaterialResult;
 import com.azure.ai.contentsafety.models.ShieldPromptOptions;
 import com.azure.ai.contentsafety.models.ShieldPromptResult;
-import com.azure.ai.contentsafety.models.UnifiedModerateOptions;
-import com.azure.ai.contentsafety.models.UnifiedModerateResult;
 import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.ReturnType;
 import com.azure.core.annotation.ServiceClient;
@@ -67,6 +67,7 @@ public final class ContentSafetyAsyncClient {
      *     ]
      *     haltOnBlocklistHit: Boolean (Optional)
      *     outputType: String(FourSeverityLevels/EightSeverityLevels) (Optional)
+     *     includeCategoryDescriptions: Boolean (Optional)
      * }
      * }
      * </pre>
@@ -87,6 +88,7 @@ public final class ContentSafetyAsyncClient {
      *          (Required){
      *             category: String(Hate/SelfHarm/Sexual/Violence) (Required)
      *             severity: Integer (Optional)
+     *             description: String (Optional)
      *         }
      *     ]
      * }
@@ -366,30 +368,150 @@ public final class ContentSafetyAsyncClient {
     /**
      * Unified Moderate
      *
-     * A synchronous API that evaluates input, output, a proposed tool call, or a completed tool result against an
-     * applicable Agent Control Specification policy and returns the enforced content and policy verdict.
+     * Evaluate one Agent Hooks 0.1 context. Supply either policyId or a project target and the exact selected Guardrail
+     * tuple, never both.
+     * Project evaluation includes any administrator policies bound to the target or its ancestors; an administrator
+     * binding is not required.
+     * HTTP 200 means evaluation completed, not that the action is allowed. The host validates the envelope and the
+     * request binding in extensions.aacs.receipt before enforcing verdict.
+     * Only the host can apply a transform, obtain approval, or release an action. Identity fields in the context do not
+     * grant access.
+     * Each request and response is limited to 1,048,576 bytes of decoded UTF-8 JSON and a container depth of 64
+     * including the root. Duplicate object members and over-limit messages are invalid.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>targetResourceId</td><td>String</td><td>No</td><td>Resource ID of the governed Foundry project under the
+     * authenticated serving account. Supply it with selectedPolicyId, selectedPolicyRevision and
+     * selectedPolicySemanticDigest; omit it when using policyId.</td></tr>
+     * <tr><td>policyId</td><td>String</td><td>No</td><td>Policy name or full policy resource ID for evaluation against
+     * the serving account. Supply it alone, without any project selectors.</td></tr>
+     * <tr><td>selectedPolicyId</td><td>String</td><td>No</td><td>Full resource ID of the Guardrail selected by the
+     * Foundry agent version. Required with targetResourceId for the Foundry-project profile. selectedPolicyRevision and
+     * selectedPolicySemanticDigest are required. The exact tuple must match the policy admitted for the agent
+     * operation; missing, stale, mismatched or deleted revisions fail closed and never follow mutable policy
+     * content.</td></tr>
+     * <tr><td>selectedPolicyRevision</td><td>String</td><td>No</td><td>Exact revision of the selected Guardrail.
+     * Preserve the revision verbatim, including quoting when it is an ETag. Required with selectedPolicyId.</td></tr>
+     * <tr><td>selectedPolicySemanticDigest</td><td>String</td><td>No</td><td>SHA-256 digest of the admitted selected
+     * Guardrail semantic closure. Required exactly when selectedPolicyId is present and verified with
+     * selectedPolicyRevision before evaluation.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Request Body Schema</strong></p>
      * 
      * <pre>
      * {@code
      * {
-     *     policyId: String (Optional)
-     *     targetResourceId: String (Optional)
-     *     source: String(input/output/pre_tool_call/post_tool_call) (Required)
-     *     content: String (Required)
-     *     toolName: String (Optional)
-     *     toolCallId: String (Optional)
-     *     toolArguments: String (Optional)
-     *     toolResultIsError: Boolean (Optional)
-     *     toolDurationMs: Double (Optional)
-     *     context (Optional): {
-     *         agentId: String (Optional)
-     *         sessionId: String (Optional)
-     *         sequence: Long (Optional)
-     *         correlationId: String (Optional)
-     *         userId: String (Optional)
-     *         tenantId: String (Optional)
-     *         extensions: String (Optional)
+     *     interception_point: String(agent_startup/input/pre_model_call/post_model_call/pre_tool_call/post_tool_call/output/agent_shutdown) (Required)
+     *     spec: String (Required)
+     *     timestamp: OffsetDateTime (Required)
+     *     sequence: long (Required)
+     *     agent (Required): {
+     *         id: String (Required)
+     *         framework: String (Required)
+     *         name: String (Optional)
+     *         version: String (Optional)
+     *     }
+     *     session (Required): {
+     *         id: String (Required)
+     *         started_at: OffsetDateTime (Optional)
+     *         turn: Long (Optional)
+     *     }
+     *     target: BinaryData (Required)
+     *     agent_init (Optional): {
+     *         tools_registered (Required): [
+     *             String (Required)
+     *         ]
+     *     }
+     *     input (Optional): {
+     *         content: BinaryData (Required)
+     *         role: String(user/system/external) (Required)
+     *     }
+     *     model (Optional): {
+     *         id: String (Required)
+     *         vendor: String (Optional)
+     *         params (Optional): {
+     *              (Optional): {
+     *                 String: BinaryData (Required)
+     *             }
+     *         }
+     *     }
+     *     messages (Optional): [
+     *          (Optional){
+     *             role: String (Required)
+     *             content: BinaryData (Required)
+     *         }
+     *     ]
+     *     request_id: String (Optional)
+     *     response (Optional): {
+     *         content: BinaryData (Required)
+     *         tool_calls (Required): [
+     *              (Required){
+     *                 id: String (Optional)
+     *                 name: String (Required)
+     *                 args (Required): (recursive schema, see args above)
+     *             }
+     *         ]
+     *         finish_reason: String (Required)
+     *     }
+     *     usage (Optional): {
+     *         prompt_tokens: Long (Optional)
+     *         completion_tokens: Long (Optional)
+     *     }
+     *     tool_call (Optional): {
+     *         id: String (Required)
+     *         name: String (Required)
+     *         args (Required): (recursive schema, see args above)
+     *         content_hash: String (Optional)
+     *     }
+     *     tool_result (Optional): {
+     *         value: BinaryData (Required)
+     *         is_error: boolean (Required)
+     *         duration_ms: Double (Optional)
+     *     }
+     *     tools (Optional): [
+     *          (Optional){
+     *             name: String (Required)
+     *             description: String (Optional)
+     *             schema (Optional): (recursive schema, see schema above)
+     *         }
+     *     ]
+     *     output (Optional): {
+     *         content: BinaryData (Required)
+     *     }
+     *     summary (Optional): {
+     *         reason: String(completed/error/cancelled) (Required)
+     *         tool_calls: Long (Optional)
+     *         errors: Long (Optional)
+     *         duration_seconds: Double (Optional)
+     *     }
+     *     trace (Optional): {
+     *         trace_id: String (Optional)
+     *         span_id: String (Optional)
+     *     }
+     *     tenant (Optional): {
+     *         id: String (Optional)
+     *         name: String (Optional)
+     *     }
+     *     actor (Optional): {
+     *         id: String (Optional)
+     *         kind: String(human/service/agent) (Optional)
+     *     }
+     *     budgets (Optional): {
+     *         tool_call_count: Double (Optional)
+     *         token_count: Double (Optional)
+     *         elapsed_seconds: Double (Optional)
+     *         cost_usd: Double (Optional)
+     *     }
+     *     extensions (Optional): {
+     *         aacs (Optional): {
+     *             role: String(user/system/assistant/tool/function) (Optional)
+     *         }
+     *          (Optional): {
+     *             String: BinaryData (Required)
+     *         }
      *     }
      * }
      * }
@@ -400,44 +522,70 @@ public final class ContentSafetyAsyncClient {
      * <pre>
      * {@code
      * {
-     *     verdict: String(allowed/blocked) (Required)
-     *     reason: String (Optional)
-     *     content: String (Optional)
-     *     acsVerdict (Required): {
+     *     verdict (Required): {
      *         decision: String(allow/deny/transform) (Required)
      *         reason: String (Optional)
      *         message: String (Optional)
      *         warnings (Optional): [
-     *             String (Optional)
-     *         ]
-     *         approval (Optional): {
-     *             type: String (Required)
-     *         }
-     *         transform (Optional): {
-     *             path: String (Required)
-     *             value: String (Required)
-     *         }
-     *         evidence (Optional): [
      *              (Optional){
-     *                 id: String (Optional)
-     *                 type: String (Optional)
-     *                 uri: String (Optional)
-     *                 description: String (Optional)
+     *                 reason: String (Optional)
+     *                 message: String (Optional)
      *             }
      *         ]
-     *         harmResults (Optional): {
-     *             String (Required): {
-     *                 blocked: boolean (Required)
-     *                 detected: boolean (Required)
-     *                 severity: String (Optional)
-     *                 details (Optional): [
-     *                      (Optional){
-     *                         detected: boolean (Required)
-     *                         id: String (Required)
+     *         evidence (Optional): {
+     *             artefact: String (Optional)
+     *             verification_pointers (Optional): {
+     *                 String: String (Required)
+     *             }
+     *         }
+     *         result_labels (Optional): [
+     *             String (Optional)
+     *         ]
+     *     }
+     *     extensions (Required): {
+     *         aacs (Required): {
+     *             receipt (Required): {
+     *                 profile: String(foundryProject/namedPolicy) (Required)
+     *                 receiptVersion: String (Required)
+     *                 evaluationId: String (Required)
+     *                 attempt: long (Required)
+     *                 requestBinding (Required): {
+     *                     algorithm: String (Required)
+     *                     canonicalization: String (Required)
+     *                     digest: String (Required)
+     *                 }
+     *                 evaluatedPolicyLayers (Required): [
+     *                      (Required){
+     *                         kind: String(project/selected/namedPolicy/requiredPolicy/subscription/hierarchy/builtIn) (Required)
+     *                         policyResourceId: String (Required)
+     *                         policyRevision: String (Required)
+     *                         policySemanticDigest: String (Required)
+     *                         activatedArtifactDigest: String (Required)
+     *                         decision: String(allow/deny/transform) (Required)
      *                     }
      *                 ]
-     *                 url: String (Optional)
-     *                 license: String (Optional)
+     *                 evaluatedInterventionPoint: String(agent_startup/input/pre_model_call/post_model_call/pre_tool_call/post_tool_call/output/agent_shutdown) (Required)
+     *                 requiredInterventionPoints (Required): [
+     *                     String(agent_startup/input/pre_model_call/post_model_call/pre_tool_call/post_tool_call/output/agent_shutdown) (Required)
+     *                 ]
+     *                 hostProfileVersion: String (Required)
+     *                 authenticatedProducerResourceId: String (Required)
+     *                 harmResults (Optional): {
+     *                     String (Required): {
+     *                         blocked: boolean (Required)
+     *                         detected: boolean (Required)
+     *                         severity: String (Optional)
+     *                         numericSeverity: Integer (Optional)
+     *                         details (Optional): [
+     *                              (Optional){
+     *                                 detected: boolean (Required)
+     *                                 id: String (Required)
+     *                             }
+     *                         ]
+     *                         url: String (Optional)
+     *                         license: String (Optional)
+     *                     }
+     *                 }
      *             }
      *         }
      *     }
@@ -445,13 +593,14 @@ public final class ContentSafetyAsyncClient {
      * }
      * </pre>
      *
-     * @param options The unified moderation request.
+     * @param options Canonical Agent Hooks context with native JSON point payloads. Azure AI Content Safety (AACS)
+     * classifier role metadata, when needed by a non-Hooks caller, belongs in extensions.aacs.role.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the enforced result of unified moderation along with {@link Response} on successful completion of
+     * @return agent Hooks 0.1 interceptor response envelope along with {@link Response} on successful completion of
      * {@link Mono}.
      */
     @Generated
@@ -512,24 +661,95 @@ public final class ContentSafetyAsyncClient {
     /**
      * Unified Moderate
      *
-     * A synchronous API that evaluates input, output, a proposed tool call, or a completed tool result against an
-     * applicable Agent Control Specification policy and returns the enforced content and policy verdict.
+     * Evaluate one Agent Hooks 0.1 context. Supply either policyId or a project target and the exact selected Guardrail
+     * tuple, never both.
+     * Project evaluation includes any administrator policies bound to the target or its ancestors; an administrator
+     * binding is not required.
+     * HTTP 200 means evaluation completed, not that the action is allowed. The host validates the envelope and the
+     * request binding in extensions.aacs.receipt before enforcing verdict.
+     * Only the host can apply a transform, obtain approval, or release an action. Identity fields in the context do not
+     * grant access.
+     * Each request and response is limited to 1,048,576 bytes of decoded UTF-8 JSON and a container depth of 64
+     * including the root. Duplicate object members and over-limit messages are invalid.
      *
-     * @param options The unified moderation request.
+     * @param options Canonical Agent Hooks context with native JSON point payloads. Azure AI Content Safety (AACS)
+     * classifier role metadata, when needed by a non-Hooks caller, belongs in extensions.aacs.role.
+     * @param targetResourceId Resource ID of the governed Foundry project under the authenticated serving account.
+     * Supply it with selectedPolicyId, selectedPolicyRevision and selectedPolicySemanticDigest; omit it when using
+     * policyId.
+     * @param policyId Policy name or full policy resource ID for evaluation against the serving account. Supply it
+     * alone, without any project selectors.
+     * @param selectedPolicyId Full resource ID of the Guardrail selected by the Foundry agent version. Required with
+     * targetResourceId for the Foundry-project profile. selectedPolicyRevision and selectedPolicySemanticDigest are
+     * required. The exact tuple must match the policy admitted for the agent operation; missing, stale, mismatched or
+     * deleted revisions fail closed and never follow mutable policy content.
+     * @param selectedPolicyRevision Exact revision of the selected Guardrail. Preserve the revision verbatim, including
+     * quoting when it is an ETag. Required with selectedPolicyId.
+     * @param selectedPolicySemanticDigest SHA-256 digest of the admitted selected Guardrail semantic closure. Required
+     * exactly when selectedPolicyId is present and verified with selectedPolicyRevision before evaluation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the enforced result of unified moderation on successful completion of {@link Mono}.
+     * @return agent Hooks 0.1 interceptor response envelope on successful completion of {@link Mono}.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<UnifiedModerateResult> unifiedModerate(UnifiedModerateOptions options) {
+    public Mono<AgentEvaluationResult> unifiedModerate(AgentContext options, String targetResourceId, String policyId,
+        String selectedPolicyId, String selectedPolicyRevision, String selectedPolicySemanticDigest) {
+        // Generated convenience method for unifiedModerateWithResponse
+        RequestOptions requestOptions = new RequestOptions();
+        if (targetResourceId != null) {
+            requestOptions.addQueryParam("targetResourceId", targetResourceId, false);
+        }
+        if (policyId != null) {
+            requestOptions.addQueryParam("policyId", policyId, false);
+        }
+        if (selectedPolicyId != null) {
+            requestOptions.addQueryParam("selectedPolicyId", selectedPolicyId, false);
+        }
+        if (selectedPolicyRevision != null) {
+            requestOptions.addQueryParam("selectedPolicyRevision", selectedPolicyRevision, false);
+        }
+        if (selectedPolicySemanticDigest != null) {
+            requestOptions.addQueryParam("selectedPolicySemanticDigest", selectedPolicySemanticDigest, false);
+        }
+        return unifiedModerateWithResponse(BinaryData.fromObject(options), requestOptions).flatMap(FluxUtil::toMono)
+            .map(protocolMethodData -> protocolMethodData.toObject(AgentEvaluationResult.class));
+    }
+
+    /**
+     * Unified Moderate
+     *
+     * Evaluate one Agent Hooks 0.1 context. Supply either policyId or a project target and the exact selected Guardrail
+     * tuple, never both.
+     * Project evaluation includes any administrator policies bound to the target or its ancestors; an administrator
+     * binding is not required.
+     * HTTP 200 means evaluation completed, not that the action is allowed. The host validates the envelope and the
+     * request binding in extensions.aacs.receipt before enforcing verdict.
+     * Only the host can apply a transform, obtain approval, or release an action. Identity fields in the context do not
+     * grant access.
+     * Each request and response is limited to 1,048,576 bytes of decoded UTF-8 JSON and a container depth of 64
+     * including the root. Duplicate object members and over-limit messages are invalid.
+     *
+     * @param options Canonical Agent Hooks context with native JSON point payloads. Azure AI Content Safety (AACS)
+     * classifier role metadata, when needed by a non-Hooks caller, belongs in extensions.aacs.role.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return agent Hooks 0.1 interceptor response envelope on successful completion of {@link Mono}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<AgentEvaluationResult> unifiedModerate(AgentContext options) {
         // Generated convenience method for unifiedModerateWithResponse
         RequestOptions requestOptions = new RequestOptions();
         return unifiedModerateWithResponse(BinaryData.fromObject(options), requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(UnifiedModerateResult.class));
+            .map(protocolMethodData -> protocolMethodData.toObject(AgentEvaluationResult.class));
     }
 }

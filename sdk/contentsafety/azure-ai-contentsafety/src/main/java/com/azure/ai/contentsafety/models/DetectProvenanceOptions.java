@@ -12,7 +12,7 @@ import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * Input describing the media to inspect using Content Provenance Detection.
+ * Input describing the content to inspect using Content Provenance Detection.
  */
 @Immutable
 public final class DetectProvenanceOptions implements JsonSerializable<DetectProvenanceOptions> {
