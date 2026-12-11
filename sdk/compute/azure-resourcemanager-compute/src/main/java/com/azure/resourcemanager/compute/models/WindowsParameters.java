@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -260,8 +261,12 @@ public final class WindowsParameters implements JsonSerializable<WindowsParamete
      * @throws IOException If an error occurs while reading the WindowsParameters.
      */
     public static WindowsParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            WindowsParameters::new, (deserializedWindowsParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            WindowsParameters deserializedWindowsParameters = new WindowsParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("classificationsToInclude".equals(fieldName)) {
                     List<VMGuestPatchClassificationWindows> classificationsToInclude = reader
                         .readArray(reader1 -> VMGuestPatchClassificationWindows.fromString(reader1.getString()));
@@ -287,6 +292,9 @@ public final class WindowsParameters implements JsonSerializable<WindowsParamete
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedWindowsParameters;
+        });
     }
 }

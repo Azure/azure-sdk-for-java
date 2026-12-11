@@ -4,9 +4,6 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
-import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -22,6 +19,7 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.compute.fluent.VirtualMachineImagesClient;
 import com.azure.resourcemanager.compute.fluent.models.VirtualMachineImageInner;
 import com.azure.resourcemanager.compute.fluent.models.VirtualMachineImageResourceInner;
@@ -130,44 +128,30 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
             @PathParam("subscriptionId") String subscriptionId, @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE = "2026-04-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    private IllegalArgumentException validateClientProperties3() {
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VmImagesInEdgeZoneListResultInner>> listByEdgeZoneWithResponseAsync(String location,
         String edgeZone) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(edgeZone, "edgeZone")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listByEdgeZone(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-                this.client.getSubscriptionId(), location, edgeZone, APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        if (edgeZone == null) {
+            return Mono.error(new IllegalArgumentException("Parameter edgeZone is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByEdgeZone(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), location, edgeZone, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -185,19 +169,25 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VmImagesInEdgeZoneListResultInner>> listByEdgeZoneWithResponseAsync(String location,
         String edgeZone, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(edgeZone, "edgeZone")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
+        if (edgeZone == null) {
+            return Mono.error(new IllegalArgumentException("Parameter edgeZone is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByEdgeZone(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), location, edgeZone, APPLICATION_JSON, context);
+        return service.listByEdgeZone(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
+            edgeZone, accept, context);
     }
 
     @Override
@@ -222,16 +212,23 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<VirtualMachineImageResourceInner>>> listPublishersWithResponseAsync(String location) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        return withContext(context -> service.listPublishers(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(), location, APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listPublishers(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), location, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -248,16 +245,22 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<VirtualMachineImageResourceInner>>> listPublishersWithResponseAsync(String location,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listPublishers(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
+        return service.listPublishers(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
+            accept, context);
     }
 
     @Override
@@ -283,20 +286,26 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<VirtualMachineImageResourceInner>>> listOffersWithResponseAsync(String location,
         String publisherName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listOffers(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-                this.client.getSubscriptionId(), location, publisherName, APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        if (publisherName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listOffers(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), location, publisherName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -314,19 +323,25 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<VirtualMachineImageResourceInner>>> listOffersWithResponseAsync(String location,
         String publisherName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
+        if (publisherName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listOffers(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), location, publisherName, APPLICATION_JSON, context);
+        return service.listOffers(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
+            publisherName, accept, context);
     }
 
     @Override
@@ -352,23 +367,29 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<VirtualMachineImageResourceInner>>> listSkusWithResponseAsync(String location,
         String publisherName, String offer) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(offer, "offer")) != null) {
-            return Mono.error(validationError);
+        if (publisherName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listSkus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-                this.client.getSubscriptionId(), location, publisherName, offer, APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        if (offer == null) {
+            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listSkus(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), location, publisherName, offer, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -387,22 +408,28 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<VirtualMachineImageResourceInner>>> listSkusWithResponseAsync(String location,
         String publisherName, String offer, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(offer, "offer")) != null) {
-            return Mono.error(validationError);
+        if (publisherName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
         }
+        if (offer == null) {
+            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listSkus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), location, publisherName, offer, APPLICATION_JSON, context);
+        return service.listSkus(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
+            publisherName, offer, accept, context);
     }
 
     @Override
@@ -430,25 +457,32 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<VirtualMachineImageResourceInner>>> listWithResponseAsync(String location,
         String publisherName, String offer, String skus, String expand, Integer top, String orderby) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(offer, "offer")) != null) {
-            return Mono.error(validationError);
+        if (publisherName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(skus, "skus")) != null) {
-            return Mono.error(validationError);
+        if (offer == null) {
+            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
         }
-        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), location, publisherName, offer, skus, expand, top, orderby,
-            APPLICATION_JSON, context), () -> this.client.getContext());
+        if (skus == null) {
+            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                location, publisherName, offer, skus, expand, top, orderby, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -471,26 +505,31 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<VirtualMachineImageResourceInner>>> listWithResponseAsync(String location,
         String publisherName, String offer, String skus, String expand, Integer top, String orderby, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(offer, "offer")) != null) {
-            return Mono.error(validationError);
+        if (publisherName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(skus, "skus")) != null) {
-            return Mono.error(validationError);
+        if (offer == null) {
+            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
         }
+        if (skus == null) {
+            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), location, publisherName, offer, skus, expand, top, orderby,
-            APPLICATION_JSON, context);
+        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
+            publisherName, offer, skus, expand, top, orderby, accept, context);
     }
 
     @Override
@@ -525,28 +564,36 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<VirtualMachineImageInner>>> listWithPropertiesWithResponseAsync(String location,
         String publisherName, String offer, String skus, String expand, Integer top, String orderby) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(offer, "offer")) != null) {
-            return Mono.error(validationError);
+        if (publisherName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(skus, "skus")) != null) {
-            return Mono.error(validationError);
+        if (offer == null) {
+            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(expand, "expand")) != null) {
-            return Mono.error(validationError);
+        if (skus == null) {
+            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
         }
-        return withContext(context -> service.listWithProperties(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(), location, publisherName, offer, skus,
-            expand, top, orderby, APPLICATION_JSON, context), () -> this.client.getContext());
+        if (expand == null) {
+            return Mono.error(new IllegalArgumentException("Parameter expand is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listWithProperties(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), location, publisherName, offer, skus, expand, top, orderby, accept,
+                context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -568,29 +615,34 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<VirtualMachineImageInner>>> listWithPropertiesWithResponseAsync(String location,
         String publisherName, String offer, String skus, String expand, Integer top, String orderby, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(offer, "offer")) != null) {
-            return Mono.error(validationError);
+        if (publisherName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(skus, "skus")) != null) {
-            return Mono.error(validationError);
+        if (offer == null) {
+            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(expand, "expand")) != null) {
-            return Mono.error(validationError);
+        if (skus == null) {
+            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
         }
+        if (expand == null) {
+            return Mono.error(new IllegalArgumentException("Parameter expand is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listWithProperties(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), location, publisherName, offer, skus, expand, top, orderby,
-            APPLICATION_JSON, context);
+        return service.listWithProperties(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            location, publisherName, offer, skus, expand, top, orderby, accept, context);
     }
 
     @Override
@@ -625,32 +677,35 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualMachineImageInner>> getWithResponseAsync(String location, String publisherName,
         String offer, String skus, String version) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
-            return Mono.error(validationError);
+        if (publisherName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(offer, "offer")) != null) {
-            return Mono.error(validationError);
+        if (offer == null) {
+            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(skus, "skus")) != null) {
-            return Mono.error(validationError);
+        if (skus == null) {
+            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(version, "version")) != null) {
-            return Mono.error(validationError);
+        if (version == null) {
+            return Mono.error(new IllegalArgumentException("Parameter version is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties3()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, location,
-                publisherName, offer, skus, version, this.client.getSubscriptionId(), APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, location, publisherName, offer,
+                skus, version, this.client.getSubscriptionId(), accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -670,31 +725,34 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualMachineImageInner>> getWithResponseAsync(String location, String publisherName,
         String offer, String skus, String version, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
-            return Mono.error(validationError);
+        if (publisherName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(offer, "offer")) != null) {
-            return Mono.error(validationError);
+        if (offer == null) {
+            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(skus, "skus")) != null) {
-            return Mono.error(validationError);
+        if (skus == null) {
+            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(version, "version")) != null) {
-            return Mono.error(validationError);
+        if (version == null) {
+            return Mono.error(new IllegalArgumentException("Parameter version is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties3()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, location, publisherName,
-            offer, skus, version, this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return service.get(this.client.getEndpoint(), apiVersion, location, publisherName, offer, skus, version,
+            this.client.getSubscriptionId(), accept, context);
     }
 
     @Override

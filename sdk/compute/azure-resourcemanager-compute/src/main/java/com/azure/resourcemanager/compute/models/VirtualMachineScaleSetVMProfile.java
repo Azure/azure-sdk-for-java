@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -643,8 +644,13 @@ public final class VirtualMachineScaleSetVMProfile implements JsonSerializable<V
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetVMProfile.
      */
     public static VirtualMachineScaleSetVMProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineScaleSetVMProfile::new, (deserializedVirtualMachineScaleSetVMProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineScaleSetVMProfile deserializedVirtualMachineScaleSetVMProfile
+                = new VirtualMachineScaleSetVMProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("osProfile".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetVMProfile.osProfile
                         = VirtualMachineScaleSetOSProfile.fromJson(reader);
@@ -701,6 +707,9 @@ public final class VirtualMachineScaleSetVMProfile implements JsonSerializable<V
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineScaleSetVMProfile;
+        });
     }
 }

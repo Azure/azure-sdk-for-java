@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -102,8 +103,12 @@ public final class InterconnectGroupProfile implements JsonSerializable<Intercon
      * @throws IOException If an error occurs while reading the InterconnectGroupProfile.
      */
     public static InterconnectGroupProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            InterconnectGroupProfile::new, (deserializedInterconnectGroupProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            InterconnectGroupProfile deserializedInterconnectGroupProfile = new InterconnectGroupProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("interconnectGroup".equals(fieldName)) {
                     deserializedInterconnectGroupProfile.interconnectGroup = SubResource.fromJson(reader);
                 } else if ("subgroups".equals(fieldName)) {
@@ -112,6 +117,9 @@ public final class InterconnectGroupProfile implements JsonSerializable<Intercon
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedInterconnectGroupProfile;
+        });
     }
 }

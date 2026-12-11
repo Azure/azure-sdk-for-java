@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
-import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -27,10 +23,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.CapacityReservationsClient;
@@ -141,43 +139,37 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE = "2026-04-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CapacityReservationInner>> getWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName,
         CapacityReservationInstanceViewTypes expand) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
-            expand, APPLICATION_JSON, context), () -> this.client.getContext());
+        if (capacityReservationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, capacityReservationGroupName, capacityReservationName, expand, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -200,23 +192,31 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     private Mono<Response<CapacityReservationInner>> getWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName,
         CapacityReservationInstanceViewTypes expand, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
         }
+        if (capacityReservationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
-            expand, APPLICATION_JSON, context);
+        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            capacityReservationGroupName, capacityReservationName, expand, accept, context);
     }
 
     @Override
@@ -250,29 +250,39 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, CapacityReservationInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(
-            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+        final String apiVersion = "2026-04-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
                 this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName,
-                capacityReservationName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
-            () -> this.client.getContext());
+                capacityReservationName, contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -294,28 +304,38 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, CapacityReservationInner parameters,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String apiVersion = "2026-04-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, capacityReservationGroupName, capacityReservationName, contentType, accept, parameters,
+            context);
     }
 
     @Override
@@ -427,29 +447,39 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, CapacityReservationUpdate parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(
-            context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+        final String apiVersion = "2026-04-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
                 this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName,
-                capacityReservationName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
-            () -> this.client.getContext());
+                capacityReservationName, contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -470,28 +500,37 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, CapacityReservationUpdate parameters,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String apiVersion = "2026-04-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            capacityReservationGroupName, capacityReservationName, contentType, accept, parameters, context);
     }
 
     @Override
@@ -600,22 +639,32 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
-            context), () -> this.client.getContext());
+        if (capacityReservationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        return FluxUtil
+            .withContext(
+                context -> service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                    resourceGroupName, capacityReservationGroupName, capacityReservationName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -639,23 +688,30 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String capacityReservationGroupName, String capacityReservationName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationName, "capacityReservationName")) != null) {
-            return Mono.error(validationError);
+        if (capacityReservationGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
         }
+        if (capacityReservationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, capacityReservationName,
-            context);
+        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            capacityReservationGroupName, capacityReservationName, context);
     }
 
     @Override
@@ -778,23 +834,31 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     private Mono<PagedResponse<CapacityReservationInner>> listByCapacityReservationGroupSinglePageAsync(
         String resourceGroupName, String capacityReservationGroupName,
         ExpandTypesForGetCapacityReservationGroups expand) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByCapacityReservationGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-                    this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, expand,
-                    APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (capacityReservationGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByCapacityReservationGroup(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, expand, accept,
+                context))
+            .<PagedResponse<CapacityReservationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -817,22 +881,30 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     private Mono<PagedResponse<CapacityReservationInner>> listByCapacityReservationGroupSinglePageAsync(
         String resourceGroupName, String capacityReservationGroupName,
         ExpandTypesForGetCapacityReservationGroups expand, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capacityReservationGroupName, "capacityReservationGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (capacityReservationGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter capacityReservationGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-04-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByCapacityReservationGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, capacityReservationGroupName, expand,
-                APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+            .listByCapacityReservationGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, capacityReservationGroupName, expand, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -907,18 +979,19 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CapacityReservationInner>>
         listByCapacityReservationGroupNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByCapacityReservationGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(
+            context -> service.listByCapacityReservationGroupNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<CapacityReservationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -935,16 +1008,17 @@ public final class CapacityReservationsClientImpl implements CapacityReservation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CapacityReservationInner>>
         listByCapacityReservationGroupNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service
-            .listByCapacityReservationGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByCapacityReservationGroupNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

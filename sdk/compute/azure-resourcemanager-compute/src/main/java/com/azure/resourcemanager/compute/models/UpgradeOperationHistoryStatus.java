@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -91,8 +92,13 @@ public final class UpgradeOperationHistoryStatus implements JsonSerializable<Upg
      * @throws IOException If an error occurs while reading the UpgradeOperationHistoryStatus.
      */
     public static UpgradeOperationHistoryStatus fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            UpgradeOperationHistoryStatus::new, (deserializedUpgradeOperationHistoryStatus, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            UpgradeOperationHistoryStatus deserializedUpgradeOperationHistoryStatus
+                = new UpgradeOperationHistoryStatus();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("code".equals(fieldName)) {
                     deserializedUpgradeOperationHistoryStatus.code = UpgradeState.fromString(reader.getString());
                 } else if ("startTime".equals(fieldName)) {
@@ -104,6 +110,9 @@ public final class UpgradeOperationHistoryStatus implements JsonSerializable<Upg
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedUpgradeOperationHistoryStatus;
+        });
     }
 }

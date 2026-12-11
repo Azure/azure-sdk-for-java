@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.DeleteOptions;
 import com.azure.resourcemanager.compute.models.VirtualMachineScaleSetPublicIpAddressConfigurationDnsSettings;
@@ -164,9 +165,13 @@ public final class VirtualMachineScaleSetUpdatePublicIPAddressConfigurationPrope
      */
     public static VirtualMachineScaleSetUpdatePublicIPAddressConfigurationProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineScaleSetUpdatePublicIPAddressConfigurationProperties::new,
-            (deserializedVirtualMachineScaleSetUpdatePublicIPAddressConfigurationProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineScaleSetUpdatePublicIPAddressConfigurationProperties deserializedVirtualMachineScaleSetUpdatePublicIPAddressConfigurationProperties
+                = new VirtualMachineScaleSetUpdatePublicIPAddressConfigurationProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("idleTimeoutInMinutes".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetUpdatePublicIPAddressConfigurationProperties.idleTimeoutInMinutes
                         = reader.getNullable(JsonReader::getInt);
@@ -182,6 +187,9 @@ public final class VirtualMachineScaleSetUpdatePublicIPAddressConfigurationPrope
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineScaleSetUpdatePublicIPAddressConfigurationProperties;
+        });
     }
 }

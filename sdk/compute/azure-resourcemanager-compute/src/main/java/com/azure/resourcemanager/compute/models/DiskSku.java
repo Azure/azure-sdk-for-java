@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -88,8 +89,12 @@ public final class DiskSku implements JsonSerializable<DiskSku> {
      * @throws IOException If an error occurs while reading the DiskSku.
      */
     public static DiskSku fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DiskSku::new, (deserializedDiskSku, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DiskSku deserializedDiskSku = new DiskSku();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedDiskSku.name = DiskStorageAccountTypes.fromString(reader.getString());
                 } else if ("tier".equals(fieldName)) {
@@ -97,6 +102,9 @@ public final class DiskSku implements JsonSerializable<DiskSku> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDiskSku;
+        });
     }
 }

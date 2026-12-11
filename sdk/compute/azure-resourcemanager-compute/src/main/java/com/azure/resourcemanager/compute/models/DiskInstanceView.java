@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -162,8 +163,12 @@ public final class DiskInstanceView implements JsonSerializable<DiskInstanceView
      * @throws IOException If an error occurs while reading the DiskInstanceView.
      */
     public static DiskInstanceView fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DiskInstanceView::new, (deserializedDiskInstanceView, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DiskInstanceView deserializedDiskInstanceView = new DiskInstanceView();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedDiskInstanceView.name = reader.getString();
                 } else if ("encryptionSettings".equals(fieldName)) {
@@ -180,6 +185,9 @@ public final class DiskInstanceView implements JsonSerializable<DiskInstanceView
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDiskInstanceView;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,13 +63,20 @@ public final class PropertyUpdatesInProgress implements JsonSerializable<Propert
      * @throws IOException If an error occurs while reading the PropertyUpdatesInProgress.
      */
     public static PropertyUpdatesInProgress fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PropertyUpdatesInProgress::new, (deserializedPropertyUpdatesInProgress, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PropertyUpdatesInProgress deserializedPropertyUpdatesInProgress = new PropertyUpdatesInProgress();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("targetTier".equals(fieldName)) {
                     deserializedPropertyUpdatesInProgress.targetTier = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPropertyUpdatesInProgress;
+        });
     }
 }

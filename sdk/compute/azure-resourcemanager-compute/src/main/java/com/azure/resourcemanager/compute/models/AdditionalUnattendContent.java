@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -163,8 +164,12 @@ public final class AdditionalUnattendContent implements JsonSerializable<Additio
      * @throws IOException If an error occurs while reading the AdditionalUnattendContent.
      */
     public static AdditionalUnattendContent fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AdditionalUnattendContent::new, (deserializedAdditionalUnattendContent, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AdditionalUnattendContent deserializedAdditionalUnattendContent = new AdditionalUnattendContent();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("passName".equals(fieldName)) {
                     deserializedAdditionalUnattendContent.passName = PassNames.fromString(reader.getString());
                 } else if ("componentName".equals(fieldName)) {
@@ -176,6 +181,9 @@ public final class AdditionalUnattendContent implements JsonSerializable<Additio
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAdditionalUnattendContent;
+        });
     }
 }

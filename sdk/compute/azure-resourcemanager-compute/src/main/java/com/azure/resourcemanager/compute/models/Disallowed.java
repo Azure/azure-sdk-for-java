@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -74,14 +75,21 @@ public final class Disallowed implements JsonSerializable<Disallowed> {
      * @throws IOException If an error occurs while reading the Disallowed.
      */
     public static Disallowed fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            Disallowed::new, (deserializedDisallowed, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Disallowed deserializedDisallowed = new Disallowed();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("diskTypes".equals(fieldName)) {
                     List<String> diskTypes = reader.readArray(reader1 -> reader1.getString());
                     deserializedDisallowed.diskTypes = diskTypes;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDisallowed;
+        });
     }
 }

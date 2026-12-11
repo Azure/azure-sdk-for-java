@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,8 +109,12 @@ public final class SshPublicKey implements JsonSerializable<SshPublicKey> {
      * @throws IOException If an error occurs while reading the SshPublicKey.
      */
     public static SshPublicKey fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SshPublicKey::new, (deserializedSshPublicKey, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SshPublicKey deserializedSshPublicKey = new SshPublicKey();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("path".equals(fieldName)) {
                     deserializedSshPublicKey.path = reader.getString();
                 } else if ("keyData".equals(fieldName)) {
@@ -117,6 +122,9 @@ public final class SshPublicKey implements JsonSerializable<SshPublicKey> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSshPublicKey;
+        });
     }
 }

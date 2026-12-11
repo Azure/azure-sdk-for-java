@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -180,9 +181,13 @@ public final class VirtualMachineScaleSetUpdateNetworkProfile
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetUpdateNetworkProfile.
      */
     public static VirtualMachineScaleSetUpdateNetworkProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineScaleSetUpdateNetworkProfile::new,
-            (deserializedVirtualMachineScaleSetUpdateNetworkProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineScaleSetUpdateNetworkProfile deserializedVirtualMachineScaleSetUpdateNetworkProfile
+                = new VirtualMachineScaleSetUpdateNetworkProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("healthProbe".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetUpdateNetworkProfile.healthProbe
                         = ApiEntityReference.fromJson(reader);
@@ -200,6 +205,9 @@ public final class VirtualMachineScaleSetUpdateNetworkProfile
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineScaleSetUpdateNetworkProfile;
+        });
     }
 }

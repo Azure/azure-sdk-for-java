@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -141,8 +142,12 @@ public final class ExternalHealthPolicy implements JsonSerializable<ExternalHeal
      * @throws IOException If an error occurs while reading the ExternalHealthPolicy.
      */
     public static ExternalHealthPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExternalHealthPolicy::new, (deserializedExternalHealthPolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExternalHealthPolicy deserializedExternalHealthPolicy = new ExternalHealthPolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enabled".equals(fieldName)) {
                     deserializedExternalHealthPolicy.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("expiryDuration".equals(fieldName)) {
@@ -154,6 +159,9 @@ public final class ExternalHealthPolicy implements JsonSerializable<ExternalHeal
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExternalHealthPolicy;
+        });
     }
 }

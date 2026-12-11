@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -110,9 +111,13 @@ public final class VMScaleSetLifecycleHookEventTargetResource
      * @throws IOException If an error occurs while reading the VMScaleSetLifecycleHookEventTargetResource.
      */
     public static VMScaleSetLifecycleHookEventTargetResource fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VMScaleSetLifecycleHookEventTargetResource::new,
-            (deserializedVMScaleSetLifecycleHookEventTargetResource, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VMScaleSetLifecycleHookEventTargetResource deserializedVMScaleSetLifecycleHookEventTargetResource
+                = new VMScaleSetLifecycleHookEventTargetResource();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("resource".equals(fieldName)) {
                     deserializedVMScaleSetLifecycleHookEventTargetResource.resource
                         = ApiEntityReference.fromJson(reader);
@@ -122,6 +127,9 @@ public final class VMScaleSetLifecycleHookEventTargetResource
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVMScaleSetLifecycleHookEventTargetResource;
+        });
     }
 }

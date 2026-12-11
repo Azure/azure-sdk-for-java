@@ -4,9 +4,6 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
-import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
@@ -22,6 +19,7 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.SharedGalleryInvitesClient;
@@ -83,37 +81,34 @@ public final class SharedGalleryInvitesClientImpl implements SharedGalleryInvite
             @PathParam("sharedGalleryName") String sharedGalleryName, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE = "2026-03-03";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> gallerySharingAcceptWithResponseAsync(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(sharedGallerySubscriptionId, "sharedGallerySubscriptionId")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(sharedGalleryName, "sharedGalleryName")) != null) {
-            return Mono.error(validationError);
+        if (sharedGallerySubscriptionId == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter sharedGallerySubscriptionId is required and cannot be null."));
         }
-        return withContext(
-            context -> service.gallerySharingAccept(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
-                this.client.getSubscriptionId(), location, sharedGallerySubscriptionId, sharedGalleryName, context),
-            () -> this.client.getContext());
+        if (sharedGalleryName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter sharedGalleryName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-03-03";
+        return FluxUtil
+            .withContext(context -> service.gallerySharingAccept(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), location, sharedGallerySubscriptionId, sharedGalleryName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -131,22 +126,29 @@ public final class SharedGalleryInvitesClientImpl implements SharedGalleryInvite
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> gallerySharingAcceptWithResponseAsync(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(sharedGallerySubscriptionId, "sharedGallerySubscriptionId")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(sharedGalleryName, "sharedGalleryName")) != null) {
-            return Mono.error(validationError);
+        if (sharedGallerySubscriptionId == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter sharedGallerySubscriptionId is required and cannot be null."));
         }
+        if (sharedGalleryName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter sharedGalleryName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-03-03";
         context = this.client.mergeContext(context);
-        return service.gallerySharingAccept(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
-            this.client.getSubscriptionId(), location, sharedGallerySubscriptionId, sharedGalleryName, context);
+        return service.gallerySharingAccept(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            location, sharedGallerySubscriptionId, sharedGalleryName, context);
     }
 
     @Override
@@ -241,23 +243,30 @@ public final class SharedGalleryInvitesClientImpl implements SharedGalleryInvite
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> gallerySharingRejectWithResponseAsync(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(sharedGallerySubscriptionId, "sharedGallerySubscriptionId")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(sharedGalleryName, "sharedGalleryName")) != null) {
-            return Mono.error(validationError);
+        if (sharedGallerySubscriptionId == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter sharedGallerySubscriptionId is required and cannot be null."));
         }
-        return withContext(
-            context -> service.gallerySharingReject(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
-                this.client.getSubscriptionId(), location, sharedGallerySubscriptionId, sharedGalleryName, context),
-            () -> this.client.getContext());
+        if (sharedGalleryName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter sharedGalleryName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-03-03";
+        return FluxUtil
+            .withContext(context -> service.gallerySharingReject(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), location, sharedGallerySubscriptionId, sharedGalleryName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -275,22 +284,29 @@ public final class SharedGalleryInvitesClientImpl implements SharedGalleryInvite
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> gallerySharingRejectWithResponseAsync(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(sharedGallerySubscriptionId, "sharedGallerySubscriptionId")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(sharedGalleryName, "sharedGalleryName")) != null) {
-            return Mono.error(validationError);
+        if (sharedGallerySubscriptionId == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter sharedGallerySubscriptionId is required and cannot be null."));
         }
+        if (sharedGalleryName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter sharedGalleryName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-03-03";
         context = this.client.mergeContext(context);
-        return service.gallerySharingReject(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
-            this.client.getSubscriptionId(), location, sharedGallerySubscriptionId, sharedGalleryName, context);
+        return service.gallerySharingReject(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            location, sharedGallerySubscriptionId, sharedGalleryName, context);
     }
 
     @Override

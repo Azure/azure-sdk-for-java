@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -217,8 +218,12 @@ public final class LastPatchInstallationSummary implements JsonSerializable<Last
      * @throws IOException If an error occurs while reading the LastPatchInstallationSummary.
      */
     public static LastPatchInstallationSummary fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            LastPatchInstallationSummary::new, (deserializedLastPatchInstallationSummary, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            LastPatchInstallationSummary deserializedLastPatchInstallationSummary = new LastPatchInstallationSummary();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("status".equals(fieldName)) {
                     deserializedLastPatchInstallationSummary.status
                         = PatchOperationStatus.fromString(reader.getString());
@@ -251,6 +256,9 @@ public final class LastPatchInstallationSummary implements JsonSerializable<Last
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLastPatchInstallationSummary;
+        });
     }
 }

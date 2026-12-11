@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -63,14 +64,21 @@ public final class CapacityReservationStateInfo implements JsonSerializable<Capa
      * @throws IOException If an error occurs while reading the CapacityReservationStateInfo.
      */
     public static CapacityReservationStateInfo fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CapacityReservationStateInfo::new, (deserializedCapacityReservationStateInfo, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CapacityReservationStateInfo deserializedCapacityReservationStateInfo = new CapacityReservationStateInfo();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("reservationState".equals(fieldName)) {
                     deserializedCapacityReservationStateInfo.reservationState
                         = ReservationState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCapacityReservationStateInfo;
+        });
     }
 }

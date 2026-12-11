@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.KeyVaultSecretReference;
 import com.azure.resourcemanager.compute.models.VirtualMachineExtensionInstanceView;
@@ -416,9 +417,13 @@ public final class VirtualMachineExtensionProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the VirtualMachineExtensionProperties.
      */
     public static VirtualMachineExtensionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineExtensionProperties::new,
-            (deserializedVirtualMachineExtensionProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineExtensionProperties deserializedVirtualMachineExtensionProperties
+                = new VirtualMachineExtensionProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("forceUpdateTag".equals(fieldName)) {
                     deserializedVirtualMachineExtensionProperties.forceUpdateTag = reader.getString();
                 } else if ("publisher".equals(fieldName)) {
@@ -454,6 +459,9 @@ public final class VirtualMachineExtensionProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineExtensionProperties;
+        });
     }
 }

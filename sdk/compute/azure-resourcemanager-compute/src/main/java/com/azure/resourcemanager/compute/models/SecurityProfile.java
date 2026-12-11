@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -208,8 +209,12 @@ public final class SecurityProfile implements JsonSerializable<SecurityProfile> 
      * @throws IOException If an error occurs while reading the SecurityProfile.
      */
     public static SecurityProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SecurityProfile::new, (deserializedSecurityProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SecurityProfile deserializedSecurityProfile = new SecurityProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("uefiSettings".equals(fieldName)) {
                     deserializedSecurityProfile.uefiSettings = UefiSettings.fromJson(reader);
                 } else if ("encryptionAtHost".equals(fieldName)) {
@@ -223,6 +228,9 @@ public final class SecurityProfile implements JsonSerializable<SecurityProfile> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSecurityProfile;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -89,8 +90,12 @@ public final class AccessUriInner implements JsonSerializable<AccessUriInner> {
      * @throws IOException If an error occurs while reading the AccessUriInner.
      */
     public static AccessUriInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AccessUriInner::new, (deserializedAccessUriInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AccessUriInner deserializedAccessUriInner = new AccessUriInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("accessSAS".equals(fieldName)) {
                     deserializedAccessUriInner.accessSas = reader.getString();
                 } else if ("securityDataAccessSAS".equals(fieldName)) {
@@ -100,6 +105,9 @@ public final class AccessUriInner implements JsonSerializable<AccessUriInner> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAccessUriInner;
+        });
     }
 }

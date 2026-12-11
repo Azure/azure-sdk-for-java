@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,9 +68,13 @@ public final class VirtualMachineScaleSetVMExtensionsListResultInner
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetVMExtensionsListResultInner.
      */
     public static VirtualMachineScaleSetVMExtensionsListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineScaleSetVMExtensionsListResultInner::new,
-            (deserializedVirtualMachineScaleSetVMExtensionsListResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineScaleSetVMExtensionsListResultInner deserializedVirtualMachineScaleSetVMExtensionsListResultInner
+                = new VirtualMachineScaleSetVMExtensionsListResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<VirtualMachineScaleSetVMExtensionInner> value
                         = reader.readArray(reader1 -> VirtualMachineScaleSetVMExtensionInner.fromJson(reader1));
@@ -77,6 +82,9 @@ public final class VirtualMachineScaleSetVMExtensionsListResultInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineScaleSetVMExtensionsListResultInner;
+        });
     }
 }

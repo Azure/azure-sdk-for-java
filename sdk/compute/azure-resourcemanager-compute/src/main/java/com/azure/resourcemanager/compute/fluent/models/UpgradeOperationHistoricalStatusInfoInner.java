@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.UpgradeOperationHistoricalStatusInfoProperties;
 import java.io.IOException;
@@ -94,9 +95,13 @@ public final class UpgradeOperationHistoricalStatusInfoInner
      * @throws IOException If an error occurs while reading the UpgradeOperationHistoricalStatusInfoInner.
      */
     public static UpgradeOperationHistoricalStatusInfoInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            UpgradeOperationHistoricalStatusInfoInner::new,
-            (deserializedUpgradeOperationHistoricalStatusInfoInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            UpgradeOperationHistoricalStatusInfoInner deserializedUpgradeOperationHistoricalStatusInfoInner
+                = new UpgradeOperationHistoricalStatusInfoInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("properties".equals(fieldName)) {
                     deserializedUpgradeOperationHistoricalStatusInfoInner.properties
                         = UpgradeOperationHistoricalStatusInfoProperties.fromJson(reader);
@@ -107,6 +112,9 @@ public final class UpgradeOperationHistoricalStatusInfoInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedUpgradeOperationHistoricalStatusInfoInner;
+        });
     }
 }

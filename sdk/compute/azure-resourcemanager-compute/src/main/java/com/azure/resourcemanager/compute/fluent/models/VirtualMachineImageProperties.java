@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.ArchitectureTypes;
 import com.azure.resourcemanager.compute.models.AutomaticOSUpgradeProperties;
@@ -215,8 +216,13 @@ public final class VirtualMachineImageProperties implements JsonSerializable<Vir
      * @throws IOException If an error occurs while reading the VirtualMachineImageProperties.
      */
     public static VirtualMachineImageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineImageProperties::new, (deserializedVirtualMachineImageProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineImageProperties deserializedVirtualMachineImageProperties
+                = new VirtualMachineImageProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("plan".equals(fieldName)) {
                     deserializedVirtualMachineImageProperties.plan = PurchasePlan.fromJson(reader);
                 } else if ("osDiskImage".equals(fieldName)) {
@@ -245,6 +251,9 @@ public final class VirtualMachineImageProperties implements JsonSerializable<Vir
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineImageProperties;
+        });
     }
 }

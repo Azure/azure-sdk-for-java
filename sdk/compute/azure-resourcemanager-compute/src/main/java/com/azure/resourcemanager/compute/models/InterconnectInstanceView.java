@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,13 +63,20 @@ public final class InterconnectInstanceView implements JsonSerializable<Intercon
      * @throws IOException If an error occurs while reading the InterconnectInstanceView.
      */
     public static InterconnectInstanceView fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            InterconnectInstanceView::new, (deserializedInterconnectInstanceView, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            InterconnectInstanceView deserializedInterconnectInstanceView = new InterconnectInstanceView();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("interconnectSubgroupId".equals(fieldName)) {
                     deserializedInterconnectInstanceView.interconnectSubgroupId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedInterconnectInstanceView;
+        });
     }
 }

@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -173,8 +174,12 @@ public final class AvailablePatchSummary implements JsonSerializable<AvailablePa
      * @throws IOException If an error occurs while reading the AvailablePatchSummary.
      */
     public static AvailablePatchSummary fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AvailablePatchSummary::new, (deserializedAvailablePatchSummary, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AvailablePatchSummary deserializedAvailablePatchSummary = new AvailablePatchSummary();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("status".equals(fieldName)) {
                     deserializedAvailablePatchSummary.status = PatchOperationStatus.fromString(reader.getString());
                 } else if ("assessmentActivityId".equals(fieldName)) {
@@ -197,6 +202,9 @@ public final class AvailablePatchSummary implements JsonSerializable<AvailablePa
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAvailablePatchSummary;
+        });
     }
 }

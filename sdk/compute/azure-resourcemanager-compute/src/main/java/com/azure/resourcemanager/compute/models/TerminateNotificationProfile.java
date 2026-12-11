@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,8 +106,12 @@ public final class TerminateNotificationProfile implements JsonSerializable<Term
      * @throws IOException If an error occurs while reading the TerminateNotificationProfile.
      */
     public static TerminateNotificationProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TerminateNotificationProfile::new, (deserializedTerminateNotificationProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TerminateNotificationProfile deserializedTerminateNotificationProfile = new TerminateNotificationProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("notBeforeTimeout".equals(fieldName)) {
                     deserializedTerminateNotificationProfile.notBeforeTimeout = reader.getString();
                 } else if ("enable".equals(fieldName)) {
@@ -114,6 +119,9 @@ public final class TerminateNotificationProfile implements JsonSerializable<Term
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTerminateNotificationProfile;
+        });
     }
 }

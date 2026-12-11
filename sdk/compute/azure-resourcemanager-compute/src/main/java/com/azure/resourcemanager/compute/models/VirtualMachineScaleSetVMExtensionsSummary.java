@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -80,9 +81,13 @@ public final class VirtualMachineScaleSetVMExtensionsSummary
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetVMExtensionsSummary.
      */
     public static VirtualMachineScaleSetVMExtensionsSummary fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineScaleSetVMExtensionsSummary::new,
-            (deserializedVirtualMachineScaleSetVMExtensionsSummary, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineScaleSetVMExtensionsSummary deserializedVirtualMachineScaleSetVMExtensionsSummary
+                = new VirtualMachineScaleSetVMExtensionsSummary();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetVMExtensionsSummary.name = reader.getString();
                 } else if ("statusesSummary".equals(fieldName)) {
@@ -92,6 +97,9 @@ public final class VirtualMachineScaleSetVMExtensionsSummary
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineScaleSetVMExtensionsSummary;
+        });
     }
 }

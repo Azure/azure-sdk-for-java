@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -193,9 +194,13 @@ public final class VirtualMachineSoftwarePatchProperties
      * @throws IOException If an error occurs while reading the VirtualMachineSoftwarePatchProperties.
      */
     public static VirtualMachineSoftwarePatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineSoftwarePatchProperties::new,
-            (deserializedVirtualMachineSoftwarePatchProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineSoftwarePatchProperties deserializedVirtualMachineSoftwarePatchProperties
+                = new VirtualMachineSoftwarePatchProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("patchId".equals(fieldName)) {
                     deserializedVirtualMachineSoftwarePatchProperties.patchId = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -224,6 +229,9 @@ public final class VirtualMachineSoftwarePatchProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineSoftwarePatchProperties;
+        });
     }
 }

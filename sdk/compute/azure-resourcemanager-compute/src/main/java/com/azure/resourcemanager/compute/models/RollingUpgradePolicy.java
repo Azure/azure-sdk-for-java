@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -298,8 +299,12 @@ public final class RollingUpgradePolicy implements JsonSerializable<RollingUpgra
      * @throws IOException If an error occurs while reading the RollingUpgradePolicy.
      */
     public static RollingUpgradePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RollingUpgradePolicy::new, (deserializedRollingUpgradePolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RollingUpgradePolicy deserializedRollingUpgradePolicy = new RollingUpgradePolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("maxBatchInstancePercent".equals(fieldName)) {
                     deserializedRollingUpgradePolicy.maxBatchInstancePercent = reader.getNullable(JsonReader::getInt);
                 } else if ("maxUnhealthyInstancePercent".equals(fieldName)) {
@@ -324,6 +329,9 @@ public final class RollingUpgradePolicy implements JsonSerializable<RollingUpgra
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRollingUpgradePolicy;
+        });
     }
 }

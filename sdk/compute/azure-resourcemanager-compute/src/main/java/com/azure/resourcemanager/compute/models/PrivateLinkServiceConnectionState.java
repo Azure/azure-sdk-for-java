@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -129,9 +130,13 @@ public final class PrivateLinkServiceConnectionState implements JsonSerializable
      * @throws IOException If an error occurs while reading the PrivateLinkServiceConnectionState.
      */
     public static PrivateLinkServiceConnectionState fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PrivateLinkServiceConnectionState::new,
-            (deserializedPrivateLinkServiceConnectionState, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PrivateLinkServiceConnectionState deserializedPrivateLinkServiceConnectionState
+                = new PrivateLinkServiceConnectionState();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("status".equals(fieldName)) {
                     deserializedPrivateLinkServiceConnectionState.status
                         = PrivateEndpointServiceConnectionStatus.fromString(reader.getString());
@@ -142,6 +147,9 @@ public final class PrivateLinkServiceConnectionState implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPrivateLinkServiceConnectionState;
+        });
     }
 }

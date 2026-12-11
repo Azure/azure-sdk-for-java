@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.fluent.models.VirtualMachineSizeInner;
 import java.io.IOException;
@@ -82,8 +83,12 @@ public final class VirtualMachineSizeListResult implements JsonSerializable<Virt
      * @throws IOException If an error occurs while reading the VirtualMachineSizeListResult.
      */
     public static VirtualMachineSizeListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineSizeListResult::new, (deserializedVirtualMachineSizeListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineSizeListResult deserializedVirtualMachineSizeListResult = new VirtualMachineSizeListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<VirtualMachineSizeInner> value
                         = reader.readArray(reader1 -> VirtualMachineSizeInner.fromJson(reader1));
@@ -93,6 +98,9 @@ public final class VirtualMachineSizeListResult implements JsonSerializable<Virt
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineSizeListResult;
+        });
     }
 }

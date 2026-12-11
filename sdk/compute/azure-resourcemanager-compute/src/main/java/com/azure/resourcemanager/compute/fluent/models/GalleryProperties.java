@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.GalleryIdentifier;
 import com.azure.resourcemanager.compute.models.GalleryProvisioningState;
@@ -196,8 +197,12 @@ public final class GalleryProperties implements JsonSerializable<GalleryProperti
      * @throws IOException If an error occurs while reading the GalleryProperties.
      */
     public static GalleryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            GalleryProperties::new, (deserializedGalleryProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            GalleryProperties deserializedGalleryProperties = new GalleryProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("description".equals(fieldName)) {
                     deserializedGalleryProperties.description = reader.getString();
                 } else if ("identifier".equals(fieldName)) {
@@ -214,6 +219,9 @@ public final class GalleryProperties implements JsonSerializable<GalleryProperti
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedGalleryProperties;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -150,8 +151,12 @@ public final class OSProfileProvisioningData implements JsonSerializable<OSProfi
      * @throws IOException If an error occurs while reading the OSProfileProvisioningData.
      */
     public static OSProfileProvisioningData fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            OSProfileProvisioningData::new, (deserializedOSProfileProvisioningData, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            OSProfileProvisioningData deserializedOSProfileProvisioningData = new OSProfileProvisioningData();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("adminPassword".equals(fieldName)) {
                     deserializedOSProfileProvisioningData.adminPassword = reader.getString();
                 } else if ("customData".equals(fieldName)) {
@@ -159,6 +164,9 @@ public final class OSProfileProvisioningData implements JsonSerializable<OSProfi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedOSProfileProvisioningData;
+        });
     }
 }

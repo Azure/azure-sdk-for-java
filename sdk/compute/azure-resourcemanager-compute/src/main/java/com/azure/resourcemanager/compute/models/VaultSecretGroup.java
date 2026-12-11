@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -107,8 +108,12 @@ public final class VaultSecretGroup implements JsonSerializable<VaultSecretGroup
      * @throws IOException If an error occurs while reading the VaultSecretGroup.
      */
     public static VaultSecretGroup fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VaultSecretGroup::new, (deserializedVaultSecretGroup, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VaultSecretGroup deserializedVaultSecretGroup = new VaultSecretGroup();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sourceVault".equals(fieldName)) {
                     deserializedVaultSecretGroup.sourceVault = SubResource.fromJson(reader);
                 } else if ("vaultCertificates".equals(fieldName)) {
@@ -118,6 +123,9 @@ public final class VaultSecretGroup implements JsonSerializable<VaultSecretGroup
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVaultSecretGroup;
+        });
     }
 }

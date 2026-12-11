@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.Sku;
 import com.azure.resourcemanager.compute.models.VirtualMachineScaleSetSkuCapacity;
@@ -97,8 +98,13 @@ public final class VirtualMachineScaleSetSkuInner implements JsonSerializable<Vi
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetSkuInner.
      */
     public static VirtualMachineScaleSetSkuInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineScaleSetSkuInner::new, (deserializedVirtualMachineScaleSetSkuInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineScaleSetSkuInner deserializedVirtualMachineScaleSetSkuInner
+                = new VirtualMachineScaleSetSkuInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("resourceType".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetSkuInner.resourceType = reader.getString();
                 } else if ("sku".equals(fieldName)) {
@@ -109,6 +115,9 @@ public final class VirtualMachineScaleSetSkuInner implements JsonSerializable<Vi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineScaleSetSkuInner;
+        });
     }
 }

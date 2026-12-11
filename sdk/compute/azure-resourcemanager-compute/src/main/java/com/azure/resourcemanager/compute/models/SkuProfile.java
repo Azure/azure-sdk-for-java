@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -142,8 +143,12 @@ public final class SkuProfile implements JsonSerializable<SkuProfile> {
      * @throws IOException If an error occurs while reading the SkuProfile.
      */
     public static SkuProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SkuProfile::new, (deserializedSkuProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SkuProfile deserializedSkuProfile = new SkuProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("vmSizes".equals(fieldName)) {
                     List<SkuProfileVMSize> vmSizes = reader.readArray(reader1 -> SkuProfileVMSize.fromJson(reader1));
                     deserializedSkuProfile.vmSizes = vmSizes;
@@ -154,6 +159,9 @@ public final class SkuProfile implements JsonSerializable<SkuProfile> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSkuProfile;
+        });
     }
 }

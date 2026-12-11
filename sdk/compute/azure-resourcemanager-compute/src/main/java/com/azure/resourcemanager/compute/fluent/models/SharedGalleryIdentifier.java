@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,13 +63,20 @@ public final class SharedGalleryIdentifier implements JsonSerializable<SharedGal
      * @throws IOException If an error occurs while reading the SharedGalleryIdentifier.
      */
     public static SharedGalleryIdentifier fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SharedGalleryIdentifier::new, (deserializedSharedGalleryIdentifier, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SharedGalleryIdentifier deserializedSharedGalleryIdentifier = new SharedGalleryIdentifier();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("uniqueId".equals(fieldName)) {
                     deserializedSharedGalleryIdentifier.uniqueId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSharedGalleryIdentifier;
+        });
     }
 }

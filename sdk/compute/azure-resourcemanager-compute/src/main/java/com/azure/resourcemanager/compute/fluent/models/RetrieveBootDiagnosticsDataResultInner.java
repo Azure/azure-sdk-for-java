@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,9 +77,13 @@ public final class RetrieveBootDiagnosticsDataResultInner
      * @throws IOException If an error occurs while reading the RetrieveBootDiagnosticsDataResultInner.
      */
     public static RetrieveBootDiagnosticsDataResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RetrieveBootDiagnosticsDataResultInner::new,
-            (deserializedRetrieveBootDiagnosticsDataResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RetrieveBootDiagnosticsDataResultInner deserializedRetrieveBootDiagnosticsDataResultInner
+                = new RetrieveBootDiagnosticsDataResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("consoleScreenshotBlobUri".equals(fieldName)) {
                     deserializedRetrieveBootDiagnosticsDataResultInner.consoleScreenshotBlobUri = reader.getString();
                 } else if ("serialConsoleLogBlobUri".equals(fieldName)) {
@@ -86,6 +91,9 @@ public final class RetrieveBootDiagnosticsDataResultInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRetrieveBootDiagnosticsDataResultInner;
+        });
     }
 }
