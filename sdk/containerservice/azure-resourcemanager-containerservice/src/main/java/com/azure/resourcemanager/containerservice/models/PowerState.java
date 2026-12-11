@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,13 +74,20 @@ public final class PowerState implements JsonSerializable<PowerState> {
      * @throws IOException If an error occurs while reading the PowerState.
      */
     public static PowerState fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PowerState::new, (deserializedPowerState, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PowerState deserializedPowerState = new PowerState();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("code".equals(fieldName)) {
                     deserializedPowerState.code = Code.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPowerState;
+        });
     }
 }

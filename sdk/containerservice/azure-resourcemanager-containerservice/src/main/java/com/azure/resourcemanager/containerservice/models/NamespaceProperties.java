@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -262,8 +263,12 @@ public final class NamespaceProperties implements JsonSerializable<NamespaceProp
      * @throws IOException If an error occurs while reading the NamespaceProperties.
      */
     public static NamespaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NamespaceProperties::new, (deserializedNamespaceProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NamespaceProperties deserializedNamespaceProperties = new NamespaceProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("provisioningState".equals(fieldName)) {
                     deserializedNamespaceProperties.provisioningState
                         = NamespaceProvisioningState.fromString(reader.getString());
@@ -286,6 +291,9 @@ public final class NamespaceProperties implements JsonSerializable<NamespaceProp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNamespaceProperties;
+        });
     }
 }

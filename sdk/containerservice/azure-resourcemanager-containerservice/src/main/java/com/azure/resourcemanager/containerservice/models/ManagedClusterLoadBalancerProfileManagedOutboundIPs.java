@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -109,9 +110,13 @@ public final class ManagedClusterLoadBalancerProfileManagedOutboundIPs
      */
     public static ManagedClusterLoadBalancerProfileManagedOutboundIPs fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterLoadBalancerProfileManagedOutboundIPs::new,
-            (deserializedManagedClusterLoadBalancerProfileManagedOutboundIPs, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterLoadBalancerProfileManagedOutboundIPs deserializedManagedClusterLoadBalancerProfileManagedOutboundIPs
+                = new ManagedClusterLoadBalancerProfileManagedOutboundIPs();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("count".equals(fieldName)) {
                     deserializedManagedClusterLoadBalancerProfileManagedOutboundIPs.count
                         = reader.getNullable(JsonReader::getInt);
@@ -121,6 +126,9 @@ public final class ManagedClusterLoadBalancerProfileManagedOutboundIPs
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterLoadBalancerProfileManagedOutboundIPs;
+        });
     }
 }

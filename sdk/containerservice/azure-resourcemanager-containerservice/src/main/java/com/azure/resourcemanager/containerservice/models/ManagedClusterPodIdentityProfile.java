@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -176,9 +177,13 @@ public final class ManagedClusterPodIdentityProfile implements JsonSerializable<
      * @throws IOException If an error occurs while reading the ManagedClusterPodIdentityProfile.
      */
     public static ManagedClusterPodIdentityProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterPodIdentityProfile::new,
-            (deserializedManagedClusterPodIdentityProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterPodIdentityProfile deserializedManagedClusterPodIdentityProfile
+                = new ManagedClusterPodIdentityProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enabled".equals(fieldName)) {
                     deserializedManagedClusterPodIdentityProfile.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("allowNetworkPluginKubenet".equals(fieldName)) {
@@ -196,6 +201,9 @@ public final class ManagedClusterPodIdentityProfile implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterPodIdentityProfile;
+        });
     }
 }

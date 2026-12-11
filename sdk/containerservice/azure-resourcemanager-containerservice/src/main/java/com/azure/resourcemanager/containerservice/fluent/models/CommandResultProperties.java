@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -133,8 +134,12 @@ public final class CommandResultProperties implements JsonSerializable<CommandRe
      * @throws IOException If an error occurs while reading the CommandResultProperties.
      */
     public static CommandResultProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CommandResultProperties::new, (deserializedCommandResultProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CommandResultProperties deserializedCommandResultProperties = new CommandResultProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("provisioningState".equals(fieldName)) {
                     deserializedCommandResultProperties.provisioningState = reader.getString();
                 } else if ("exitCode".equals(fieldName)) {
@@ -152,6 +157,9 @@ public final class CommandResultProperties implements JsonSerializable<CommandRe
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCommandResultProperties;
+        });
     }
 }

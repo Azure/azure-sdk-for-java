@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -84,15 +85,22 @@ public final class ManagedClusterWebAppRoutingGatewayApiImplementations
      */
     public static ManagedClusterWebAppRoutingGatewayApiImplementations fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterWebAppRoutingGatewayApiImplementations::new,
-            (deserializedManagedClusterWebAppRoutingGatewayApiImplementations, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterWebAppRoutingGatewayApiImplementations deserializedManagedClusterWebAppRoutingGatewayApiImplementations
+                = new ManagedClusterWebAppRoutingGatewayApiImplementations();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("appRoutingIstio".equals(fieldName)) {
                     deserializedManagedClusterWebAppRoutingGatewayApiImplementations.appRoutingIstio
                         = ManagedClusterAppRoutingIstio.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterWebAppRoutingGatewayApiImplementations;
+        });
     }
 }

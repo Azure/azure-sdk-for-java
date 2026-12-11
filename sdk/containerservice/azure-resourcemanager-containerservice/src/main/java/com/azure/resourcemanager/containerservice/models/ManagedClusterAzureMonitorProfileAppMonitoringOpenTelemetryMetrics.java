@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -134,9 +135,13 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMe
      */
     public static ManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics::new,
-            (deserializedManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics deserializedManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics
+                = new ManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enabled".equals(fieldName)) {
                     deserializedManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics.enabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -149,6 +154,9 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMe
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics;
+        });
     }
 }

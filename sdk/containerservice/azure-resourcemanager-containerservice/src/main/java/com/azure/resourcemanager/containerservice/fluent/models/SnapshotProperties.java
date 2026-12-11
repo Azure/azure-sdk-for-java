@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservice.models.CreationData;
 import com.azure.resourcemanager.containerservice.models.OSSku;
@@ -195,8 +196,12 @@ public final class SnapshotProperties implements JsonSerializable<SnapshotProper
      * @throws IOException If an error occurs while reading the SnapshotProperties.
      */
     public static SnapshotProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SnapshotProperties::new, (deserializedSnapshotProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SnapshotProperties deserializedSnapshotProperties = new SnapshotProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("creationData".equals(fieldName)) {
                     deserializedSnapshotProperties.creationData = CreationData.fromJson(reader);
                 } else if ("snapshotType".equals(fieldName)) {
@@ -216,6 +221,9 @@ public final class SnapshotProperties implements JsonSerializable<SnapshotProper
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSnapshotProperties;
+        });
     }
 }

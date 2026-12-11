@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -25,11 +26,6 @@ public final class AgentPoolUpgradeProfilePropertiesUpgradesItem
      * Whether the Kubernetes version is currently in preview.
      */
     private Boolean isPreview;
-
-    /*
-     * Whether the Kubernetes version is out of support.
-     */
-    private Boolean isOutOfSupport;
 
     /**
      * Creates an instance of AgentPoolUpgradeProfilePropertiesUpgradesItem class.
@@ -56,15 +52,6 @@ public final class AgentPoolUpgradeProfilePropertiesUpgradesItem
     }
 
     /**
-     * Get the isOutOfSupport property: Whether the Kubernetes version is out of support.
-     * 
-     * @return the isOutOfSupport value.
-     */
-    public Boolean isOutOfSupport() {
-        return this.isOutOfSupport;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -80,7 +67,6 @@ public final class AgentPoolUpgradeProfilePropertiesUpgradesItem
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("kubernetesVersion", this.kubernetesVersion);
         jsonWriter.writeBooleanField("isPreview", this.isPreview);
-        jsonWriter.writeBooleanField("isOutOfSupport", this.isOutOfSupport);
         return jsonWriter.writeEndObject();
     }
 
@@ -93,20 +79,24 @@ public final class AgentPoolUpgradeProfilePropertiesUpgradesItem
      * @throws IOException If an error occurs while reading the AgentPoolUpgradeProfilePropertiesUpgradesItem.
      */
     public static AgentPoolUpgradeProfilePropertiesUpgradesItem fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AgentPoolUpgradeProfilePropertiesUpgradesItem::new,
-            (deserializedAgentPoolUpgradeProfilePropertiesUpgradesItem, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AgentPoolUpgradeProfilePropertiesUpgradesItem deserializedAgentPoolUpgradeProfilePropertiesUpgradesItem
+                = new AgentPoolUpgradeProfilePropertiesUpgradesItem();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("kubernetesVersion".equals(fieldName)) {
                     deserializedAgentPoolUpgradeProfilePropertiesUpgradesItem.kubernetesVersion = reader.getString();
                 } else if ("isPreview".equals(fieldName)) {
                     deserializedAgentPoolUpgradeProfilePropertiesUpgradesItem.isPreview
                         = reader.getNullable(JsonReader::getBoolean);
-                } else if ("isOutOfSupport".equals(fieldName)) {
-                    deserializedAgentPoolUpgradeProfilePropertiesUpgradesItem.isOutOfSupport
-                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAgentPoolUpgradeProfilePropertiesUpgradesItem;
+        });
     }
 }

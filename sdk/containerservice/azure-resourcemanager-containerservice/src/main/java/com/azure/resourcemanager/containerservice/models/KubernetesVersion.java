@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -133,8 +134,12 @@ public final class KubernetesVersion implements JsonSerializable<KubernetesVersi
      * @throws IOException If an error occurs while reading the KubernetesVersion.
      */
     public static KubernetesVersion fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            KubernetesVersion::new, (deserializedKubernetesVersion, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KubernetesVersion deserializedKubernetesVersion = new KubernetesVersion();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("version".equals(fieldName)) {
                     deserializedKubernetesVersion.version = reader.getString();
                 } else if ("capabilities".equals(fieldName)) {
@@ -150,6 +155,9 @@ public final class KubernetesVersion implements JsonSerializable<KubernetesVersi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedKubernetesVersion;
+        });
     }
 }

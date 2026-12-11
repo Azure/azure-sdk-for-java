@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -57,11 +58,6 @@ public final class ManagedClusterLoadBalancerProfile implements JsonSerializable
      * The type of the managed inbound Load Balancer BackendPool.
      */
     private BackendPoolType backendPoolType;
-
-    /*
-     * The health probing behavior for External Traffic Policy Cluster services.
-     */
-    private ClusterServiceLoadBalancerHealthProbeMode clusterServiceLoadBalancerHealthProbeMode;
 
     /**
      * Creates an instance of ManagedClusterLoadBalancerProfile class.
@@ -228,29 +224,6 @@ public final class ManagedClusterLoadBalancerProfile implements JsonSerializable
     }
 
     /**
-     * Get the clusterServiceLoadBalancerHealthProbeMode property: The health probing behavior for External Traffic
-     * Policy Cluster services.
-     * 
-     * @return the clusterServiceLoadBalancerHealthProbeMode value.
-     */
-    public ClusterServiceLoadBalancerHealthProbeMode clusterServiceLoadBalancerHealthProbeMode() {
-        return this.clusterServiceLoadBalancerHealthProbeMode;
-    }
-
-    /**
-     * Set the clusterServiceLoadBalancerHealthProbeMode property: The health probing behavior for External Traffic
-     * Policy Cluster services.
-     * 
-     * @param clusterServiceLoadBalancerHealthProbeMode the clusterServiceLoadBalancerHealthProbeMode value to set.
-     * @return the ManagedClusterLoadBalancerProfile object itself.
-     */
-    public ManagedClusterLoadBalancerProfile withClusterServiceLoadBalancerHealthProbeMode(
-        ClusterServiceLoadBalancerHealthProbeMode clusterServiceLoadBalancerHealthProbeMode) {
-        this.clusterServiceLoadBalancerHealthProbeMode = clusterServiceLoadBalancerHealthProbeMode;
-        return this;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -284,10 +257,6 @@ public final class ManagedClusterLoadBalancerProfile implements JsonSerializable
         jsonWriter.writeBooleanField("enableMultipleStandardLoadBalancers", this.enableMultipleStandardLoadBalancers);
         jsonWriter.writeStringField("backendPoolType",
             this.backendPoolType == null ? null : this.backendPoolType.toString());
-        jsonWriter.writeStringField("clusterServiceLoadBalancerHealthProbeMode",
-            this.clusterServiceLoadBalancerHealthProbeMode == null
-                ? null
-                : this.clusterServiceLoadBalancerHealthProbeMode.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -300,9 +269,13 @@ public final class ManagedClusterLoadBalancerProfile implements JsonSerializable
      * @throws IOException If an error occurs while reading the ManagedClusterLoadBalancerProfile.
      */
     public static ManagedClusterLoadBalancerProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterLoadBalancerProfile::new,
-            (deserializedManagedClusterLoadBalancerProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterLoadBalancerProfile deserializedManagedClusterLoadBalancerProfile
+                = new ManagedClusterLoadBalancerProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("managedOutboundIPs".equals(fieldName)) {
                     deserializedManagedClusterLoadBalancerProfile.managedOutboundIPs
                         = ManagedClusterLoadBalancerProfileManagedOutboundIPs.fromJson(reader);
@@ -328,12 +301,12 @@ public final class ManagedClusterLoadBalancerProfile implements JsonSerializable
                 } else if ("backendPoolType".equals(fieldName)) {
                     deserializedManagedClusterLoadBalancerProfile.backendPoolType
                         = BackendPoolType.fromString(reader.getString());
-                } else if ("clusterServiceLoadBalancerHealthProbeMode".equals(fieldName)) {
-                    deserializedManagedClusterLoadBalancerProfile.clusterServiceLoadBalancerHealthProbeMode
-                        = ClusterServiceLoadBalancerHealthProbeMode.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterLoadBalancerProfile;
+        });
     }
 }
