@@ -310,6 +310,7 @@ stages:
                 ArtifactName: packages-javadevfeed-$(System.JobAttempt)
                 ArtifactPath: $(Pipeline.Workspace)/packages-signed
 
+            # Keep uploading and marking the revision as shipped in APIView for backward compatibility.
             - template: /eng/common/pipelines/templates/steps/create-apireview.yml
               parameters:
                 PackageInfoFiles:

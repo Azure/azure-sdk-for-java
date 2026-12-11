@@ -319,6 +319,7 @@ stages:
               ArtifactName: packages-javadevfeed-auto-release-$(System.JobAttempt)
               ArtifactPath: $(Pipeline.Workspace)/packages-signed-auto-release
 
+          # Keep uploading and marking the revision as shipped in APIView for backward compatibility.
           - template: /eng/common/pipelines/templates/steps/set-default-branch.yml
             parameters:
               WorkingDirectory: $(Pipeline.Workspace)/azure-sdk-for-java
