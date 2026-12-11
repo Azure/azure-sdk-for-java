@@ -241,6 +241,8 @@ public class ThinClientRangeHeadersTest {
         model.performRequestInternal(request, new URI("https://localhost:10250")).block();
 
         Mockito.verify(httpClient).send(Mockito.any(), Mockito.any());
+        Mockito.verify(collectionCache, Mockito.times(1)).resolveCollectionAsync(Mockito.any(), Mockito.eq(request));
+        assertThat(request.getPartitionKeyDefinition()).isSameAs(definition);
         Mockito.verify(rangeCache, Mockito.times(cachedMatch && expectToken ? 0 : 1)).tryLookupAsync(
             Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any());
         Mockito.verify(rangeCache).tryLookupAsync(
