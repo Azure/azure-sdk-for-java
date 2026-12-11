@@ -4,8 +4,6 @@
 
 package com.azure.iot.deviceupdate.implementation;
 
-import static com.azure.iot.deviceupdate.implementation.ClientUtils.createPagedResponse;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -33,6 +31,7 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -1286,10 +1285,6 @@ public final class DeviceManagementClientImpl {
             Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
-
     /**
      * Gets a list of all device classes (sets of devices compatible with the same
      * updates based on the model Id and compat properties reported in the Device
@@ -1344,11 +1339,12 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDeviceClassesSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDeviceClasses(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                this.getInstanceId(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1466,11 +1462,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDeviceClassesSinglePage(RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listDeviceClassesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res = service.listDeviceClassesSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -1576,9 +1572,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeviceClassWithResponseAsync(String deviceClassId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getDeviceClass(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), deviceClassId, APPLICATION_JSON, requestOptions, context));
+                this.getInstanceId(), deviceClassId, accept, requestOptions, context));
     }
 
     /**
@@ -1622,8 +1619,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeviceClassWithResponse(String deviceClassId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getDeviceClassSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), deviceClassId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), deviceClassId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -1680,9 +1678,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateDeviceClassWithResponseAsync(String deviceClassId,
         BinaryData deviceClassPatch, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.updateDeviceClass(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), deviceClassId, APPLICATION_MERGE_PATCH_JSON,
-            APPLICATION_JSON, deviceClassPatch, requestOptions, context));
+        final String contentType = "application/merge-patch+json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.updateDeviceClass(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getInstanceId(), deviceClassId, contentType, accept, deviceClassPatch, requestOptions, context));
     }
 
     /**
@@ -1739,9 +1739,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateDeviceClassWithResponse(String deviceClassId, BinaryData deviceClassPatch,
         RequestOptions requestOptions) {
+        final String contentType = "application/merge-patch+json";
+        final String accept = "application/json";
         return service.updateDeviceClassSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), deviceClassId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, deviceClassPatch,
-            requestOptions, Context.NONE);
+            this.getInstanceId(), deviceClassId, contentType, accept, deviceClassPatch, requestOptions, Context.NONE);
     }
 
     /**
@@ -1821,12 +1822,13 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listInstallableUpdatesForDeviceClassSinglePageAsync(String deviceClassId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listInstallableUpdatesForDeviceClass(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), this.getInstanceId(), deviceClassId, APPLICATION_JSON,
-                requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), this.getInstanceId(), deviceClassId, accept, requestOptions,
+                context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1894,11 +1896,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listInstallableUpdatesForDeviceClassSinglePage(String deviceClassId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listInstallableUpdatesForDeviceClassSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), deviceClassId, APPLICATION_JSON,
-            requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            this.getServiceVersion().getVersion(), this.getInstanceId(), deviceClassId, accept, requestOptions,
+            Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -1999,11 +2002,12 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDevicesSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDevices(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                this.getInstanceId(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2135,10 +2139,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDevicesSinglePage(RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listDevicesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            this.getInstanceId(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -2231,9 +2236,10 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> importDevicesWithResponseAsync(BinaryData importType, RequestOptions requestOptions) {
+        final String contentType = "application/json";
         return FluxUtil
             .withContext(context -> service.importDevices(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), APPLICATION_JSON, importType, requestOptions, context));
+                this.getInstanceId(), contentType, importType, requestOptions, context));
     }
 
     /**
@@ -2257,8 +2263,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<Void> importDevicesWithResponse(BinaryData importType, RequestOptions requestOptions) {
+        final String contentType = "application/json";
         return service.importDevicesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), APPLICATION_JSON, importType, requestOptions, Context.NONE);
+            this.getInstanceId(), contentType, importType, requestOptions, Context.NONE);
     }
 
     /**
@@ -2380,9 +2387,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeviceWithResponseAsync(String deviceId, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.getDevice(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), deviceId, APPLICATION_JSON, requestOptions, context));
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.getDevice(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), deviceId, accept, requestOptions, context));
     }
 
     /**
@@ -2439,8 +2446,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeviceWithResponse(String deviceId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getDeviceSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getInstanceId(),
-            deviceId, APPLICATION_JSON, requestOptions, Context.NONE);
+            deviceId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -2500,9 +2508,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeviceModuleWithResponseAsync(String deviceId, String moduleId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getDeviceModule(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), deviceId, moduleId, APPLICATION_JSON, requestOptions, context));
+                this.getInstanceId(), deviceId, moduleId, accept, requestOptions, context));
     }
 
     /**
@@ -2561,8 +2570,9 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeviceModuleWithResponse(String deviceId, String moduleId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getDeviceModuleSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), deviceId, moduleId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), deviceId, moduleId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -2592,8 +2602,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getUpdateComplianceWithResponseAsync(RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getUpdateCompliance(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), APPLICATION_JSON, requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getInstanceId(), accept, requestOptions, context));
     }
 
     /**
@@ -2622,8 +2633,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getUpdateComplianceWithResponse(RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getUpdateComplianceSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -2667,11 +2679,12 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listGroupsSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listGroups(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                this.getInstanceId(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2763,10 +2776,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listGroupsSinglePage(RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listGroupsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            this.getInstanceId(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -2848,9 +2862,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getGroupWithResponseAsync(String groupId, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.getGroup(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), groupId, APPLICATION_JSON, requestOptions, context));
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.getGroup(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, accept, requestOptions, context));
     }
 
     /**
@@ -2884,8 +2898,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getGroupWithResponse(String groupId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getGroupSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getInstanceId(),
-            groupId, APPLICATION_JSON, requestOptions, Context.NONE);
+            groupId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -2964,9 +2979,9 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getUpdateComplianceForGroupWithResponseAsync(String groupId,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getUpdateComplianceForGroup(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), groupId, APPLICATION_JSON, requestOptions, context));
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.getUpdateComplianceForGroup(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, accept, requestOptions, context));
     }
 
     /**
@@ -2998,8 +3013,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getUpdateComplianceForGroupWithResponse(String groupId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getUpdateComplianceForGroupSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), groupId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), groupId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -3038,12 +3054,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listBestUpdatesForGroupSinglePageAsync(String groupId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listBestUpdatesForGroup(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                    this.getInstanceId(), groupId, APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listBestUpdatesForGroup(this.getEndpoint(),
+                this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3123,11 +3139,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listBestUpdatesForGroupSinglePage(String groupId, RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listBestUpdatesForGroupSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), groupId, APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res = service.listBestUpdatesForGroupSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -3229,12 +3245,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDeploymentsForGroupSinglePageAsync(String groupId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listDeploymentsForGroup(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                    this.getInstanceId(), groupId, APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listDeploymentsForGroup(this.getEndpoint(),
+                this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3354,11 +3370,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDeploymentsForGroupSinglePage(String groupId, RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listDeploymentsForGroupSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), groupId, APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res = service.listDeploymentsForGroupSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -3472,9 +3488,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeploymentWithResponseAsync(String groupId, String deploymentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getDeployment(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), groupId, deploymentId, APPLICATION_JSON, requestOptions, context));
+                this.getInstanceId(), groupId, deploymentId, accept, requestOptions, context));
     }
 
     /**
@@ -3526,8 +3543,9 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeploymentWithResponse(String groupId, String deploymentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getDeploymentSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), groupId, deploymentId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), groupId, deploymentId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -3615,9 +3633,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateDeploymentWithResponseAsync(String groupId, String deploymentId,
         BinaryData deployment, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.createOrUpdateDeployment(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deploymentId, APPLICATION_JSON,
-            APPLICATION_JSON, deployment, requestOptions, context));
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil.withContext(
+            context -> service.createOrUpdateDeployment(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getInstanceId(), groupId, deploymentId, contentType, accept, deployment, requestOptions, context));
     }
 
     /**
@@ -3705,9 +3725,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateDeploymentWithResponse(String groupId, String deploymentId,
         BinaryData deployment, RequestOptions requestOptions) {
+        final String contentType = "application/json";
+        final String accept = "application/json";
         return service.createOrUpdateDeploymentSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), groupId, deploymentId, APPLICATION_JSON, APPLICATION_JSON, deployment, requestOptions,
-            Context.NONE);
+            this.getInstanceId(), groupId, deploymentId, contentType, accept, deployment, requestOptions, Context.NONE);
     }
 
     /**
@@ -3805,9 +3826,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeploymentStatusWithResponseAsync(String groupId, String deploymentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.getDeploymentStatus(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), groupId, deploymentId, APPLICATION_JSON, requestOptions, context));
+                this.getInstanceId(), groupId, deploymentId, accept, requestOptions, context));
     }
 
     /**
@@ -3865,8 +3887,9 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeploymentStatusWithResponse(String groupId, String deploymentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getDeploymentStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), groupId, deploymentId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), groupId, deploymentId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -3909,12 +3932,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDeviceClassSubgroupsForGroupSinglePageAsync(String groupId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDeviceClassSubgroupsForGroup(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, APPLICATION_JSON, requestOptions,
-                context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4001,11 +4024,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDeviceClassSubgroupsForGroupSinglePage(String groupId,
         RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listDeviceClassSubgroupsForGroupSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), groupId, APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res = service.listDeviceClassSubgroupsForGroupSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -4083,9 +4106,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeviceClassSubgroupWithResponseAsync(String groupId, String deviceClassId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.getDeviceClassSubgroup(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), groupId, deviceClassId, APPLICATION_JSON, requestOptions, context));
+                this.getInstanceId(), groupId, deviceClassId, accept, requestOptions, context));
     }
 
     /**
@@ -4118,8 +4142,9 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeviceClassSubgroupWithResponse(String groupId, String deviceClassId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getDeviceClassSubgroupSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), groupId, deviceClassId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), groupId, deviceClassId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -4206,9 +4231,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeviceClassSubgroupUpdateComplianceWithResponseAsync(String groupId,
         String deviceClassId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getDeviceClassSubgroupUpdateCompliance(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, APPLICATION_JSON,
-            requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, accept, requestOptions,
+            context));
     }
 
     /**
@@ -4242,9 +4268,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeviceClassSubgroupUpdateComplianceWithResponse(String groupId, String deviceClassId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getDeviceClassSubgroupUpdateComplianceSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, APPLICATION_JSON,
-            requestOptions, Context.NONE);
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, accept, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -4284,9 +4311,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getBestUpdatesForDeviceClassSubgroupWithResponseAsync(String groupId,
         String deviceClassId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getBestUpdatesForDeviceClassSubgroup(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, APPLICATION_JSON,
-            requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, accept, requestOptions,
+            context));
     }
 
     /**
@@ -4326,9 +4354,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getBestUpdatesForDeviceClassSubgroupWithResponse(String groupId, String deviceClassId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getBestUpdatesForDeviceClassSubgroupSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, APPLICATION_JSON,
-            requestOptions, Context.NONE);
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, accept, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -4389,12 +4418,13 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDeploymentsForDeviceClassSubgroupSinglePageAsync(String groupId,
         String deviceClassId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDeploymentsForDeviceClassSubgroup(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, APPLICATION_JSON,
+                this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, accept,
                 requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4519,11 +4549,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDeploymentsForDeviceClassSubgroupSinglePage(String groupId,
         String deviceClassId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listDeploymentsForDeviceClassSubgroupSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, APPLICATION_JSON,
-            requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, accept, requestOptions,
+            Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -4641,9 +4672,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeploymentForDeviceClassSubgroupWithResponseAsync(String groupId,
         String deviceClassId, String deploymentId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getDeploymentForDeviceClassSubgroup(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId,
-            APPLICATION_JSON, requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId, accept,
+            requestOptions, context));
     }
 
     /**
@@ -4696,9 +4728,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeploymentForDeviceClassSubgroupWithResponse(String groupId, String deviceClassId,
         String deploymentId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getDeploymentForDeviceClassSubgroupSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId,
-            APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4793,9 +4826,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> stopDeploymentWithResponseAsync(String groupId, String deviceClassId,
         String deploymentId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.stopDeployment(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), groupId, deviceClassId, deploymentId, APPLICATION_JSON, requestOptions, context));
+                this.getInstanceId(), groupId, deviceClassId, deploymentId, accept, requestOptions, context));
     }
 
     /**
@@ -4848,8 +4882,9 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> stopDeploymentWithResponse(String groupId, String deviceClassId, String deploymentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.stopDeploymentSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), groupId, deviceClassId, deploymentId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), groupId, deviceClassId, deploymentId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -4902,9 +4937,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> retryDeploymentWithResponseAsync(String groupId, String deviceClassId,
         String deploymentId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.retryDeployment(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), groupId, deviceClassId, deploymentId, APPLICATION_JSON, requestOptions, context));
+                this.getInstanceId(), groupId, deviceClassId, deploymentId, accept, requestOptions, context));
     }
 
     /**
@@ -4957,8 +4993,9 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> retryDeploymentWithResponse(String groupId, String deviceClassId, String deploymentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.retryDeploymentSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), groupId, deviceClassId, deploymentId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), groupId, deviceClassId, deploymentId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -5011,9 +5048,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeviceClassSubgroupDeploymentStatusWithResponseAsync(String groupId,
         String deviceClassId, String deploymentId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getDeviceClassSubgroupDeploymentStatus(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId,
-            APPLICATION_JSON, requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId, accept,
+            requestOptions, context));
     }
 
     /**
@@ -5065,9 +5103,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeviceClassSubgroupDeploymentStatusWithResponse(String groupId, String deviceClassId,
         String deploymentId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getDeviceClassSubgroupDeploymentStatusSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId,
-            APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -5110,12 +5149,13 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDeviceStatesForDeviceClassSubgroupDeploymentSinglePageAsync(
         String groupId, String deviceClassId, String deploymentId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDeviceStatesForDeviceClassSubgroupDeployment(this.getEndpoint(),
                 this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId,
-                APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5206,11 +5246,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDeviceStatesForDeviceClassSubgroupDeploymentSinglePage(String groupId,
         String deviceClassId, String deploymentId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listDeviceStatesForDeviceClassSubgroupDeploymentSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId,
-            APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            this.getServiceVersion().getVersion(), this.getInstanceId(), groupId, deviceClassId, deploymentId, accept,
+            requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -5304,14 +5345,6 @@ public final class DeviceManagementClientImpl {
      * }
      * </pre>
      * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>Retry-After</td><td>String</td><td>Number of seconds to wait before checking the operation status
-     * again.</td></tr>
-     * </table>
-     * 
      * @param operationId Operation identifier.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -5323,9 +5356,9 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getOperationStatusWithResponseAsync(String operationId,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getOperationStatus(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), operationId, APPLICATION_JSON, requestOptions, context));
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.getOperationStatus(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), operationId, accept, requestOptions, context));
     }
 
     /**
@@ -5369,14 +5402,6 @@ public final class DeviceManagementClientImpl {
      * }
      * </pre>
      * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>Retry-After</td><td>String</td><td>Number of seconds to wait before checking the operation status
-     * again.</td></tr>
-     * </table>
-     * 
      * @param operationId Operation identifier.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -5387,8 +5412,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getOperationStatusWithResponse(String operationId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getOperationStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), operationId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), operationId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -5447,11 +5473,12 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listOperationStatusesSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listOperationStatuses(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), this.getInstanceId(), APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), this.getInstanceId(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5571,11 +5598,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listOperationStatusesSinglePage(RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listOperationStatusesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res = service.listOperationStatusesSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -5694,9 +5721,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> startLogCollectionWithResponseAsync(String logCollectionId,
         BinaryData logCollection, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.startLogCollection(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getInstanceId(), logCollectionId, APPLICATION_JSON,
-            APPLICATION_JSON, logCollection, requestOptions, context));
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil.withContext(
+            context -> service.startLogCollection(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getInstanceId(), logCollectionId, contentType, accept, logCollection, requestOptions, context));
     }
 
     /**
@@ -5753,9 +5782,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> startLogCollectionWithResponse(String logCollectionId, BinaryData logCollection,
         RequestOptions requestOptions) {
+        final String contentType = "application/json";
+        final String accept = "application/json";
         return service.startLogCollectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), logCollectionId, APPLICATION_JSON, APPLICATION_JSON, logCollection, requestOptions,
-            Context.NONE);
+            this.getInstanceId(), logCollectionId, contentType, accept, logCollection, requestOptions, Context.NONE);
     }
 
     /**
@@ -5792,9 +5822,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getLogCollectionWithResponseAsync(String logCollectionId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getLogCollection(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), logCollectionId, APPLICATION_JSON, requestOptions, context));
+                this.getInstanceId(), logCollectionId, accept, requestOptions, context));
     }
 
     /**
@@ -5829,8 +5860,9 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getLogCollectionWithResponse(String logCollectionId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getLogCollectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), logCollectionId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), logCollectionId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -5865,11 +5897,12 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listLogCollectionsSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listLogCollections(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), this.getInstanceId(), APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), this.getInstanceId(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5941,11 +5974,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listLogCollectionsSinglePage(RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listLogCollectionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res = service.listLogCollectionsSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -6023,9 +6056,10 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getLogCollectionDetailedStatusWithResponseAsync(String logCollectionId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.getLogCollectionDetailedStatus(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), logCollectionId, APPLICATION_JSON, requestOptions, context));
+                this.getInstanceId(), logCollectionId, accept, requestOptions, context));
     }
 
     /**
@@ -6065,8 +6099,9 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getLogCollectionDetailedStatusWithResponse(String logCollectionId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getLogCollectionDetailedStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getInstanceId(), logCollectionId, APPLICATION_JSON, requestOptions, Context.NONE);
+            this.getInstanceId(), logCollectionId, accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -6102,12 +6137,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listHealthOfDevicesSinglePageAsync(String filter,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listHealthOfDevices(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                    this.getInstanceId(), filter, APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listHealthOfDevices(this.getEndpoint(),
+                this.getServiceVersion().getVersion(), this.getInstanceId(), filter, accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6181,11 +6216,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listHealthOfDevicesSinglePage(String filter, RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listHealthOfDevicesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getInstanceId(), filter, APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res = service.listHealthOfDevicesSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getInstanceId(), filter, accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -6272,11 +6307,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDeviceClassesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listDeviceClassesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
-                requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(
+                context -> service.listDeviceClassesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6323,10 +6359,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDeviceClassesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listDeviceClassesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
-            requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res
+            = service.listDeviceClassesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -6359,11 +6396,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listInstallableUpdatesForDeviceClassNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listInstallableUpdatesForDeviceClassNext(nextLink, this.getEndpoint(),
-                APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6395,10 +6433,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listInstallableUpdatesForDeviceClassNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listInstallableUpdatesForDeviceClassNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -6455,10 +6494,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDevicesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.listDevicesNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(
+                context -> service.listDevicesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6513,10 +6554,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDevicesNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listDevicesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            = service.listDevicesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -6551,10 +6593,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listGroupsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.listGroupsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(
+                context -> service.listGroupsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6588,10 +6632,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listGroupsNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listGroupsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            = service.listGroupsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -6629,11 +6674,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listBestUpdatesForGroupNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listBestUpdatesForGroupNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            .withContext(context -> service.listBestUpdatesForGroupNext(nextLink, this.getEndpoint(), accept,
                 requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6671,10 +6717,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listBestUpdatesForGroupNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listBestUpdatesForGroupNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res = service.listBestUpdatesForGroupNextSync(nextLink, this.getEndpoint(), accept,
+            requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -6726,11 +6773,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDeploymentsForGroupNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listDeploymentsForGroupNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            .withContext(context -> service.listDeploymentsForGroupNext(nextLink, this.getEndpoint(), accept,
                 requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6781,10 +6829,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDeploymentsForGroupNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listDeploymentsForGroupNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res = service.listDeploymentsForGroupNextSync(nextLink, this.getEndpoint(), accept,
+            requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -6815,11 +6864,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDeviceClassSubgroupsForGroupNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listDeviceClassSubgroupsForGroupNext(nextLink, this.getEndpoint(),
-                APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listDeviceClassSubgroupsForGroupNext(nextLink, this.getEndpoint(), accept,
+                requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6849,10 +6899,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDeviceClassSubgroupsForGroupNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listDeviceClassSubgroupsForGroupNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -6904,11 +6955,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDeploymentsForDeviceClassSubgroupNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDeploymentsForDeviceClassSubgroupNext(nextLink, this.getEndpoint(),
-                APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6959,10 +7011,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDeploymentsForDeviceClassSubgroupNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listDeploymentsForDeviceClassSubgroupNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -6993,11 +7046,12 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDeviceStatesForDeviceClassSubgroupDeploymentNextSinglePageAsync(
         String nextLink, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDeviceStatesForDeviceClassSubgroupDeploymentNext(nextLink,
-                this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -7027,10 +7081,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDeviceStatesForDeviceClassSubgroupDeploymentNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listDeviceStatesForDeviceClassSubgroupDeploymentNextSync(nextLink,
-            this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -7087,11 +7142,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listOperationStatusesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.listOperationStatusesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
-                requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+        final String accept = "application/json";
+        return FluxUtil.withContext(
+            context -> service.listOperationStatusesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -7147,10 +7202,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listOperationStatusesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listOperationStatusesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
-            requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res
+            = service.listOperationStatusesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -7187,11 +7243,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listLogCollectionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.listLogCollectionsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
-                requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+        final String accept = "application/json";
+        return FluxUtil.withContext(
+            context -> service.listLogCollectionsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -7226,10 +7282,11 @@ public final class DeviceManagementClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listLogCollectionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listLogCollectionsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
-            requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res
+            = service.listLogCollectionsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -7264,11 +7321,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listHealthOfDevicesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.listHealthOfDevicesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
-                requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+        final String accept = "application/json";
+        return FluxUtil.withContext(
+            context -> service.listHealthOfDevicesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -7303,10 +7360,11 @@ public final class DeviceManagementClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listHealthOfDevicesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listHealthOfDevicesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
-            requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+        final String accept = "application/json";
+        Response<BinaryData> res
+            = service.listHealthOfDevicesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {
