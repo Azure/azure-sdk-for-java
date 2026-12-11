@@ -19,7 +19,7 @@ The client library uses a single service version `v1` of the AI Foundry [data pl
 > [!IMPORTANT]
 > **Preview and beta features**
 > - Build `Beta*Client` and `Beta*AsyncClient` instances through `AIProjectClientBuilder.beta()`. These clients automatically opt in to their preview service area; you do not need `allowPreview(true)` for them.
-> - Use `AIProjectClientBuilder.allowPreview(true)` only when calling preview APIs on non-Beta clients, such as preview response types on `EvaluationRulesClient` / `EvaluationRulesAsyncClient`, endpoint-based evaluator definitions on `EvaluatorsClient` / `EvaluatorsAsyncClient`, or preview data generation scenarios on `DatasetsClient` / `DatasetsAsyncClient`.
+> - Use `AIProjectClientBuilder.allowPreview(true)` only when calling preview APIs on non-Beta clients, such as preview response types on `EvaluationRulesClient` / `EvaluationRulesAsyncClient`, endpoint evaluator schema-version selection on `EvaluatorsClient` / `EvaluatorsAsyncClient`, or preview data generation scenarios on `DatasetsClient` / `DatasetsAsyncClient`.
 > - Classes and methods annotated with `@Beta` are preview API surface and may change in future releases. See [Preview operation groups and beta clients](#preview-operation-groups-and-beta-clients) for details.
 
 ## Documentation
@@ -45,7 +45,7 @@ Various documentation is available to help you get started
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-ai-projects</artifactId>
-    <version>2.10.0</version>
+    <version>2.11.0</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
@@ -144,8 +144,8 @@ from `AIProjectClientBuilder`. Evaluation data generation is GA. Use `allowPrevi
 reinforcement fine-tuning data generation.
 
 `EvaluatorsClient` and `EvaluatorsAsyncClient` manage evaluator versions and rubric-generation jobs.
-Set `allowPreview(true)` when using `EndpointBasedEvaluatorDefinition`. Use `BetaEvaluatorsClient` and
-`BetaEvaluatorsAsyncClient` for preview pending-upload and credential operations.
+Set `allowPreview(true)` when selecting `EndpointBasedEvaluatorDefinition`'s preview schema version. Use
+`BetaEvaluatorsClient` and `BetaEvaluatorsAsyncClient` for preview pending-upload and credential operations.
 
 For data generation, pass a scenario-specific input such as `EvaluationDataGenerationJobInputs` with a
 `DataGenerationJobConfiguration` subtype to `beginCreateGenerationJob`. For rubric generation, pass
