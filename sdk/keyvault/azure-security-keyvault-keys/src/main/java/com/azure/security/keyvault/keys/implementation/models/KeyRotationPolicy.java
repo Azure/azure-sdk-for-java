@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -125,8 +126,12 @@ public final class KeyRotationPolicy implements JsonSerializable<KeyRotationPoli
      */
     @Generated
     public static KeyRotationPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.keys.implementation.ClientUtils.readObject(jsonReader,
-            KeyRotationPolicy::new, (deserializedKeyRotationPolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KeyRotationPolicy deserializedKeyRotationPolicy = new KeyRotationPolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedKeyRotationPolicy.id = reader.getString();
                 } else if ("lifetimeActions".equals(fieldName)) {
@@ -138,6 +143,9 @@ public final class KeyRotationPolicy implements JsonSerializable<KeyRotationPoli
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedKeyRotationPolicy;
+        });
     }
 }

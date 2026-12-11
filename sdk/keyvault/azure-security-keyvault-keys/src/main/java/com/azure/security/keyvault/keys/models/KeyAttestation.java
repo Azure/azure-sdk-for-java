@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.Base64Url;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Objects;
@@ -123,8 +124,11 @@ public final class KeyAttestation implements JsonSerializable<KeyAttestation> {
      */
     @Generated
     public static KeyAttestation fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.keys.implementation.ClientUtils.readObject(jsonReader, KeyAttestation::new,
-            (deserializedKeyAttestation, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KeyAttestation deserializedKeyAttestation = new KeyAttestation();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("certificatePemFile".equals(fieldName)) {
                     deserializedKeyAttestation.certificatePemFile
                         = reader.getNullable(nonNullReader -> new Base64Url(nonNullReader.getString()));
@@ -139,6 +143,8 @@ public final class KeyAttestation implements JsonSerializable<KeyAttestation> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedKeyAttestation;
+        });
     }
 }

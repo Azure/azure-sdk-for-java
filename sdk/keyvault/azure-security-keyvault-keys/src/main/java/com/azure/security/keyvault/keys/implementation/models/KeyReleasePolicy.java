@@ -10,6 +10,7 @@ import com.azure.core.util.Base64Url;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Objects;
@@ -145,8 +146,12 @@ public final class KeyReleasePolicy implements JsonSerializable<KeyReleasePolicy
      */
     @Generated
     public static KeyReleasePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.keys.implementation.ClientUtils.readObject(jsonReader, KeyReleasePolicy::new,
-            (deserializedKeyReleasePolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KeyReleasePolicy deserializedKeyReleasePolicy = new KeyReleasePolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("contentType".equals(fieldName)) {
                     deserializedKeyReleasePolicy.contentType = reader.getString();
                 } else if ("immutable".equals(fieldName)) {
@@ -157,6 +162,9 @@ public final class KeyReleasePolicy implements JsonSerializable<KeyReleasePolicy
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedKeyReleasePolicy;
+        });
     }
 }
