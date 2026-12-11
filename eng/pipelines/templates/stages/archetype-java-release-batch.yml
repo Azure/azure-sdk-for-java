@@ -310,6 +310,17 @@ stages:
                 ArtifactName: packages-javadevfeed-$(System.JobAttempt)
                 ArtifactPath: $(Pipeline.Workspace)/packages-signed
 
+            - template: /eng/common/pipelines/templates/steps/create-apireview.yml
+              parameters:
+                PackageInfoFiles:
+                  - ${{ each artifact in parameters.Artifacts }}:
+                    - $(Pipeline.Workspace)/packages-signed/PackageInfo/${{artifact.name}}.json
+                ArtifactPath: $(Pipeline.Workspace)/packages-signed
+                ConfigFileDir: $(Pipeline.Workspace)/packages-signed/PackageInfo
+                MarkPackageAsShipped: true
+                ArtifactName: packages-signed
+                SourceRootPath: $(Pipeline.Workspace)/azure-sdk-for-java
+
             - ${{ each artifact in parameters.Artifacts }}:
               - template: /eng/common/pipelines/templates/steps/mark-release-completion.yml
                 parameters:

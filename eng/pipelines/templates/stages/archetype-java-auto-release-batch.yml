@@ -319,6 +319,37 @@ stages:
               ArtifactName: packages-javadevfeed-auto-release-$(System.JobAttempt)
               ArtifactPath: $(Pipeline.Workspace)/packages-signed-auto-release
 
+          - template: /eng/common/pipelines/templates/steps/set-default-branch.yml
+            parameters:
+              WorkingDirectory: $(Pipeline.Workspace)/azure-sdk-for-java
+
+          - task: AzureCLI@2
+            displayName: Mark auto-release packages as shipped in APIView
+            condition: >-
+              and(
+                succeededOrFailed(),
+                not(and(eq(variables['Skip.CreateApiReview'], 'true'), eq(variables['IsRequesterAuthorizedToSkipApiReview'], 'true')))
+              )
+            inputs:
+              azureSubscription: 'APIView prod deployment'
+              scriptType: pscore
+              scriptLocation: inlineScript
+              inlineScript: |
+                $artifacts = '$(AutoReleaseArtifactsJson)' | ConvertFrom-Json
+                $artifactList = @($artifacts | Select-Object Name)
+                $packageInfoFiles = @($artifacts | ForEach-Object { "$(Pipeline.Workspace)/packages-signed-auto-release/PackageInfo/$($_.name).json" })
+                $(Pipeline.Workspace)/azure-sdk-for-java/eng/common/scripts/Create-APIReview.ps1 `
+                  -PackageInfoFiles $packageInfoFiles `
+                  -ArtifactList $artifactList `
+                  -ArtifactPath '$(Pipeline.Workspace)/packages-signed-auto-release' `
+                  -ArtifactName packages-signed-auto-release `
+                  -SourceBranch '$(Build.SourceBranchName)' `
+                  -DefaultBranch '$(DefaultBranch)' `
+                  -ConfigFileDir '$(Pipeline.Workspace)/packages-signed-auto-release/PackageInfo' `
+                  -BuildId '$(Build.BuildId)' `
+                  -RepoName '$(Build.Repository.Name)' `
+                  -MarkPackageAsShipped $true
+
           - template: /eng/common/pipelines/templates/steps/install-azsdk-cli.yml
             parameters:
               SourceRootPath: $(Pipeline.Workspace)/azure-sdk-for-java
