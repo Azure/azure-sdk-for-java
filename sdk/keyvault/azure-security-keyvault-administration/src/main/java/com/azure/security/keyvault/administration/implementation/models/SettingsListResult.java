@@ -8,6 +8,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -60,14 +61,21 @@ public final class SettingsListResult implements JsonSerializable<SettingsListRe
      */
     @Generated
     public static SettingsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.administration.implementation.ClientUtils.readObject(jsonReader,
-            SettingsListResult::new, (deserializedSettingsListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SettingsListResult deserializedSettingsListResult = new SettingsListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("settings".equals(fieldName)) {
                     List<Setting> settings = reader.readArray(reader1 -> Setting.fromJson(reader1));
                     deserializedSettingsListResult.settings = settings;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSettingsListResult;
+        });
     }
 }
