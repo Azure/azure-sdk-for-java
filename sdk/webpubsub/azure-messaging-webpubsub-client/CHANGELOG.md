@@ -1,17 +1,5 @@
 # Release History
 
-## 1.4.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
-
-### Other Changes
-
-- Upgraded `netty-codec-http` from `4.2.19.Final` to `4.2.21.Final`.
-
 ## 1.3.0 (2026-11-04)
 
 ### Bugs Fixed
