@@ -1,6 +1,6 @@
 ---
 name: azure-storage-swagger-feature-branch
-description: 'Sets up the azure-rest-api-specs branches for porting a Storage TypeSpec feature into the handwritten Swagger (Blob and File Share only): checks or creates the STG Swagger integration base branch, then creates the feature branch from it. Use when asked to start Swagger work for a Storage feature or STG.'
+description: 'Sets up azure-rest-api-specs branches for Storage handwritten Swagger work (Blob and File Share only), using the STG integration base normally or main for confirmed post-beta/pre-GA follow-ups. Use when asked to start Swagger work for a Storage feature or STG.'
 ---
 
 # Storage Swagger feature branch
@@ -32,7 +32,8 @@ Ask for anything missing, one question at a time:
 
 1. **Package:** Blob or File Share. Ask only if it is not already clear.
 2. **STG number,** e.g. `105`.
-3. **New service version,** e.g. `2027-03-07`.
+3. **Target service version:** the new version for normal integration, or the
+   actual consumed version for a post-beta/pre-GA follow-up.
 4. **Feature short name** for the branch, in kebab-case, e.g. `creation-time`.
 5. **TypeSpec source of truth:** the TypeSpec PR number or branch for the feature. It's needed for the edits later,
    not for creating the branches.
@@ -48,7 +49,26 @@ Ask for anything missing, one question at a time:
 - Run `git status --short`. If the working tree is dirty, stop and ask; don't stash or discard anything.
 - `git fetch azure`
 
-### 2. Check or create the Swagger integration base
+### 2. Select the release-phase route
+
+Use [release-phase routing](../README.md#release-phase-routing).
+The normal STG integration workflow is in steps 3-5 below.
+
+For an explicitly confirmed **post-beta/pre-GA follow-up**, when the STG code
+has landed on Java `main`:
+
+1. Read the Java module's current generation input and verify its version file
+   on specs `main`. Do not guess the version from the STG number.
+2. If that file exists on specs `main`, create `stg<N>/<feature-short-name>` from
+   `azure/main` and target the Swagger PR at `main`. Edit that existing version
+   file; no new-version copy into the old STG base is required.
+3. Skip steps 3-5 and proceed to feature edits. If the consumed version is not
+   on specs `main`, identify its actual pending integration prerequisite rather
+   than silently changing the generation input or using the old base.
+
+This exception changes branch routing, not readiness or approval requirements.
+
+### 3. Check or create the Swagger integration base (normal integration)
 
 The base is `feature/storage/stg<N>base-swagger` in `Azure/azure-rest-api-specs` (e.g. `feature/storage/stg105base-swagger`).
 
@@ -67,7 +87,7 @@ git ls-remote --exit-code --heads azure feature/storage/stg<N>base-swagger
   Pushing needs write access to `Azure/azure-rest-api-specs`. If the push is rejected, tell the user to ask a repo
   owner to create the branch, and stop.
 
-### 3. Check that the new service version exists in the base
+### 4. Check that the new service version exists in the base (normal integration)
 
 ```powershell
 git cat-file -e azure/feature/storage/stg<N>base-swagger:<spec directory>/stable/<version>/<handwritten file>
@@ -91,7 +111,7 @@ each get their own copy PR):
 Until that PR has merged, don't create feature branches. Never branch a feature from the copy branch or put the copy
 in a feature branch; tell the user the feature is blocked on the copy PR.
 
-### 4. Create the feature branch
+### 5. Create the feature branch (normal integration)
 
 Name it `stg<N>/<feature-short-name>` and branch from the base itself, never from `main` or another feature branch.
 Each feature gets its own independent PR whose diff contains only that feature:
@@ -117,24 +137,26 @@ Then report the branch name, its base, and the file to edit:
 - Add new words to `specification/storage/cspell.yaml` if spell check flags them.
 - To generate Java from it, point `input-file` in the package's Java Swagger README at the local file or the fork's raw
   GitHub URL, then run `autorest` from that package's `swagger` directory.
-- Push to `origin`, then open the PR into the base:
+- Push to `origin`, then open the PR into the verified Swagger target: the STG
+  integration base normally, or `main` for the confirmed post-beta/pre-GA route:
 
   ```powershell
-  gh pr create --repo Azure/azure-rest-api-specs --base feature/storage/stg<N>base-swagger --head <github-alias>:stg<N>/<feature-short-name>
+  gh pr create --repo Azure/azure-rest-api-specs --base <swagger-target> --head <github-alias>:stg<N>/<feature-short-name>
   ```
 
 ## Rules
 
-- The base holds one merged copy PR per package that copies the previous version's handwritten file to the new
+- In normal integration, the base holds one merged copy PR per package that copies the previous version's handwritten file to the new
   version. All features for that STG (across Blob, File Share, ...) build on that same starting point.
 - One feature per branch and PR. Never combine the service-version copy with a feature.
-- Never stack PRs. Every feature branch is created from `azure/feature/storage/stg<N>base-swagger`, so each PR is
-  independent and its diff against the base shows only that feature.
-- Feature PRs target the base branch, never `main`. The base goes to `main` in a separate PR
-  once all features have merged.
-- Edit only the new service version's handwritten file (`blob.json` / `file.json`), even when the TypeSpec `@added`
+- Never stack unrelated feature PRs. Normal integration branches come from
+  `azure/feature/storage/stg<N>base-swagger`; confirmed post-beta/pre-GA branches
+  use the verified specs `main` base.
+- Normal feature PRs target the STG base, which later reaches `main` through its
+  integration PR. Confirmed post-beta/pre-GA follow-ups target `main` directly.
+- Edit only the selected service version's handwritten file (`blob.json` / `file.json`), even when the TypeSpec `@added`
   version is older. Never edit `generated_blob.json` or `generated_file.json` (they come from TypeSpec), and don't
-  edit older versions.
+  edit unrelated versions.
 - Use `BlobStorage` / `FileStorage`, not the old `Microsoft.BlobStorage` / `Microsoft.FileStorage` directories.
 - Before the Java release, the Java Swagger README must point at the file on `main`
   (`https://raw.githubusercontent.com/Azure/azure-rest-api-specs/refs/heads/main/...`), and rerunning `autorest` must

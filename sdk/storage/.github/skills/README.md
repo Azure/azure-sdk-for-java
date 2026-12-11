@@ -10,6 +10,31 @@ references or sub-skills needed for the current step. Nested skills are not
 necessarily listed in a client's native skill picker: when invocation is not
 available, read the linked `SKILL.md` and follow it directly.
 
+## Release-phase routing
+
+STG work normally targets the STG integration branch. Determine the release
+phase before applying that route:
+
+| Phase | Java branch and PR target | Swagger route |
+|---|---|---|
+| Normal STG feature integration | Branch from and target `feature/storage/stg<NUMBER>base`. | Use `feature/storage/stg<NUMBER>base-swagger` and its version-copy prerequisites. |
+| Post-beta, pre-GA follow-up | When the beta has shipped and the STG code is already on `main`, branch from and target `main` so the follow-up ships with that code in the coordinated GA release. | Inspect the actual consumed spec version and its integration state. If that version is already on specs `main`, branch from and target specs `main`; do not require copying it into the old STG integration branch. |
+
+Use the user's explicit release-phase confirmation or release/merge evidence;
+do not infer the exception solely from a branch name or a PR targeting `main`.
+For an existing PR, verify and retain its head/base when consistent with that
+phase. Record the chosen Java and spec targets separately.
+
+The post-beta exception does not start a new STG train, repeat beta release
+preparation, or require new service-version branches. Use the actual generation
+input, not a version guessed from the STG number. If the consumed spec version
+has not reached specs `main`, resolve that real prerequisite rather than
+assuming the Java target determines the spec target.
+
+**Both routes still require spec readiness, generation verification, tests,
+and normal review/merge authorization.** A main-based follow-up is not
+permission to bypass a missing header or generated accessor.
+
 ## Entry points
 
 | Task | Skill |

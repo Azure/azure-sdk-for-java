@@ -10,7 +10,7 @@ Read the [execution boundaries](../README.md#execution-boundaries).
 ## Inputs
 
 The source analysis, exact spec revision and service version, target Java
-modules, verified STG base, and feature branch name. Generation is not a reason
+modules, verified release phase/base, and feature branch name. Generation is not a reason
 to change package versions or add changelog entries.
 
 ## Steps
@@ -21,10 +21,12 @@ For a response-header change, first run
 permits regeneration, not handwritten raw-header parsing. After generation,
 repeat the gate and require `readyForImplementation` before handing off.
 
-1. Inspect remotes, branch ancestry, and existing changes. Create the feature
-   branch from `feature/storage/stg<NUMBER>base`, not `main` or another feature.
-   Reuse an existing feature branch only after checking its history. Do not
-   switch over unrelated changes or push a branch without authorization.
+1. Inspect remotes, branch ancestry, and existing changes. Follow
+   [release-phase routing](../README.md#release-phase-routing): normally branch
+   from the STG base; for a confirmed post-beta/pre-GA follow-up whose STG code
+   is already on `main`, use `main`. Verify an existing PR's head/base rather
+   than creating replacement scaffolding. Do not branch from an unrelated
+   feature, switch over local changes, or push without authorization.
 
 2. Read applicable service/package skills and inspect the real client, builder,
    options/model, generated, customization, and test files. Record sync/async/base
