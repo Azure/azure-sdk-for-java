@@ -67,11 +67,14 @@ public class ReadFeedDatabasesTest extends TestSuiteBase {
             .isNotEmpty();
     }
 
-    @AfterClass(groups = { "query" }, timeOut = 3 * SHUTDOWN_TIMEOUT, alwaysRun = true)
+    @AfterClass(groups = { "query" }, timeOut = 5 * SHUTDOWN_TIMEOUT, alwaysRun = true)
     public void afterClass() {
-        for (CosmosDatabaseProperties properties : createdDatabases) {
-            safeDeleteDatabase(client.getDatabase(properties.getId()));
+        try {
+            for (CosmosDatabaseProperties properties : createdDatabases) {
+                safeDeleteDatabase(client.getDatabase(properties.getId()));
+            }
+        } finally {
+            safeClose(client);
         }
-        safeClose(client);
     }
 }

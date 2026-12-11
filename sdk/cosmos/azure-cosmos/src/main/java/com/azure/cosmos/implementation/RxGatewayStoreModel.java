@@ -516,7 +516,7 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
             }
             if (pkRangeIdentity != null) {
                 range = routingMap.getRangeByPartitionKeyRangeId(pkRangeIdentity.getPartitionKeyRangeId());
-            } else if (PartitionKeyHelper.isFullPartitionKey(definition, request.getPartitionKeyInternal())) {
+            } else if (isSinglePhysicalPartitionKey(definition, request.getPartitionKeyInternal())) {
                 String epk = PartitionKeyInternalHelper.getEffectivePartitionKeyString(
                     request.getPartitionKeyInternal(), definition);
                 request.setEffectivePartitionKey(epk);
@@ -527,6 +527,14 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
         }
         request.requestContext.resolvedPartitionKeyRange = range;
         return range;
+    }
+
+    private static boolean isSinglePhysicalPartitionKey(
+        PartitionKeyDefinition definition, PartitionKeyInternal partitionKeyInternal) {
+
+        return definition != null
+            && (PartitionKeyInternal.Empty.equals(partitionKeyInternal)
+                || PartitionKeyHelper.isFullPartitionKey(definition, partitionKeyInternal));
     }
 
     private static PartitionKeyRange resolveSinglePartitionEpkRange(
@@ -1499,7 +1507,7 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                             } else {
                                 SessionTokenHelper.setPartitionLocalSessionToken(request, sessionContainer);
                             }
-                        } else if (PartitionKeyHelper.isFullPartitionKey(
+                        } else if (isSinglePhysicalPartitionKey(
                             collectionValueHolder.v.getPartitionKey(), partitionKeyInternal)) {
                             String effectivePartitionKeyString = StringUtils.isNotEmpty(request.getEffectivePartitionKey()) ?
                                 request.getEffectivePartitionKey() : PartitionKeyInternalHelper

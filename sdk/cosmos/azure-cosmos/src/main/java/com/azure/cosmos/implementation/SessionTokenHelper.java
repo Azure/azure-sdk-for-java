@@ -139,8 +139,21 @@ public class SessionTokenHelper {
         return highestSessionToken;
     }
 
+    static final int MAX_DIAGNOSTIC_SESSION_TOKEN_LENGTH = 512;
+
     public static void recordUnmatchedSessionToken(
         RxDocumentServiceRequest request, String globalSessionToken, String partitionKeyRangeId) {
+
+        String diagnosticToken = globalSessionToken != null
+            && globalSessionToken.length() > MAX_DIAGNOSTIC_SESSION_TOKEN_LENGTH
+            ? globalSessionToken.substring(0, MAX_DIAGNOSTIC_SESSION_TOKEN_LENGTH)
+                + "... (truncated, length=" + globalSessionToken.length() + ")"
+            : globalSessionToken;
+
+        String evaluationResult = "The session token : " + diagnosticToken + " for pkRangeId : " + partitionKeyRangeId
+            + " and collectionRid : " + request.requestContext.resolvedCollectionRid + " could not be evaluated, "
+            + "the request will fallback to eventual consistency.";
+        request.requestContext.getSessionTokenEvaluationResults().add(evaluationResult);
 
         if (Configs.shouldLogIncorrectlyMappedSessionToken()) {
             logger.warn(

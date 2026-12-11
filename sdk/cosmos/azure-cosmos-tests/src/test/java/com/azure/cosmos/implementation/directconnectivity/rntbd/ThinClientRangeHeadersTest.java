@@ -262,7 +262,7 @@ public class ThinClientRangeHeadersTest {
                 assertThat(request.requestContext.resolvedPartitionKeyRange).isNull();
             }
             assertThat(request.requestContext.sessionToken).isNull();
-            assertThat(request.requestContext.getSessionTokenEvaluationResults()).isEmpty();
+            assertThat(request.requestContext.getSessionTokenEvaluationResults()).hasSize(1);
             assertThat(serialize(model, request)).doesNotContainKey(RntbdRequestHeader.SessionToken.id());
         }
     }

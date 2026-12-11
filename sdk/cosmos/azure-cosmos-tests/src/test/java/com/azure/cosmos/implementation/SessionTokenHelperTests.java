@@ -115,14 +115,45 @@ public class SessionTokenHelperTests {
     }
 
     @Test(groups = "unit")
-    public void recordUnmatchedSessionTokenDoesNotPopulateDiagnostics() {
+    public void recordUnmatchedSessionTokenRecordsShortTokenVerbatim() {
         RxDocumentServiceRequest request = request();
         request.requestContext.resolvedCollectionRid = "rid";
+        String shortToken = "0:1#10#1=10,2:1#20#1=20";
 
-        SessionTokenHelper.recordUnmatchedSessionToken(request, "0:1#10#1=10,2:1#20#1=20", "1");
-        SessionTokenHelper.recordUnmatchedSessionToken(request, null, "1");
+        SessionTokenHelper.recordUnmatchedSessionToken(request, shortToken, "1");
 
-        assertThat(request.requestContext.getSessionTokenEvaluationResults()).isEmpty();
+        assertThat(request.requestContext.getSessionTokenEvaluationResults()).hasSize(1)
+            .allSatisfy(result -> {
+                assertThat(result).contains(shortToken, "pkRangeId : 1", "collectionRid : rid", "could not be evaluated");
+                assertThat(result).doesNotContain("truncated");
+            });
+    }
+
+    @Test(groups = "unit")
+    public void recordUnmatchedSessionTokenTruncatesOversizedTokenInDiagnostics() {
+        RxDocumentServiceRequest request = request();
+        request.requestContext.resolvedCollectionRid = "rid";
+        StringBuilder sb = new StringBuilder(2048);
+        for (int i = 0; sb.length() < 2000; i++) {
+            if (sb.length() > 0) {
+                sb.append(',');
+            }
+            sb.append(i).append(":1#100#1=100#2=100");
+        }
+        String oversizedToken = sb.toString();
+
+        SessionTokenHelper.recordUnmatchedSessionToken(request, oversizedToken, "1");
+
+        assertThat(request.requestContext.getSessionTokenEvaluationResults()).hasSize(1)
+            .allSatisfy(result -> {
+                assertThat(result).contains(
+                    "could not be evaluated",
+                    "pkRangeId : 1",
+                    "collectionRid : rid",
+                    "truncated, length=" + oversizedToken.length());
+                assertThat(result).doesNotContain(oversizedToken);
+                assertThat(result.length()).isLessThan(1024);
+            });
     }
 
     @Test(groups = "unit")
