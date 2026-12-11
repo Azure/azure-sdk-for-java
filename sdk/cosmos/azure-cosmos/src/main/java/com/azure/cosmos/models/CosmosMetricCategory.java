@@ -132,7 +132,8 @@ public final class CosmosMetricCategory {
 
     /**
      * The metrics in the system category emit metrics that reflect system-wide CPU and memory usage based on the same
-     * snapshots taken and logged in request diagnostics
+     * snapshots taken and logged in request diagnostics, as well as client-level runtime and connectivity state
+     * (such as whether Gateway V2 is active).
      */
     public static final CosmosMetricCategory SYSTEM = new CosmosMetricCategory(
         "System",

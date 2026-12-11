@@ -1667,6 +1667,15 @@ public interface AsyncDocumentClient {
 
     GlobalPartitionEndpointManagerForPerPartitionAutomaticFailover getGlobalPartitionEndpointManagerForPerPartitionAutomaticFailover();
 
+    /**
+     * Indicates whether Gateway V2 (thin client) routing is currently active for this client.
+     *
+     * @return {@code true} if Gateway V2 is active, {@code false} otherwise.
+     */
+    default boolean isGatewayV2Active() {
+        return false;
+    }
+
     /***
      * Get the address selector.
      * @return the address selector.

@@ -27,6 +27,7 @@ import com.azure.cosmos.implementation.clienttelemetry.ClientMetricsDiagnosticsH
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetry;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetryMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.CosmosMeterOptions;
+import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.MetricCategory;
 import com.azure.cosmos.implementation.clienttelemetry.TagName;
 import com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdMetrics;
@@ -117,6 +118,7 @@ public final class CosmosAsyncClient implements Closeable {
     private final Tag clientCorrelationTag;
     private final String accountTagValue;
     private final MeterRegistry clientMetricRegistrySnapshot;
+    private final GatewayVersionMetrics gatewayVersionMetrics;
     private final CosmosContainerProactiveInitConfig proactiveContainerInitConfig;
     private final ConsistencyLevel accountConsistencyLevel;
     private final WriteRetryPolicy nonIdempotentWriteRetryPolicy;
@@ -259,6 +261,20 @@ public final class CosmosAsyncClient implements Closeable {
             effectiveClientCorrelationId,
             this.getUserAgent(),
             this.connectionPolicy.getConnectionMode());
+
+        GatewayVersionMetrics gwVersionMetrics = null;
+        if (this.clientMetricRegistrySnapshot != null) {
+            try {
+                gwVersionMetrics = new GatewayVersionMetrics(
+                    this.clientMetricRegistrySnapshot,
+                    this.clientCorrelationTag,
+                    effectiveTelemetryConfig,
+                    this.asyncDocumentClient::isGatewayV2Active);
+            } catch (Throwable t) {
+                logger.warn("Could not initialize Gateway V2 enabled metric", t);
+            }
+        }
+        this.gatewayVersionMetrics = gwVersionMetrics;
     }
 
     AsyncDocumentClient getContextClient() {
@@ -576,8 +592,16 @@ public final class CosmosAsyncClient implements Closeable {
         try {
             asyncDocumentClient.close();
         } finally {
-            if (this.clientMetricRegistrySnapshot != null) {
-                ClientTelemetryMetrics.remove(this.clientMetricRegistrySnapshot);
+            try {
+                if (this.gatewayVersionMetrics != null) {
+                    this.gatewayVersionMetrics.close();
+                }
+            } catch (Throwable t) {
+                logger.warn("Could not close Gateway V2 enabled metric", t);
+            } finally {
+                if (this.clientMetricRegistrySnapshot != null) {
+                    ClientTelemetryMetrics.remove(this.clientMetricRegistrySnapshot);
+                }
             }
         }
     }

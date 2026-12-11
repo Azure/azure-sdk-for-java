@@ -43,8 +43,8 @@ public final class ThinClientConnectivityConfig {
     }
 
     /**
-     * Per-request routing gate for the thin-client (Gateway V2) store model. Pure function of its
-     * inputs (unit-testable without a live client). Client-level signals supplied by the caller:
+     * Client-level gate for whether thin-client (Gateway V2) routing is currently active. Pure
+     * function of its inputs (zero I/O, unit-testable without a live client).
      * <ul>
      *   <li>{@code canThinClientBeUsed} — see {@link #canThinClientBeUsed()};</li>
      *   <li>{@code hasThinClientReadLocations} — whether the service still advertises thin-client
@@ -56,18 +56,20 @@ public final class ThinClientConnectivityConfig {
      *       {@code TRUE}=proxy routable; {@code FALSE}/{@code null}=stay on Gateway V1. Consulted only
      *       when {@code isThinClientEnabled} is {@code null}.</li>
      * </ul>
-     * Remaining checks are request-level (operation + resource type).
+     *
+     * @param canThinClientBeUsed whether client-side configuration allows thin-client usage.
+     * @param hasThinClientReadLocations whether the service advertises thin-client regional endpoints.
+     * @param isThinClientEnabled tri-state {@code COSMOS.THINCLIENT_ENABLED} override, or {@code null}.
+     * @param proxyProbeDecision tri-state connectivity-probe verdict, or {@code null}.
+     * @return {@code true} if Gateway V2 (thin client) is active for the client, {@code false} otherwise.
      */
-    public static boolean shouldUseThinClientStoreModel(
+    public static boolean isThinClientActiveForClient(
         boolean canThinClientBeUsed,
         boolean hasThinClientReadLocations,
         Boolean isThinClientEnabled,
-        Boolean proxyProbeDecision,
-        RxDocumentServiceRequest request) {
+        Boolean proxyProbeDecision) {
 
-        if (!canThinClientBeUsed
-            || !hasThinClientReadLocations
-            || !isThinClientEligibleRequest(request)) {
+        if (!canThinClientBeUsed || !hasThinClientReadLocations) {
             return false;
         }
 
@@ -82,11 +84,32 @@ public final class ThinClientConnectivityConfig {
     }
 
     /**
+     * Per-request routing gate for the thin-client (Gateway V2) store model. Pure function of its
+     * inputs (unit-testable without a live client). Combines the client-level gate
+     * ({@link #isThinClientActiveForClient(boolean, boolean, Boolean, Boolean)}) with request-level
+     * eligibility (operation + resource type).
+     */
+    public static boolean shouldUseThinClientStoreModel(
+        boolean canThinClientBeUsed,
+        boolean hasThinClientReadLocations,
+        Boolean isThinClientEnabled,
+        Boolean proxyProbeDecision,
+        RxDocumentServiceRequest request) {
+
+        return isThinClientActiveForClient(
+                canThinClientBeUsed,
+                hasThinClientReadLocations,
+                isThinClientEnabled,
+                proxyProbeDecision)
+            && isThinClientEligibleRequest(request);
+    }
+
+    /**
      * @return whether the request's operation + resource type are thin-client eligible. Only document
      * point/query/batch/QueryPlan, incremental change feed, and stored-proc execution are proxied;
      * metadata and all-versions-and-deletes change feed stay on Gateway V1.
      */
-    private static boolean isThinClientEligibleRequest(RxDocumentServiceRequest request) {
+    static boolean isThinClientEligibleRequest(RxDocumentServiceRequest request) {
         if (request.getResourceType() != ResourceType.Document
             && !request.isExecuteStoredProcedureBasedRequest()) {
             return false;
