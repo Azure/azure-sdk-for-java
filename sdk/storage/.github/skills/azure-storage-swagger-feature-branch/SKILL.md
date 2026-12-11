@@ -7,6 +7,10 @@ description: 'Sets up azure-rest-api-specs branches for Storage handwritten Swag
 
 Read the [execution boundaries](../README.md#execution-boundaries) before acting.
 Publishing branches, opening PRs, and merging require authorization.
+Swagger PRs stay unmerged under the
+[coordinated release hold](../README.md#coordinated-release-merge-hold).
+Do not merge them into the Swagger base or `main` until the entire STG is ready
+for its coordinated release.
 
 Packages that still generate from handwritten Swagger need the applicable
 TypeSpec feature ported into that Swagger as well. Inspect the current Java
@@ -37,6 +41,8 @@ Ask for anything missing, one question at a time:
 4. **Feature short name** for the branch, in kebab-case, e.g. `creation-time`.
 5. **TypeSpec source of truth:** the TypeSpec PR number or branch for the feature. It's needed for the edits later,
    not for creating the branches.
+6. **Development base and PR dependencies:** if version preparation is unmerged,
+   use the established dependency/target plan; ask if that plan is unknown.
 
 ## Workflow
 
@@ -93,9 +99,9 @@ git ls-remote --exit-code --heads azure feature/storage/stg<N>base-swagger
 git cat-file -e azure/feature/storage/stg<N>base-swagger:<spec directory>/stable/<version>/<handwritten file>
 ```
 
-If it's missing, the copy goes into the base through its own PR, which must be merged before any feature work so
-that every feature starts from the same file and the copy is tracked. Do this once per package (Blob and File Share
-each get their own copy PR):
+If it's missing, prepare the copy through its own PR and keep that PR unmerged
+during development. Do this once per package (Blob and File Share each get
+their own copy PR):
 
 1. Create `feature/storage/new<N>blobswagger` (Blob) or `feature/storage/new<N>fileswagger` (File Share) from
    `azure/feature/storage/stg<N>base-swagger`.
@@ -104,21 +110,26 @@ each get their own copy PR):
 3. In the service `readme.md`, change the default `tag:` to `package-<yyyy-mm>` and add a `### Tag: package-<yyyy-mm>`
    section whose `input-file` is `stable/<version>/<handwritten file>`.
 4. Commit, push to `origin`, and open a PR into `feature/storage/stg<N>base-swagger`.
-5. Never push the copy directly to the base; it must arrive through the merged PR.
-6. After the PR merges, `git fetch azure` and fast-forward the local `feature/storage/stg<N>base-swagger` branch (if
-   it exists) to `azure/feature/storage/stg<N>base-swagger`, so local and remote match.
+5. Never push the copy directly to the base or merge it merely to unblock a feature.
+6. Record its published head as the development dependency. Once the entire STG
+   is release-ready and integration is authorized, merge the preparation PR as
+   part of that plan and refresh the integration branch.
 
-Until that PR has merged, don't create feature branches. Never branch a feature from the copy branch or put the copy
-in a feature branch; tell the user the feature is blocked on the copy PR.
+Feature work may use the pinned, unmerged preparation ref. Record the intended
+PR targets and dependency chain so the feature diff stays distinct from the
+version copy. If the branch layout has not been agreed, resolve it rather than
+requiring an early merge or duplicating the copy into each feature.
 
 ### 5. Create the feature branch (normal integration)
 
-Name it `stg<N>/<feature-short-name>` and branch from the base itself, never from `main` or another feature branch.
-Each feature gets its own independent PR whose diff contains only that feature:
+Name it `stg<N>/<feature-short-name>` and use the verified development base:
+normally the STG Swagger base, or its declared unmerged preparation dependency.
+Do not use an unrelated feature as the base. Keep the feature and preparation
+changes separately reviewable:
 
 ```powershell
 git fetch azure
-git switch -c stg<N>/<feature-short-name> azure/feature/storage/stg<N>base-swagger
+git switch -c stg<N>/<feature-short-name> <verified-development-base>
 ```
 
 Then report the branch name, its base, and the file to edit:
@@ -152,18 +163,20 @@ Then report the branch name, its base, and the file to edit:
 
 ## Rules
 
-- In normal integration, the base holds one merged copy PR per package that copies the previous version's handwritten file to the new
-  version. All features for that STG (across Blob, File Share, ...) build on that same starting point.
+- In normal integration, prepare one version-copy PR per package. Features use
+  that known foundation, which may remain unmerged until the release window.
 - One feature per branch and PR. Never combine the service-version copy with a feature.
-- Never stack unrelated feature PRs. Normal integration branches come from
-  `azure/feature/storage/stg<N>base-swagger`; confirmed post-beta/pre-GA branches
-  use the verified specs `main` base.
+- Never stack unrelated feature PRs. Explicit preparation dependencies are
+  permitted and must be recorded. Confirmed post-beta/pre-GA branches use the
+  verified specs `main` base.
 - Normal feature PRs target the STG base, which later reaches `main` through its
   integration PR. Confirmed post-beta/pre-GA follow-ups target `main` directly.
 - Edit only the selected service version's handwritten file (`blob.json` / `file.json`), even when the TypeSpec `@added`
   version is older. Never edit `generated_blob.json` or `generated_file.json` (they come from TypeSpec), and don't
   edit unrelated versions.
 - Use `BlobStorage` / `FileStorage`, not the old `Microsoft.BlobStorage` / `Microsoft.FileStorage` directories.
-- Before the Java release, the Java Swagger README must point at the file on `main`
+- Keep feature PRs unmerged, even after validation, until the release owner
+  authorizes integration of the entire STG.
+- During that release integration, after the Swagger changes reach `main`, the Java Swagger README must point at the file on `main`
   (`https://raw.githubusercontent.com/Azure/azure-rest-api-specs/refs/heads/main/...`), and rerunning `autorest` must
   produce no changes.

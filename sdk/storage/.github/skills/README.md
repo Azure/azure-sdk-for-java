@@ -35,6 +35,28 @@ assuming the Java target determines the spec target.
 and normal review/merge authorization.** A main-based follow-up is not
 permission to bypass a missing header or generated accessor.
 
+## Coordinated release merge hold
+
+SDK feature and Swagger PRs remain **unmerged during development**, even when
+their code, generation, tests, and reviews are ready. Integrate them into the
+STG base branches, and then into `main`, only when the release owner confirms
+the **entire STG is ready for its coordinated release**. Post-beta/pre-GA PRs
+that target `main` directly are held for that coordinated GA release too.
+Finishing one feature or receiving approval is not permission to merge it early.
+
+An open Swagger PR is therefore a normal development state, not a blocker by
+itself. Generate and test against its pinned, reviewable branch or commit.
+Record SDK/Swagger PRs and their dependencies separately from release-merge
+authorization. Do not merge a version-preparation or Swagger-copy PR merely to
+unblock feature development; use its declared development ref when available.
+If the dependent branch/PR layout is unknown, resolve that plan rather than
+inventing an early merge or silently combining unrelated features.
+
+Canonical-`main` input cleanup happens **during release integration**, after
+the coordinated Swagger merges. Then update SDK inputs to the merged spec and
+verify regeneration before shipping. Development may legitimately finish with
+an unmerged spec pin and PRs awaiting the release window.
+
 ## Entry points
 
 | Task | Skill |

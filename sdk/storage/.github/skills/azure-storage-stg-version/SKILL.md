@@ -48,12 +48,14 @@ Do **not** guess the service version. If the linked OneNote/SharePoint page cann
 The base branch is an integration branch cut from `main`. When publishing is
 authorized, it lives on the **upstream org remote**, not the user's fork.
 Creating the empty base branch does not require a PR. Version changes arrive
-through `stg<NUMBER>/versions` into that base; individual features branch from
-the updated base. The later base-to-main release PR belongs to
+through `stg<NUMBER>/versions` into that base at release integration. During
+development, features can use its declared unmerged preparation ref. The later base-to-main release PR belongs to
 `azure-storage-stg-beta-release`, not this scaffolding workflow.
 
 Inspect existing branches and PRs before creating anything. Reuse an already
 completed step; never overwrite a branch or rewrite history to repeat it.
+Follow the [coordinated release hold](../README.md#coordinated-release-merge-hold).
+Preparing versions does not authorize an early merge.
 
 1. Confirm the target repo is `Azure/azure-sdk-for-java` (or the equivalent
    canonical org repo for a different SDK) and identify the upstream remote
@@ -108,7 +110,9 @@ completed step; never overwrite a branch or rewrite history to repeat it.
    will correctly report "No commits between" — that's fine, it means the
    branches are already in sync and there is nothing to merge; do not force a
    history rewrite just to manufacture a diff.
-10. Once checks and review pass, merge only if authorized, then update the local base branch:
+10. **Release integration only:** once the entire STG is release-ready, checks
+    and review pass, and the release owner authorizes integration, merge and
+    update the local base branch. During ordinary development, leave the PR open:
     ```bash
     gh pr merge <VERSION_PR> --repo Azure/azure-sdk-for-java --squash --delete-branch=false
     git switch feature/storage/stg<NUMBER>base
@@ -116,16 +120,14 @@ completed step; never overwrite a branch or rewrite history to repeat it.
     ```
     Do not delete the remote `stg<NUMBER>/versions` branch — it stays as the
     permanent record of the version-bump PR.
-11. Every subsequent feature branch for this STG number (data locality,
-    sessions, or any other STG<NUMBER> feature) is cut from
-    `feature/storage/stg<NUMBER>base` **after** step 10, and, when authorized, is pushed to the
-    **same upstream remote**, the same way the base
-    branch was in step 5 — the whole STG<NUMBER> branch family (base,
-    versions, and every feature branch) lives together in the canonical repo,
-    not split across a personal fork and the upstream repo:
+11. Feature work does not wait for an early step-10 merge. Use the verified
+    development base containing the needed versions: the integration branch
+    when already prepared, or its explicit unmerged version dependency. Record
+    the dependency chain and PR targets; resolve an unknown layout rather than
+    merging to manufacture a base. When publication is authorized, keep the STG
+    branch family on the same upstream remote:
     ```bash
-    git switch feature/storage/stg<NUMBER>base
-    git switch -c stg<NUMBER>/<featureName>
+    git switch -c stg<NUMBER>/<featureName> <verified-development-base>
     git push <upstream-remote> stg<NUMBER>/<featureName>
     ```
 
@@ -232,8 +234,8 @@ If the user asks for build/test validation, prefer targeted Storage checks for t
 Report:
 
 1. created and pushed branches: the base branch (pushed directly, no PR), and
-   the versions branch (pushed, PR number, and confirmation the PR merged
-   into the base branch)
+   the versions branch (pushed, PR number, development ref, and actual
+   open/held or release-integrated status)
 2. service version and enum value used
 3. files changed
 4. validation run
@@ -243,10 +245,17 @@ Distinguish local preparation from publishing and merging in the report. If the
 user requested uncommitted work, show the edited files without committing. A
 local-only result is not proof that the shared base is ready for feature work.
 
-## Done signal (for azure-storage-stg-parity)
+## Development checkpoint (for azure-storage-stg-parity)
 
-Phase 1 is complete and the orchestrator may proceed to Phase 2 when ALL of
-the following are true:
+The orchestrator may continue when the needed service versions are present on
+an identified, verified development ref, and the branch/PR dependencies and
+targets are recorded. The preparation PR may remain unmerged; do not require
+release integration to begin feature implementation.
+
+## Release integration checkpoint
+
+Only after the entire STG is release-ready and its integration is authorized,
+confirm:
 
 - `feature/storage/stg<NUMBER>base` exists locally and has been pushed to the **upstream org remote** (e.g. `azure`, not the user's fork)
 - `stg<NUMBER>/versions` exists locally, has been pushed to the same upstream remote, and its PR

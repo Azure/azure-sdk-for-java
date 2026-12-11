@@ -34,6 +34,8 @@ GitHub account (`gh auth switch`) if the current account cannot access the publi
 For a failing check, open its details link (or `gh run view --log-failed` for GitHub Actions) and read the actual errors
 before deciding anything. Report findings per section below, marking each item pass / fail / needs approval / unknown.
 Never mark an item as passing without evidence.
+Passing this checklist means review readiness, not permission to merge early.
+Apply the [coordinated STG release hold](../README.md#coordinated-release-merge-hold).
 
 ## 1. Swagger file structure
 
@@ -130,6 +132,8 @@ example, pre-existing violations in the copied handwritten file rather than new 
 - [ ] TypeSpec exception is approved.
 - [ ] Remaining CI exceptions are explicitly approved.
 - [ ] Authorized approval is received before merging.
+- [ ] Before an actual merge, the release owner has confirmed the entire STG
+      is ready for coordinated integration. Otherwise leave the PR open/held.
 
 ## Definition of ready to merge
 
@@ -140,6 +144,10 @@ The Swagger PR is ready for final approval when:
 3. Protected-file issues are resolved.
 4. Any TypeSpec exception is explicitly authorized.
 5. Remaining CI failures have documented approval from the authorized reviewer.
+
+Even with all five satisfied, keep it unmerged until the coordinated STG
+release integration is authorized, including post-beta/pre-GA PRs targeting
+`main`. Do not describe an intentionally open development PR as a failed port.
 
 ## Rules
 

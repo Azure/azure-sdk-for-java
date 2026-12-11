@@ -22,6 +22,9 @@ Run this skill only after every feature PR for an STG number has merged into
 
 Read the [execution boundaries](../README.md#execution-boundaries). Update mode
 does not override a user request to leave changes uncommitted or unpublished.
+The [STG-wide merge hold](../README.md#coordinated-release-merge-hold) applies:
+do not merge feature PRs early to satisfy this skill's merged-diff prerequisite.
+Perform the final rollup after authorized coordinated release integration.
 
 This is the only workflow that writes changelog entries for an STG cycle.
 `azure-storage-stg-parity` deliberately does not add per-feature changelog

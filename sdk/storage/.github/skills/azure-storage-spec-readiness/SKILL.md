@@ -18,6 +18,10 @@ For a handwritten Swagger port, also identify the source TypeSpec PR, its base
 and head revisions, and the emitted contract for the consumed API version.
 A .NET SDK PR or the latest TypeSpec file alone is not the source-delta evidence.
 Record whether the TypeSpec PR is merged, open, or closed without merging.
+An open, unmerged spec PR is normal during feature development. Check its pinned
+contract and source parity without demanding an early merge. Release approval
+and [coordinated merge timing](../README.md#coordinated-release-merge-hold) are
+separate from structural implementation readiness.
 
 ## Steps
 

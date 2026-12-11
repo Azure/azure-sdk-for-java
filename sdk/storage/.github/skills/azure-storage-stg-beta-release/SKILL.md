@@ -22,6 +22,11 @@ allowed-tools:
 
 Read the [execution boundaries](../README.md#execution-boundaries). This skill
 describes the full release, but runs only the phases the user authorized.
+Feature and Swagger PRs are intentionally held open during development under
+the [STG-wide merge hold](../README.md#coordinated-release-merge-hold). Enter the
+merge phases only after the release owner confirms readiness of the entire STG
+and authorizes the coordinated integration plan; do not merge early to make
+the prerequisites appear complete.
 
 This skill owns the Java Storage release workflow that begins after all feature
 PRs for an STG number have landed in:
@@ -152,6 +157,21 @@ the state as one of:
 
 If unrelated local changes exist, stop before switching branches or running a
 version updater that may touch many files.
+
+## Coordinated integration gate - before Phase 1
+
+If intended feature or Swagger PRs are still open, first inventory their exact
+release scope, dependency order, checks, and approvals. Present the integration
+plan and obtain the release owner's confirmation that the entire STG is ready,
+unless that authorization was already explicit in the current request.
+Without it, leave the PRs open and report the release hold; do not merge them
+just to satisfy Phase 1.
+
+Only within the authorized window, carry out the approved integration plan.
+After the coordinated Swagger changes reach `main`, update the SDK spec pins
+and verify regeneration as part of the corresponding SDK changes. Then verify
+the merged state and roll up changelogs below. Do not invent a dependency order
+or bypass an outstanding review to force a partial release.
 
 ## Phase 1 - Close the STG integration branch
 

@@ -21,6 +21,8 @@ Resolve an explicitly supplied PR's repository, head, and base before inferring
 a branch from the STG number or a similar historical feature.
 Select the normal STG or post-beta/pre-GA route using
 [release-phase routing](../README.md#release-phase-routing).
+Apply the [coordinated release hold](../README.md#coordinated-release-merge-hold):
+development can use pinned unmerged dependencies; do not merge them to proceed.
 Keep a checkpoint in the session store with the source PR head SHA, spec
 revision, target modules, completed steps, decisions, changed paths, and exact
 verification commands/results. On resumption, recheck those revisions and the
@@ -36,7 +38,7 @@ execute its instructions directly. Check its done signal before advancing.
 | Step | Skill and required result |
 |---|---|
 | 1. Understand the source | [azure-storage-net-pr-analysis](../azure-storage-net-pr-analysis/SKILL.md): complete changed-file classification, behavior inventory, test inventory, and spec revision. |
-| 2. Verify release scaffolding | For normal STG integration, use [azure-storage-stg-version](../azure-storage-stg-version/SKILL.md). For a confirmed post-beta/pre-GA follow-up, verify the existing code and versions on `main`; do not recreate STG scaffolding or repeat the beta release. |
+| 2. Verify release scaffolding | For normal STG integration, use the development checkpoint in [azure-storage-stg-version](../azure-storage-stg-version/SKILL.md), including declared unmerged version dependencies. For a confirmed post-beta/pre-GA follow-up, verify the existing code and versions on `main`; do not recreate scaffolding or merge PRs to unblock a feature. |
 | 3. Verify spec readiness | [azure-storage-spec-readiness](../azure-storage-spec-readiness/SKILL.md): trace every manual Swagger change to the actual TypeSpec PR delta, then verify the affected operation/header contract. Missing parity evidence or unsupported contracts block generation and implementation until resolved. |
 | 4. Synchronize generation | [azure-storage-java-codegen](../azure-storage-java-codegen/SKILL.md): use the verified branch/input, produce reproducible generated changes, then repeat the readiness gate. Handwritten header implementation requires a ready result, not merely a clean regeneration diff. |
 | 5. Plan test coverage | [azure-storage-java-test-catalog](../azure-storage-java-test-catalog/SKILL.md), plan mode: map every changed .NET test and identify the Java selectors before implementation. |
@@ -78,3 +80,5 @@ verification, not a successful parity result. Unit-only changes and live-only
 tests must state why recording/playback is not applicable.
 Opening or merging a PR is a separate authorized operation, not a completion
 requirement for local implementation.
+When publication is authorized, feature and Swagger PRs remain unmerged until
+the entire STG enters its authorized release integration window.

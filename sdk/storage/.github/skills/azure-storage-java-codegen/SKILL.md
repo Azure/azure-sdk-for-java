@@ -20,6 +20,10 @@ For a response-header change, first run
 `specificationReady` must be true before generation. A missing generated accessor
 permits regeneration, not handwritten raw-header parsing. After generation,
 repeat the gate and require `readyForImplementation` before handing off.
+An unmerged spec or version-preparation PR is not itself a generation blocker:
+use its verified pinned development ref under the
+[release merge hold](../README.md#coordinated-release-merge-hold).
+Do not merge dependencies to obtain a development checkpoint.
 
 1. Inspect remotes, branch ancestry, and existing changes. Follow
    [release-phase routing](../README.md#release-phase-routing): normally branch
