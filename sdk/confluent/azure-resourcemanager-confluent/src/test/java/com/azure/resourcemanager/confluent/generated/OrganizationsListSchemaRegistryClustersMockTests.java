@@ -22,7 +22,7 @@ public final class OrganizationsListSchemaRegistryClustersMockTests {
     @Test
     public void testListSchemaRegistryClusters() throws Exception {
         String responseStr
-            = "{\"value\":[{\"kind\":\"rqryxynqn\",\"id\":\"dpsovwxznptgo\",\"properties\":{\"metadata\":{\"self\":\"b\",\"resourceName\":\"pfhvfslk\",\"createdTimestamp\":\"tjlrigjksky\",\"updatedTimestamp\":\"oov\",\"deletedTimestamp\":\"dsxwaab\"},\"spec\":{\"name\":\"frygznmmax\",\"httpEndpoint\":\"zkzobgopxlhslnel\",\"package\":\"eixynllxecwcroj\",\"region\":{\"id\":\"lhc\",\"related\":\"jutifdwfmvigorqj\",\"resourceName\":\"tzh\"},\"environment\":{\"id\":\"lkafhonqjuje\",\"related\":\"kpzvcpopmxelnwc\",\"resourceName\":\"yjede\"},\"cloud\":\"mlfmkqs\"},\"status\":{\"phase\":\"uawxtzx\"}}}]}";
+            = "{\"value\":[{\"kind\":\"wwpbmzgwesyd\",\"id\":\"wefohecbvo\",\"properties\":{\"metadata\":{\"self\":\"yqleallklmtk\",\"resourceName\":\"owkxxpv\",\"createdTimestamp\":\"dfjmzsyzfhotlh\",\"updatedTimestamp\":\"cyychunsjlp\",\"deletedTimestamp\":\"twszhvvuic\"},\"spec\":{\"name\":\"trrmhwrb\",\"httpEndpoint\":\"pyf\",\"package\":\"bhvjglr\",\"region\":{\"id\":\"yzlwh\",\"related\":\"emhooclutnpq\",\"resourceName\":\"mczjkm\"},\"environment\":{\"id\":\"yujxsglhsrrry\",\"related\":\"ylmbkzudni\",\"resourceName\":\"fihotj\"},\"cloud\":\"lpxuzzjgnrefq\"},\"status\":{\"phase\":\"otoihiqa\"}}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,26 +32,26 @@ public final class OrganizationsListSchemaRegistryClustersMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<SchemaRegistryClusterRecord> response = manager.organizations()
-            .listSchemaRegistryClusters("jw", "nyfusfzsvtuikzh", "jqg", 961484418, "fh",
+            .listSchemaRegistryClusters("fbsfarfsiow", "kjxnqpvwgfstmhq", "kizmdksaoafclu", 72107133, "oxmycjimryvw",
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("rqryxynqn", response.iterator().next().kind());
-        Assertions.assertEquals("dpsovwxznptgo", response.iterator().next().id());
-        Assertions.assertEquals("b", response.iterator().next().metadata().self());
-        Assertions.assertEquals("pfhvfslk", response.iterator().next().metadata().resourceName());
-        Assertions.assertEquals("tjlrigjksky", response.iterator().next().metadata().createdTimestamp());
-        Assertions.assertEquals("oov", response.iterator().next().metadata().updatedTimestamp());
-        Assertions.assertEquals("dsxwaab", response.iterator().next().metadata().deletedTimestamp());
-        Assertions.assertEquals("frygznmmax", response.iterator().next().spec().name());
-        Assertions.assertEquals("zkzobgopxlhslnel", response.iterator().next().spec().httpEndpoint());
-        Assertions.assertEquals("eixynllxecwcroj", response.iterator().next().spec().packageProperty());
-        Assertions.assertEquals("lhc", response.iterator().next().spec().region().id());
-        Assertions.assertEquals("jutifdwfmvigorqj", response.iterator().next().spec().region().related());
-        Assertions.assertEquals("tzh", response.iterator().next().spec().region().resourceName());
-        Assertions.assertEquals("lkafhonqjuje", response.iterator().next().spec().environment().id());
-        Assertions.assertEquals("kpzvcpopmxelnwc", response.iterator().next().spec().environment().related());
-        Assertions.assertEquals("yjede", response.iterator().next().spec().environment().resourceName());
-        Assertions.assertEquals("mlfmkqs", response.iterator().next().spec().cloud());
-        Assertions.assertEquals("uawxtzx", response.iterator().next().status().phase());
+        Assertions.assertEquals("wwpbmzgwesyd", response.iterator().next().kind());
+        Assertions.assertEquals("wefohecbvo", response.iterator().next().id());
+        Assertions.assertEquals("yqleallklmtk", response.iterator().next().metadata().self());
+        Assertions.assertEquals("owkxxpv", response.iterator().next().metadata().resourceName());
+        Assertions.assertEquals("dfjmzsyzfhotlh", response.iterator().next().metadata().createdTimestamp());
+        Assertions.assertEquals("cyychunsjlp", response.iterator().next().metadata().updatedTimestamp());
+        Assertions.assertEquals("twszhvvuic", response.iterator().next().metadata().deletedTimestamp());
+        Assertions.assertEquals("trrmhwrb", response.iterator().next().spec().name());
+        Assertions.assertEquals("pyf", response.iterator().next().spec().httpEndpoint());
+        Assertions.assertEquals("bhvjglr", response.iterator().next().spec().packageProperty());
+        Assertions.assertEquals("yzlwh", response.iterator().next().spec().region().id());
+        Assertions.assertEquals("emhooclutnpq", response.iterator().next().spec().region().related());
+        Assertions.assertEquals("mczjkm", response.iterator().next().spec().region().resourceName());
+        Assertions.assertEquals("yujxsglhsrrry", response.iterator().next().spec().environment().id());
+        Assertions.assertEquals("ylmbkzudni", response.iterator().next().spec().environment().related());
+        Assertions.assertEquals("fihotj", response.iterator().next().spec().environment().resourceName());
+        Assertions.assertEquals("lpxuzzjgnrefq", response.iterator().next().spec().cloud());
+        Assertions.assertEquals("otoihiqa", response.iterator().next().status().phase());
     }
 }

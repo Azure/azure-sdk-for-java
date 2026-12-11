@@ -18,30 +18,30 @@ public final class ConnectorResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConnectorResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SINK\",\"connectorClass\":\"AZUREBLOBSINK\",\"connectorName\":\"ujbazpjuohminyfl\",\"connectorId\":\"rwm\",\"connectorState\":\"FAILED\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"lvxwmyg\",\"name\":\"xpgpq\",\"type\":\"hiszepnnbjcrxgib\"}")
+            "{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SOURCE\",\"connectorClass\":\"AZUREBLOBSOURCE\",\"connectorName\":\"ysownbtgkbug\",\"connectorId\":\"qctojcmisof\",\"connectorState\":\"FAILED\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"ojyqdhcuplcplcw\",\"name\":\"hihihlhzdsqtzbsr\",\"type\":\"nowc\"}")
             .toObject(ConnectorResourceInner.class);
-        Assertions.assertEquals(ConnectorType.SINK, model.connectorBasicInfo().connectorType());
-        Assertions.assertEquals(ConnectorClass.AZUREBLOBSINK, model.connectorBasicInfo().connectorClass());
-        Assertions.assertEquals("ujbazpjuohminyfl", model.connectorBasicInfo().connectorName());
-        Assertions.assertEquals("rwm", model.connectorBasicInfo().connectorId());
+        Assertions.assertEquals(ConnectorType.SOURCE, model.connectorBasicInfo().connectorType());
+        Assertions.assertEquals(ConnectorClass.AZUREBLOBSOURCE, model.connectorBasicInfo().connectorClass());
+        Assertions.assertEquals("ysownbtgkbug", model.connectorBasicInfo().connectorName());
+        Assertions.assertEquals("qctojcmisof", model.connectorBasicInfo().connectorId());
         Assertions.assertEquals(ConnectorStatus.FAILED, model.connectorBasicInfo().connectorState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ConnectorResourceInner model = new ConnectorResourceInner()
-            .withConnectorBasicInfo(new ConnectorInfoBase().withConnectorType(ConnectorType.SINK)
-                .withConnectorClass(ConnectorClass.AZUREBLOBSINK)
-                .withConnectorName("ujbazpjuohminyfl")
-                .withConnectorId("rwm")
+            .withConnectorBasicInfo(new ConnectorInfoBase().withConnectorType(ConnectorType.SOURCE)
+                .withConnectorClass(ConnectorClass.AZUREBLOBSOURCE)
+                .withConnectorName("ysownbtgkbug")
+                .withConnectorId("qctojcmisof")
                 .withConnectorState(ConnectorStatus.FAILED))
             .withConnectorServiceTypeInfo(new ConnectorServiceTypeInfoBase())
             .withPartnerConnectorInfo(new PartnerInfoBase());
         model = BinaryData.fromObject(model).toObject(ConnectorResourceInner.class);
-        Assertions.assertEquals(ConnectorType.SINK, model.connectorBasicInfo().connectorType());
-        Assertions.assertEquals(ConnectorClass.AZUREBLOBSINK, model.connectorBasicInfo().connectorClass());
-        Assertions.assertEquals("ujbazpjuohminyfl", model.connectorBasicInfo().connectorName());
-        Assertions.assertEquals("rwm", model.connectorBasicInfo().connectorId());
+        Assertions.assertEquals(ConnectorType.SOURCE, model.connectorBasicInfo().connectorType());
+        Assertions.assertEquals(ConnectorClass.AZUREBLOBSOURCE, model.connectorBasicInfo().connectorClass());
+        Assertions.assertEquals("ysownbtgkbug", model.connectorBasicInfo().connectorName());
+        Assertions.assertEquals("qctojcmisof", model.connectorBasicInfo().connectorId());
         Assertions.assertEquals(ConnectorStatus.FAILED, model.connectorBasicInfo().connectorState());
     }
 }

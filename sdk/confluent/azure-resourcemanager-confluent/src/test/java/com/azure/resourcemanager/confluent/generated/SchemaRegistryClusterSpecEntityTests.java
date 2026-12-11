@@ -12,17 +12,17 @@ public final class SchemaRegistryClusterSpecEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SchemaRegistryClusterSpecEntity model = BinaryData.fromString(
-            "{\"name\":\"pvgqzcjrvxdjzlm\",\"httpEndpoint\":\"xkvugfhzov\",\"package\":\"jvzunluthnnp\",\"region\":{\"id\":\"i\",\"related\":\"ilpjzuaejxdult\",\"resourceName\":\"zbbtdzumveek\"},\"environment\":{\"id\":\"ozuhkfp\",\"related\":\"jyofdxluusdtto\",\"resourceName\":\"aboekqv\"},\"cloud\":\"lns\"}")
+            "{\"name\":\"dmhdlxyjr\",\"httpEndpoint\":\"agafcnihgwqap\",\"package\":\"dgfbcvkcvqvpke\",\"region\":{\"id\":\"vdrhvoo\",\"related\":\"otbobzdopcj\",\"resourceName\":\"nhdldwmgxcx\"},\"environment\":{\"id\":\"pmutwuo\",\"related\":\"rpkhjwn\",\"resourceName\":\"qsluicp\"},\"cloud\":\"gk\"}")
             .toObject(SchemaRegistryClusterSpecEntity.class);
-        Assertions.assertEquals("pvgqzcjrvxdjzlm", model.name());
-        Assertions.assertEquals("xkvugfhzov", model.httpEndpoint());
-        Assertions.assertEquals("jvzunluthnnp", model.packageProperty());
-        Assertions.assertEquals("i", model.region().id());
-        Assertions.assertEquals("ilpjzuaejxdult", model.region().related());
-        Assertions.assertEquals("zbbtdzumveek", model.region().resourceName());
-        Assertions.assertEquals("ozuhkfp", model.environment().id());
-        Assertions.assertEquals("jyofdxluusdtto", model.environment().related());
-        Assertions.assertEquals("aboekqv", model.environment().resourceName());
-        Assertions.assertEquals("lns", model.cloud());
+        Assertions.assertEquals("dmhdlxyjr", model.name());
+        Assertions.assertEquals("agafcnihgwqap", model.httpEndpoint());
+        Assertions.assertEquals("dgfbcvkcvqvpke", model.packageProperty());
+        Assertions.assertEquals("vdrhvoo", model.region().id());
+        Assertions.assertEquals("otbobzdopcj", model.region().related());
+        Assertions.assertEquals("nhdldwmgxcx", model.region().resourceName());
+        Assertions.assertEquals("pmutwuo", model.environment().id());
+        Assertions.assertEquals("rpkhjwn", model.environment().related());
+        Assertions.assertEquals("qsluicp", model.environment().resourceName());
+        Assertions.assertEquals("gk", model.cloud());
     }
 }

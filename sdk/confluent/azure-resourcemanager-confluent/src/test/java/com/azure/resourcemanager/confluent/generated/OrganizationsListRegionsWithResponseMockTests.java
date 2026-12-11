@@ -24,7 +24,7 @@ public final class OrganizationsListRegionsWithResponseMockTests {
     @Test
     public void testListRegionsWithResponse() throws Exception {
         String responseStr
-            = "{\"data\":[{\"kind\":\"k\",\"id\":\"zyvli\",\"properties\":{\"metadata\":{\"self\":\"kcxk\",\"resourceName\":\"bn\",\"createdTimestamp\":\"ysux\",\"updatedTimestamp\":\"qrntv\",\"deletedTimestamp\":\"ijpstte\"},\"spec\":{\"name\":\"qpwcyyufmh\",\"cloud\":\"nc\",\"regionName\":\"mqspkcdqzhlctdd\",\"packages\":[\"ndy\"]}}},{\"kind\":\"chrqb\",\"id\":\"jrcg\",\"properties\":{\"metadata\":{\"self\":\"cw\",\"resourceName\":\"xjumvq\",\"createdTimestamp\":\"lihrraiouaubr\",\"updatedTimestamp\":\"loqxfuojrngif\",\"deletedTimestamp\":\"z\"},\"spec\":{\"name\":\"ccbiuimzdlyjdfq\",\"cloud\":\"kyoqufdv\",\"regionName\":\"zslzojhp\",\"packages\":[\"nmdxotngfd\",\"ugeyzihgrkyuiza\"]}}},{\"kind\":\"nmfpp\",\"id\":\"jee\",\"properties\":{\"metadata\":{\"self\":\"hsgz\",\"resourceName\":\"zbgomfgbeg\",\"createdTimestamp\":\"gleohi\",\"updatedTimestamp\":\"tnluankrr\",\"deletedTimestamp\":\"eeebtijvacv\"},\"spec\":{\"name\":\"z\",\"cloud\":\"q\",\"regionName\":\"aj\",\"packages\":[\"xaceve\",\"jkuyxoafgaoq\",\"tfaeyl\"]}}}]}";
+            = "{\"data\":[{\"kind\":\"yccxlzhcox\",\"id\":\"nekhenlusfnrdtj\",\"properties\":{\"metadata\":{\"self\":\"dcqtjvidttge\",\"resourceName\":\"slvyjtcvuwkasi\",\"createdTimestamp\":\"esfuught\",\"updatedTimestamp\":\"fecjxeygtuhx\",\"deletedTimestamp\":\"cbuewmrswnjlxuz\"},\"spec\":{\"name\":\"pusxjb\",\"cloud\":\"ehgpdohzjqatu\",\"regionName\":\"igebxncnwfepb\",\"packages\":[\"fmxjg\"]}}},{\"kind\":\"bjb\",\"id\":\"lfgtdysnaquflqbc\",\"properties\":{\"metadata\":{\"self\":\"mzjr\",\"resourceName\":\"kqzeqyjleziunjx\",\"createdTimestamp\":\"zantkwceg\",\"updatedTimestamp\":\"mlbnseq\",\"deletedTimestamp\":\"jjvpilguooqja\"},\"spec\":{\"name\":\"itgueiookjbs\",\"cloud\":\"rtdtpdelq\",\"regionName\":\"slmot\",\"packages\":[\"nfxofvcj\",\"gdirazf\"]}}},{\"kind\":\"ejwabmdujtmvco\",\"id\":\"xcmjurbu\",\"properties\":{\"metadata\":{\"self\":\"yqltqsro\",\"resourceName\":\"uwkffdjktsysid\",\"createdTimestamp\":\"c\",\"updatedTimestamp\":\"lxnfuijtkbusqogs\",\"deletedTimestamp\":\"kayi\"},\"spec\":{\"name\":\"haru\",\"cloud\":\"ji\",\"regionName\":\"fzyjqt\",\"packages\":[\"kpqhjpenuygbq\",\"qqekewvnqvcdlgu\",\"ucmfdj\",\"nlaxpunjqikcz\"]}}},{\"kind\":\"itacgxmfcsserx\",\"id\":\"vs\",\"properties\":{\"metadata\":{\"self\":\"wntsjgqrsxy\",\"resourceName\":\"uuuybnchrsziz\",\"createdTimestamp\":\"uelyetndn\",\"updatedTimestamp\":\"qyggagfl\",\"deletedTimestamp\":\"gm\"},\"spec\":{\"name\":\"ahzjmucftb\",\"cloud\":\"plrohkpigq\",\"regionName\":\"suckzm\",\"packages\":[\"lsnoxaxmqeqalh\",\"jnhgwydyyn\",\"svkhgbv\",\"ta\"]}}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,23 +34,23 @@ public final class OrganizationsListRegionsWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ListRegionsSuccessResponse response = manager.organizations()
-            .listRegionsWithResponse("gsrboldforobw", "lvizb",
-                new ListAccessRequestModel().withSearchFilters(mapOf("odxeszabbela", "ovvacqpbt", "cwyhahno",
-                    "umuaslzkwrrwoycq", "fuurutlwexx", "drkywuhps", "srzpgepqtybbww", "lalniex")),
+            .listRegionsWithResponse("koj", "llndnpd",
+                new ListAccessRequestModel().withSearchFilters(mapOf("fypococtfjgti", "qafgfugsnnfhyet", "rmlmuowo",
+                    "rjvzuyt", "nszonwpngaj", "bauiropi", "ixjawrtm", "n")),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("k", response.data().get(0).kind());
-        Assertions.assertEquals("zyvli", response.data().get(0).id());
-        Assertions.assertEquals("kcxk", response.data().get(0).metadata().self());
-        Assertions.assertEquals("bn", response.data().get(0).metadata().resourceName());
-        Assertions.assertEquals("ysux", response.data().get(0).metadata().createdTimestamp());
-        Assertions.assertEquals("qrntv", response.data().get(0).metadata().updatedTimestamp());
-        Assertions.assertEquals("ijpstte", response.data().get(0).metadata().deletedTimestamp());
-        Assertions.assertEquals("qpwcyyufmh", response.data().get(0).spec().name());
-        Assertions.assertEquals("nc", response.data().get(0).spec().cloud());
-        Assertions.assertEquals("mqspkcdqzhlctdd", response.data().get(0).spec().regionName());
-        Assertions.assertEquals("ndy", response.data().get(0).spec().packages().get(0));
+        Assertions.assertEquals("yccxlzhcox", response.data().get(0).kind());
+        Assertions.assertEquals("nekhenlusfnrdtj", response.data().get(0).id());
+        Assertions.assertEquals("dcqtjvidttge", response.data().get(0).metadata().self());
+        Assertions.assertEquals("slvyjtcvuwkasi", response.data().get(0).metadata().resourceName());
+        Assertions.assertEquals("esfuught", response.data().get(0).metadata().createdTimestamp());
+        Assertions.assertEquals("fecjxeygtuhx", response.data().get(0).metadata().updatedTimestamp());
+        Assertions.assertEquals("cbuewmrswnjlxuz", response.data().get(0).metadata().deletedTimestamp());
+        Assertions.assertEquals("pusxjb", response.data().get(0).spec().name());
+        Assertions.assertEquals("ehgpdohzjqatu", response.data().get(0).spec().cloud());
+        Assertions.assertEquals("igebxncnwfepb", response.data().get(0).spec().regionName());
+        Assertions.assertEquals("fmxjg", response.data().get(0).spec().packages().get(0));
     }
 
     // Use "Map.of" if available
