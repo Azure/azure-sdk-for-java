@@ -839,4 +839,13 @@ public final class OnlineExperimentationClient {
         ExperimentMetric resource = new ExperimentMetric().setLifecycle(LifecycleStage.INACTIVE);
         return updateMetricWithResponse(experimentMetricId, resource, requestOptions);
     }
+
+    /**
+     * Exposes a mock API for the API Review Hub approval smoke test.
+     *
+     * @return the fixture identifier
+     */
+    public String apiReviewSmokeTest() {
+        return "online-experimentation";
+    }
 }
