@@ -1,3 +1,3 @@
-apiHash: 06ab9493bb3eb2904e0a968ff1273e198c0e68a11f762604771672d01d8b8fcc
-packageVersion: '1.0.0-beta.1'
+apiHash: 90605acff9a03d571a1c6d7a31e79090f41c8c55d08f36da9b80d5e4f621ca12
+packageVersion: '1.0.0-beta.2'
 packageRelativePath: 'sdk/eventgrid/azure-messaging-eventgrid-cloudnative-cloudevents'
