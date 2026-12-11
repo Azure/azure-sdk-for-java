@@ -132,6 +132,8 @@ public class AgentEndpointAuthorizationScheme implements JsonSerializable<AgentE
                     return BotServiceRbacAuthorizationScheme.fromJson(readerToUse.reset());
                 } else if ("BotServiceTenant".equals(discriminatorValue)) {
                     return BotServiceTenantAuthorizationScheme.fromJson(readerToUse.reset());
+                } else if ("AccessBoundary".equals(discriminatorValue)) {
+                    return AccessBoundaryAuthorizationScheme.fromJson(readerToUse.reset());
                 } else {
                     return fromJsonKnownDiscriminator(readerToUse.reset());
                 }

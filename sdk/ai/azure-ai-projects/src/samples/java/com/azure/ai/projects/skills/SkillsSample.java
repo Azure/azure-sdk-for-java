@@ -3,7 +3,7 @@
 package com.azure.ai.projects.skills;
 
 import com.azure.ai.projects.AIProjectClientBuilder;
-import com.azure.ai.projects.BetaSkillsClient;
+import com.azure.ai.projects.SkillsClient;
 import com.azure.ai.projects.models.SkillDetails;
 import com.azure.ai.projects.models.SkillInlineContent;
 import com.azure.ai.projects.models.SkillVersion;
@@ -12,20 +12,20 @@ import com.azure.core.util.Configuration;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 
 /**
- * Sample demonstrating CRUD operations on Skills using the synchronous BetaSkillsClient.
+ * Sample demonstrating CRUD operations on Skills using the synchronous SkillsClient.
  *
- * <p>Skills are a preview feature. Before running, set the following environment variable:
+ * <p>Before running, set the following environment variable:
  * <ul>
  *   <li>{@code FOUNDRY_PROJECT_ENDPOINT} - the Azure AI Foundry project endpoint.</li>
  * </ul>
  */
 public class SkillsSample {
 
-    private static BetaSkillsClient skillsClient
+    private static SkillsClient skillsClient
         = new AIProjectClientBuilder()
             .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
             .credential(new DefaultAzureCredentialBuilder().build())
-            .beta().buildBetaSkillsClient();
+            .buildSkillsClient();
 
     public static void main(String[] args) {
         // Uncomment the sample you want to run
