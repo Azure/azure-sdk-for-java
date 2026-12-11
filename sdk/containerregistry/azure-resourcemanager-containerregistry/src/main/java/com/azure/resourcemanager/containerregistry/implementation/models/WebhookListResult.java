@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.fluent.models.WebhookInner;
 import java.io.IOException;
@@ -84,8 +85,12 @@ public final class WebhookListResult implements JsonSerializable<WebhookListResu
      * @throws IOException If an error occurs while reading the WebhookListResult.
      */
     public static WebhookListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            WebhookListResult::new, (deserializedWebhookListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            WebhookListResult deserializedWebhookListResult = new WebhookListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<WebhookInner> value = reader.readArray(reader1 -> WebhookInner.fromJson(reader1));
                     deserializedWebhookListResult.value = value;
@@ -94,6 +99,9 @@ public final class WebhookListResult implements JsonSerializable<WebhookListResu
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedWebhookListResult;
+        });
     }
 }

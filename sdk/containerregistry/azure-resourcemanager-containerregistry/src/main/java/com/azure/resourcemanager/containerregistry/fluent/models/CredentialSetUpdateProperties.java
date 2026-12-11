@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.AuthCredential;
 import java.io.IOException;
@@ -82,8 +83,13 @@ public final class CredentialSetUpdateProperties implements JsonSerializable<Cre
      * @throws IOException If an error occurs while reading the CredentialSetUpdateProperties.
      */
     public static CredentialSetUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CredentialSetUpdateProperties::new, (deserializedCredentialSetUpdateProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CredentialSetUpdateProperties deserializedCredentialSetUpdateProperties
+                = new CredentialSetUpdateProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("authCredentials".equals(fieldName)) {
                     List<AuthCredential> authCredentials
                         = reader.readArray(reader1 -> AuthCredential.fromJson(reader1));
@@ -91,6 +97,9 @@ public final class CredentialSetUpdateProperties implements JsonSerializable<Cre
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCredentialSetUpdateProperties;
+        });
     }
 }

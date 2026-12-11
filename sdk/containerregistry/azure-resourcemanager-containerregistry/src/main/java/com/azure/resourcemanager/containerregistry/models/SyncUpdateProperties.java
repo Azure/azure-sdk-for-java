@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -135,8 +136,12 @@ public final class SyncUpdateProperties implements JsonSerializable<SyncUpdatePr
      * @throws IOException If an error occurs while reading the SyncUpdateProperties.
      */
     public static SyncUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SyncUpdateProperties::new, (deserializedSyncUpdateProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SyncUpdateProperties deserializedSyncUpdateProperties = new SyncUpdateProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("schedule".equals(fieldName)) {
                     deserializedSyncUpdateProperties.schedule = reader.getString();
                 } else if ("syncWindow".equals(fieldName)) {
@@ -148,6 +153,9 @@ public final class SyncUpdateProperties implements JsonSerializable<SyncUpdatePr
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSyncUpdateProperties;
+        });
     }
 }

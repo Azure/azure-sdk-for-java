@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.ProvisioningState;
 import com.azure.resourcemanager.containerregistry.models.TokenCredentialsProperties;
@@ -161,8 +162,12 @@ public final class TokenProperties implements JsonSerializable<TokenProperties> 
      * @throws IOException If an error occurs while reading the TokenProperties.
      */
     public static TokenProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TokenProperties::new, (deserializedTokenProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TokenProperties deserializedTokenProperties = new TokenProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("creationDate".equals(fieldName)) {
                     deserializedTokenProperties.creationDate = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -177,6 +182,9 @@ public final class TokenProperties implements JsonSerializable<TokenProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTokenProperties;
+        });
     }
 }

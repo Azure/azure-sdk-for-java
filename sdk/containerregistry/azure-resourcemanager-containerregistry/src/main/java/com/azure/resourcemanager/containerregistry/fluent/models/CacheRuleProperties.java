@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.ProvisioningState;
 import java.io.IOException;
@@ -161,8 +162,12 @@ public final class CacheRuleProperties implements JsonSerializable<CacheRuleProp
      * @throws IOException If an error occurs while reading the CacheRuleProperties.
      */
     public static CacheRuleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CacheRuleProperties::new, (deserializedCacheRuleProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CacheRuleProperties deserializedCacheRuleProperties = new CacheRuleProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("credentialSetResourceId".equals(fieldName)) {
                     deserializedCacheRuleProperties.credentialSetResourceId = reader.getString();
                 } else if ("sourceRepository".equals(fieldName)) {
@@ -178,6 +183,9 @@ public final class CacheRuleProperties implements JsonSerializable<CacheRuleProp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCacheRuleProperties;
+        });
     }
 }

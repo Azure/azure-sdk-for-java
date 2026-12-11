@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -119,8 +120,12 @@ public final class StatusDetailProperties implements JsonSerializable<StatusDeta
      * @throws IOException If an error occurs while reading the StatusDetailProperties.
      */
     public static StatusDetailProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StatusDetailProperties::new, (deserializedStatusDetailProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StatusDetailProperties deserializedStatusDetailProperties = new StatusDetailProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("type".equals(fieldName)) {
                     deserializedStatusDetailProperties.type = reader.getString();
                 } else if ("code".equals(fieldName)) {
@@ -135,6 +140,9 @@ public final class StatusDetailProperties implements JsonSerializable<StatusDeta
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStatusDetailProperties;
+        });
     }
 }

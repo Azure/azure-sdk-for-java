@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -157,8 +158,12 @@ public final class TokenCertificate implements JsonSerializable<TokenCertificate
      * @throws IOException If an error occurs while reading the TokenCertificate.
      */
     public static TokenCertificate fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TokenCertificate::new, (deserializedTokenCertificate, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TokenCertificate deserializedTokenCertificate = new TokenCertificate();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedTokenCertificate.name = TokenCertificateName.fromString(reader.getString());
                 } else if ("expiry".equals(fieldName)) {
@@ -171,6 +176,9 @@ public final class TokenCertificate implements JsonSerializable<TokenCertificate
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTokenCertificate;
+        });
     }
 }

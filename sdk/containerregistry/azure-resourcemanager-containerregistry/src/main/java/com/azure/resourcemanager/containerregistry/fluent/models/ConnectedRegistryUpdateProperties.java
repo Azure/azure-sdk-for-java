@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.GarbageCollectionProperties;
 import com.azure.resourcemanager.containerregistry.models.LoggingProperties;
@@ -196,9 +197,13 @@ public final class ConnectedRegistryUpdateProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the ConnectedRegistryUpdateProperties.
      */
     public static ConnectedRegistryUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ConnectedRegistryUpdateProperties::new,
-            (deserializedConnectedRegistryUpdateProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ConnectedRegistryUpdateProperties deserializedConnectedRegistryUpdateProperties
+                = new ConnectedRegistryUpdateProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("syncProperties".equals(fieldName)) {
                     deserializedConnectedRegistryUpdateProperties.syncProperties
                         = SyncUpdateProperties.fromJson(reader);
@@ -216,6 +221,9 @@ public final class ConnectedRegistryUpdateProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedConnectedRegistryUpdateProperties;
+        });
     }
 }

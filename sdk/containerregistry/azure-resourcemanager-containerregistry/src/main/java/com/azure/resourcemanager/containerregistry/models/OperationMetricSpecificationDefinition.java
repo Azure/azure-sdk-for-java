@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -138,9 +139,13 @@ public final class OperationMetricSpecificationDefinition
      * @throws IOException If an error occurs while reading the OperationMetricSpecificationDefinition.
      */
     public static OperationMetricSpecificationDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            OperationMetricSpecificationDefinition::new,
-            (deserializedOperationMetricSpecificationDefinition, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            OperationMetricSpecificationDefinition deserializedOperationMetricSpecificationDefinition
+                = new OperationMetricSpecificationDefinition();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedOperationMetricSpecificationDefinition.name = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -156,6 +161,9 @@ public final class OperationMetricSpecificationDefinition
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedOperationMetricSpecificationDefinition;
+        });
     }
 }

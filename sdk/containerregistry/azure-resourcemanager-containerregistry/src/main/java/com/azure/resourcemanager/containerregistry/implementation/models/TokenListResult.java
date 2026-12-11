@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.fluent.models.TokenInner;
 import java.io.IOException;
@@ -84,8 +85,12 @@ public final class TokenListResult implements JsonSerializable<TokenListResult> 
      * @throws IOException If an error occurs while reading the TokenListResult.
      */
     public static TokenListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TokenListResult::new, (deserializedTokenListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TokenListResult deserializedTokenListResult = new TokenListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<TokenInner> value = reader.readArray(reader1 -> TokenInner.fromJson(reader1));
                     deserializedTokenListResult.value = value;
@@ -94,6 +99,9 @@ public final class TokenListResult implements JsonSerializable<TokenListResult> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTokenListResult;
+        });
     }
 }

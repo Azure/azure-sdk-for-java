@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -80,8 +81,12 @@ public final class Source implements JsonSerializable<Source> {
      * @throws IOException If an error occurs while reading the Source.
      */
     public static Source fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            Source::new, (deserializedSource, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Source deserializedSource = new Source();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("addr".equals(fieldName)) {
                     deserializedSource.addr = reader.getString();
                 } else if ("instanceID".equals(fieldName)) {
@@ -89,6 +94,9 @@ public final class Source implements JsonSerializable<Source> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSource;
+        });
     }
 }

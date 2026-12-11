@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.TokenPassword;
 import java.io.IOException;
@@ -82,8 +83,13 @@ public final class GenerateCredentialsResultInner implements JsonSerializable<Ge
      * @throws IOException If an error occurs while reading the GenerateCredentialsResultInner.
      */
     public static GenerateCredentialsResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            GenerateCredentialsResultInner::new, (deserializedGenerateCredentialsResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            GenerateCredentialsResultInner deserializedGenerateCredentialsResultInner
+                = new GenerateCredentialsResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("username".equals(fieldName)) {
                     deserializedGenerateCredentialsResultInner.username = reader.getString();
                 } else if ("passwords".equals(fieldName)) {
@@ -92,6 +98,9 @@ public final class GenerateCredentialsResultInner implements JsonSerializable<Ge
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedGenerateCredentialsResultInner;
+        });
     }
 }

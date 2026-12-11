@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.fluent.models.RegistryPropertiesUpdateParameters;
 import java.io.IOException;
@@ -433,8 +434,12 @@ public final class RegistryUpdateParameters implements JsonSerializable<Registry
      * @throws IOException If an error occurs while reading the RegistryUpdateParameters.
      */
     public static RegistryUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RegistryUpdateParameters::new, (deserializedRegistryUpdateParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RegistryUpdateParameters deserializedRegistryUpdateParameters = new RegistryUpdateParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("identity".equals(fieldName)) {
                     deserializedRegistryUpdateParameters.identity = IdentityProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -448,6 +453,9 @@ public final class RegistryUpdateParameters implements JsonSerializable<Registry
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRegistryUpdateParameters;
+        });
     }
 }

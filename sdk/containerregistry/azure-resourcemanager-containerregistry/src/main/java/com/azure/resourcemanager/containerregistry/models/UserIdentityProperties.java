@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,8 +76,12 @@ public final class UserIdentityProperties implements JsonSerializable<UserIdenti
      * @throws IOException If an error occurs while reading the UserIdentityProperties.
      */
     public static UserIdentityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            UserIdentityProperties::new, (deserializedUserIdentityProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            UserIdentityProperties deserializedUserIdentityProperties = new UserIdentityProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("principalId".equals(fieldName)) {
                     deserializedUserIdentityProperties.principalId = reader.getString();
                 } else if ("clientId".equals(fieldName)) {
@@ -84,6 +89,9 @@ public final class UserIdentityProperties implements JsonSerializable<UserIdenti
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedUserIdentityProperties;
+        });
     }
 }

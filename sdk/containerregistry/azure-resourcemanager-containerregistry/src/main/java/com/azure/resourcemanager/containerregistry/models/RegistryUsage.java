@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,8 +108,12 @@ public final class RegistryUsage implements JsonSerializable<RegistryUsage> {
      * @throws IOException If an error occurs while reading the RegistryUsage.
      */
     public static RegistryUsage fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RegistryUsage::new, (deserializedRegistryUsage, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RegistryUsage deserializedRegistryUsage = new RegistryUsage();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedRegistryUsage.name = reader.getString();
                 } else if ("limit".equals(fieldName)) {
@@ -120,6 +125,9 @@ public final class RegistryUsage implements JsonSerializable<RegistryUsage> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRegistryUsage;
+        });
     }
 }

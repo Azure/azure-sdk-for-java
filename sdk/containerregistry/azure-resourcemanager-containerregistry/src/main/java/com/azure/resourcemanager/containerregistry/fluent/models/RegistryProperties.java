@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.EncryptionProperty;
 import com.azure.resourcemanager.containerregistry.models.EndpointProtocol;
@@ -526,8 +527,12 @@ public final class RegistryProperties implements JsonSerializable<RegistryProper
      * @throws IOException If an error occurs while reading the RegistryProperties.
      */
     public static RegistryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RegistryProperties::new, (deserializedRegistryProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RegistryProperties deserializedRegistryProperties = new RegistryProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("loginServer".equals(fieldName)) {
                     deserializedRegistryProperties.loginServer = reader.getString();
                 } else if ("creationDate".equals(fieldName)) {
@@ -580,6 +585,9 @@ public final class RegistryProperties implements JsonSerializable<RegistryProper
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRegistryProperties;
+        });
     }
 }
