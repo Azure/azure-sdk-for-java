@@ -407,13 +407,13 @@ public class KeyAsyncClientTest extends KeyClientTestBase {
 
             pollOnKeyPurge(keyToBackupAndRestore.getName());
 
-            sleepIfRunningAgainstService(60000);
-
-            StepVerifier.create(keyAsyncClient.restoreKeyBackup(backup)).assertNext(response -> {
-                assertEquals(keyToBackupAndRestore.getName(), response.getName());
-                assertEquals(keyToBackupAndRestore.getNotBefore(), response.getProperties().getNotBefore());
-                assertEquals(keyToBackupAndRestore.getExpiresOn(), response.getProperties().getExpiresOn());
-            }).verifyComplete();
+            StepVerifier.create(TestUtils.restoreAfterPurge(keyAsyncClient, backup, getTestMode()))
+                .assertNext(response -> {
+                    assertEquals(keyToBackupAndRestore.getName(), response.getName());
+                    assertEquals(keyToBackupAndRestore.getNotBefore(), response.getProperties().getNotBefore());
+                    assertEquals(keyToBackupAndRestore.getExpiresOn(), response.getProperties().getExpiresOn());
+                })
+                .verifyComplete();
         });
     }
 
