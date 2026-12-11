@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,8 +79,12 @@ public final class DocumentIntelligenceInnerError implements JsonSerializable<Do
      */
     @Generated
     public static DocumentIntelligenceInnerError fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.ai.documentintelligence.implementation.ClientUtils.readObject(jsonReader,
-            DocumentIntelligenceInnerError::new, (deserializedDocumentIntelligenceInnerError, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DocumentIntelligenceInnerError deserializedDocumentIntelligenceInnerError
+                = new DocumentIntelligenceInnerError();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("code".equals(fieldName)) {
                     deserializedDocumentIntelligenceInnerError.code = reader.getString();
                 } else if ("message".equals(fieldName)) {
@@ -90,7 +95,9 @@ public final class DocumentIntelligenceInnerError implements JsonSerializable<Do
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedDocumentIntelligenceInnerError;
+        });
     }
 
     /*

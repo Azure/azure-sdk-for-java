@@ -9,6 +9,7 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -117,8 +118,11 @@ public final class ClassifyDocumentOptions implements JsonSerializable<ClassifyD
      */
     @Generated
     public static ClassifyDocumentOptions fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.ai.documentintelligence.implementation.ClientUtils.readObject(jsonReader,
-            ClassifyDocumentOptions::new, (deserializedClassifyDocumentOptions, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ClassifyDocumentOptions deserializedClassifyDocumentOptions = new ClassifyDocumentOptions();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("urlSource".equals(fieldName)) {
                     deserializedClassifyDocumentOptions.urlSource = reader.getString();
                 } else if ("base64Source".equals(fieldName)) {
@@ -126,7 +130,9 @@ public final class ClassifyDocumentOptions implements JsonSerializable<ClassifyD
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedClassifyDocumentOptions;
+        });
     }
 
     /**
