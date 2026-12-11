@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.sql.implementation;
 
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -28,11 +24,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resources.fluentcore.collection.InnerSupportsDelete;
@@ -178,38 +176,40 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param expand The child resources to include in the response.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a server along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ServerInner>> getByResourceGroupWithResponseAsync(String resourceGroupName, String serverName,
         String expand) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, expand, APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, expand, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -227,22 +227,37 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServerInner>> getByResourceGroupWithResponseAsync(String resourceGroupName, String serverName,
         String expand, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, expand, APPLICATION_JSON, context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, expand, accept, context);
     }
 
-    @Override
+    /**
+     * Gets a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a server on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ServerInner> getByResourceGroupAsync(String resourceGroupName, String serverName) {
         final String expand = null;
@@ -250,42 +265,81 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param expand The child resources to include in the response.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a server along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServerInner> getByResourceGroupWithResponse(String resourceGroupName, String serverName,
         String expand, Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, serverName, expand, context).block();
     }
 
-    @Override
+    /**
+     * Gets a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a server.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerInner getByResourceGroup(String resourceGroupName, String serverName) {
         final String expand = null;
         return getByResourceGroupWithResponse(resourceGroupName, serverName, expand, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates or updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an Azure SQL Database server along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String serverName,
         ServerInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, contentType, accept, parameters,
+                context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -303,28 +357,44 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String serverName, ServerInner parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, contentType, accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Creates or updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of an Azure SQL Database server.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<ServerInner>, ServerInner> beginCreateOrUpdateAsync(String resourceGroupName,
         String serverName, ServerInner parameters) {
@@ -356,21 +426,52 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             ServerInner.class, ServerInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates or updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of an Azure SQL Database server.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServerInner>, ServerInner> beginCreateOrUpdate(String resourceGroupName,
         String serverName, ServerInner parameters) {
         return this.beginCreateOrUpdateAsync(resourceGroupName, serverName, parameters).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of an Azure SQL Database server.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServerInner>, ServerInner> beginCreateOrUpdate(String resourceGroupName,
         String serverName, ServerInner parameters, Context context) {
         return this.beginCreateOrUpdateAsync(resourceGroupName, serverName, parameters, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an Azure SQL Database server on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ServerInner> createOrUpdateAsync(String resourceGroupName, String serverName, ServerInner parameters) {
         return beginCreateOrUpdateAsync(resourceGroupName, serverName, parameters).last()
@@ -396,41 +497,79 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates or updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an Azure SQL Database server.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerInner createOrUpdate(String resourceGroupName, String serverName, ServerInner parameters) {
         return createOrUpdateAsync(resourceGroupName, serverName, parameters).block();
     }
 
-    @Override
+    /**
+     * Creates or updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an Azure SQL Database server.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerInner createOrUpdate(String resourceGroupName, String serverName, ServerInner parameters,
         Context context) {
         return createOrUpdateAsync(resourceGroupName, serverName, parameters, context).block();
     }
 
-    @Override
+    /**
+     * Updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an Azure SQL Database server along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String serverName,
         ServerUpdate parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -448,27 +587,44 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String serverName,
         ServerUpdate parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, serverName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+            resourceGroupName, serverName, contentType, accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of an Azure SQL Database server.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<ServerInner>, ServerInner> beginUpdateAsync(String resourceGroupName,
         String serverName, ServerUpdate parameters) {
@@ -499,21 +655,52 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             ServerInner.class, ServerInner.class, context);
     }
 
-    @Override
+    /**
+     * Updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of an Azure SQL Database server.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServerInner>, ServerInner> beginUpdate(String resourceGroupName, String serverName,
         ServerUpdate parameters) {
         return this.beginUpdateAsync(resourceGroupName, serverName, parameters).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of an Azure SQL Database server.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServerInner>, ServerInner> beginUpdate(String resourceGroupName, String serverName,
         ServerUpdate parameters, Context context) {
         return this.beginUpdateAsync(resourceGroupName, serverName, parameters, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an Azure SQL Database server on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ServerInner> updateAsync(String resourceGroupName, String serverName, ServerUpdate parameters) {
         return beginUpdateAsync(resourceGroupName, serverName, parameters).last()
@@ -539,35 +726,70 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an Azure SQL Database server.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerInner update(String resourceGroupName, String serverName, ServerUpdate parameters) {
         return updateAsync(resourceGroupName, serverName, parameters).block();
     }
 
-    @Override
+    /**
+     * Updates a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The requested server resource state.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an Azure SQL Database server.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerInner update(String resourceGroupName, String serverName, ServerUpdate parameters, Context context) {
         return updateAsync(resourceGroupName, serverName, parameters, context).block();
     }
 
-    @Override
+    /**
+     * Deletes a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String serverName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, context),
-            () -> this.client.getContext());
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -584,22 +806,36 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String serverName,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        }
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, serverName, context);
     }
 
-    @Override
+    /**
+     * Deletes a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String serverName) {
         Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, serverName);
@@ -627,20 +863,48 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             context);
     }
 
-    @Override
+    /**
+     * Deletes a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String serverName) {
         return this.beginDeleteAsync(resourceGroupName, serverName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String serverName,
         Context context) {
         return this.beginDeleteAsync(resourceGroupName, serverName, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String serverName) {
         return beginDeleteAsync(resourceGroupName, serverName).last().flatMap(this.client::getLroFinalResultOrError);
@@ -663,13 +927,30 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String serverName) {
         deleteAsync(resourceGroupName, serverName).block();
     }
 
-    @Override
+    /**
+     * Deletes a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String serverName, Context context) {
         deleteAsync(resourceGroupName, serverName, context).block();
@@ -689,19 +970,25 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String expand) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, expand, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, expand, accept, context))
+            .<PagedResponse<ServerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -719,28 +1006,52 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerInner>> listByResourceGroupSinglePageAsync(String resourceGroupName, String expand,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, expand, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                this.client.getSubscriptionId(), resourceGroupName, expand, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets a list of servers in a resource groups.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param expand The child resources to include in the response.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of servers in a resource groups as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ServerInner> listByResourceGroupAsync(String resourceGroupName, String expand) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName, expand),
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink));
     }
 
-    @Override
+    /**
+     * Gets a list of servers in a resource groups.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of servers in a resource groups as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ServerInner> listByResourceGroupAsync(String resourceGroupName) {
         final String expand = null;
@@ -765,14 +1076,32 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets a list of servers in a resource groups.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of servers in a resource groups as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ServerInner> listByResourceGroup(String resourceGroupName) {
         final String expand = null;
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, expand));
     }
 
-    @Override
+    /**
+     * Gets a list of servers in a resource groups.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param expand The child resources to include in the response.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of servers in a resource groups as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ServerInner> listByResourceGroup(String resourceGroupName, String expand, Context context) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, expand, context));
@@ -790,16 +1119,21 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerInner>> listSinglePageAsync(String expand) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), expand,
-                    APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), expand, accept, context))
+            .<PagedResponse<ServerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -815,24 +1149,44 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerInner>> listSinglePageAsync(String expand, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), expand,
-                APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets a list of all servers in the subscription.
+     * 
+     * @param expand The child resources to include in the response.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of all servers in the subscription as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ServerInner> listAsync(String expand) {
         return new PagedFlux<>(() -> listSinglePageAsync(expand), nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    @Override
+    /**
+     * Gets a list of all servers in the subscription.
+     * 
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of all servers in the subscription as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ServerInner> listAsync() {
         final String expand = null;
@@ -855,41 +1209,76 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets a list of all servers in the subscription.
+     * 
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of all servers in the subscription as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ServerInner> list() {
         final String expand = null;
         return new PagedIterable<>(listAsync(expand));
     }
 
-    @Override
+    /**
+     * Gets a list of all servers in the subscription.
+     * 
+     * @param expand The child resources to include in the response.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of all servers in the subscription as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ServerInner> list(String expand, Context context) {
         return new PagedIterable<>(listAsync(expand, context));
     }
 
-    @Override
+    /**
+     * Imports a bacpac into a new database.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The database import request parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an ImportExport operation result resource along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> importDatabaseWithResponseAsync(String resourceGroupName, String serverName,
         ImportNewDatabaseDefinition parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.importDatabase(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.importDatabase(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, contentType, accept, parameters,
+                context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -908,28 +1297,44 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> importDatabaseWithResponseAsync(String resourceGroupName,
         String serverName, ImportNewDatabaseDefinition parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.importDatabase(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, contentType, accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Imports a bacpac into a new database.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The database import request parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of an ImportExport operation result resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<ImportExportOperationResultInner>, ImportExportOperationResultInner>
         beginImportDatabaseAsync(String resourceGroupName, String serverName, ImportNewDatabaseDefinition parameters) {
@@ -964,14 +1369,35 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             ImportExportOperationResultInner.class, context);
     }
 
-    @Override
+    /**
+     * Imports a bacpac into a new database.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The database import request parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of an ImportExport operation result resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ImportExportOperationResultInner>, ImportExportOperationResultInner>
         beginImportDatabase(String resourceGroupName, String serverName, ImportNewDatabaseDefinition parameters) {
         return this.beginImportDatabaseAsync(resourceGroupName, serverName, parameters).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Imports a bacpac into a new database.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The database import request parameters.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of an ImportExport operation result resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ImportExportOperationResultInner>, ImportExportOperationResultInner>
         beginImportDatabase(String resourceGroupName, String serverName, ImportNewDatabaseDefinition parameters,
@@ -979,7 +1405,17 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
         return this.beginImportDatabaseAsync(resourceGroupName, serverName, parameters, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Imports a bacpac into a new database.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The database import request parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an ImportExport operation result resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ImportExportOperationResultInner> importDatabaseAsync(String resourceGroupName, String serverName,
         ImportNewDatabaseDefinition parameters) {
@@ -1006,38 +1442,75 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Imports a bacpac into a new database.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The database import request parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an ImportExport operation result resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ImportExportOperationResultInner importDatabase(String resourceGroupName, String serverName,
         ImportNewDatabaseDefinition parameters) {
         return importDatabaseAsync(resourceGroupName, serverName, parameters).block();
     }
 
-    @Override
+    /**
+     * Imports a bacpac into a new database.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param parameters The database import request parameters.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an ImportExport operation result resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ImportExportOperationResultInner importDatabase(String resourceGroupName, String serverName,
         ImportNewDatabaseDefinition parameters, Context context) {
         return importDatabaseAsync(resourceGroupName, serverName, parameters, context).block();
     }
 
-    @Override
+    /**
+     * Refresh external governance enablement status.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an RefreshExternalGovernanceStatus operation result resource along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> refreshStatusWithResponseAsync(String resourceGroupName,
         String serverName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.refreshStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.refreshStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -1055,22 +1528,37 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> refreshStatusWithResponseAsync(String resourceGroupName, String serverName,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.refreshStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, accept, context);
     }
 
-    @Override
+    /**
+     * Refresh external governance enablement status.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of an RefreshExternalGovernanceStatus operation result resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         PollerFlux<PollResult<RefreshExternalGovernanceStatusOperationResultInner>, RefreshExternalGovernanceStatusOperationResultInner>
@@ -1105,7 +1593,16 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
                 RefreshExternalGovernanceStatusOperationResultInner.class, context);
     }
 
-    @Override
+    /**
+     * Refresh external governance enablement status.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of an RefreshExternalGovernanceStatus operation result resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<RefreshExternalGovernanceStatusOperationResultInner>, RefreshExternalGovernanceStatusOperationResultInner>
@@ -1113,7 +1610,17 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
         return this.beginRefreshStatusAsync(resourceGroupName, serverName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Refresh external governance enablement status.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of an RefreshExternalGovernanceStatus operation result resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<RefreshExternalGovernanceStatusOperationResultInner>, RefreshExternalGovernanceStatusOperationResultInner>
@@ -1121,7 +1628,16 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
         return this.beginRefreshStatusAsync(resourceGroupName, serverName, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Refresh external governance enablement status.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an RefreshExternalGovernanceStatus operation result resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RefreshExternalGovernanceStatusOperationResultInner> refreshStatusAsync(String resourceGroupName,
         String serverName) {
@@ -1147,37 +1663,71 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Refresh external governance enablement status.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an RefreshExternalGovernanceStatus operation result resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RefreshExternalGovernanceStatusOperationResultInner refreshStatus(String resourceGroupName,
         String serverName) {
         return refreshStatusAsync(resourceGroupName, serverName).block();
     }
 
-    @Override
+    /**
+     * Refresh external governance enablement status.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an RefreshExternalGovernanceStatus operation result resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RefreshExternalGovernanceStatusOperationResultInner refreshStatus(String resourceGroupName,
         String serverName, Context context) {
         return refreshStatusAsync(resourceGroupName, serverName, context).block();
     }
 
-    @Override
+    /**
+     * Determines whether a resource can be created with the specified name.
+     * 
+     * @param parameters The request body.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of a name availability check along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CheckNameAvailabilityResponseInner>>
         checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityRequest parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(
-            context -> service.checkNameAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
-            () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+                this.client.getApiVersion(), this.client.getSubscriptionId(), contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -1194,35 +1744,66 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityResponseInner>>
         checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityRequest parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.checkNameAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+            this.client.getSubscriptionId(), contentType, accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Determines whether a resource can be created with the specified name.
+     * 
+     * @param parameters The request body.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of a name availability check on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CheckNameAvailabilityResponseInner>
         checkNameAvailabilityAsync(CheckNameAvailabilityRequest parameters) {
         return checkNameAvailabilityWithResponseAsync(parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Determines whether a resource can be created with the specified name.
+     * 
+     * @param parameters The request body.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of a name availability check along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResponseInner>
         checkNameAvailabilityWithResponse(CheckNameAvailabilityRequest parameters, Context context) {
         return checkNameAvailabilityWithResponseAsync(parameters, context).block();
     }
 
-    @Override
+    /**
+     * Determines whether a resource can be created with the specified name.
+     * 
+     * @param parameters The request body.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of a name availability check.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CheckNameAvailabilityResponseInner checkNameAvailability(CheckNameAvailabilityRequest parameters) {
         return checkNameAvailabilityWithResponse(parameters, Context.NONE).getValue();
@@ -1240,17 +1821,20 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(
+                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<ServerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -1266,16 +1850,18 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerInner>> listByResourceGroupNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1290,17 +1876,18 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<ServerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -1316,15 +1903,17 @@ public final class ServersClientImpl implements InnerSupportsGet<ServerInner>, I
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

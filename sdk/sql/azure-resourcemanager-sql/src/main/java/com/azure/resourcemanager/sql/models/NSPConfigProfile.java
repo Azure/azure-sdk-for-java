@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -96,8 +97,12 @@ public final class NSPConfigProfile implements JsonSerializable<NSPConfigProfile
      * @throws IOException If an error occurs while reading the NSPConfigProfile.
      */
     public static NSPConfigProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NSPConfigProfile::new, (deserializedNSPConfigProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NSPConfigProfile deserializedNSPConfigProfile = new NSPConfigProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedNSPConfigProfile.name = reader.getString();
                 } else if ("accessRulesVersion".equals(fieldName)) {
@@ -109,6 +114,9 @@ public final class NSPConfigProfile implements JsonSerializable<NSPConfigProfile
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNSPConfigProfile;
+        });
     }
 }

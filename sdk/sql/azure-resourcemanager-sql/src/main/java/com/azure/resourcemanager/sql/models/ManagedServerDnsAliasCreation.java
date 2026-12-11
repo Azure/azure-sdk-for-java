@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,14 +74,22 @@ public final class ManagedServerDnsAliasCreation implements JsonSerializable<Man
      * @throws IOException If an error occurs while reading the ManagedServerDnsAliasCreation.
      */
     public static ManagedServerDnsAliasCreation fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedServerDnsAliasCreation::new, (deserializedManagedServerDnsAliasCreation, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedServerDnsAliasCreation deserializedManagedServerDnsAliasCreation
+                = new ManagedServerDnsAliasCreation();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("createDnsRecord".equals(fieldName)) {
                     deserializedManagedServerDnsAliasCreation.createDnsRecord
                         = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedServerDnsAliasCreation;
+        });
     }
 }

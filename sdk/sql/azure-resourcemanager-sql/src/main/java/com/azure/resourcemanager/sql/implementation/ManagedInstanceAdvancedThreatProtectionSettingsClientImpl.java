@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.sql.implementation;
 
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -25,11 +21,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.sql.fluent.ManagedInstanceAdvancedThreatProtectionSettingsClient;
@@ -116,40 +114,47 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Get a managed instance's Advanced Threat Protection state.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a managed instance's Advanced Threat Protection state along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ManagedInstanceAdvancedThreatProtectionInner>> getWithResponseAsync(String resourceGroupName,
         String managedInstanceName, AdvancedThreatProtectionName advancedThreatProtectionName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advancedThreatProtectionName, "advancedThreatProtectionName")) != null) {
-            return Mono.error(validationError);
+        if (managedInstanceName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, advancedThreatProtectionName,
-            APPLICATION_JSON, context), () -> this.client.getContext());
+        if (advancedThreatProtectionName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter advancedThreatProtectionName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, advancedThreatProtectionName,
+                accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -168,25 +173,43 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedInstanceAdvancedThreatProtectionInner>> getWithResponseAsync(String resourceGroupName,
         String managedInstanceName, AdvancedThreatProtectionName advancedThreatProtectionName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advancedThreatProtectionName, "advancedThreatProtectionName")) != null) {
-            return Mono.error(validationError);
+        if (managedInstanceName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
         }
+        if (advancedThreatProtectionName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter advancedThreatProtectionName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, managedInstanceName, advancedThreatProtectionName, APPLICATION_JSON, context);
+            resourceGroupName, managedInstanceName, advancedThreatProtectionName, accept, context);
     }
 
-    @Override
+    /**
+     * Get a managed instance's Advanced Threat Protection state.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a managed instance's Advanced Threat Protection state on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ManagedInstanceAdvancedThreatProtectionInner> getAsync(String resourceGroupName,
         String managedInstanceName, AdvancedThreatProtectionName advancedThreatProtectionName) {
@@ -194,7 +217,18 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Get a managed instance's Advanced Threat Protection state.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a managed instance's Advanced Threat Protection state along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedInstanceAdvancedThreatProtectionInner> getWithResponse(String resourceGroupName,
         String managedInstanceName, AdvancedThreatProtectionName advancedThreatProtectionName, Context context) {
@@ -202,7 +236,17 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
             .block();
     }
 
-    @Override
+    /**
+     * Get a managed instance's Advanced Threat Protection state.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a managed instance's Advanced Threat Protection state.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedInstanceAdvancedThreatProtectionInner get(String resourceGroupName, String managedInstanceName,
         AdvancedThreatProtectionName advancedThreatProtectionName) {
@@ -210,32 +254,55 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
             .getValue();
     }
 
-    @Override
+    /**
+     * Creates or updates Advanced Threat Protection settings.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @param parameters The managed instance Advanced Threat Protection state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a managed instance Advanced Threat Protection along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String managedInstanceName, AdvancedThreatProtectionName advancedThreatProtectionName,
         ManagedInstanceAdvancedThreatProtectionInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advancedThreatProtectionName, "advancedThreatProtectionName")) != null) {
-            return Mono.error(validationError);
+        if (managedInstanceName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (advancedThreatProtectionName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter advancedThreatProtectionName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, advancedThreatProtectionName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, advancedThreatProtectionName,
+                contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -256,31 +323,51 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String managedInstanceName, AdvancedThreatProtectionName advancedThreatProtectionName,
         ManagedInstanceAdvancedThreatProtectionInner parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advancedThreatProtectionName, "advancedThreatProtectionName")) != null) {
-            return Mono.error(validationError);
+        if (managedInstanceName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (advancedThreatProtectionName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter advancedThreatProtectionName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, advancedThreatProtectionName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+            contentType, accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Creates or updates Advanced Threat Protection settings.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @param parameters The managed instance Advanced Threat Protection state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of a managed instance Advanced Threat Protection.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         PollerFlux<PollResult<ManagedInstanceAdvancedThreatProtectionInner>, ManagedInstanceAdvancedThreatProtectionInner>
@@ -323,7 +410,18 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
                 ManagedInstanceAdvancedThreatProtectionInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates or updates Advanced Threat Protection settings.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @param parameters The managed instance Advanced Threat Protection state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of a managed instance Advanced Threat Protection.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<ManagedInstanceAdvancedThreatProtectionInner>, ManagedInstanceAdvancedThreatProtectionInner>
@@ -335,7 +433,19 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates Advanced Threat Protection settings.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @param parameters The managed instance Advanced Threat Protection state.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of a managed instance Advanced Threat Protection.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<ManagedInstanceAdvancedThreatProtectionInner>, ManagedInstanceAdvancedThreatProtectionInner>
@@ -348,7 +458,18 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates Advanced Threat Protection settings.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @param parameters The managed instance Advanced Threat Protection state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a managed instance Advanced Threat Protection on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ManagedInstanceAdvancedThreatProtectionInner> createOrUpdateAsync(String resourceGroupName,
         String managedInstanceName, AdvancedThreatProtectionName advancedThreatProtectionName,
@@ -378,7 +499,18 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
             parameters, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates or updates Advanced Threat Protection settings.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @param parameters The managed instance Advanced Threat Protection state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a managed instance Advanced Threat Protection.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedInstanceAdvancedThreatProtectionInner createOrUpdate(String resourceGroupName,
         String managedInstanceName, AdvancedThreatProtectionName advancedThreatProtectionName,
@@ -387,7 +519,19 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
             .block();
     }
 
-    @Override
+    /**
+     * Creates or updates Advanced Threat Protection settings.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param advancedThreatProtectionName The name of the Advanced Threat Protection state.
+     * @param parameters The managed instance Advanced Threat Protection state.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a managed instance Advanced Threat Protection.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedInstanceAdvancedThreatProtectionInner createOrUpdate(String resourceGroupName,
         String managedInstanceName, AdvancedThreatProtectionName advancedThreatProtectionName,
@@ -410,22 +554,30 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedInstanceAdvancedThreatProtectionInner>>
         listByInstanceSinglePageAsync(String resourceGroupName, String managedInstanceName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByInstance(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    resourceGroupName, managedInstanceName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (managedInstanceName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByInstance(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, accept, context))
+            .<PagedResponse<ManagedInstanceAdvancedThreatProtectionInner>>map(
+                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                    res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -443,24 +595,41 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedInstanceAdvancedThreatProtectionInner>>
         listByInstanceSinglePageAsync(String resourceGroupName, String managedInstanceName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (managedInstanceName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByInstance(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, managedInstanceName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, managedInstanceName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Get the managed instance's Advanced Threat Protection settings.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the managed instance's Advanced Threat Protection settings as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ManagedInstanceAdvancedThreatProtectionInner> listByInstanceAsync(String resourceGroupName,
         String managedInstanceName) {
@@ -486,14 +655,35 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
             nextLink -> listByInstanceNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Get the managed instance's Advanced Threat Protection settings.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the managed instance's Advanced Threat Protection settings as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedInstanceAdvancedThreatProtectionInner> listByInstance(String resourceGroupName,
         String managedInstanceName) {
         return new PagedIterable<>(listByInstanceAsync(resourceGroupName, managedInstanceName));
     }
 
-    @Override
+    /**
+     * Get the managed instance's Advanced Threat Protection settings.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the managed instance's Advanced Threat Protection settings as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedInstanceAdvancedThreatProtectionInner> listByInstance(String resourceGroupName,
         String managedInstanceName, Context context) {
@@ -513,17 +703,20 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedInstanceAdvancedThreatProtectionInner>>
         listByInstanceNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listByInstanceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByInstanceNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<ManagedInstanceAdvancedThreatProtectionInner>>map(
+                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                    res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -540,15 +733,17 @@ public final class ManagedInstanceAdvancedThreatProtectionSettingsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedInstanceAdvancedThreatProtectionInner>>
         listByInstanceNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByInstanceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByInstanceNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

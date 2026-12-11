@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.ManagedInstanceOperationParametersPair;
 import com.azure.resourcemanager.sql.models.ManagedInstanceOperationSteps;
@@ -268,9 +269,13 @@ public final class ManagedInstanceOperationProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ManagedInstanceOperationProperties.
      */
     public static ManagedInstanceOperationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedInstanceOperationProperties::new,
-            (deserializedManagedInstanceOperationProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedInstanceOperationProperties deserializedManagedInstanceOperationProperties
+                = new ManagedInstanceOperationProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("managedInstanceName".equals(fieldName)) {
                     deserializedManagedInstanceOperationProperties.managedInstanceName = reader.getString();
                 } else if ("operation".equals(fieldName)) {
@@ -313,6 +318,9 @@ public final class ManagedInstanceOperationProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedInstanceOperationProperties;
+        });
     }
 }

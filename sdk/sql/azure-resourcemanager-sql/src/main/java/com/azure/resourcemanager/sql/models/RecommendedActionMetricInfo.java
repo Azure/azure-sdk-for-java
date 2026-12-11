@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -121,8 +122,12 @@ public final class RecommendedActionMetricInfo implements JsonSerializable<Recom
      * @throws IOException If an error occurs while reading the RecommendedActionMetricInfo.
      */
     public static RecommendedActionMetricInfo fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RecommendedActionMetricInfo::new, (deserializedRecommendedActionMetricInfo, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RecommendedActionMetricInfo deserializedRecommendedActionMetricInfo = new RecommendedActionMetricInfo();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("metricName".equals(fieldName)) {
                     deserializedRecommendedActionMetricInfo.metricName = reader.getString();
                 } else if ("unit".equals(fieldName)) {
@@ -137,6 +142,9 @@ public final class RecommendedActionMetricInfo implements JsonSerializable<Recom
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRecommendedActionMetricInfo;
+        });
     }
 }

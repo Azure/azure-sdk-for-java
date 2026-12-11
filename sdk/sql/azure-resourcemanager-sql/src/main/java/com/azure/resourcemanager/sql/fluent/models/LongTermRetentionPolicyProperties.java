@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.TimeBasedImmutability;
 import com.azure.resourcemanager.sql.models.TimeBasedImmutabilityMode;
@@ -217,9 +218,13 @@ public final class LongTermRetentionPolicyProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the LongTermRetentionPolicyProperties.
      */
     public static LongTermRetentionPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            LongTermRetentionPolicyProperties::new,
-            (deserializedLongTermRetentionPolicyProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            LongTermRetentionPolicyProperties deserializedLongTermRetentionPolicyProperties
+                = new LongTermRetentionPolicyProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("timeBasedImmutability".equals(fieldName)) {
                     deserializedLongTermRetentionPolicyProperties.timeBasedImmutability
                         = TimeBasedImmutability.fromString(reader.getString());
@@ -237,6 +242,9 @@ public final class LongTermRetentionPolicyProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLongTermRetentionPolicyProperties;
+        });
     }
 }

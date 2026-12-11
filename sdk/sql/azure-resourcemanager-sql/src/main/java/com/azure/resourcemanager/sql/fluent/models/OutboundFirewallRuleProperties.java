@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -61,13 +62,21 @@ public final class OutboundFirewallRuleProperties implements JsonSerializable<Ou
      * @throws IOException If an error occurs while reading the OutboundFirewallRuleProperties.
      */
     public static OutboundFirewallRuleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            OutboundFirewallRuleProperties::new, (deserializedOutboundFirewallRuleProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            OutboundFirewallRuleProperties deserializedOutboundFirewallRuleProperties
+                = new OutboundFirewallRuleProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("provisioningState".equals(fieldName)) {
                     deserializedOutboundFirewallRuleProperties.provisioningState = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedOutboundFirewallRuleProperties;
+        });
     }
 }

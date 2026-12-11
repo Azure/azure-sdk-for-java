@@ -4,9 +4,6 @@
 
 package com.azure.resourcemanager.sql.implementation;
 
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -23,6 +20,7 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.sql.fluent.CapabilitiesClient;
 import com.azure.resourcemanager.sql.fluent.models.LocationCapabilitiesInner;
 import com.azure.resourcemanager.sql.models.CapabilityGroup;
@@ -70,31 +68,36 @@ public final class CapabilitiesClientImpl implements CapabilitiesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    @Override
+    /**
+     * Gets the subscription capabilities available for the specified location.
+     * 
+     * @param locationName The location name whose capabilities are retrieved.
+     * @param include If specified, restricts the response to only include the selected item.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the subscription capabilities available for the specified location along with {@link Response} on
+     * successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<LocationCapabilitiesInner>> listByLocationWithResponseAsync(String locationName,
         CapabilityGroup include) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listByLocation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), locationName, include, APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        if (locationName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByLocation(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), locationName, include, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -112,33 +115,65 @@ public final class CapabilitiesClientImpl implements CapabilitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LocationCapabilitiesInner>> listByLocationWithResponseAsync(String locationName,
         CapabilityGroup include, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
+        if (locationName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.listByLocation(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), locationName, include, APPLICATION_JSON, context);
+            this.client.getSubscriptionId(), locationName, include, accept, context);
     }
 
-    @Override
+    /**
+     * Gets the subscription capabilities available for the specified location.
+     * 
+     * @param locationName The location name whose capabilities are retrieved.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the subscription capabilities available for the specified location on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<LocationCapabilitiesInner> listByLocationAsync(String locationName) {
         final CapabilityGroup include = null;
         return listByLocationWithResponseAsync(locationName, include).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets the subscription capabilities available for the specified location.
+     * 
+     * @param locationName The location name whose capabilities are retrieved.
+     * @param include If specified, restricts the response to only include the selected item.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the subscription capabilities available for the specified location along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LocationCapabilitiesInner> listByLocationWithResponse(String locationName, CapabilityGroup include,
         Context context) {
         return listByLocationWithResponseAsync(locationName, include, context).block();
     }
 
-    @Override
+    /**
+     * Gets the subscription capabilities available for the specified location.
+     * 
+     * @param locationName The location name whose capabilities are retrieved.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the subscription capabilities available for the specified location.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LocationCapabilitiesInner listByLocation(String locationName) {
         final CapabilityGroup include = null;

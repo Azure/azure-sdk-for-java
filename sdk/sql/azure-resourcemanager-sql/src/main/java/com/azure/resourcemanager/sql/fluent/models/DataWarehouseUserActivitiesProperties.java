@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -63,15 +64,22 @@ public final class DataWarehouseUserActivitiesProperties
      * @throws IOException If an error occurs while reading the DataWarehouseUserActivitiesProperties.
      */
     public static DataWarehouseUserActivitiesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DataWarehouseUserActivitiesProperties::new,
-            (deserializedDataWarehouseUserActivitiesProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DataWarehouseUserActivitiesProperties deserializedDataWarehouseUserActivitiesProperties
+                = new DataWarehouseUserActivitiesProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("activeQueriesCount".equals(fieldName)) {
                     deserializedDataWarehouseUserActivitiesProperties.activeQueriesCount
                         = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDataWarehouseUserActivitiesProperties;
+        });
     }
 }

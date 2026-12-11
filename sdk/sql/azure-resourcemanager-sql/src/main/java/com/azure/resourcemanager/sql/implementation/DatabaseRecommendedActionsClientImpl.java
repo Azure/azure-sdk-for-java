@@ -4,9 +4,6 @@
 
 package com.azure.resourcemanager.sql.implementation;
 
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -25,6 +22,7 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.sql.fluent.DatabaseRecommendedActionsClient;
 import com.azure.resourcemanager.sql.fluent.models.RecommendedActionInner;
 import java.util.List;
@@ -95,42 +93,53 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    @Override
+    /**
+     * Gets a database recommended action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @param recommendedActionName The name of Database Recommended Action.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a database recommended action along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RecommendedActionInner>> getWithResponseAsync(String resourceGroupName, String serverName,
         String databaseName, String advisorName, String recommendedActionName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advisorName, "advisorName")) != null) {
-            return Mono.error(validationError);
+        if (databaseName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(recommendedActionName, "recommendedActionName")) != null) {
-            return Mono.error(validationError);
+        if (advisorName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter advisorName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, databaseName, advisorName,
-            recommendedActionName, APPLICATION_JSON, context), () -> this.client.getContext());
+        if (recommendedActionName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter recommendedActionName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, databaseName, advisorName,
+                recommendedActionName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -150,31 +159,50 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RecommendedActionInner>> getWithResponseAsync(String resourceGroupName, String serverName,
         String databaseName, String advisorName, String recommendedActionName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advisorName, "advisorName")) != null) {
-            return Mono.error(validationError);
+        if (databaseName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(recommendedActionName, "recommendedActionName")) != null) {
-            return Mono.error(validationError);
+        if (advisorName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter advisorName is required and cannot be null."));
         }
+        if (recommendedActionName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter recommendedActionName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, serverName, databaseName, advisorName, recommendedActionName, APPLICATION_JSON, context);
+            resourceGroupName, serverName, databaseName, advisorName, recommendedActionName, accept, context);
     }
 
-    @Override
+    /**
+     * Gets a database recommended action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @param recommendedActionName The name of Database Recommended Action.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a database recommended action on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RecommendedActionInner> getAsync(String resourceGroupName, String serverName, String databaseName,
         String advisorName, String recommendedActionName) {
@@ -182,7 +210,20 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets a database recommended action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @param recommendedActionName The name of Database Recommended Action.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a database recommended action along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RecommendedActionInner> getWithResponse(String resourceGroupName, String serverName,
         String databaseName, String advisorName, String recommendedActionName, Context context) {
@@ -190,7 +231,19 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
             context).block();
     }
 
-    @Override
+    /**
+     * Gets a database recommended action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @param recommendedActionName The name of Database Recommended Action.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a database recommended action.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RecommendedActionInner get(String resourceGroupName, String serverName, String databaseName,
         String advisorName, String recommendedActionName) {
@@ -198,39 +251,61 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
             Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Updates a database recommended action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @param recommendedActionName The name of Database Recommended Action.
+     * @param parameters The requested recommended action resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return database, Server or Elastic Pool Recommended Action along with {@link Response} on successful completion
+     * of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RecommendedActionInner>> updateWithResponseAsync(String resourceGroupName, String serverName,
         String databaseName, String advisorName, String recommendedActionName, RecommendedActionInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advisorName, "advisorName")) != null) {
-            return Mono.error(validationError);
+        if (databaseName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(recommendedActionName, "recommendedActionName")) != null) {
-            return Mono.error(validationError);
+        if (advisorName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter advisorName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (recommendedActionName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter recommendedActionName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(
-            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, serverName, databaseName, advisorName,
-                recommendedActionName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
-            () -> this.client.getContext());
+                recommendedActionName, contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -253,37 +328,58 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
     private Mono<Response<RecommendedActionInner>> updateWithResponseAsync(String resourceGroupName, String serverName,
         String databaseName, String advisorName, String recommendedActionName, RecommendedActionInner parameters,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advisorName, "advisorName")) != null) {
-            return Mono.error(validationError);
+        if (databaseName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(recommendedActionName, "recommendedActionName")) != null) {
-            return Mono.error(validationError);
+        if (advisorName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter advisorName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (recommendedActionName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter recommendedActionName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, serverName, databaseName, advisorName, recommendedActionName, APPLICATION_JSON,
-            APPLICATION_JSON, parameters, context);
+            resourceGroupName, serverName, databaseName, advisorName, recommendedActionName, contentType, accept,
+            parameters, context);
     }
 
-    @Override
+    /**
+     * Updates a database recommended action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @param recommendedActionName The name of Database Recommended Action.
+     * @param parameters The requested recommended action resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return database, Server or Elastic Pool Recommended Action on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RecommendedActionInner> updateAsync(String resourceGroupName, String serverName, String databaseName,
         String advisorName, String recommendedActionName, RecommendedActionInner parameters) {
@@ -291,7 +387,21 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
             parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Updates a database recommended action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @param recommendedActionName The name of Database Recommended Action.
+     * @param parameters The requested recommended action resource state.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return database, Server or Elastic Pool Recommended Action along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RecommendedActionInner> updateWithResponse(String resourceGroupName, String serverName,
         String databaseName, String advisorName, String recommendedActionName, RecommendedActionInner parameters,
@@ -300,7 +410,20 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
             parameters, context).block();
     }
 
-    @Override
+    /**
+     * Updates a database recommended action.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @param recommendedActionName The name of Database Recommended Action.
+     * @param parameters The requested recommended action resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return database, Server or Elastic Pool Recommended Action.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RecommendedActionInner update(String resourceGroupName, String serverName, String databaseName,
         String advisorName, String recommendedActionName, RecommendedActionInner parameters) {
@@ -308,29 +431,49 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
             parameters, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Gets list of Database Recommended Actions.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of Database Recommended Actions along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<RecommendedActionInner>>> listByDatabaseAdvisorWithResponseAsync(String resourceGroupName,
         String serverName, String databaseName, String advisorName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advisorName, "advisorName")) != null) {
-            return Mono.error(validationError);
+        if (databaseName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
         }
-        return withContext(context -> service.listByDatabaseAdvisor(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, serverName, databaseName,
-            advisorName, APPLICATION_JSON, context), () -> this.client.getContext());
+        if (advisorName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter advisorName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByDatabaseAdvisor(this.client.getEndpoint(),
+                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, serverName,
+                databaseName, advisorName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -350,29 +493,45 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<RecommendedActionInner>>> listByDatabaseAdvisorWithResponseAsync(
         String resourceGroupName, String serverName, String databaseName, String advisorName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advisorName, "advisorName")) != null) {
-            return Mono.error(validationError);
+        if (databaseName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
         }
+        if (advisorName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter advisorName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.listByDatabaseAdvisor(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, databaseName, advisorName, APPLICATION_JSON,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, databaseName, advisorName, accept, context);
     }
 
-    @Override
+    /**
+     * Gets list of Database Recommended Actions.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of Database Recommended Actions on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<List<RecommendedActionInner>> listByDatabaseAdvisorAsync(String resourceGroupName, String serverName,
         String databaseName, String advisorName) {
@@ -380,7 +539,19 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets list of Database Recommended Actions.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of Database Recommended Actions along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<RecommendedActionInner>> listByDatabaseAdvisorWithResponse(String resourceGroupName,
         String serverName, String databaseName, String advisorName, Context context) {
@@ -388,7 +559,18 @@ public final class DatabaseRecommendedActionsClientImpl implements DatabaseRecom
             .block();
     }
 
-    @Override
+    /**
+     * Gets list of Database Recommended Actions.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param databaseName The name of the database.
+     * @param advisorName The name of the Database Advisor.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of Database Recommended Actions.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<RecommendedActionInner> listByDatabaseAdvisor(String resourceGroupName, String serverName,
         String databaseName, String advisorName) {

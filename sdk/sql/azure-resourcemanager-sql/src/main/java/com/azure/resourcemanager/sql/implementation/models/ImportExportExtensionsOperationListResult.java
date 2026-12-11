@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.fluent.models.ImportExportExtensionsOperationResultInner;
 import java.io.IOException;
@@ -81,9 +82,13 @@ public final class ImportExportExtensionsOperationListResult
      * @throws IOException If an error occurs while reading the ImportExportExtensionsOperationListResult.
      */
     public static ImportExportExtensionsOperationListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ImportExportExtensionsOperationListResult::new,
-            (deserializedImportExportExtensionsOperationListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ImportExportExtensionsOperationListResult deserializedImportExportExtensionsOperationListResult
+                = new ImportExportExtensionsOperationListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<ImportExportExtensionsOperationResultInner> value
                         = reader.readArray(reader1 -> ImportExportExtensionsOperationResultInner.fromJson(reader1));
@@ -93,6 +98,9 @@ public final class ImportExportExtensionsOperationListResult
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedImportExportExtensionsOperationListResult;
+        });
     }
 }

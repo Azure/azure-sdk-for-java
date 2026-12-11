@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,8 +106,12 @@ public final class ServerFirewallRuleProperties implements JsonSerializable<Serv
      * @throws IOException If an error occurs while reading the ServerFirewallRuleProperties.
      */
     public static ServerFirewallRuleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ServerFirewallRuleProperties::new, (deserializedServerFirewallRuleProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ServerFirewallRuleProperties deserializedServerFirewallRuleProperties = new ServerFirewallRuleProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("startIpAddress".equals(fieldName)) {
                     deserializedServerFirewallRuleProperties.startIpAddress = reader.getString();
                 } else if ("endIpAddress".equals(fieldName)) {
@@ -114,6 +119,9 @@ public final class ServerFirewallRuleProperties implements JsonSerializable<Serv
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedServerFirewallRuleProperties;
+        });
     }
 }

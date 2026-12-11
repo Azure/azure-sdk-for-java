@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -146,9 +147,13 @@ public final class SecurityEventSqlInjectionAdditionalProperties
      * @throws IOException If an error occurs while reading the SecurityEventSqlInjectionAdditionalProperties.
      */
     public static SecurityEventSqlInjectionAdditionalProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SecurityEventSqlInjectionAdditionalProperties::new,
-            (deserializedSecurityEventSqlInjectionAdditionalProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SecurityEventSqlInjectionAdditionalProperties deserializedSecurityEventSqlInjectionAdditionalProperties
+                = new SecurityEventSqlInjectionAdditionalProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("threatId".equals(fieldName)) {
                     deserializedSecurityEventSqlInjectionAdditionalProperties.threatId = reader.getString();
                 } else if ("statement".equals(fieldName)) {
@@ -170,6 +175,9 @@ public final class SecurityEventSqlInjectionAdditionalProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSecurityEventSqlInjectionAdditionalProperties;
+        });
     }
 }

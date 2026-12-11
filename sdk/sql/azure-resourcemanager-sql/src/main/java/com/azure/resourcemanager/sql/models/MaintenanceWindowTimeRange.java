@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -125,8 +126,12 @@ public final class MaintenanceWindowTimeRange implements JsonSerializable<Mainte
      * @throws IOException If an error occurs while reading the MaintenanceWindowTimeRange.
      */
     public static MaintenanceWindowTimeRange fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MaintenanceWindowTimeRange::new, (deserializedMaintenanceWindowTimeRange, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MaintenanceWindowTimeRange deserializedMaintenanceWindowTimeRange = new MaintenanceWindowTimeRange();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("dayOfWeek".equals(fieldName)) {
                     deserializedMaintenanceWindowTimeRange.dayOfWeek = DayOfWeek.fromString(reader.getString());
                 } else if ("startTime".equals(fieldName)) {
@@ -136,6 +141,9 @@ public final class MaintenanceWindowTimeRange implements JsonSerializable<Mainte
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMaintenanceWindowTimeRange;
+        });
     }
 }

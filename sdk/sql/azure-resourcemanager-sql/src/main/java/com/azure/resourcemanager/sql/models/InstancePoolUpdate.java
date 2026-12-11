@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.fluent.models.InstancePoolProperties;
 import java.io.IOException;
@@ -227,8 +228,12 @@ public final class InstancePoolUpdate implements JsonSerializable<InstancePoolUp
      * @throws IOException If an error occurs while reading the InstancePoolUpdate.
      */
     public static InstancePoolUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            InstancePoolUpdate::new, (deserializedInstancePoolUpdate, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            InstancePoolUpdate deserializedInstancePoolUpdate = new InstancePoolUpdate();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sku".equals(fieldName)) {
                     deserializedInstancePoolUpdate.sku = Sku.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -239,6 +244,9 @@ public final class InstancePoolUpdate implements JsonSerializable<InstancePoolUp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedInstancePoolUpdate;
+        });
     }
 }

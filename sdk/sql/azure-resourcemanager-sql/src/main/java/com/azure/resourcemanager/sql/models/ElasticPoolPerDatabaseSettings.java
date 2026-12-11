@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -125,8 +126,13 @@ public final class ElasticPoolPerDatabaseSettings implements JsonSerializable<El
      * @throws IOException If an error occurs while reading the ElasticPoolPerDatabaseSettings.
      */
     public static ElasticPoolPerDatabaseSettings fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ElasticPoolPerDatabaseSettings::new, (deserializedElasticPoolPerDatabaseSettings, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ElasticPoolPerDatabaseSettings deserializedElasticPoolPerDatabaseSettings
+                = new ElasticPoolPerDatabaseSettings();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("minCapacity".equals(fieldName)) {
                     deserializedElasticPoolPerDatabaseSettings.minCapacity = reader.getNullable(JsonReader::getDouble);
                 } else if ("maxCapacity".equals(fieldName)) {
@@ -136,6 +142,9 @@ public final class ElasticPoolPerDatabaseSettings implements JsonSerializable<El
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedElasticPoolPerDatabaseSettings;
+        });
     }
 }

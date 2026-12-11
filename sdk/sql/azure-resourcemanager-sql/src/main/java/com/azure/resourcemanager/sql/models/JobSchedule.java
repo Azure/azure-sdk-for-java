@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -184,8 +185,12 @@ public final class JobSchedule implements JsonSerializable<JobSchedule> {
      * @throws IOException If an error occurs while reading the JobSchedule.
      */
     public static JobSchedule fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            JobSchedule::new, (deserializedJobSchedule, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            JobSchedule deserializedJobSchedule = new JobSchedule();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("startTime".equals(fieldName)) {
                     deserializedJobSchedule.startTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -201,6 +206,9 @@ public final class JobSchedule implements JsonSerializable<JobSchedule> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedJobSchedule;
+        });
     }
 }

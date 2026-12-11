@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.ManagedLedgerDigestUploadsState;
 import java.io.IOException;
@@ -92,9 +93,13 @@ public final class ManagedLedgerDigestUploadsProperties
      * @throws IOException If an error occurs while reading the ManagedLedgerDigestUploadsProperties.
      */
     public static ManagedLedgerDigestUploadsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedLedgerDigestUploadsProperties::new,
-            (deserializedManagedLedgerDigestUploadsProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedLedgerDigestUploadsProperties deserializedManagedLedgerDigestUploadsProperties
+                = new ManagedLedgerDigestUploadsProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("digestStorageEndpoint".equals(fieldName)) {
                     deserializedManagedLedgerDigestUploadsProperties.digestStorageEndpoint = reader.getString();
                 } else if ("state".equals(fieldName)) {
@@ -103,6 +108,9 @@ public final class ManagedLedgerDigestUploadsProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedLedgerDigestUploadsProperties;
+        });
     }
 }

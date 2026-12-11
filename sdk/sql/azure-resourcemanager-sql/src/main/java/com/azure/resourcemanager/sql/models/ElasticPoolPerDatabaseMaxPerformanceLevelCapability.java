@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -124,9 +125,13 @@ public final class ElasticPoolPerDatabaseMaxPerformanceLevelCapability
      */
     public static ElasticPoolPerDatabaseMaxPerformanceLevelCapability fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ElasticPoolPerDatabaseMaxPerformanceLevelCapability::new,
-            (deserializedElasticPoolPerDatabaseMaxPerformanceLevelCapability, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ElasticPoolPerDatabaseMaxPerformanceLevelCapability deserializedElasticPoolPerDatabaseMaxPerformanceLevelCapability
+                = new ElasticPoolPerDatabaseMaxPerformanceLevelCapability();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("limit".equals(fieldName)) {
                     deserializedElasticPoolPerDatabaseMaxPerformanceLevelCapability.limit
                         = reader.getNullable(JsonReader::getDouble);
@@ -147,6 +152,9 @@ public final class ElasticPoolPerDatabaseMaxPerformanceLevelCapability
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedElasticPoolPerDatabaseMaxPerformanceLevelCapability;
+        });
     }
 }

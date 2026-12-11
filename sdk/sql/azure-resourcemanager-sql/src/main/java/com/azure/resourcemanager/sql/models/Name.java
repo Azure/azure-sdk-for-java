@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,8 +78,12 @@ public final class Name implements JsonSerializable<Name> {
      * @throws IOException If an error occurs while reading the Name.
      */
     public static Name fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader, Name::new,
-            (deserializedName, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Name deserializedName = new Name();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     deserializedName.value = reader.getString();
                 } else if ("localizedValue".equals(fieldName)) {
@@ -86,6 +91,9 @@ public final class Name implements JsonSerializable<Name> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedName;
+        });
     }
 }

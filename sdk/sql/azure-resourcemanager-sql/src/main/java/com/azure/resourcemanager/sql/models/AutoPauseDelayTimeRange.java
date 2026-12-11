@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,8 +132,12 @@ public final class AutoPauseDelayTimeRange implements JsonSerializable<AutoPause
      * @throws IOException If an error occurs while reading the AutoPauseDelayTimeRange.
      */
     public static AutoPauseDelayTimeRange fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AutoPauseDelayTimeRange::new, (deserializedAutoPauseDelayTimeRange, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AutoPauseDelayTimeRange deserializedAutoPauseDelayTimeRange = new AutoPauseDelayTimeRange();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("minValue".equals(fieldName)) {
                     deserializedAutoPauseDelayTimeRange.minValue = reader.getNullable(JsonReader::getInt);
                 } else if ("maxValue".equals(fieldName)) {
@@ -148,6 +153,9 @@ public final class AutoPauseDelayTimeRange implements JsonSerializable<AutoPause
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAutoPauseDelayTimeRange;
+        });
     }
 }

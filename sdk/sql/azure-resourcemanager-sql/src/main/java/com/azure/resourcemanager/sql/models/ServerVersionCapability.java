@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -125,8 +126,12 @@ public final class ServerVersionCapability implements JsonSerializable<ServerVer
      * @throws IOException If an error occurs while reading the ServerVersionCapability.
      */
     public static ServerVersionCapability fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ServerVersionCapability::new, (deserializedServerVersionCapability, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ServerVersionCapability deserializedServerVersionCapability = new ServerVersionCapability();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedServerVersionCapability.name = reader.getString();
                 } else if ("supportedEditions".equals(fieldName)) {
@@ -144,6 +149,9 @@ public final class ServerVersionCapability implements JsonSerializable<ServerVer
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedServerVersionCapability;
+        });
     }
 }

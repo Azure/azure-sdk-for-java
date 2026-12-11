@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.fluent.models.ServerAdvancedThreatProtectionInner;
 import java.io.IOException;
@@ -81,9 +82,13 @@ public final class LogicalServerAdvancedThreatProtectionListResult
      * @throws IOException If an error occurs while reading the LogicalServerAdvancedThreatProtectionListResult.
      */
     public static LogicalServerAdvancedThreatProtectionListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            LogicalServerAdvancedThreatProtectionListResult::new,
-            (deserializedLogicalServerAdvancedThreatProtectionListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            LogicalServerAdvancedThreatProtectionListResult deserializedLogicalServerAdvancedThreatProtectionListResult
+                = new LogicalServerAdvancedThreatProtectionListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<ServerAdvancedThreatProtectionInner> value
                         = reader.readArray(reader1 -> ServerAdvancedThreatProtectionInner.fromJson(reader1));
@@ -93,6 +98,9 @@ public final class LogicalServerAdvancedThreatProtectionListResult
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLogicalServerAdvancedThreatProtectionListResult;
+        });
     }
 }

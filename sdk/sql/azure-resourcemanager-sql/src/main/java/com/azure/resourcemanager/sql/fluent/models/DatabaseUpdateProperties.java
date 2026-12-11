@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.AlwaysEncryptedEnclaveType;
 import com.azure.resourcemanager.sql.models.BackupStorageRedundancy;
@@ -320,11 +321,6 @@ public final class DatabaseUpdateProperties implements JsonSerializable<Database
      * The flag to enable or disable auto rotation of database encryption protector AKV key.
      */
     private Boolean encryptionProtectorAutoRotation;
-
-    /*
-     * Specifies the provisioning state for this resource
-     */
-    private String provisioningState;
 
     /**
      * Creates an instance of DatabaseUpdateProperties class.
@@ -1247,15 +1243,6 @@ public final class DatabaseUpdateProperties implements JsonSerializable<Database
     }
 
     /**
-     * Get the provisioningState property: Specifies the provisioning state for this resource.
-     * 
-     * @return the provisioningState value.
-     */
-    public String provisioningState() {
-        return this.provisioningState;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -1333,8 +1320,12 @@ public final class DatabaseUpdateProperties implements JsonSerializable<Database
      * @throws IOException If an error occurs while reading the DatabaseUpdateProperties.
      */
     public static DatabaseUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DatabaseUpdateProperties::new, (deserializedDatabaseUpdateProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DatabaseUpdateProperties deserializedDatabaseUpdateProperties = new DatabaseUpdateProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("createMode".equals(fieldName)) {
                     deserializedDatabaseUpdateProperties.createMode = CreateMode.fromString(reader.getString());
                 } else if ("collation".equals(fieldName)) {
@@ -1445,11 +1436,12 @@ public final class DatabaseUpdateProperties implements JsonSerializable<Database
                 } else if ("encryptionProtectorAutoRotation".equals(fieldName)) {
                     deserializedDatabaseUpdateProperties.encryptionProtectorAutoRotation
                         = reader.getNullable(JsonReader::getBoolean);
-                } else if ("provisioningState".equals(fieldName)) {
-                    deserializedDatabaseUpdateProperties.provisioningState = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDatabaseUpdateProperties;
+        });
     }
 }

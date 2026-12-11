@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.UUID;
@@ -76,8 +77,12 @@ public final class JobAgentUserAssignedIdentity implements JsonSerializable<JobA
      * @throws IOException If an error occurs while reading the JobAgentUserAssignedIdentity.
      */
     public static JobAgentUserAssignedIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            JobAgentUserAssignedIdentity::new, (deserializedJobAgentUserAssignedIdentity, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            JobAgentUserAssignedIdentity deserializedJobAgentUserAssignedIdentity = new JobAgentUserAssignedIdentity();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("principalId".equals(fieldName)) {
                     deserializedJobAgentUserAssignedIdentity.principalId
                         = reader.getNullable(nonNullReader -> UUID.fromString(nonNullReader.getString()));
@@ -87,6 +92,9 @@ public final class JobAgentUserAssignedIdentity implements JsonSerializable<JobA
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedJobAgentUserAssignedIdentity;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.ReplicationLinkType;
 import java.io.IOException;
@@ -74,14 +75,22 @@ public final class ReplicationLinkUpdateProperties implements JsonSerializable<R
      * @throws IOException If an error occurs while reading the ReplicationLinkUpdateProperties.
      */
     public static ReplicationLinkUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ReplicationLinkUpdateProperties::new, (deserializedReplicationLinkUpdateProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ReplicationLinkUpdateProperties deserializedReplicationLinkUpdateProperties
+                = new ReplicationLinkUpdateProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("linkType".equals(fieldName)) {
                     deserializedReplicationLinkUpdateProperties.linkType
                         = ReplicationLinkType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedReplicationLinkUpdateProperties;
+        });
     }
 }
