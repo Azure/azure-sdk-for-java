@@ -1,13 +1,13 @@
 ```java
 maven {
     parent : com.azure:azure-client-sdk-parent:1.7.0
-    properties : com.azure:azure-developer-loadtesting:1.2.0-beta.1
+    properties : com.azure:azure-developer-loadtesting:1.2.0-beta.2
     name : Microsoft Azure SDK for Load Testing
     description : This package contains Microsoft Azure Load Testing client library.
     dependencies {
         // compile scope
-        com.azure:azure-core 1.57.1
-        com.azure:azure-core-http-netty 1.16.3
+        com.azure:azure-core 1.62.0
+        com.azure:azure-core-http-netty 1.18.0
     }
 }
 module com.azure.developer.loadtesting {
@@ -145,6 +145,8 @@ package com.azure.developer.loadtesting {
         @Generated public Response<BinaryData> getTestWithResponse(String testId, RequestOptions requestOptions)
         @Generated public Trigger getTrigger(String triggerId)
         @Generated public Response<BinaryData> getTriggerWithResponse(String triggerId, RequestOptions requestOptions)
+        // Non-Service Methods:
+        public String apiReviewSmokeTest()
     }
     @ServiceClientBuilder(serviceClients = { LoadTestAdministrationClient, LoadTestAdministrationAsyncClient })
     public final class LoadTestAdministrationClientBuilder implements HttpTrait<LoadTestAdministrationClientBuilder> , ConfigurationTrait<LoadTestAdministrationClientBuilder> , TokenCredentialTrait<LoadTestAdministrationClientBuilder> , EndpointTrait<LoadTestAdministrationClientBuilder> {
