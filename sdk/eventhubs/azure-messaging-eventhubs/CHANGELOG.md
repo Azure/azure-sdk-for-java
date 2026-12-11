@@ -1,5 +1,15 @@
 # Release History
 
+## 5.22.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-amqp` from `2.13.0` to version `2.13.1`.
+
+
 ## 5.22.1 (2026-11-02)
 
 ### Other Changes
