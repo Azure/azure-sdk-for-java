@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
 public final class BackupVaultsCheckNameAvailabilityWithResponseMockTests {
     @Test
     public void testCheckNameAvailabilityWithResponse() throws Exception {
-        String responseStr = "{\"message\":\"ezzcez\",\"nameAvailable\":true,\"reason\":\"yfwlwxjwet\"}";
+        String responseStr = "{\"message\":\"sl\",\"nameAvailable\":true,\"reason\":\"ovgqcgxuugqkctot\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,13 +31,13 @@ public final class BackupVaultsCheckNameAvailabilityWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CheckNameAvailabilityResult response = manager.backupVaults()
-            .checkNameAvailabilityWithResponse("bmikost", "z",
-                new CheckNameAvailabilityRequest().withName("iwbuqny").withType("hzfylsgcrpfbc"),
+            .checkNameAvailabilityWithResponse("spphk", "xkykxdssjp",
+                new CheckNameAvailabilityRequest().withName("mucfxhikkf").withType("mymyincqlhri"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ezzcez", response.message());
+        Assertions.assertEquals("sl", response.message());
         Assertions.assertTrue(response.nameAvailable());
-        Assertions.assertEquals("yfwlwxjwet", response.reason());
+        Assertions.assertEquals("ovgqcgxuugqkctot", response.reason());
     }
 }

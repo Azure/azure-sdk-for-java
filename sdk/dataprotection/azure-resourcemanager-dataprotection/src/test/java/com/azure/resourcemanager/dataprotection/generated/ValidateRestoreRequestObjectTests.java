@@ -18,17 +18,16 @@ public final class ValidateRestoreRequestObjectTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ValidateRestoreRequestObject model = BinaryData.fromString(
-            "{\"restoreRequestObject\":{\"objectType\":\"AzureBackupRestoreRequest\",\"restoreTargetInfo\":{\"objectType\":\"RestoreTargetInfoBase\",\"recoveryOption\":\"FailIfExists\",\"restoreLocation\":\"zfikd\"},\"sourceDataStoreType\":\"VaultStore\",\"sourceResourceId\":\"quuvxzxcl\",\"resourceGuardOperationRequests\":[\"hhqzonosgg\",\"hcohfwdsjnk\",\"ljuti\",\"swacffgdkzz\"],\"identityDetails\":{\"useSystemAssignedIdentity\":false,\"userAssignedIdentityArmUrl\":\"hqcrailvpnpp\"}}}")
+            "{\"restoreRequestObject\":{\"objectType\":\"AzureBackupRestoreRequest\",\"restoreTargetInfo\":{\"objectType\":\"RestoreTargetInfoBase\",\"recoveryOption\":\"FailIfExists\",\"restoreLocation\":\"uipiccjzk\"},\"sourceDataStoreType\":\"SnapshotStore\",\"sourceResourceId\":\"gvvcnayrhyr\",\"resourceGuardOperationRequests\":[\"mueedndrdvstk\",\"qqtch\"],\"identityDetails\":{\"useSystemAssignedIdentity\":true,\"userAssignedIdentityArmUrl\":\"mtdaa\"}}}")
             .toObject(ValidateRestoreRequestObject.class);
         Assertions.assertEquals(RecoveryOption.FAIL_IF_EXISTS,
             model.restoreRequestObject().restoreTargetInfo().recoveryOption());
-        Assertions.assertEquals("zfikd", model.restoreRequestObject().restoreTargetInfo().restoreLocation());
-        Assertions.assertEquals(SourceDataStoreType.VAULT_STORE, model.restoreRequestObject().sourceDataStoreType());
-        Assertions.assertEquals("quuvxzxcl", model.restoreRequestObject().sourceResourceId());
-        Assertions.assertEquals("hhqzonosgg", model.restoreRequestObject().resourceGuardOperationRequests().get(0));
-        Assertions.assertFalse(model.restoreRequestObject().identityDetails().useSystemAssignedIdentity());
-        Assertions.assertEquals("hqcrailvpnpp",
-            model.restoreRequestObject().identityDetails().userAssignedIdentityArmUrl());
+        Assertions.assertEquals("uipiccjzk", model.restoreRequestObject().restoreTargetInfo().restoreLocation());
+        Assertions.assertEquals(SourceDataStoreType.SNAPSHOT_STORE, model.restoreRequestObject().sourceDataStoreType());
+        Assertions.assertEquals("gvvcnayrhyr", model.restoreRequestObject().sourceResourceId());
+        Assertions.assertEquals("mueedndrdvstk", model.restoreRequestObject().resourceGuardOperationRequests().get(0));
+        Assertions.assertTrue(model.restoreRequestObject().identityDetails().useSystemAssignedIdentity());
+        Assertions.assertEquals("mtdaa", model.restoreRequestObject().identityDetails().userAssignedIdentityArmUrl());
     }
 
     @org.junit.jupiter.api.Test
@@ -36,21 +35,20 @@ public final class ValidateRestoreRequestObjectTests {
         ValidateRestoreRequestObject model
             = new ValidateRestoreRequestObject().withRestoreRequestObject(new AzureBackupRestoreRequest()
                 .withRestoreTargetInfo(new RestoreTargetInfoBase().withRecoveryOption(RecoveryOption.FAIL_IF_EXISTS)
-                    .withRestoreLocation("zfikd"))
-                .withSourceDataStoreType(SourceDataStoreType.VAULT_STORE)
-                .withSourceResourceId("quuvxzxcl")
-                .withResourceGuardOperationRequests(Arrays.asList("hhqzonosgg", "hcohfwdsjnk", "ljuti", "swacffgdkzz"))
-                .withIdentityDetails(new IdentityDetails().withUseSystemAssignedIdentity(false)
-                    .withUserAssignedIdentityArmUrl("hqcrailvpnpp")));
+                    .withRestoreLocation("uipiccjzk"))
+                .withSourceDataStoreType(SourceDataStoreType.SNAPSHOT_STORE)
+                .withSourceResourceId("gvvcnayrhyr")
+                .withResourceGuardOperationRequests(Arrays.asList("mueedndrdvstk", "qqtch"))
+                .withIdentityDetails(
+                    new IdentityDetails().withUseSystemAssignedIdentity(true).withUserAssignedIdentityArmUrl("mtdaa")));
         model = BinaryData.fromObject(model).toObject(ValidateRestoreRequestObject.class);
         Assertions.assertEquals(RecoveryOption.FAIL_IF_EXISTS,
             model.restoreRequestObject().restoreTargetInfo().recoveryOption());
-        Assertions.assertEquals("zfikd", model.restoreRequestObject().restoreTargetInfo().restoreLocation());
-        Assertions.assertEquals(SourceDataStoreType.VAULT_STORE, model.restoreRequestObject().sourceDataStoreType());
-        Assertions.assertEquals("quuvxzxcl", model.restoreRequestObject().sourceResourceId());
-        Assertions.assertEquals("hhqzonosgg", model.restoreRequestObject().resourceGuardOperationRequests().get(0));
-        Assertions.assertFalse(model.restoreRequestObject().identityDetails().useSystemAssignedIdentity());
-        Assertions.assertEquals("hqcrailvpnpp",
-            model.restoreRequestObject().identityDetails().userAssignedIdentityArmUrl());
+        Assertions.assertEquals("uipiccjzk", model.restoreRequestObject().restoreTargetInfo().restoreLocation());
+        Assertions.assertEquals(SourceDataStoreType.SNAPSHOT_STORE, model.restoreRequestObject().sourceDataStoreType());
+        Assertions.assertEquals("gvvcnayrhyr", model.restoreRequestObject().sourceResourceId());
+        Assertions.assertEquals("mueedndrdvstk", model.restoreRequestObject().resourceGuardOperationRequests().get(0));
+        Assertions.assertTrue(model.restoreRequestObject().identityDetails().useSystemAssignedIdentity());
+        Assertions.assertEquals("mtdaa", model.restoreRequestObject().identityDetails().userAssignedIdentityArmUrl());
     }
 }

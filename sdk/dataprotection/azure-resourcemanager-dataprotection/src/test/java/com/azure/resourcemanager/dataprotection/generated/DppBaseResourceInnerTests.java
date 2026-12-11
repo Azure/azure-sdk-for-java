@@ -11,7 +11,7 @@ public final class DppBaseResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DppBaseResourceInner model
-            = BinaryData.fromString("{\"id\":\"jmoadsuv\",\"name\":\"r\",\"type\":\"ywdmjsjqbjh\"}")
+            = BinaryData.fromString("{\"id\":\"mnguxawqaldsyu\",\"name\":\"ximerqfobwyznk\",\"type\":\"ykutwpf\"}")
                 .toObject(DppBaseResourceInner.class);
     }
 }

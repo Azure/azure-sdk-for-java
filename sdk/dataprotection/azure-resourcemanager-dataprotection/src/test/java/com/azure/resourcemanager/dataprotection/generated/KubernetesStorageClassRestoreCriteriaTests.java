@@ -12,19 +12,19 @@ public final class KubernetesStorageClassRestoreCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         KubernetesStorageClassRestoreCriteria model = BinaryData.fromString(
-            "{\"objectType\":\"KubernetesStorageClassRestoreCriteria\",\"selectedStorageClassName\":\"ekqvkeln\",\"provisioner\":\"vbxwyjsflhh\"}")
+            "{\"objectType\":\"KubernetesStorageClassRestoreCriteria\",\"selectedStorageClassName\":\"ibqdxbxwakbogqx\",\"provisioner\":\"lkzgxhuriplbp\"}")
             .toObject(KubernetesStorageClassRestoreCriteria.class);
-        Assertions.assertEquals("ekqvkeln", model.selectedStorageClassName());
-        Assertions.assertEquals("vbxwyjsflhh", model.provisioner());
+        Assertions.assertEquals("ibqdxbxwakbogqx", model.selectedStorageClassName());
+        Assertions.assertEquals("lkzgxhuriplbp", model.provisioner());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         KubernetesStorageClassRestoreCriteria model
-            = new KubernetesStorageClassRestoreCriteria().withSelectedStorageClassName("ekqvkeln")
-                .withProvisioner("vbxwyjsflhh");
+            = new KubernetesStorageClassRestoreCriteria().withSelectedStorageClassName("ibqdxbxwakbogqx")
+                .withProvisioner("lkzgxhuriplbp");
         model = BinaryData.fromObject(model).toObject(KubernetesStorageClassRestoreCriteria.class);
-        Assertions.assertEquals("ekqvkeln", model.selectedStorageClassName());
-        Assertions.assertEquals("vbxwyjsflhh", model.provisioner());
+        Assertions.assertEquals("ibqdxbxwakbogqx", model.selectedStorageClassName());
+        Assertions.assertEquals("lkzgxhuriplbp", model.provisioner());
     }
 }

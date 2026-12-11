@@ -24,7 +24,7 @@ public final class DppResourceGuardProxiesCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"resourceGuardResourceId\":\"fdlpukhpyr\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"jcpeogkhnmg\",\"defaultResourceRequest\":\"ouxddbhfhpfpazj\"},{\"vaultCriticalOperation\":\"ywjxh\",\"defaultResourceRequest\":\"ulontacnpqwteht\"}],\"lastUpdatedTime\":\"vrh\",\"description\":\"jyoogwxh\"},\"id\":\"duugwbsre\",\"name\":\"rfqkfuar\",\"type\":\"nlvhhtklnvnafvv\"}";
+            = "{\"properties\":{\"resourceGuardResourceId\":\"emeluclv\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"kyrdnqodx\",\"defaultResourceRequest\":\"h\"},{\"vaultCriticalOperation\":\"qfaqnvzoqg\",\"defaultResourceRequest\":\"pem\"}],\"lastUpdatedTime\":\"gavsczuejd\",\"description\":\"ptlghwzhomewjjst\"},\"id\":\"uhqawmoaianc\",\"name\":\"nvodrrs\",\"type\":\"blxydkxr\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,24 +34,24 @@ public final class DppResourceGuardProxiesCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ResourceGuardProxyBaseResource response = manager.dppResourceGuardProxies()
-            .define("uuuybnchrsziz")
-            .withExistingBackupVault("tvsoxhlwntsj", "qrsxyp")
-            .withProperties(new ResourceGuardProxyBase().withResourceGuardResourceId("elyetndnbf")
+            .define("sjsz")
+            .withExistingBackupVault("yvca", "oyvivbsiz")
+            .withProperties(new ResourceGuardProxyBase().withResourceGuardResourceId("cmnlzijiufehg")
                 .withResourceGuardOperationDetails(Arrays.asList(
-                    new ResourceGuardOperationDetail().withVaultCriticalOperation("agfl")
-                        .withDefaultResourceRequest("gm"),
-                    new ResourceGuardOperationDetail().withVaultCriticalOperation("wahzjmucftbyr")
-                        .withDefaultResourceRequest("rohkpigqfusu")))
-                .withLastUpdatedTime("zmkw")
-                .withDescription("snoxaxmqeqa"))
+                    new ResourceGuardOperationDetail().withVaultCriticalOperation("nwyvq")
+                        .withDefaultResourceRequest("rerlniy"),
+                    new ResourceGuardOperationDetail().withVaultCriticalOperation("lyfwxzutg")
+                        .withDefaultResourceRequest("twhghmupgxyjtc")))
+                .withLastUpdatedTime("abbujftabenb")
+                .withDescription("lqpx"))
             .create();
 
-        Assertions.assertEquals("fdlpukhpyr", response.properties().resourceGuardResourceId());
-        Assertions.assertEquals("jcpeogkhnmg",
+        Assertions.assertEquals("emeluclv", response.properties().resourceGuardResourceId());
+        Assertions.assertEquals("kyrdnqodx",
             response.properties().resourceGuardOperationDetails().get(0).vaultCriticalOperation());
-        Assertions.assertEquals("ouxddbhfhpfpazj",
+        Assertions.assertEquals("h",
             response.properties().resourceGuardOperationDetails().get(0).defaultResourceRequest());
-        Assertions.assertEquals("vrh", response.properties().lastUpdatedTime());
-        Assertions.assertEquals("jyoogwxh", response.properties().description());
+        Assertions.assertEquals("gavsczuejd", response.properties().lastUpdatedTime());
+        Assertions.assertEquals("ptlghwzhomewjjst", response.properties().description());
     }
 }
