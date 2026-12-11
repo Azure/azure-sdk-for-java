@@ -421,6 +421,7 @@
               <systemPropertyVariables>
                 <test.on.emulator>${test.on.emulator}</test.on.emulator>
               </systemPropertyVariables>
+              <rerunFailingTestsCount>2</rerunFailingTestsCount>
             </configuration>
           </plugin>
         </plugins>

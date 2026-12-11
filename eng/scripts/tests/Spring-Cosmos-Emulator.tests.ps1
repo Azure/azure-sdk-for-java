@@ -128,6 +128,25 @@ Describe 'Spring Cosmos emulator coverage' -Tag 'UnitTest' {
         $failsafe.configuration.systemPropertyVariables.'test.on.emulator' | Should -BeNullOrEmpty
     }
 
+    It 'retries failing emulator integration tests twice without enabling Azure or unit retries' {
+        [xml]$pom = Get-Content (
+            Join-Path $script:RepoRoot 'sdk/spring/azure-spring-data-cosmos/pom.xml'
+        ) -Raw
+        $profile = $pom.project.profiles.profile | Where-Object { $_.id -eq 'integration-test-emulator' }
+        $failsafe = $profile.build.plugins.plugin |
+            Where-Object { $_.artifactId -eq 'maven-failsafe-plugin' }
+        $failsafe.configuration.rerunFailingTestsCount | Should -BeExactly '2'
+        foreach ($plugin in $pom.project.build.plugins.plugin) {
+            $plugin.configuration.rerunFailingTestsCount | Should -BeNullOrEmpty
+        }
+        foreach ($other in ($pom.project.profiles.profile |
+            Where-Object { $_.id -ne 'integration-test-emulator' })) {
+            foreach ($plugin in $other.build.plugins.plugin) {
+                $plugin.configuration.rerunFailingTestsCount | Should -BeNullOrEmpty
+            }
+        }
+    }
+
     It 'uses the Spring matrix override as the Maven project list' {
         $matrix = Get-Content (
             Join-Path $script:RepoRoot $script:MatrixConfig.Path

@@ -69,6 +69,8 @@ mvn clean install -Dgpg.skip
      The emulator profile forwards `test.on.emulator=true` to Failsafe so repository scanning skips
      `PageablePersonRepository`, whose integration test is already excluded on the emulator.
      Azure and default unit test runs retain the repository. Shared containers are not deleted early.
+     Failsafe retries failing emulator integration tests up to two times; Azure and unit tests
+     do not gain retries.
      The existing emulator profile exclusions remain in effect. VNext emulator coverage is not enabled;
      the integration tests currently use direct-mode clients.
 
