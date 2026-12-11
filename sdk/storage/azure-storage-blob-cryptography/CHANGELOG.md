@@ -1,32 +1,11 @@
 # Release History
 
-## 12.37.0-beta.2 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
-
-### Other Changes
-
 ## 12.36.3 (2026-12-08)
 
 ### Bugs Fixed
 - Fixed a bug where `requiresEncryption(true)` was not enforced for ranged downloads, `openInputStream`, and
   `downloadToFile` on `EncryptedBlobClient` and `EncryptedBlobAsyncClient`. These downloads now throw an
   `IllegalStateException` when the downloaded data is not encrypted, matching full-blob downloads.
-
-## 12.37.0-beta.1 (2026-11-05)
-
-### Features Added
-- Added support for service version 2027-03-07.
-
-### Other Changes
-
-#### Dependency Updates
-
-- Upgraded `azure-storage-blob` from `12.37.2` to version `12.38.0-beta.1`.
 
 ## 12.36.2 (2026-11-03)
 
@@ -83,15 +62,6 @@
 - Upgraded `azure-core` from `1.59.0` to version `1.60.0`.
 - Upgraded `azure-core-http-netty` from `1.16.6` to version `1.16.8`.
 - Upgraded `azure-storage-blob` from `12.35.1` to version `12.36.0`.
-
-## 12.34.3 (2026-10-06)
-
-### Other Changes
-
-#### Dependency Updates
-- Upgraded `azure-storage-blob` from `12.35.1` to version `12.35.2`.
-- Upgraded `azure-core-http-netty` from `1.16.6` to version `1.16.8`.
-- Upgraded `azure-core` from `1.59.0` to version `1.60.0`.
 
 ## 12.34.2 (2026-08-26)
 
