@@ -1,15 +1,5 @@
 # Release History
 
-## 2.56.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
-
-### Other Changes
-
 ## 2.55.1 (2026-11-02)
 
 ### Other Changes
@@ -17,6 +7,7 @@
 #### Dependency Updates
 
 - Upgraded `azure-resourcemanager-resources` from `2.55.0` to version `2.56.1`.
+
 
 ## 2.54.0 (2026-10-08)
 

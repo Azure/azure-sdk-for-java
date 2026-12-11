@@ -7,6 +7,7 @@ package com.azure.resourcemanager.trafficmanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,9 +101,13 @@ public final class EndpointPropertiesCustomHeadersItem
      * @throws IOException If an error occurs while reading the EndpointPropertiesCustomHeadersItem.
      */
     public static EndpointPropertiesCustomHeadersItem fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
-            EndpointPropertiesCustomHeadersItem::new,
-            (deserializedEndpointPropertiesCustomHeadersItem, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            EndpointPropertiesCustomHeadersItem deserializedEndpointPropertiesCustomHeadersItem
+                = new EndpointPropertiesCustomHeadersItem();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedEndpointPropertiesCustomHeadersItem.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -110,6 +115,9 @@ public final class EndpointPropertiesCustomHeadersItem
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedEndpointPropertiesCustomHeadersItem;
+        });
     }
 }

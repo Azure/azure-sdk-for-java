@@ -4,9 +4,6 @@
 
 package com.azure.resourcemanager.trafficmanager.implementation;
 
-import static com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -23,6 +20,7 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.serializer.CollectionFormat;
 import com.azure.core.util.serializer.JacksonAdapter;
 import com.azure.resourcemanager.trafficmanager.fluent.HeatMapsClient;
@@ -72,39 +70,48 @@ public final class HeatMapsClientImpl implements HeatMapsClient {
             @QueryParam("botRight") String botRight, @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String DEFAULT = "default";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    @Override
+    /**
+     * Gets latest heatmap for Traffic Manager profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName The name of the Traffic Manager profile.
+     * @param topLeft The top left latitude,longitude pair of the rectangular viewport to query for.
+     * @param botRight The bottom right latitude,longitude pair of the rectangular viewport to query for.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return latest heatmap for Traffic Manager profile along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<HeatMapModelInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         List<Double> topLeft, List<Double> botRight) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        }
+        final String heatMapType = "default";
+        final String accept = "application/json";
         String topLeftConverted
             = JacksonAdapter.createDefaultSerializerAdapter().serializeIterable(topLeft, CollectionFormat.CSV);
         String botRightConverted
             = JacksonAdapter.createDefaultSerializerAdapter().serializeIterable(botRight, CollectionFormat.CSV);
-        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, DEFAULT, topLeftConverted,
-            botRightConverted, APPLICATION_JSON, context), () -> this.client.getContext());
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, heatMapType, topLeftConverted,
+                botRightConverted, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -124,26 +131,42 @@ public final class HeatMapsClientImpl implements HeatMapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HeatMapModelInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         List<Double> topLeft, List<Double> botRight, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        }
+        final String heatMapType = "default";
+        final String accept = "application/json";
         String topLeftConverted
             = JacksonAdapter.createDefaultSerializerAdapter().serializeIterable(topLeft, CollectionFormat.CSV);
         String botRightConverted
             = JacksonAdapter.createDefaultSerializerAdapter().serializeIterable(botRight, CollectionFormat.CSV);
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, DEFAULT, topLeftConverted, botRightConverted, APPLICATION_JSON, context);
+            resourceGroupName, profileName, heatMapType, topLeftConverted, botRightConverted, accept, context);
     }
 
-    @Override
+    /**
+     * Gets latest heatmap for Traffic Manager profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName The name of the Traffic Manager profile.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return latest heatmap for Traffic Manager profile on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<HeatMapModelInner> getAsync(String resourceGroupName, String profileName) {
         final List<Double> topLeft = null;
@@ -152,14 +175,35 @@ public final class HeatMapsClientImpl implements HeatMapsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets latest heatmap for Traffic Manager profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName The name of the Traffic Manager profile.
+     * @param topLeft The top left latitude,longitude pair of the rectangular viewport to query for.
+     * @param botRight The bottom right latitude,longitude pair of the rectangular viewport to query for.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return latest heatmap for Traffic Manager profile along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HeatMapModelInner> getWithResponse(String resourceGroupName, String profileName,
         List<Double> topLeft, List<Double> botRight, Context context) {
         return getWithResponseAsync(resourceGroupName, profileName, topLeft, botRight, context).block();
     }
 
-    @Override
+    /**
+     * Gets latest heatmap for Traffic Manager profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName The name of the Traffic Manager profile.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return latest heatmap for Traffic Manager profile.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HeatMapModelInner get(String resourceGroupName, String profileName) {
         final List<Double> topLeft = null;

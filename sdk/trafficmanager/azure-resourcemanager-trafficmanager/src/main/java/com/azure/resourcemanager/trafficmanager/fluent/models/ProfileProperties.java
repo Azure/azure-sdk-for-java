@@ -7,6 +7,7 @@ package com.azure.resourcemanager.trafficmanager.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.trafficmanager.models.AllowedEndpointRecordType;
 import com.azure.resourcemanager.trafficmanager.models.DnsConfig;
@@ -313,8 +314,12 @@ public final class ProfileProperties implements JsonSerializable<ProfileProperti
      * @throws IOException If an error occurs while reading the ProfileProperties.
      */
     public static ProfileProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ProfileProperties::new, (deserializedProfileProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ProfileProperties deserializedProfileProperties = new ProfileProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("profileStatus".equals(fieldName)) {
                     deserializedProfileProperties.profileStatus = ProfileStatus.fromString(reader.getString());
                 } else if ("trafficRoutingMethod".equals(fieldName)) {
@@ -341,6 +346,9 @@ public final class ProfileProperties implements JsonSerializable<ProfileProperti
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedProfileProperties;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.trafficmanager.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -96,8 +97,12 @@ public final class Region implements JsonSerializable<Region> {
      * @throws IOException If an error occurs while reading the Region.
      */
     public static Region fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
-            Region::new, (deserializedRegion, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Region deserializedRegion = new Region();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("code".equals(fieldName)) {
                     deserializedRegion.code = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -108,6 +113,9 @@ public final class Region implements JsonSerializable<Region> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRegion;
+        });
     }
 }
