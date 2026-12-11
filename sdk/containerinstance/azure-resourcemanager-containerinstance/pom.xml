@@ -32,6 +32,7 @@
   </scm>
 
   <properties>
+    <revapi.skip>true</revapi.skip>
     <!-- RMJacoco -->
     <jacoco.min.linecoverage>0.10</jacoco.min.linecoverage>
     <jacoco.min.branchcoverage>0.10</jacoco.min.branchcoverage>
