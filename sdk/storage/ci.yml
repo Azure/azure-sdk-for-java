@@ -21,6 +21,7 @@ trigger:
       - sdk/storage/azure-storage-perf/
       - sdk/storage/azure-storage-queue/
     exclude:
+      - '**/.github/skills/**'
       - sdk/storage/pom.xml
       - sdk/storage/azure-storage-blob/pom.xml
       - sdk/storage/azure-storage-blob-batch/pom.xml
@@ -56,6 +57,7 @@ pr:
       - sdk/storage/azure-storage-perf/
       - sdk/storage/azure-storage-queue/
     exclude:
+      - '**/.github/skills/**'
       - sdk/storage/pom.xml
       - sdk/storage/azure-storage-blob/pom.xml
       - sdk/storage/azure-storage-blob-batch/pom.xml

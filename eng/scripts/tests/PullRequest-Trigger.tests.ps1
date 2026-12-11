@@ -85,7 +85,8 @@ BeforeAll {
         'SUPPORT.md'
     )
     $script:ExpectedStaticTriggerExclusions = @(
-        '.github/skills/azsdk-common-*/**',
+        '.github/skills/**',
+        '**/.github/skills/**',
         'docs/**'
     ) + $script:RootDocuments
     $script:ExpectedPackageExclusions = @('docs/') + $script:RootDocuments + @(
@@ -103,6 +104,24 @@ BeforeAll {
     $script:TriggerExclusions = Get-YamlSequence -Path $script:PullRequestPath -KeyPath @('pr', 'paths', 'exclude')
     $script:PackageExclusions = Get-YamlSequence `
         -Path $script:PullRequestPath -KeyPath @('extends', 'parameters', 'ExcludePaths')
+    $script:StorageSkillPaths = @(
+        'sdk/storage/.github/skills/README.md',
+        'sdk/storage/.github/skills/azure-storage-stg-parity/SKILL.md',
+        'sdk/storage/.github/skills/example/references/details.md',
+        'sdk/storage/.github/skills/example/scripts/check.ps1',
+        'sdk/storage/azure-storage-blob/.github/skills/example/SKILL.md',
+        'sdk/storage/azure-storage-queue/.github/skills/example/references/details.md'
+    )
+    $script:RootSkillPaths = @(
+        '.github/skills/find-package-skill/SKILL.md',
+        '.github/skills/example/references/details.md',
+        '.github/skills/example/scripts/check.ps1'
+    )
+    $script:OtherSkillPaths = @(
+        'sdk/search/.github/skills/example/SKILL.md',
+        'sdk/search/azure-search-documents/.github/skills/example/SKILL.md',
+        'samples/example/.github/skills/example/SKILL.md'
+    )
 }
 
 Describe 'Pull request trigger contracts' -Tag 'UnitTest' {
@@ -165,6 +184,44 @@ Describe 'Pull request trigger contracts' -Tag 'UnitTest' {
         }
     }
 
+    It 'excludes skill-only changes at every level from the unified PR trigger' {
+        foreach ($path in ($script:RootSkillPaths + $script:StorageSkillPaths + $script:OtherSkillPaths)) {
+            @($script:TriggerExclusions | Where-Object { $path -clike $_ }) |
+                Should -HaveCount 1
+        }
+    }
+
+    It 'preserves existing package-selection behavior for skill paths' {
+        $paths = $script:RootSkillPaths + $script:StorageSkillPaths + $script:OtherSkillPaths
+        $selectedPaths = Update-TargetedFilesForExclude $paths $script:PackageExclusions
+        $selectedPaths | Should -Be $paths
+    }
+
+    It 'excludes service and package skills from Storage PR and push triggers' {
+        $storagePipeline = Join-Path $script:RepositoryRoot 'sdk/storage/ci.yml'
+        foreach ($kind in @('pr', 'trigger')) {
+            $includes = Get-YamlSequence -Path $storagePipeline -KeyPath @($kind, 'paths', 'include')
+            $excludes = Get-YamlSequence -Path $storagePipeline -KeyPath @($kind, 'paths', 'exclude')
+            $excludes | Should -Contain '**/.github/skills/**'
+            foreach ($path in $script:StorageSkillPaths) {
+                @($excludes | Where-Object { $path -clike $_ }) | Should -HaveCount 1
+            }
+            foreach ($path in @(
+                'sdk/storage/ci.yml',
+                'sdk/storage/azure-storage-blob/src/main/java/Example.java',
+                'sdk/storage/azure-storage-blob/src/test/java/ExampleTests.java',
+                'sdk/storage/azure-storage-blob/.github/workflows/check.yml',
+                'sdk/storage/azure-storage-blob/.github/skills-extra/example/SKILL.md'
+            )) {
+                @($includes | Where-Object { $path.StartsWith($_, [StringComparison]::Ordinal) }) |
+                    Should -HaveCount 1
+                @($excludes | Where-Object { $path -clike $_ }) | Should -BeNullOrEmpty
+            }
+            @($includes | Where-Object { $_ -eq 'sdk/storage/azure-storage-blob/' }) |
+                Should -Be @('sdk/storage/azure-storage-blob/')
+        }
+    }
+
     It 'preserves trigger and package selection for <Path>' -TestCases @(
         @{ Path = 'sdk/example/README.md' }
         @{ Path = 'sdk/example/example/README.md' }
@@ -176,6 +233,18 @@ Describe 'Pull request trigger contracts' -Tag 'UnitTest' {
         @{ Path = 'sdk/example/example/src/test-shared/AGENTS.md' }
         @{ Path = 'sdk/example/example/src/main/java/Example.java' }
         @{ Path = 'sdk/example/example/tsp-location.yaml' }
+        @{ Path = 'sdk/storage/ci.yml' }
+        @{ Path = 'sdk/storage/AGENTS.md' }
+        @{ Path = 'sdk/storage/README.md' }
+        @{ Path = 'sdk/storage/azure-storage-blob/src/main/java/Example.java' }
+        @{ Path = 'sdk/storage/azure-storage-blob/src/test/java/ExampleTests.java' }
+        @{ Path = 'sdk/storage/.github/skills-extra/example/SKILL.md' }
+        @{ Path = 'sdk/storage/.github/other.yml' }
+        @{ Path = '.github/skills-extra/example/SKILL.md' }
+        @{ Path = '.github/workflows/check.yml' }
+        @{ Path = '.github/instructions/example.instructions.md' }
+        @{ Path = 'eng/scripts/Get-PackageSkills.ps1' }
+        @{ Path = 'eng/scripts/tests/Get-PackageSkills.tests.ps1' }
         @{ Path = 'eng/scripts/build.ps1' }
         @{ Path = 'pom.xml' }
         @{ Path = 'README.txt' }
@@ -226,6 +295,29 @@ Describe 'Pull request trigger contracts' -Tag 'UnitTest' {
         $additional = @(Get-java-AdditionalValidationPackagesFromPackageSet `
             -LocatedPackages @() -diffObj $diff -AllPkgProps @($package))
         $additional.Name | Should -Be @('example')
+    }
+
+    It 'preserves functional Storage paths alongside changed and deleted skill files' {
+        $functionalPaths = @(
+            'sdk/storage/ci.yml',
+            'sdk/storage/azure-storage-blob/src/main/java/Example.java'
+        )
+        $diff = [pscustomobject]@{
+            ChangedFiles = $script:StorageSkillPaths + $functionalPaths
+            DeletedFiles = @('sdk/storage/.github/skills/removed/SKILL.md')
+            ExcludePaths = $script:PackageExclusions
+        }
+        $selectedPaths = Update-TargetedFilesForExclude `
+            ($diff.ChangedFiles + $diff.DeletedFiles) $diff.ExcludePaths
+        $selectedPaths | Should -Be ($script:StorageSkillPaths + $functionalPaths + $diff.DeletedFiles)
+
+        $packages = @(
+            [pscustomobject]@{ Name = 'template'; ServiceDirectory = 'template'; IncludedForValidation = $false }
+            [pscustomobject]@{ Name = 'azure-storage-blob'; ServiceDirectory = 'storage'; IncludedForValidation = $false }
+        )
+        $additional = @(Get-java-AdditionalValidationPackagesFromPackageSet `
+            -LocatedPackages @() -diffObj $diff -AllPkgProps $packages)
+        $additional.Name | Should -Be @('azure-storage-blob')
     }
 
     It 'keeps the required Check Spelling job unrestricted' {

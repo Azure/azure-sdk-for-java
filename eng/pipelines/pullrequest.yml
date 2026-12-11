@@ -9,7 +9,8 @@ pr:
     include:
       - "*"
     exclude:
-      - .github/skills/azsdk-common-*/**
+      - .github/skills/**
+      - '**/.github/skills/**'
       - docs/**
       - AGENTS.md
       - CODE_OF_CONDUCT.md
