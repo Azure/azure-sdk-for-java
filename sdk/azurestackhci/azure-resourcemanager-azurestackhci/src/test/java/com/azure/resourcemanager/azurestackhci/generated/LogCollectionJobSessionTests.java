@@ -11,7 +11,7 @@ public final class LogCollectionJobSessionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LogCollectionJobSession model = BinaryData.fromString(
-            "{\"startTime\":\"i\",\"endTime\":\"nhn\",\"timeCollected\":\"xifqjzgxm\",\"logSize\":983459975,\"status\":\"Failed\",\"correlationId\":\"pcesutrg\"}")
+            "{\"startTime\":\"gseinq\",\"endTime\":\"ufxqknpirgnepttw\",\"timeCollected\":\"sniffc\",\"logSize\":2032190732,\"status\":\"Running\",\"correlationId\":\"jlpijnkrx\"}")
             .toObject(LogCollectionJobSession.class);
     }
 }

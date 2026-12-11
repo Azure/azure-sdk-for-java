@@ -22,7 +22,7 @@ public final class ClusterJobsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"jobType\":\"ClusterJobProperties\",\"deploymentMode\":\"Validate\",\"provisioningState\":\"Error\",\"jobId\":\"pbilnszyjbuw\",\"startTimeUtc\":\"2021-11-13T06:17:54Z\",\"endTimeUtc\":\"2021-07-09T21:39:50Z\",\"status\":\"ValidationFailed\",\"reportedProperties\":{\"percentComplete\":804062004,\"validationStatus\":{\"status\":\"ayioxpqgqs\",\"steps\":[{},{},{},{}]},\"deploymentStatus\":{\"status\":\"feombodvdgfuakqs\",\"steps\":[{},{},{}]}}},\"id\":\"f\",\"name\":\"vzceuy\",\"type\":\"qktcktnbpk\"}";
+            = "{\"properties\":{\"jobType\":\"ClusterJobProperties\",\"deploymentMode\":\"Deploy\",\"provisioningState\":\"PartiallySucceeded\",\"jobId\":\"zktwomlpc\",\"startTimeUtc\":\"2021-08-14T01:27:21Z\",\"endTimeUtc\":\"2021-10-11T15:33:17Z\",\"status\":\"DeploymentSuccess\",\"reportedProperties\":{\"percentComplete\":1813851353,\"validationStatus\":{\"status\":\"lhsfddkhxvev\",\"steps\":[{},{},{}]},\"deploymentStatus\":{\"status\":\"waxadxgn\",\"steps\":[{},{}]}}},\"id\":\"uhalpqildna\",\"name\":\"kexznpnytkqjarl\",\"type\":\"zbtgtzpcat\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,9 +32,9 @@ public final class ClusterJobsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ClusterJob response = manager.clusterJobs()
-            .getWithResponse("kqcgzygtdjhtbar", "txur", "uoyyumhzpstocq", com.azure.core.util.Context.NONE)
+            .getWithResponse("dun", "aypxsazbxs", "xyksznfstmp", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals(DeploymentMode.VALIDATE, response.properties().deploymentMode());
+        Assertions.assertEquals(DeploymentMode.DEPLOY, response.properties().deploymentMode());
     }
 }

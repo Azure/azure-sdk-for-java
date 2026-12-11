@@ -11,7 +11,7 @@ public final class HardwareProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HardwareProfile model = BinaryData.fromString(
-            "{\"cpuCores\":8392649473152993816,\"cpuSockets\":7800744422417050580,\"memoryCapacityInGb\":5099301963974111826,\"model\":\"kerdkdkgawqwj\",\"manufacturer\":\"ldfkcefeygzqpjoi\",\"serialNumber\":\"mnaybdjnxumentq\",\"processorType\":\"tw\",\"architecture\":\"arm64\"}")
+            "{\"cpuCores\":7551462698845984004,\"cpuSockets\":5707965440196191081,\"memoryCapacityInGb\":2817938992912990613,\"model\":\"wjwzzqseuzuukykc\",\"manufacturer\":\"hyqqzzdcy\",\"serialNumber\":\"ystewfopa\",\"processorType\":\"azgbsqgpe\",\"architecture\":\"amd64\",\"logicalCoreCount\":932195464385547696}")
             .toObject(HardwareProfile.class);
     }
 }

@@ -13,7 +13,7 @@ import com.azure.resourcemanager.azurestackhci.models.DiskFileSystemType;
  */
 public final class EdgeMachineDiskJobsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_CreateOrUpdate_CreateVolume.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_CreateOrUpdate_CreateVolume.json
      */
     /**
      * Sample code: EdgeMachineDiskJobs_CreateOrUpdate_CreateVolume.

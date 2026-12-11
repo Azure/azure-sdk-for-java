@@ -11,7 +11,7 @@ public final class SecurityComplianceStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SecurityComplianceStatus model = BinaryData.fromString(
-            "{\"securedCoreCompliance\":\"NonCompliant\",\"wdacCompliance\":\"NonCompliant\",\"dataAtRestEncrypted\":\"NonCompliant\",\"dataInTransitProtected\":\"Compliant\",\"lastUpdated\":\"2021-09-19T06:36:50Z\"}")
+            "{\"securedCoreCompliance\":\"NonCompliant\",\"wdacCompliance\":\"Compliant\",\"dataAtRestEncrypted\":\"Compliant\",\"dataInTransitProtected\":\"Compliant\",\"lastUpdated\":\"2021-10-05T12:22:01Z\"}")
             .toObject(SecurityComplianceStatus.class);
     }
 }

@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineNetworkAdapterJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapterJobs_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapterJobs_Get.json
      */
     /**
      * Sample code: EdgeMachineNetworkAdapterJobs_Get.

@@ -12,24 +12,24 @@ public final class SanAdapterIPConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SanAdapterIPConfig model = BinaryData.fromString(
-            "{\"name\":\"fvpdbo\",\"networkAdapterName\":\"cizsjqlhkrribdei\",\"vlanId\":1262026177,\"addressPrefix\":\"qkgh\"}")
+            "{\"name\":\"jjxd\",\"networkAdapterName\":\"buukzclewyhml\",\"vlanId\":963182303,\"addressPrefix\":\"tzpofncckwyfzq\"}")
             .toObject(SanAdapterIPConfig.class);
-        Assertions.assertEquals("fvpdbo", model.name());
-        Assertions.assertEquals("cizsjqlhkrribdei", model.networkAdapterName());
-        Assertions.assertEquals(1262026177, model.vlanId());
-        Assertions.assertEquals("qkgh", model.addressPrefix());
+        Assertions.assertEquals("jjxd", model.name());
+        Assertions.assertEquals("buukzclewyhml", model.networkAdapterName());
+        Assertions.assertEquals(963182303, model.vlanId());
+        Assertions.assertEquals("tzpofncckwyfzq", model.addressPrefix());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SanAdapterIPConfig model = new SanAdapterIPConfig().withName("fvpdbo")
-            .withNetworkAdapterName("cizsjqlhkrribdei")
-            .withVlanId(1262026177)
-            .withAddressPrefix("qkgh");
+        SanAdapterIPConfig model = new SanAdapterIPConfig().withName("jjxd")
+            .withNetworkAdapterName("buukzclewyhml")
+            .withVlanId(963182303)
+            .withAddressPrefix("tzpofncckwyfzq");
         model = BinaryData.fromObject(model).toObject(SanAdapterIPConfig.class);
-        Assertions.assertEquals("fvpdbo", model.name());
-        Assertions.assertEquals("cizsjqlhkrribdei", model.networkAdapterName());
-        Assertions.assertEquals(1262026177, model.vlanId());
-        Assertions.assertEquals("qkgh", model.addressPrefix());
+        Assertions.assertEquals("jjxd", model.name());
+        Assertions.assertEquals("buukzclewyhml", model.networkAdapterName());
+        Assertions.assertEquals(963182303, model.vlanId());
+        Assertions.assertEquals("tzpofncckwyfzq", model.addressPrefix());
     }
 }

@@ -254,6 +254,14 @@ public interface Cluster {
     ClusterPattern clusterPattern();
 
     /**
+     * Gets the confidentialVmProperties property: Represents the Confidential Virtual Machine (CVM) support intent and
+     * current status for the cluster resource.
+     * 
+     * @return the confidentialVmProperties value.
+     */
+    ConfidentialVmProperties confidentialVmProperties();
+
+    /**
      * Gets the sdnProperties property: Software Defined Networking Properties of the cluster.
      * 
      * @return the sdnProperties value.
@@ -281,6 +289,14 @@ public interface Cluster {
      * @return the storageType value.
      */
     StorageType storageType();
+
+    /**
+     * Gets the useManagedIdentityForWitness property: Indicates this cluster uses a managed identity (MSI /
+     * passwordless) cloud witness rather than a storage account access key.
+     * 
+     * @return the useManagedIdentityForWitness value.
+     */
+    Boolean useManagedIdentityForWitness();
 
     /**
      * Gets the principalId property: The service principal ID of the system assigned identity. This property will only

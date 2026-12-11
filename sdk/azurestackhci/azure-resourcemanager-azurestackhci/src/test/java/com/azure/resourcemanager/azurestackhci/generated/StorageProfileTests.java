@@ -10,7 +10,8 @@ import com.azure.resourcemanager.azurestackhci.models.StorageProfile;
 public final class StorageProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        StorageProfile model
-            = BinaryData.fromString("{\"poolableDisksCount\":4099757386895740189}").toObject(StorageProfile.class);
+        StorageProfile model = BinaryData
+            .fromString("{\"poolableDisksCount\":624160417828092403,\"localAvailabilityZoneName\":\"ozglq\"}")
+            .toObject(StorageProfile.class);
     }
 }

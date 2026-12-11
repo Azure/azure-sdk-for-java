@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineDisksGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDisks_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDisks_Get.json
      */
     /**
      * Sample code: EdgeMachineDisks_Get.

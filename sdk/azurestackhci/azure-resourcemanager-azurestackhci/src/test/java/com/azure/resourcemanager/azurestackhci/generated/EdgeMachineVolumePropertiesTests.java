@@ -13,16 +13,16 @@ public final class EdgeMachineVolumePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineVolumeProperties model = BinaryData.fromString(
-            "{\"volumeConfiguration\":{\"reserved\":\"mbrwg\"},\"reportedProperties\":{\"partitionId\":\"ljbkhxsdplau\",\"offsetInBytes\":7531303904609703315,\"name\":\"weqjfyxydgto\",\"path\":\"qbvwglgw\",\"parentDiskId\":\"vxakglh\",\"isBoot\":true,\"sizeInBytes\":\"rfgamqiydvxcgdh\",\"sizeRemainingInBytes\":\"goqg\",\"fileSystem\":\"yqyxyjrcbqpbis\"},\"provisioningState\":\"PartiallySucceeded\"}")
+            "{\"volumeConfiguration\":{\"reserved\":\"bzbqufpnezsjzaym\"},\"reportedProperties\":{\"partitionId\":\"orhyogzmsimehtc\",\"offsetInBytes\":7334119831097324284,\"name\":\"tqqhyhnim\",\"path\":\"nsugisn\",\"parentDiskId\":\"wnwngh\",\"isBoot\":false,\"sizeInBytes\":\"keyymicjixxfs\",\"sizeRemainingInBytes\":\"crtnuguefxxi\",\"fileSystem\":\"ebdvey\"},\"provisioningState\":\"Canceled\"}")
             .toObject(EdgeMachineVolumeProperties.class);
-        Assertions.assertEquals("mbrwg", model.volumeConfiguration().reserved());
+        Assertions.assertEquals("bzbqufpnezsjzaym", model.volumeConfiguration().reserved());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EdgeMachineVolumeProperties model = new EdgeMachineVolumeProperties()
-            .withVolumeConfiguration(new VolumeConfiguration().withReserved("mbrwg"));
+            .withVolumeConfiguration(new VolumeConfiguration().withReserved("bzbqufpnezsjzaym"));
         model = BinaryData.fromObject(model).toObject(EdgeMachineVolumeProperties.class);
-        Assertions.assertEquals("mbrwg", model.volumeConfiguration().reserved());
+        Assertions.assertEquals("bzbqufpnezsjzaym", model.volumeConfiguration().reserved());
     }
 }

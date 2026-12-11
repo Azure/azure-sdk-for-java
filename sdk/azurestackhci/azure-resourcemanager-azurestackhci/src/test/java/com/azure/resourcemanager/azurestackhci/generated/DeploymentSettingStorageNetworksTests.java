@@ -14,40 +14,34 @@ public final class DeploymentSettingStorageNetworksTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentSettingStorageNetworks model = BinaryData.fromString(
-            "{\"name\":\"df\",\"networkAdapterName\":\"waezkojvd\",\"vlanId\":\"zfoqouicybxar\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"ufoxc\",\"ipv4Address\":\"opidoamciodh\",\"subnetMask\":\"azxkhnzbonlwnto\"},{\"physicalNode\":\"okdwb\",\"ipv4Address\":\"kszzcmrvexztv\",\"subnetMask\":\"qgsfraoyzkoow\"},{\"physicalNode\":\"mnguxawqaldsyu\",\"ipv4Address\":\"imerqfobwyznk\",\"subnetMask\":\"kutwpf\"},{\"physicalNode\":\"a\",\"ipv4Address\":\"hrskdsnfd\",\"subnetMask\":\"oakgtdlmkkzev\"}]}")
+            "{\"name\":\"r\",\"networkAdapterName\":\"wdmjsjqbjhhyx\",\"vlanId\":\"wlycoduhpkxkg\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"eqnajxqugjhkycu\",\"ipv4Address\":\"ddg\",\"subnetMask\":\"ofwq\"},{\"physicalNode\":\"qal\",\"ipv4Address\":\"mnjijpxacqqudf\",\"subnetMask\":\"yxbaaabjyvayf\"}]}")
             .toObject(DeploymentSettingStorageNetworks.class);
-        Assertions.assertEquals("df", model.name());
-        Assertions.assertEquals("waezkojvd", model.networkAdapterName());
-        Assertions.assertEquals("zfoqouicybxar", model.vlanId());
-        Assertions.assertEquals("ufoxc", model.storageAdapterIpInfo().get(0).physicalNode());
-        Assertions.assertEquals("opidoamciodh", model.storageAdapterIpInfo().get(0).ipv4Address());
-        Assertions.assertEquals("azxkhnzbonlwnto", model.storageAdapterIpInfo().get(0).subnetMask());
+        Assertions.assertEquals("r", model.name());
+        Assertions.assertEquals("wdmjsjqbjhhyx", model.networkAdapterName());
+        Assertions.assertEquals("wlycoduhpkxkg", model.vlanId());
+        Assertions.assertEquals("eqnajxqugjhkycu", model.storageAdapterIpInfo().get(0).physicalNode());
+        Assertions.assertEquals("ddg", model.storageAdapterIpInfo().get(0).ipv4Address());
+        Assertions.assertEquals("ofwq", model.storageAdapterIpInfo().get(0).subnetMask());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DeploymentSettingStorageNetworks model = new DeploymentSettingStorageNetworks().withName("df")
-            .withNetworkAdapterName("waezkojvd")
-            .withVlanId("zfoqouicybxar")
+        DeploymentSettingStorageNetworks model = new DeploymentSettingStorageNetworks().withName("r")
+            .withNetworkAdapterName("wdmjsjqbjhhyx")
+            .withVlanId("wlycoduhpkxkg")
             .withStorageAdapterIpInfo(Arrays.asList(
-                new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("ufoxc")
-                    .withIpv4Address("opidoamciodh")
-                    .withSubnetMask("azxkhnzbonlwnto"),
-                new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("okdwb")
-                    .withIpv4Address("kszzcmrvexztv")
-                    .withSubnetMask("qgsfraoyzkoow"),
-                new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("mnguxawqaldsyu")
-                    .withIpv4Address("imerqfobwyznk")
-                    .withSubnetMask("kutwpf"),
-                new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("a")
-                    .withIpv4Address("hrskdsnfd")
-                    .withSubnetMask("oakgtdlmkkzev")));
+                new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("eqnajxqugjhkycu")
+                    .withIpv4Address("ddg")
+                    .withSubnetMask("ofwq"),
+                new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("qal")
+                    .withIpv4Address("mnjijpxacqqudf")
+                    .withSubnetMask("yxbaaabjyvayf")));
         model = BinaryData.fromObject(model).toObject(DeploymentSettingStorageNetworks.class);
-        Assertions.assertEquals("df", model.name());
-        Assertions.assertEquals("waezkojvd", model.networkAdapterName());
-        Assertions.assertEquals("zfoqouicybxar", model.vlanId());
-        Assertions.assertEquals("ufoxc", model.storageAdapterIpInfo().get(0).physicalNode());
-        Assertions.assertEquals("opidoamciodh", model.storageAdapterIpInfo().get(0).ipv4Address());
-        Assertions.assertEquals("azxkhnzbonlwnto", model.storageAdapterIpInfo().get(0).subnetMask());
+        Assertions.assertEquals("r", model.name());
+        Assertions.assertEquals("wdmjsjqbjhhyx", model.networkAdapterName());
+        Assertions.assertEquals("wlycoduhpkxkg", model.vlanId());
+        Assertions.assertEquals("eqnajxqugjhkycu", model.storageAdapterIpInfo().get(0).physicalNode());
+        Assertions.assertEquals("ddg", model.storageAdapterIpInfo().get(0).ipv4Address());
+        Assertions.assertEquals("ofwq", model.storageAdapterIpInfo().get(0).subnetMask());
     }
 }

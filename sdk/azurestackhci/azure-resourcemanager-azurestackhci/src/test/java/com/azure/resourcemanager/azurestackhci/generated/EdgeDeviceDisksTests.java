@@ -11,7 +11,7 @@ public final class EdgeDeviceDisksTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeDeviceDisks model = BinaryData.fromString(
-            "{\"id\":\"epbnwgfm\",\"sizeInBytes\":\"gcgbjb\",\"type\":\"lfgtdysnaquflqbc\",\"model\":\"hamzjrwdkqze\",\"manufacturer\":\"jleziunjx\",\"isSupported\":true}")
+            "{\"id\":\"y\",\"sizeInBytes\":\"ctctbrxkjz\",\"type\":\"gxffmshkwf\",\"model\":\"gozxw\",\"manufacturer\":\"dby\",\"isSupported\":true}")
             .toObject(EdgeDeviceDisks.class);
     }
 }

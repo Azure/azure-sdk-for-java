@@ -11,7 +11,7 @@ public final class HciEdgeDeviceArcExtensionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HciEdgeDeviceArcExtension model = BinaryData.fromString(
-            "{\"extensionName\":\"awopqh\",\"state\":\"Failed\",\"errorDetails\":[{\"exception\":\"cgsbost\"}],\"extensionResourceId\":\"lnd\",\"typeHandlerVersion\":\"tutmzl\",\"managedBy\":\"Azure\"}")
+            "{\"extensionName\":\"sr\",\"state\":\"Updating\",\"errorDetails\":[{\"exception\":\"jhoiftxfkfweg\"},{\"exception\":\"hpt\"},{\"exception\":\"lucbiqtgdqohm\"}],\"extensionResourceId\":\"sldrizetpwbral\",\"typeHandlerVersion\":\"ibph\",\"managedBy\":\"Azure\"}")
             .toObject(HciEdgeDeviceArcExtension.class);
     }
 }

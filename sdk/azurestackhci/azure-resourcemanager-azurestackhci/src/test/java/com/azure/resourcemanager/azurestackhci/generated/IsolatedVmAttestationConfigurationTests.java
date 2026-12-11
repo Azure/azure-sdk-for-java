@@ -11,7 +11,7 @@ public final class IsolatedVmAttestationConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IsolatedVmAttestationConfiguration model = BinaryData.fromString(
-            "{\"attestationResourceId\":\"oekqvk\",\"relyingPartyServiceEndpoint\":\"nsmvbxwyj\",\"attestationServiceEndpoint\":\"lh\"}")
+            "{\"attestationResourceId\":\"ueiotwmcdyt\",\"relyingPartyServiceEndpoint\":\"wit\",\"attestationServiceEndpoint\":\"rjaw\"}")
             .toObject(IsolatedVmAttestationConfiguration.class);
     }
 }

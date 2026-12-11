@@ -11,7 +11,7 @@ public final class EdgeMachineVirtualSwitchConfigurationOverridesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineVirtualSwitchConfigurationOverrides model
-            = BinaryData.fromString("{\"enableIov\":\"uwzb\",\"loadBalancingAlgorithm\":\"cqzgihotjecohmx\"}")
+            = BinaryData.fromString("{\"enableIov\":\"uxdbdljzgdyrcvuq\",\"loadBalancingAlgorithm\":\"gzlrqhbj\"}")
                 .toObject(EdgeMachineVirtualSwitchConfigurationOverrides.class);
     }
 }

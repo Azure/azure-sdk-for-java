@@ -12,7 +12,7 @@ public final class EdgeMachineSecuritySettingsInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineSecuritySettingsInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Deleting\",\"securityComplianceStatus\":{\"fipsStatus\":\"Pending\",\"secureBootStatus\":\"Pending\",\"encryptionAtRestStatus\":\"Pending\",\"seLinuxPolicyStatus\":\"Compliant\",\"securityBaselineStatus\":\"Pending\"},\"registrationTimestamp\":\"2021-11-05T13:46:30Z\",\"lastSyncTimestamp\":\"2021-02-17T11:05:49Z\"},\"id\":\"eggzgrn\",\"name\":\"tlfozuumrtgjqgac\",\"type\":\"ntns\"}")
+            "{\"properties\":{\"provisioningState\":\"Error\",\"securityComplianceStatus\":{\"fipsStatus\":\"Compliant\",\"secureBootStatus\":\"Compliant\",\"encryptionAtRestStatus\":\"Compliant\",\"seLinuxPolicyStatus\":\"NonCompliant\",\"securityBaselineStatus\":\"Pending\"},\"registrationTimestamp\":\"2021-07-16T11:50:31Z\",\"lastSyncTimestamp\":\"2021-09-01T06:40:18Z\"},\"id\":\"jrkblndyclwgycv\",\"name\":\"qnzjcyqqz\",\"type\":\"embtbwnalb\"}")
             .toObject(EdgeMachineSecuritySettingsInner.class);
     }
 

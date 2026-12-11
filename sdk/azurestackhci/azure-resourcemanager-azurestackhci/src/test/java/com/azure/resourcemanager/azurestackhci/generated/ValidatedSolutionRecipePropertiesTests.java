@@ -12,36 +12,35 @@ public final class ValidatedSolutionRecipePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ValidatedSolutionRecipeProperties model = BinaryData.fromString(
-            "{\"recipeContent\":{\"info\":{\"solutionType\":\"g\",\"version\":\"muowakywalhjy\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"gqtagd\"},{\"capabilityName\":\"clssoljomevtfyc\"}],\"nodeCapabilities\":[{\"capabilityName\":\"bvgjcodkkgj\"},{\"capabilityName\":\"iytssikizbc\"}]},\"components\":[{\"name\":\"q\",\"type\":\"vntnrgmqso\",\"requiredVersion\":\"cekxgnly\",\"installOrder\":1676934956424054590,\"tags\":[\"wzvmdoksqd\",\"iw\",\"wxlboncqbazqicq\",\"hygtv\"],\"payloads\":[{\"identifier\":\"janepubdpkx\",\"hash\":\"qvgx\",\"fileName\":\"aodetv\",\"url\":\"hkxdxuwsaifmc\"},{\"identifier\":\"nosbz\",\"hash\":\"ehgcvkbcknjo\",\"fileName\":\"gjyy\",\"url\":\"pvelszerqze\"},{\"identifier\":\"xoqeintxwalj\",\"hash\":\"lzoblqwaafr\",\"fileName\":\"ulhmzyq\",\"url\":\"hdvafjrqpjiyrqjc\"}],\"metadata\":{\"extensionType\":\"xwmzwdfkbnrz\",\"publisher\":\"pdltbq\",\"enableAutomaticUpgrade\":false,\"lcmUpdate\":false,\"catalog\":\"xxsaetgz\",\"ring\":\"vpyigdaqq\",\"releaseTrain\":\"zdcduwjoedxng\",\"link\":\"aifpaurwwgil\",\"name\":\"qqa\",\"expectedHash\":\"mkxwxdcvjwcyziak\",\"previewSource\":\"iqch\"}}]},\"signature\":\"tuicds\"}")
+            "{\"recipeContent\":{\"info\":{\"solutionType\":\"dqq\",\"version\":\"tekva\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"htjqvqyvw\"}],\"nodeCapabilities\":[{\"capabilityName\":\"tae\"}]},\"components\":[{\"name\":\"hzzysevusxiv\",\"type\":\"rrryveimips\",\"requiredVersion\":\"yzatvfuzkaft\",\"installOrder\":3241574468998901910,\"tags\":[\"xwigsye\",\"pq\",\"smjtgrqgdg\",\"kileplkcsmknhwtb\"],\"payloads\":[{\"identifier\":\"dorvvmqfloy\",\"hash\":\"bdgwumgxdgd\",\"fileName\":\"pabgdexjddvjsaqw\",\"url\":\"tm\"},{\"identifier\":\"wllcolsr\",\"hash\":\"xaptefhexcgjok\",\"fileName\":\"ljnhvlqj\",\"url\":\"ek\"}],\"metadata\":{\"extensionType\":\"ksnbksdqhjv\",\"publisher\":\"lxeslkhh\",\"enableAutomaticUpgrade\":false,\"lcmUpdate\":false,\"catalog\":\"qmavnw\",\"ring\":\"wgoknlejjjkx\",\"releaseTrain\":\"wfd\",\"link\":\"jbzten\",\"name\":\"kzykjtjk\",\"expectedHash\":\"xfwush\",\"previewSource\":\"pkupnq\"}},{\"name\":\"mgjfbpkuwxeoio\",\"type\":\"fiz\",\"requiredVersion\":\"vkjzwfbcyaykm\",\"installOrder\":1345600572215947326,\"tags\":[\"fwxrzxmdew\"],\"payloads\":[{\"identifier\":\"xkrplbjaz\",\"hash\":\"jwwviy\",\"fileName\":\"y\",\"url\":\"suhbrnn\"},{\"identifier\":\"jxsqwjhqkbiwetp\",\"hash\":\"zycyqiqyhg\",\"fileName\":\"se\",\"url\":\"zlex\"}],\"metadata\":{\"extensionType\":\"ledynojpz\",\"publisher\":\"wfbzkkdt\",\"enableAutomaticUpgrade\":false,\"lcmUpdate\":true,\"catalog\":\"ljselp\",\"ring\":\"bafvafhlbylcc\",\"releaseTrain\":\"vxrh\",\"link\":\"d\",\"name\":\"rsofpltdbmairrh\",\"expectedHash\":\"fnrac\",\"previewSource\":\"pqigtuujwouhd\"}}]},\"signature\":\"s\"}")
             .toObject(ValidatedSolutionRecipeProperties.class);
-        Assertions.assertEquals("g", model.recipeContent().info().solutionType());
-        Assertions.assertEquals("muowakywalhjy", model.recipeContent().info().version());
-        Assertions.assertEquals("gqtagd",
+        Assertions.assertEquals("dqq", model.recipeContent().info().solutionType());
+        Assertions.assertEquals("tekva", model.recipeContent().info().version());
+        Assertions.assertEquals("htjqvqyvw",
             model.recipeContent().capabilities().clusterCapabilities().get(0).capabilityName());
-        Assertions.assertEquals("bvgjcodkkgj",
-            model.recipeContent().capabilities().nodeCapabilities().get(0).capabilityName());
-        Assertions.assertEquals("q", model.recipeContent().components().get(0).name());
-        Assertions.assertEquals("vntnrgmqso", model.recipeContent().components().get(0).type());
-        Assertions.assertEquals("cekxgnly", model.recipeContent().components().get(0).requiredVersion());
-        Assertions.assertEquals(1676934956424054590L, model.recipeContent().components().get(0).installOrder());
-        Assertions.assertEquals("wzvmdoksqd", model.recipeContent().components().get(0).tags().get(0));
-        Assertions.assertEquals("janepubdpkx",
+        Assertions.assertEquals("tae", model.recipeContent().capabilities().nodeCapabilities().get(0).capabilityName());
+        Assertions.assertEquals("hzzysevusxiv", model.recipeContent().components().get(0).name());
+        Assertions.assertEquals("rrryveimips", model.recipeContent().components().get(0).type());
+        Assertions.assertEquals("yzatvfuzkaft", model.recipeContent().components().get(0).requiredVersion());
+        Assertions.assertEquals(3241574468998901910L, model.recipeContent().components().get(0).installOrder());
+        Assertions.assertEquals("xwigsye", model.recipeContent().components().get(0).tags().get(0));
+        Assertions.assertEquals("dorvvmqfloy",
             model.recipeContent().components().get(0).payloads().get(0).identifier());
-        Assertions.assertEquals("qvgx", model.recipeContent().components().get(0).payloads().get(0).hash());
-        Assertions.assertEquals("aodetv", model.recipeContent().components().get(0).payloads().get(0).fileName());
-        Assertions.assertEquals("hkxdxuwsaifmc", model.recipeContent().components().get(0).payloads().get(0).url());
-        Assertions.assertEquals("xwmzwdfkbnrz", model.recipeContent().components().get(0).metadata().extensionType());
-        Assertions.assertEquals("pdltbq", model.recipeContent().components().get(0).metadata().publisher());
+        Assertions.assertEquals("bdgwumgxdgd", model.recipeContent().components().get(0).payloads().get(0).hash());
+        Assertions.assertEquals("pabgdexjddvjsaqw",
+            model.recipeContent().components().get(0).payloads().get(0).fileName());
+        Assertions.assertEquals("tm", model.recipeContent().components().get(0).payloads().get(0).url());
+        Assertions.assertEquals("ksnbksdqhjv", model.recipeContent().components().get(0).metadata().extensionType());
+        Assertions.assertEquals("lxeslkhh", model.recipeContent().components().get(0).metadata().publisher());
         Assertions.assertFalse(model.recipeContent().components().get(0).metadata().enableAutomaticUpgrade());
         Assertions.assertFalse(model.recipeContent().components().get(0).metadata().lcmUpdate());
-        Assertions.assertEquals("xxsaetgz", model.recipeContent().components().get(0).metadata().catalog());
-        Assertions.assertEquals("vpyigdaqq", model.recipeContent().components().get(0).metadata().ring());
-        Assertions.assertEquals("zdcduwjoedxng", model.recipeContent().components().get(0).metadata().releaseTrain());
-        Assertions.assertEquals("aifpaurwwgil", model.recipeContent().components().get(0).metadata().link());
-        Assertions.assertEquals("qqa", model.recipeContent().components().get(0).metadata().name());
-        Assertions.assertEquals("mkxwxdcvjwcyziak",
-            model.recipeContent().components().get(0).metadata().expectedHash());
-        Assertions.assertEquals("iqch", model.recipeContent().components().get(0).metadata().previewSource());
-        Assertions.assertEquals("tuicds", model.signature());
+        Assertions.assertEquals("qmavnw", model.recipeContent().components().get(0).metadata().catalog());
+        Assertions.assertEquals("wgoknlejjjkx", model.recipeContent().components().get(0).metadata().ring());
+        Assertions.assertEquals("wfd", model.recipeContent().components().get(0).metadata().releaseTrain());
+        Assertions.assertEquals("jbzten", model.recipeContent().components().get(0).metadata().link());
+        Assertions.assertEquals("kzykjtjk", model.recipeContent().components().get(0).metadata().name());
+        Assertions.assertEquals("xfwush", model.recipeContent().components().get(0).metadata().expectedHash());
+        Assertions.assertEquals("pkupnq", model.recipeContent().components().get(0).metadata().previewSource());
+        Assertions.assertEquals("s", model.signature());
     }
 }

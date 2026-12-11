@@ -11,7 +11,7 @@ public final class EdgeMachineSecurityComplianceStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineSecurityComplianceStatus model = BinaryData.fromString(
-            "{\"fipsStatus\":\"Pending\",\"secureBootStatus\":\"Compliant\",\"encryptionAtRestStatus\":\"Pending\",\"seLinuxPolicyStatus\":\"Compliant\",\"securityBaselineStatus\":\"Compliant\"}")
+            "{\"fipsStatus\":\"Pending\",\"secureBootStatus\":\"NonCompliant\",\"encryptionAtRestStatus\":\"Compliant\",\"seLinuxPolicyStatus\":\"NonCompliant\",\"securityBaselineStatus\":\"NonCompliant\"}")
             .toObject(EdgeMachineSecurityComplianceStatus.class);
     }
 }
