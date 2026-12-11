@@ -508,9 +508,15 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
         PartitionKeyRange range = request.requestContext.resolvedPartitionKeyRange;
         if (range == null || routingMap.tryGetRangeByPartitionKeyRangeId(range.getId()) != range) {
             range = null;
-            if (request.getPartitionKeyRangeIdentity() != null) {
-                range = routingMap.getRangeByPartitionKeyRangeId(
-                    request.getPartitionKeyRangeIdentity().getPartitionKeyRangeId());
+            PartitionKeyRangeIdentity pkRangeIdentity = request.getPartitionKeyRangeIdentity();
+            if (pkRangeIdentity == null) {
+                String pkRangeIdHeader = request.getHeaders().get(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID);
+                if (StringUtils.isNotEmpty(pkRangeIdHeader)) {
+                    pkRangeIdentity = PartitionKeyRangeIdentity.fromHeader(pkRangeIdHeader);
+                }
+            }
+            if (pkRangeIdentity != null) {
+                range = routingMap.getRangeByPartitionKeyRangeId(pkRangeIdentity.getPartitionKeyRangeId());
             } else if (PartitionKeyHelper.isFullPartitionKey(definition, request.getPartitionKeyInternal())) {
                 String epk = PartitionKeyInternalHelper.getEffectivePartitionKeyString(
                     request.getPartitionKeyInternal(), definition);
@@ -1471,12 +1477,6 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                 flatMap(collectionValueHolder -> {
 
                     if (collectionValueHolder == null || collectionValueHolder.v == null) {
-                        //Apply the ambient session.
-                        String sessionToken = this.sessionContainer.resolveGlobalSessionToken(request);
-
-                        if (!Strings.isNullOrEmpty(sessionToken)) {
-                            headers.put(HttpConstants.HttpHeaders.SESSION_TOKEN, sessionToken);
-                        }
                         return Mono.empty();
                     }
                     return partitionKeyRangeCache.tryLookupAsync(BridgeInternal.getMetaDataDiagnosticContext(request.requestContext.cosmosDiagnostics),
@@ -1484,12 +1484,6 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                         null,
                         null).flatMap(collectionRoutingMapValueHolder -> {
                         if (collectionRoutingMapValueHolder == null || collectionRoutingMapValueHolder.v == null) {
-                            //Apply the ambient session.
-                            String sessionToken = this.sessionContainer.resolveGlobalSessionToken(request);
-
-                            if (!Strings.isNullOrEmpty(sessionToken)) {
-                                headers.put(HttpConstants.HttpHeaders.SESSION_TOKEN, sessionToken);
-                            }
                             return Mono.empty();
                         }
                         String partitionKeyRangeId =
@@ -1526,28 +1520,15 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                             if (epkRange != null) {
                                 request.requestContext.resolvedPartitionKeyRange = epkRange;
                                 SessionTokenHelper.setPartitionLocalSessionToken(request, sessionContainer);
-                            } else {
-                                //Apply the ambient session.
-                                String sessionToken = this.sessionContainer.resolveGlobalSessionToken(request);
-
-                                if (!Strings.isNullOrEmpty(sessionToken)) {
-                                    headers.put(HttpConstants.HttpHeaders.SESSION_TOKEN, sessionToken);
-                                }
                             }
                         }
 
                         return Mono.empty();
                     });
                 });
-        } else {
-            //Apply the ambient session.
-            String sessionToken = this.sessionContainer.resolveGlobalSessionToken(request);
-
-            if (!Strings.isNullOrEmpty(sessionToken)) {
-                headers.put(HttpConstants.HttpHeaders.SESSION_TOKEN, sessionToken);
-            }
-            return Mono.empty();
         }
+
+        return Mono.empty();
     }
 
     private static boolean isMasterOperation(ResourceType resourceType, OperationType operationType) {

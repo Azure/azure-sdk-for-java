@@ -303,6 +303,20 @@ public class ThinClientRangeHeadersTest {
         Mockito.verify(request, Mockito.never()).clone();
     }
 
+    @Test(groups = "unit")
+    public void omitsCompoundSessionTokenWhenResolvedRangeIsNull() throws Exception {
+        ThinClientStoreModel model = createModel();
+        RxDocumentServiceRequest request = createRequest(OperationType.QueryPlan, "", "FF");
+        request.requestContext.resolvedPartitionKeyRange = null;
+        request.requestContext.sessionToken = SessionTokenHelper.parse("1#10#1=10");
+        String originalToken = "0:1#10#1=10,1:1#20#1=20";
+        request.getHeaders().put(HttpConstants.HttpHeaders.SESSION_TOKEN, originalToken);
+
+        Map<Short, byte[]> tokens = serialize(model, request);
+        assertThat(tokens).doesNotContainKey(RntbdRequestHeader.SessionToken.id());
+        assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
+    }
+
     private static ThinClientStoreModel createModel() {
         return createModel(Mockito.mock(HttpClient.class));
     }
@@ -314,8 +328,11 @@ public class ThinClientRangeHeadersTest {
         Mockito.when(account.getId()).thenReturn("test-account");
         GlobalEndpointManager endpoints = Mockito.mock(GlobalEndpointManager.class);
         Mockito.when(endpoints.getLatestDatabaseAccount()).thenReturn(account);
-        return new ThinClientStoreModel(context, Mockito.mock(ISessionContainer.class), ConsistencyLevel.SESSION,
-            new UserAgentContainer(), endpoints, httpClient, null);
+        ThinClientStoreModel model = new ThinClientStoreModel(context, Mockito.mock(ISessionContainer.class),
+            ConsistencyLevel.SESSION, new UserAgentContainer(), endpoints, httpClient, null);
+        model.setCollectionCache(Mockito.mock(RxClientCollectionCache.class));
+        model.setPartitionKeyRangeCache(Mockito.mock(RxPartitionKeyRangeCache.class));
+        return model;
     }
 
     private static RxDocumentServiceRequest createRequest(OperationType operation, String min, String max) {

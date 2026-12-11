@@ -13,6 +13,7 @@ import com.azure.cosmos.CosmosRegionSwitchHint;
 import com.azure.cosmos.SessionRetryOptionsBuilder;
 import com.azure.cosmos.implementation.Configs;
 import com.azure.cosmos.implementation.ConsistencyTestsBase;
+import com.azure.cosmos.implementation.GlobalEndpointManager;
 import com.azure.cosmos.implementation.HttpConstants;
 import com.azure.cosmos.implementation.ISessionToken;
 import com.azure.cosmos.implementation.OperationType;
@@ -96,6 +97,15 @@ public class GatewayV1CompoundSessionTokenE2ETest {
         }
 
         try (CosmosAsyncClient writer = builder.buildAsyncClient()) {
+            GlobalEndpointManager globalEndpointManager = ReflectionUtils.getGlobalEndpointManager(
+                (RxDocumentClientImpl) CosmosBridgeInternal.getAsyncDocumentClient(writer));
+            if (!Boolean.FALSE.equals(Configs.isThinClientEnabled())
+                && globalEndpointManager.hasThinClientReadLocations()) {
+                throw new SkipException(
+                    "Gateway V1 compound session token E2E test skipped because COSMOS.THINCLIENT_ENABLED is not "
+                        + "false and the account advertises Gateway V2 thin-client endpoints (probe decision: "
+                        + globalEndpointManager.getProxyProbeDecision() + ")");
+            }
             String sharedDbId = TestSuiteBase.getSharedDatabaseId();
             CosmosAsyncDatabase database;
             if (sharedDbId != null) {
