@@ -143,11 +143,10 @@ public class SessionTokenHelper {
         RxDocumentServiceRequest request, String globalSessionToken, String partitionKeyRangeId) {
 
         if (Configs.shouldLogIncorrectlyMappedSessionToken()) {
-            int tokenLength = globalSessionToken != null ? globalSessionToken.length() : 0;
             logger.warn(
-                "The session token (length={}) for pkRangeId : {} and collectionRid : {} could not be evaluated, "
+                "The session token : {} for pkRangeId : {} and collectionRid : {} could not be evaluated, "
                     + "the request will fallback to eventual consistency.",
-                tokenLength,
+                globalSessionToken,
                 partitionKeyRangeId,
                 request.requestContext.resolvedCollectionRid);
         }
