@@ -26,7 +26,7 @@ public final class AppLinkMembersListByAppLinkMockTests {
     @Test
     public void testListByAppLink() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"aulppggd\"},\"upgradeProfile\":{\"mode\":\"SelfManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Stable\"},\"selfManagedUpgradeProfile\":{\"version\":\"yiropu\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"vpgylgqgitxmed\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"External\"},\"privateConnect\":{\"subnetResourceId\":\"ynqwwncwzzhxgk\"},\"network\":\"mgucna\"},\"provisioningState\":\"Provisioning\"},\"location\":\"oellwp\",\"tags\":{\"ac\":\"ygpfqb\"},\"id\":\"op\",\"name\":\"fqrhhuaopppc\",\"type\":\"eqx\"}]}";
+            = "{\"value\":[{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"gpfqbuace\"},\"upgradeProfile\":{\"mode\":\"FullyManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Rapid\"},\"selfManagedUpgradeProfile\":{\"version\":\"hhuao\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"qeqxo\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"External\"},\"privateConnect\":{\"subnetResourceId\":\"zxctobgb\"},\"network\":\"moizpos\",\"controlPlaneFqdn\":\"grcfb\"},\"provisioningState\":\"Provisioning\"},\"location\":\"fqjhhkxbpvjymj\",\"tags\":{\"n\":\"j\",\"ivkrtsw\":\"u\",\"vjfdx\":\"xqzvszjfa\"},\"id\":\"ivetvtcq\",\"name\":\"qtdo\",\"type\":\"mcbxvwvxysl\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,22 +36,22 @@ public final class AppLinkMembersListByAppLinkMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<AppLinkMember> response
-            = manager.appLinkMembers().listByAppLink("exznelixhnr", "tfolhbnx", com.azure.core.util.Context.NONE);
+            = manager.appLinkMembers().listByAppLink("t", "oellwp", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("oellwp", response.iterator().next().location());
-        Assertions.assertEquals("ygpfqb", response.iterator().next().tags().get("ac"));
+        Assertions.assertEquals("fqjhhkxbpvjymj", response.iterator().next().location());
+        Assertions.assertEquals("j", response.iterator().next().tags().get("n"));
         Assertions.assertEquals(ClusterType.AKS, response.iterator().next().properties().clusterType());
-        Assertions.assertEquals("aulppggd", response.iterator().next().properties().metadata().resourceId());
-        Assertions.assertEquals(UpgradeMode.SELF_MANAGED,
+        Assertions.assertEquals("gpfqbuace", response.iterator().next().properties().metadata().resourceId());
+        Assertions.assertEquals(UpgradeMode.FULLY_MANAGED,
             response.iterator().next().properties().upgradeProfile().mode());
-        Assertions.assertEquals(UpgradeReleaseChannel.STABLE,
+        Assertions.assertEquals(UpgradeReleaseChannel.RAPID,
             response.iterator().next().properties().upgradeProfile().fullyManagedUpgradeProfile().releaseChannel());
-        Assertions.assertEquals("yiropu",
+        Assertions.assertEquals("hhuao",
             response.iterator().next().properties().upgradeProfile().selfManagedUpgradeProfile().version());
         Assertions.assertEquals(EastWestGatewayVisibility.EXTERNAL,
             response.iterator().next().properties().connectivityProfile().eastWestGateway().visibility());
-        Assertions.assertEquals("ynqwwncwzzhxgk",
+        Assertions.assertEquals("zxctobgb",
             response.iterator().next().properties().connectivityProfile().privateConnect().subnetResourceId());
-        Assertions.assertEquals("mgucna", response.iterator().next().properties().connectivityProfile().network());
+        Assertions.assertEquals("moizpos", response.iterator().next().properties().connectivityProfile().network());
     }
 }

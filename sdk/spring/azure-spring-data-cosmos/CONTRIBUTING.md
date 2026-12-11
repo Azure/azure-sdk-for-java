@@ -2,7 +2,7 @@
 This instruction is guideline for building and code contribution.
 
 ## Prequisites
-- JDK 1.8 and above
+- JDK 17 and above
 - [Maven](https://maven.apache.org/) 3.0 and above
 
 ## Build from source
@@ -56,6 +56,23 @@ mvn clean install -Dgpg.skip
      mvnw -P integration-test-emulator install
      ```
 
+     The `tests.cosmos.yml` pipeline runs the classic Windows emulator suite on Java 17 and 25,
+     using `clean verify -P integration-test-emulator` for `com.azure:azure-spring-data-cosmos`.
+     It is test-only: publishing, signing, and release stages remain in the main Spring CI pipeline.
+     `TestFromSource=false` uses the targeted reactor build (`install -DskipTests -pl ... -am`)
+     before running tests on the Spring module, rather than rewriting versions and generating a
+     broader `ClientFromSourcePom.xml` reactor.
+     The non-streaming ORDER BY compatibility flag is passed through `additionalSurefireArgLine`,
+     which is inherited by Failsafe without replacing the module-access JVM arguments.
+     Both account configurations above point to the local emulator with its well-known emulator key.
+     Spring uses 100 emulator partitions; other classic emulator pipelines retain the default of 50.
+     The emulator profile forwards `test.on.emulator=true` to Failsafe so repository scanning skips
+     `PageablePersonRepository`, whose integration test is already excluded on the emulator.
+     Azure and default unit test runs retain the repository. Shared containers are not deleted early.
+     Failsafe retries failing emulator integration tests up to two times; Azure and unit tests
+     do not gain retries.
+     The existing emulator profile exclusions remain in effect. VNext emulator coverage is not enabled;
+     the integration tests currently use direct-mode clients.
 
 - Skip tests execution
 ```bash

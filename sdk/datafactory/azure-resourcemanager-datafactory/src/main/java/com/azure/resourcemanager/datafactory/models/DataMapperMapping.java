@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -174,12 +173,8 @@ public final class DataMapperMapping implements JsonSerializable<DataMapperMappi
      * @throws IOException If an error occurs while reading the DataMapperMapping.
      */
     public static DataMapperMapping fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataMapperMapping deserializedDataMapperMapping = new DataMapperMapping();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataMapperMapping::new, (deserializedDataMapperMapping, fieldName, reader) -> {
                 if ("targetEntityName".equals(fieldName)) {
                     deserializedDataMapperMapping.targetEntityName = reader.getString();
                 } else if ("sourceEntityName".equals(fieldName)) {
@@ -194,9 +189,6 @@ public final class DataMapperMapping implements JsonSerializable<DataMapperMappi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataMapperMapping;
-        });
+            });
     }
 }

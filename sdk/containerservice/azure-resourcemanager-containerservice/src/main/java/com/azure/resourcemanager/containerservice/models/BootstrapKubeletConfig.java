@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,12 +75,8 @@ public final class BootstrapKubeletConfig implements JsonSerializable<BootstrapK
      * @throws IOException If an error occurs while reading the BootstrapKubeletConfig.
      */
     public static BootstrapKubeletConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BootstrapKubeletConfig deserializedBootstrapKubeletConfig = new BootstrapKubeletConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BootstrapKubeletConfig::new, (deserializedBootstrapKubeletConfig, fieldName, reader) -> {
                 if ("clusterFQDN".equals(fieldName)) {
                     deserializedBootstrapKubeletConfig.clusterFQDN = reader.getString();
                 } else if ("caCertData".equals(fieldName)) {
@@ -89,9 +84,6 @@ public final class BootstrapKubeletConfig implements JsonSerializable<BootstrapK
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBootstrapKubeletConfig;
-        });
+            });
     }
 }

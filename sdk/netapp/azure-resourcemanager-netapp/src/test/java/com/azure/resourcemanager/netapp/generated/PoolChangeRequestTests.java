@@ -12,14 +12,14 @@ public final class PoolChangeRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PoolChangeRequest model
-            = BinaryData.fromString("{\"newPoolResourceId\":\"szkkfoqre\"}").toObject(PoolChangeRequest.class);
-        Assertions.assertEquals("szkkfoqre", model.newPoolResourceId());
+            = BinaryData.fromString("{\"newPoolResourceId\":\"dxbjhwuaanozj\"}").toObject(PoolChangeRequest.class);
+        Assertions.assertEquals("dxbjhwuaanozj", model.newPoolResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PoolChangeRequest model = new PoolChangeRequest().withNewPoolResourceId("szkkfoqre");
+        PoolChangeRequest model = new PoolChangeRequest().withNewPoolResourceId("dxbjhwuaanozj");
         model = BinaryData.fromObject(model).toObject(PoolChangeRequest.class);
-        Assertions.assertEquals("szkkfoqre", model.newPoolResourceId());
+        Assertions.assertEquals("dxbjhwuaanozj", model.newPoolResourceId());
     }
 }

@@ -45,6 +45,24 @@ import com.azure.resourcemanager.compute.workloadmanager.models.VersionPolicy;
  */
 public final class CapabilitiesCreateOrUpdateSamples {
     /*
+     * x-ms-original-file: 2026-11-01-preview/Capabilities_CreateOrUpdate_PodSnapshotRestore.json
+     */
+    /**
+     * Sample code: Enable the Pod Snapshot Restore capability with the default version policy.
+     * 
+     * @param manager Entry point to ComputeWorkloadManagerManager.
+     */
+    public static void enableThePodSnapshotRestoreCapabilityWithTheDefaultVersionPolicy(
+        com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
+        manager.capabilities()
+            .define("podSnapshotRestore")
+            .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
+            .withProperties(new CapabilityProperties())
+            .withKind(CapabilityKind.POD_SNAPSHOT_RESTORE)
+            .create();
+    }
+
+    /*
      * x-ms-original-file: 2026-11-01-preview/Capabilities_CreateOrUpdate_AgentSandbox.json
      */
     /**
@@ -56,7 +74,6 @@ public final class CapabilitiesCreateOrUpdateSamples {
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.capabilities()
             .define("agentSandbox")
-            .withRegion("eastus2")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new CapabilityProperties().withVersionPolicy(VersionPolicy.SERVICE_MANAGED))
             .withKind(CapabilityKind.AGENT_SANDBOX)
@@ -168,13 +185,12 @@ public final class CapabilitiesUpdateSamples {
 ### RuntimeBindings_CreateOrUpdate
 
 ```java
-import com.azure.resourcemanager.compute.workloadmanager.models.ExecutionIdentityScope;
+import com.azure.resourcemanager.compute.workloadmanager.models.EgressMode;
 import com.azure.resourcemanager.compute.workloadmanager.models.ManagedRuntimeBindingProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.ManagedRuntimeProfile;
 import com.azure.resourcemanager.compute.workloadmanager.models.ReferencedRuntimeBindingProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingKind;
-import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeIdentityProfile;
-import com.azure.resourcemanager.compute.workloadmanager.models.ServiceManagedExecutionIdentity;
+import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeNetworkProfile;
 
 /**
  * Samples for RuntimeBindings CreateOrUpdate.
@@ -192,7 +208,6 @@ public final class RuntimeBindingsCreateOrUpdateSamples {
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.runtimeBindings()
             .define("customer-aks")
-            .withRegion("eastus2")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new ReferencedRuntimeBindingProperties().withResourceId(
                 "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/aks-rg/providers/Microsoft.ContainerService/managedClusters/aks-prod"))
@@ -212,11 +227,9 @@ public final class RuntimeBindingsCreateOrUpdateSamples {
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.runtimeBindings()
             .define("serverless-default")
-            .withRegion("eastus2")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new ManagedRuntimeBindingProperties()
-                .withIdentityProfile(new RuntimeIdentityProfile().withExecutionIdentity(
-                    new ServiceManagedExecutionIdentity().withScope(ExecutionIdentityScope.SANDBOX_GROUP)))
+                .withNetworkProfile(new RuntimeNetworkProfile().withEgressMode(EgressMode.SERVICE_MANAGED))
                 .withManagedProfile(new ManagedRuntimeProfile().withProvider("ACI")))
             .withKind(RuntimeBindingKind.SERVERLESS_CONTAINERS)
             .create();
@@ -234,7 +247,6 @@ public final class RuntimeBindingsCreateOrUpdateSamples {
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.runtimeBindings()
             .define("kubernetes-default")
-            .withRegion("eastus2")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new ManagedRuntimeBindingProperties()
                 .withManagedProfile(new ManagedRuntimeProfile().withOffering("Automatic")))
@@ -344,7 +356,7 @@ public final class RuntimeBindingsUpdateSamples {
             .withProperties(new RuntimeBindingUpdateProperties().withNetworkProfile(new RuntimeNetworkProfile()
                 .withSubnetResourceId(
                     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/workload-vnet/subnets/execution")
-                .withEgressMode(EgressMode.CUSTOMER_MANAGED)))
+                .withEgressMode(EgressMode.SERVICE_MANAGED)))
             .apply();
     }
 }
@@ -372,7 +384,6 @@ public final class RuntimeLinksCreateOrUpdateSamples {
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.runtimeLinks()
             .define("default")
-            .withRegion("eastus2")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new RuntimeLinkProperties().withOrchestratorBindingResourceId(
                 "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-workload/providers/Microsoft.Compute/workloadSpaces/managed-agents-prod/runtimeBindings/kubernetes-default")
@@ -383,21 +394,22 @@ public final class RuntimeLinksCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-01-preview/RuntimeLinks_CreateOrUpdate_AksOnly.json
+     * x-ms-original-file: 2026-11-01-preview/RuntimeLinks_CreateOrUpdate_WithoutCapacity.json
      */
     /**
-     * Sample code: Create a Kubernetes-only runtime link.
+     * Sample code: Create a runtime link without capacity intent.
      * 
      * @param manager Entry point to ComputeWorkloadManagerManager.
      */
-    public static void createAKubernetesOnlyRuntimeLink(
+    public static void createARuntimeLinkWithoutCapacityIntent(
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.runtimeLinks()
-            .define("kubernetes-only")
-            .withRegion("eastus2")
+            .define("without-capacity")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new RuntimeLinkProperties().withOrchestratorBindingResourceId(
-                "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-workload/providers/Microsoft.Compute/workloadSpaces/managed-agents-prod/runtimeBindings/customer-aks"))
+                "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-workload/providers/Microsoft.Compute/workloadSpaces/managed-agents-prod/runtimeBindings/kubernetes-default")
+                .withExecutionBindingResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-workload/providers/Microsoft.Compute/workloadSpaces/managed-agents-prod/runtimeBindings/serverless-default"))
             .create();
     }
 }
@@ -487,11 +499,11 @@ public final class RuntimeLinksUpdateSamples {
      * x-ms-original-file: 2026-11-01-preview/RuntimeLinks_Update.json
      */
     /**
-     * Sample code: Update runtime link capacity.
+     * Sample code: Update runtime link capacity intent.
      * 
      * @param manager Entry point to ComputeWorkloadManagerManager.
      */
-    public static void updateRuntimeLinkCapacity(
+    public static void updateRuntimeLinkCapacityIntent(
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         RuntimeLink resource = manager.runtimeLinks()
             .getWithResponse("rg-workload", "managed-agents-prod", "default", com.azure.core.util.Context.NONE)

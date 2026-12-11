@@ -45,7 +45,7 @@ public final class AzureFileVolume implements JsonSerializable<AzureFileVolume> 
     /*
      * The client id of the user-assigned managed identity that has access to the Azure File share.
      */
-    private String userAssignedIdentityClientId;
+    private String userManagedIdentityClientId;
 
     /**
      * Creates an instance of AzureFileVolume class.
@@ -156,24 +156,24 @@ public final class AzureFileVolume implements JsonSerializable<AzureFileVolume> 
     }
 
     /**
-     * Get the userAssignedIdentityClientId property: The client id of the user-assigned managed identity that has
-     * access to the Azure File share.
+     * Get the userManagedIdentityClientId property: The client id of the user-assigned managed identity that has access
+     * to the Azure File share.
      * 
-     * @return the userAssignedIdentityClientId value.
+     * @return the userManagedIdentityClientId value.
      */
-    public String userAssignedIdentityClientId() {
-        return this.userAssignedIdentityClientId;
+    public String userManagedIdentityClientId() {
+        return this.userManagedIdentityClientId;
     }
 
     /**
-     * Set the userAssignedIdentityClientId property: The client id of the user-assigned managed identity that has
-     * access to the Azure File share.
+     * Set the userManagedIdentityClientId property: The client id of the user-assigned managed identity that has access
+     * to the Azure File share.
      * 
-     * @param userAssignedIdentityClientId the userAssignedIdentityClientId value to set.
+     * @param userManagedIdentityClientId the userManagedIdentityClientId value to set.
      * @return the AzureFileVolume object itself.
      */
-    public AzureFileVolume withUserAssignedIdentityClientId(String userAssignedIdentityClientId) {
-        this.userAssignedIdentityClientId = userAssignedIdentityClientId;
+    public AzureFileVolume withUserManagedIdentityClientId(String userManagedIdentityClientId) {
+        this.userManagedIdentityClientId = userManagedIdentityClientId;
         return this;
     }
 
@@ -207,7 +207,7 @@ public final class AzureFileVolume implements JsonSerializable<AzureFileVolume> 
         jsonWriter.writeBooleanField("readOnly", this.readOnly);
         jsonWriter.writeStringField("storageAccountKey", this.storageAccountKey);
         jsonWriter.writeStringField("storageAccountKeyReference", this.storageAccountKeyReference);
-        jsonWriter.writeStringField("userAssignedIdentityClientId", this.userAssignedIdentityClientId);
+        jsonWriter.writeStringField("userManagedIdentityClientId", this.userManagedIdentityClientId);
         return jsonWriter.writeEndObject();
     }
 
@@ -237,8 +237,8 @@ public final class AzureFileVolume implements JsonSerializable<AzureFileVolume> 
                     deserializedAzureFileVolume.storageAccountKey = reader.getString();
                 } else if ("storageAccountKeyReference".equals(fieldName)) {
                     deserializedAzureFileVolume.storageAccountKeyReference = reader.getString();
-                } else if ("userAssignedIdentityClientId".equals(fieldName)) {
-                    deserializedAzureFileVolume.userAssignedIdentityClientId = reader.getString();
+                } else if ("userManagedIdentityClientId".equals(fieldName)) {
+                    deserializedAzureFileVolume.userManagedIdentityClientId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

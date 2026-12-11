@@ -49,6 +49,8 @@ jobs:
             jdkArchitectureOption: x64
             jdkSourceOption: PreInstalled
         - template: /eng/common/pipelines/templates/steps/maven-authenticate.yml
+          parameters:
+            SourceDirectory: $(BinDirectory)
         - task: PowerShell@2
           displayName: Generate ${{ parameters.kind }} Java API review bundle
           inputs:

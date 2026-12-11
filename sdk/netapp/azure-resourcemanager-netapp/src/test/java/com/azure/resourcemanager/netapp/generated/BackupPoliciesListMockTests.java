@@ -22,7 +22,7 @@ public final class BackupPoliciesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"backupPolicyId\":\"sqktcmbjwz\",\"provisioningState\":\"slpkybtg\",\"dailyBackupsToKeep\":1490289052,\"weeklyBackupsToKeep\":258146382,\"monthlyBackupsToKeep\":1464124884,\"volumesAssigned\":1992579102,\"enabled\":true,\"volumeBackups\":[{\"volumeName\":\"qbmfuvqarwz\",\"volumeResourceId\":\"qreblui\",\"backupsCount\":242401796,\"policyEnabled\":true},{\"volumeName\":\"fgtdmbvx\",\"volumeResourceId\":\"raokqkbudb\",\"backupsCount\":2107378541,\"policyEnabled\":false},{\"volumeName\":\"avlyttaaknwf\",\"volumeResourceId\":\"ebsmhpdujdigato\",\"backupsCount\":545387189,\"policyEnabled\":true},{\"volumeName\":\"ctnanqimwbzxp\",\"volumeResourceId\":\"ldpkawnsnla\",\"backupsCount\":164974496,\"policyEnabled\":false}]},\"etag\":\"ksqmudmfcoibi\",\"location\":\"iuswswj\",\"tags\":{\"btqqvyfs\":\"qsj\"},\"id\":\"yrfwbivq\",\"name\":\"ogfuyzwvbhlim\",\"type\":\"yqe\"}]}";
+            = "{\"value\":[{\"properties\":{\"backupPolicyId\":\"kklelssxblycs\",\"provisioningState\":\"ujksrlsmdesqplpv\",\"dailyBackupsToKeep\":536619974,\"weeklyBackupsToKeep\":1460091990,\"monthlyBackupsToKeep\":431739317,\"volumesAssigned\":1974360026,\"enabled\":true,\"volumeBackups\":[{\"volumeName\":\"owx\",\"volumeResourceId\":\"piudeugfsxzecpa\",\"backupsCount\":1953646440,\"policyEnabled\":true}]},\"etag\":\"khvuhxepmrutz\",\"location\":\"baobn\",\"tags\":{\"ywart\":\"jdjltymkmvgui\",\"j\":\"pphkixkykxds\",\"kkflrmymyincqlhr\":\"emmucfxh\"},\"id\":\"s\",\"name\":\"sl\",\"type\":\"iiiovgqcgxuugq\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class BackupPoliciesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<BackupPolicy> response
-            = manager.backupPolicies().list("nxtminklog", "svtzarhzv", com.azure.core.util.Context.NONE);
+            = manager.backupPolicies().list("eml", "ywaeeczgf", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("iuswswj", response.iterator().next().location());
-        Assertions.assertEquals("qsj", response.iterator().next().tags().get("btqqvyfs"));
-        Assertions.assertEquals(1490289052, response.iterator().next().dailyBackupsToKeep());
-        Assertions.assertEquals(258146382, response.iterator().next().weeklyBackupsToKeep());
-        Assertions.assertEquals(1464124884, response.iterator().next().monthlyBackupsToKeep());
+        Assertions.assertEquals("baobn", response.iterator().next().location());
+        Assertions.assertEquals("jdjltymkmvgui", response.iterator().next().tags().get("ywart"));
+        Assertions.assertEquals(536619974, response.iterator().next().dailyBackupsToKeep());
+        Assertions.assertEquals(1460091990, response.iterator().next().weeklyBackupsToKeep());
+        Assertions.assertEquals(431739317, response.iterator().next().monthlyBackupsToKeep());
         Assertions.assertTrue(response.iterator().next().enabled());
     }
 }

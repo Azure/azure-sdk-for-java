@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -26,7 +29,6 @@ import com.azure.core.management.AzureEnvironment;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
@@ -650,41 +652,42 @@ public final class MonitorClientImpl extends AzureServiceClient implements Monit
                 Context context);
     }
 
+    private static final String TWO_ZERO_TWO_THREE_ZERO_FIVE_ZERO_ONE_PREVIEW = "2023-05-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.getEndpoint(), "this.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createNotificationsAtTenantActionGroupResourceLevelWithResponseAsync(
         String managementGroupId, String tenantActionGroupName, String xMsClientTenantId,
         TenantNotificationRequestBody notificationRequest) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (managementGroupId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
+        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
+            return Mono.error(validationError);
         }
-        if (tenantActionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter tenantActionGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(tenantActionGroupName, "tenantActionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (xMsClientTenantId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter xMsClientTenantId is required and cannot be null."));
+        if ((validationError = validateNotNull(xMsClientTenantId, "xMsClientTenantId")) != null) {
+            return Mono.error(validationError);
         }
-        if (notificationRequest == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter notificationRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationRequest, "notificationRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             notificationRequest.validate();
         }
-        final String apiVersion = "2023-05-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createNotificationsAtTenantActionGroupResourceLevel(this.getEndpoint(),
-                apiVersion, managementGroupId, tenantActionGroupName, xMsClientTenantId, contentType, accept,
-                notificationRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service.createNotificationsAtTenantActionGroupResourceLevel(this.getEndpoint(),
+                TWO_ZERO_TWO_THREE_ZERO_FIVE_ZERO_ONE_PREVIEW, managementGroupId, tenantActionGroupName,
+                xMsClientTenantId, APPLICATION_JSON, APPLICATION_JSON, notificationRequest, context),
+            () -> this.getContext());
     }
 
     /**
@@ -705,35 +708,28 @@ public final class MonitorClientImpl extends AzureServiceClient implements Monit
     private Mono<Response<Flux<ByteBuffer>>> createNotificationsAtTenantActionGroupResourceLevelWithResponseAsync(
         String managementGroupId, String tenantActionGroupName, String xMsClientTenantId,
         TenantNotificationRequestBody notificationRequest, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (managementGroupId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
+        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
+            return Mono.error(validationError);
         }
-        if (tenantActionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter tenantActionGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(tenantActionGroupName, "tenantActionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (xMsClientTenantId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter xMsClientTenantId is required and cannot be null."));
+        if ((validationError = validateNotNull(xMsClientTenantId, "xMsClientTenantId")) != null) {
+            return Mono.error(validationError);
         }
-        if (notificationRequest == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter notificationRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationRequest, "notificationRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             notificationRequest.validate();
         }
-        final String apiVersion = "2023-05-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.createNotificationsAtTenantActionGroupResourceLevel(this.getEndpoint(), apiVersion,
-            managementGroupId, tenantActionGroupName, xMsClientTenantId, contentType, accept, notificationRequest,
-            context);
+        return service.createNotificationsAtTenantActionGroupResourceLevel(this.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_FIVE_ZERO_ONE_PREVIEW, managementGroupId, tenantActionGroupName, xMsClientTenantId,
+            APPLICATION_JSON, APPLICATION_JSON, notificationRequest, context);
     }
 
     @Override
@@ -855,32 +851,25 @@ public final class MonitorClientImpl extends AzureServiceClient implements Monit
     public Mono<Response<TenantActionGroupTestNotificationDetailsResponseInner>>
         getTestNotificationsAtTenantActionGroupResourceLevelWithResponseAsync(String managementGroupId,
             String tenantActionGroupName, String notificationId, String xMsClientTenantId) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (managementGroupId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
+        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
+            return Mono.error(validationError);
         }
-        if (tenantActionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter tenantActionGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(tenantActionGroupName, "tenantActionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (notificationId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter notificationId is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationId, "notificationId")) != null) {
+            return Mono.error(validationError);
         }
-        if (xMsClientTenantId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter xMsClientTenantId is required and cannot be null."));
+        if ((validationError = validateNotNull(xMsClientTenantId, "xMsClientTenantId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2023-05-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getTestNotificationsAtTenantActionGroupResourceLevel(this.getEndpoint(), apiVersion,
-                    managementGroupId, tenantActionGroupName, notificationId, xMsClientTenantId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.getTestNotificationsAtTenantActionGroupResourceLevel(this.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_FIVE_ZERO_ONE_PREVIEW, managementGroupId, tenantActionGroupName, notificationId,
+            xMsClientTenantId, APPLICATION_JSON, context), () -> this.getContext());
     }
 
     /**
@@ -901,30 +890,26 @@ public final class MonitorClientImpl extends AzureServiceClient implements Monit
     private Mono<Response<TenantActionGroupTestNotificationDetailsResponseInner>>
         getTestNotificationsAtTenantActionGroupResourceLevelWithResponseAsync(String managementGroupId,
             String tenantActionGroupName, String notificationId, String xMsClientTenantId, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (managementGroupId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
+        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
+            return Mono.error(validationError);
         }
-        if (tenantActionGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter tenantActionGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(tenantActionGroupName, "tenantActionGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (notificationId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter notificationId is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationId, "notificationId")) != null) {
+            return Mono.error(validationError);
         }
-        if (xMsClientTenantId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter xMsClientTenantId is required and cannot be null."));
+        if ((validationError = validateNotNull(xMsClientTenantId, "xMsClientTenantId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2023-05-01-preview";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.getTestNotificationsAtTenantActionGroupResourceLevel(this.getEndpoint(), apiVersion,
-            managementGroupId, tenantActionGroupName, notificationId, xMsClientTenantId, accept, context);
+        return service.getTestNotificationsAtTenantActionGroupResourceLevel(this.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_FIVE_ZERO_ONE_PREVIEW, managementGroupId, tenantActionGroupName, notificationId,
+            xMsClientTenantId, APPLICATION_JSON, context);
     }
 
     @Override

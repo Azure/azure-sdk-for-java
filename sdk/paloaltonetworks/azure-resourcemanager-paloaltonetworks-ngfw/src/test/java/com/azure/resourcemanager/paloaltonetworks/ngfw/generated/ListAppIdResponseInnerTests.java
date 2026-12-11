@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class ListAppIdResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ListAppIdResponseInner model = BinaryData.fromString("{\"value\":[\"injep\"],\"nextLink\":\"tmryw\"}")
+        ListAppIdResponseInner model = BinaryData.fromString("{\"value\":[\"cn\"],\"nextLink\":\"hbttkphyw\"}")
             .toObject(ListAppIdResponseInner.class);
-        Assertions.assertEquals("injep", model.value().get(0));
-        Assertions.assertEquals("tmryw", model.nextLink());
+        Assertions.assertEquals("cn", model.value().get(0));
+        Assertions.assertEquals("hbttkphyw", model.nextLink());
     }
 }

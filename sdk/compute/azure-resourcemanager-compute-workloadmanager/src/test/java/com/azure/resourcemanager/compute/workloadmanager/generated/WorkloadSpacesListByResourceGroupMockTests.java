@@ -11,6 +11,7 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.models.AzureCloud;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentityType;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpace;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -22,7 +23,7 @@ public final class WorkloadSpacesListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\"},\"location\":\"ofoskghs\",\"tags\":{\"xieduugidyjrr\":\"imjm\",\"v\":\"byao\"},\"id\":\"xc\",\"name\":\"onpc\",\"type\":\"hocohslkev\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Updating\",\"state\":\"Failed\",\"operationStatus\":{\"kubernetesBinding\":{\"state\":\"Succeeded\",\"providerResourceId\":\"sapskr\",\"message\":\"mhjjdhtldwkyzx\"},\"serverlessBinding\":{\"state\":\"Succeeded\",\"providerResourceId\":\"ncwscwsvlxoto\",\"message\":\"wrupqsxvnmicykvc\"},\"runtimeLink\":{\"state\":\"Failed\",\"providerResourceId\":\"ilovnot\",\"message\":\"jfcn\"},\"capabilities\":[{\"name\":\"cn\",\"state\":\"InProgress\",\"message\":\"bttk\"}]}},\"identity\":{\"principalId\":\"wpn\",\"tenantId\":\"t\",\"type\":\"SystemAssigned\"},\"location\":\"ermclfplphoxuscr\",\"tags\":{\"zq\":\"gyepsbjt\",\"fjz\":\"gxywpmue\"},\"id\":\"fqkquj\",\"name\":\"dsuyonobgla\",\"type\":\"cq\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,9 +33,11 @@ public final class WorkloadSpacesListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<WorkloadSpace> response
-            = manager.workloadSpaces().listByResourceGroup("rsa", com.azure.core.util.Context.NONE);
+            = manager.workloadSpaces().listByResourceGroup("txp", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ofoskghs", response.iterator().next().location());
-        Assertions.assertEquals("imjm", response.iterator().next().tags().get("xieduugidyjrr"));
+        Assertions.assertEquals("ermclfplphoxuscr", response.iterator().next().location());
+        Assertions.assertEquals("gyepsbjt", response.iterator().next().tags().get("zq"));
+        Assertions.assertEquals(SystemAssignedServiceIdentityType.SYSTEM_ASSIGNED,
+            response.iterator().next().identity().type());
     }
 }

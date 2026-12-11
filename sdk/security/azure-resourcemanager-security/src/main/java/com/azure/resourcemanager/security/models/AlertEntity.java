@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -83,26 +82,17 @@ public final class AlertEntity implements JsonSerializable<AlertEntity> {
      * @throws IOException If an error occurs while reading the AlertEntity.
      */
     public static AlertEntity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AlertEntity deserializedAlertEntity = new AlertEntity();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AlertEntity::new, (deserializedAlertEntity, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedAlertEntity.type = reader.getString();
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedAlertEntity.additionalProperties == null) {
+                        deserializedAlertEntity.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedAlertEntity.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedAlertEntity.additionalProperties = additionalProperties;
-
-            return deserializedAlertEntity;
-        });
+            });
     }
 }

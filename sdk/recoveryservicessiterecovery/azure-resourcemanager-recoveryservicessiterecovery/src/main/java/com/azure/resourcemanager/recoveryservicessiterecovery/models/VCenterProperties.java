@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -221,12 +220,8 @@ public final class VCenterProperties implements JsonSerializable<VCenterProperti
      * @throws IOException If an error occurs while reading the VCenterProperties.
      */
     public static VCenterProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VCenterProperties deserializedVCenterProperties = new VCenterProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, VCenterProperties::new, (deserializedVCenterProperties, fieldName, reader) -> {
                 if ("friendlyName".equals(fieldName)) {
                     deserializedVCenterProperties.friendlyName = reader.getString();
                 } else if ("internalId".equals(fieldName)) {
@@ -254,9 +249,6 @@ public final class VCenterProperties implements JsonSerializable<VCenterProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVCenterProperties;
-        });
+            });
     }
 }

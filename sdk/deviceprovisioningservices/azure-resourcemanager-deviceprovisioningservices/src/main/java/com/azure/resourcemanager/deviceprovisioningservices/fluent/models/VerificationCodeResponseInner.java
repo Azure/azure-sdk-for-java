@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceprovisioningservices.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.deviceprovisioningservices.models.VerificationCodeResponseProperties;
 import java.io.IOException;
@@ -112,13 +111,9 @@ public final class VerificationCodeResponseInner implements JsonSerializable<Ver
      * @throws IOException If an error occurs while reading the VerificationCodeResponseInner.
      */
     public static VerificationCodeResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VerificationCodeResponseInner deserializedVerificationCodeResponseInner
-                = new VerificationCodeResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.readObject(
+            jsonReader, VerificationCodeResponseInner::new,
+            (deserializedVerificationCodeResponseInner, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedVerificationCodeResponseInner.name = reader.getString();
                 } else if ("etag".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class VerificationCodeResponseInner implements JsonSerializable<Ver
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVerificationCodeResponseInner;
-        });
+            });
     }
 }

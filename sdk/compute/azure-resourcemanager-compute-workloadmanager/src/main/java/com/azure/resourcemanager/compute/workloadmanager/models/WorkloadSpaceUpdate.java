@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.workloadmanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -18,6 +17,11 @@ import java.util.Map;
 @Fluent
 public final class WorkloadSpaceUpdate implements JsonSerializable<WorkloadSpaceUpdate> {
     /*
+     * The managed service identities assigned to this resource.
+     */
+    private SystemAssignedServiceIdentity identity;
+
+    /*
      * Resource tags.
      */
     private Map<String, String> tags;
@@ -26,6 +30,26 @@ public final class WorkloadSpaceUpdate implements JsonSerializable<WorkloadSpace
      * Creates an instance of WorkloadSpaceUpdate class.
      */
     public WorkloadSpaceUpdate() {
+    }
+
+    /**
+     * Get the identity property: The managed service identities assigned to this resource.
+     * 
+     * @return the identity value.
+     */
+    public SystemAssignedServiceIdentity identity() {
+        return this.identity;
+    }
+
+    /**
+     * Set the identity property: The managed service identities assigned to this resource.
+     * 
+     * @param identity the identity value to set.
+     * @return the WorkloadSpaceUpdate object itself.
+     */
+    public WorkloadSpaceUpdate withIdentity(SystemAssignedServiceIdentity identity) {
+        this.identity = identity;
+        return this;
     }
 
     /**
@@ -54,6 +78,7 @@ public final class WorkloadSpaceUpdate implements JsonSerializable<WorkloadSpace
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
+        jsonWriter.writeJsonField("identity", this.identity);
         jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
         return jsonWriter.writeEndObject();
     }
@@ -67,21 +92,16 @@ public final class WorkloadSpaceUpdate implements JsonSerializable<WorkloadSpace
      * @throws IOException If an error occurs while reading the WorkloadSpaceUpdate.
      */
     public static WorkloadSpaceUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkloadSpaceUpdate deserializedWorkloadSpaceUpdate = new WorkloadSpaceUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if ("tags".equals(fieldName)) {
+        return com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils
+            .readObject(jsonReader, WorkloadSpaceUpdate::new, (deserializedWorkloadSpaceUpdate, fieldName, reader) -> {
+                if ("identity".equals(fieldName)) {
+                    deserializedWorkloadSpaceUpdate.identity = SystemAssignedServiceIdentity.fromJson(reader);
+                } else if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedWorkloadSpaceUpdate.tags = tags;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkloadSpaceUpdate;
-        });
+            });
     }
 }

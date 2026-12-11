@@ -13,19 +13,19 @@ public final class PrivateLinkServiceConnectionStateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateLinkServiceConnectionState model
-            = BinaryData.fromString("{\"status\":\"Rejected\",\"description\":\"nzl\",\"actionsRequired\":\"fmppe\"}")
+            = BinaryData.fromString("{\"status\":\"Rejected\",\"description\":\"ocrcjdk\",\"actionsRequired\":\"nh\"}")
                 .toObject(PrivateLinkServiceConnectionState.class);
         Assertions.assertEquals(PrivateLinkServiceConnectionStatus.REJECTED, model.status());
-        Assertions.assertEquals("nzl", model.description());
+        Assertions.assertEquals("ocrcjdk", model.description());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PrivateLinkServiceConnectionState model
             = new PrivateLinkServiceConnectionState().withStatus(PrivateLinkServiceConnectionStatus.REJECTED)
-                .withDescription("nzl");
+                .withDescription("ocrcjdk");
         model = BinaryData.fromObject(model).toObject(PrivateLinkServiceConnectionState.class);
         Assertions.assertEquals(PrivateLinkServiceConnectionStatus.REJECTED, model.status());
-        Assertions.assertEquals("nzl", model.description());
+        Assertions.assertEquals("ocrcjdk", model.description());
     }
 }

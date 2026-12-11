@@ -13,6 +13,7 @@ import com.azure.ai.agents.models.InvocationsProtocolConfiguration;
 import com.azure.ai.agents.models.InvocationsWsProtocolConfiguration;
 import com.azure.ai.agents.models.McpProtocolConfiguration;
 import com.azure.ai.agents.models.ProtocolConfiguration;
+import com.azure.ai.agents.models.ReadAccessPolicy;
 import com.azure.ai.agents.models.ResponsesProtocolConfiguration;
 import com.azure.ai.agents.models.UpdateAgentDetailsOptions;
 import com.azure.ai.agents.models.UpdateTelephonyBindingInput;
@@ -240,6 +241,24 @@ public class JsonMergePatchHelper {
 
     public static AgentEndpointAuthorizationSchemeAccessor getAgentEndpointAuthorizationSchemeAccessor() {
         return agentEndpointAuthorizationSchemeAccessor;
+    }
+
+    private static ReadAccessPolicyAccessor readAccessPolicyAccessor;
+
+    public interface ReadAccessPolicyAccessor {
+
+        ReadAccessPolicy prepareModelForJsonMergePatch(ReadAccessPolicy readAccessPolicy,
+            boolean jsonMergePatchEnabled);
+
+        boolean isJsonMergePatch(ReadAccessPolicy readAccessPolicy);
+    }
+
+    public static void setReadAccessPolicyAccessor(ReadAccessPolicyAccessor accessor) {
+        readAccessPolicyAccessor = accessor;
+    }
+
+    public static ReadAccessPolicyAccessor getReadAccessPolicyAccessor() {
+        return readAccessPolicyAccessor;
     }
 
     private static AgentCardAccessor agentCardAccessor;

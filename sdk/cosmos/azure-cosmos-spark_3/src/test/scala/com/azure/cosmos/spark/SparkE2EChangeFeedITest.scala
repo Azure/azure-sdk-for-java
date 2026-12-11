@@ -13,6 +13,9 @@ import org.apache.hadoop.fs.{FileSystem, Path}
 import org.apache.spark.sql.functions
 import org.apache.spark.sql.functions.{col, concat, lit}
 import org.apache.spark.sql.types._
+import org.scalatest.concurrent.Eventually.eventually
+import org.scalatest.concurrent.Waiters.{interval, timeout}
+import org.scalatest.time.SpanSugar.convertIntToGrainOfTime
 
 import java.io.{BufferedReader, InputStreamReader}
 import java.nio.file.Paths
@@ -604,62 +607,62 @@ class SparkE2EChangeFeedITest
             .outputMode("append")
             .start()
 
-        val container = cosmosClient.getDatabase(cosmosDatabase).getContainer(cosmosContainerName)
+        try {
+            // Establish the NOW bookmark before producing any changes.
+            microBatchQuery.processAllAvailable()
+            val container = cosmosClient.getDatabase(cosmosDatabase).getContainer(cosmosContainerName)
+            val sinkContainer = cosmosClient.getDatabase(cosmosDatabase).getContainer(sinkContainerName)
 
-        val createdObjectIds = new mutable.HashMap[String, String]()
-        val replacedObjectIds = new mutable.HashMap[String, String]()
-        val deletedObjectIds = new mutable.HashMap[String, String]()
-        // Perform operations for change feed to capture
-        for (sequenceNumber <- 1 to 20) {
-            val objectNode = Utils.getSimpleObjectMapper.createObjectNode()
-            objectNode.put("name", "Shrodigner's cat")
-            objectNode.put("type", "cat")
-            val pk = UUID.randomUUID().toString
-            objectNode.put("pk", pk)
-            objectNode.put("age", 20)
-            objectNode.put("sequenceNumber", sequenceNumber)
-            val id = UUID.randomUUID().toString
-            objectNode.put("id", id)
-            createdObjectIds.put(id, pk)
-            if (sequenceNumber % 2 == 0) {
-                replacedObjectIds.put(id, pk)
+            val createdObjectIds = new mutable.HashMap[String, String]()
+            val replacedObjectIds = new mutable.HashMap[String, String]()
+            val deletedObjectIds = new mutable.HashMap[String, String]()
+            // Perform operations for change feed to capture
+            for (sequenceNumber <- 1 to 20) {
+                val objectNode = Utils.getSimpleObjectMapper.createObjectNode()
+                objectNode.put("name", "Shrodigner's cat")
+                objectNode.put("type", "cat")
+                val pk = UUID.randomUUID().toString
+                objectNode.put("pk", pk)
+                objectNode.put("age", 20)
+                objectNode.put("sequenceNumber", sequenceNumber)
+                val id = UUID.randomUUID().toString
+                objectNode.put("id", id)
+                createdObjectIds.put(id, pk)
+                if (sequenceNumber % 2 == 0) {
+                    replacedObjectIds.put(id, pk)
+                }
+                if (sequenceNumber % 3 == 0) {
+                    deletedObjectIds.put(id, pk)
+                }
+                container.createItem(objectNode).block()
             }
-            if (sequenceNumber % 3 == 0) {
-                deletedObjectIds.put(id, pk)
+
+            for (id <- replacedObjectIds.keys) {
+                val objectNode = Utils.getSimpleObjectMapper.createObjectNode()
+                objectNode.put("name", "Shrodigner's cat")
+                objectNode.put("type", "dog")
+                objectNode.put("age", 25)
+                objectNode.put("id", id)
+                objectNode.put("pk", replacedObjectIds(id))
+                container.replaceItem(objectNode, id, new PartitionKey(replacedObjectIds(id))).block()
             }
-            container.createItem(objectNode).block()
+
+            for (id <- deletedObjectIds.keys) {
+                container.deleteItem(id, new PartitionKey(deletedObjectIds(id))).block()
+            }
+            changeFeedDF.schema.equals(
+                ChangeFeedTable.defaultFullFidelityChangeFeedSchemaForInferenceDisabled) shouldEqual true
+
+            eventually(timeout(60.seconds), interval(500.milliseconds)) {
+                microBatchQuery.processAllAvailable()
+                val feedResponses = sinkContainer.queryItems("SELECT * FROM c", classOf[ObjectNode])
+                    .byPage().collectList().block()
+                val numResults = feedResponses.asScala.map(_.getResults.size()).sum
+                numResults should be > 0
+            }
+        } finally {
+            microBatchQuery.stop()
         }
-
-        for (id <- replacedObjectIds.keys) {
-            val objectNode = Utils.getSimpleObjectMapper.createObjectNode()
-            objectNode.put("name", "Shrodigner's cat")
-            objectNode.put("type", "dog")
-            objectNode.put("age", 25)
-            objectNode.put("id", id)
-            objectNode.put("pk", replacedObjectIds(id))
-            container.replaceItem(objectNode, id, new PartitionKey(replacedObjectIds(id))).block()
-        }
-
-        for (id <- deletedObjectIds.keys) {
-            container.deleteItem(id, new PartitionKey(deletedObjectIds(id))).block()
-        }
-        // wait for the log store to get these changes
-        Thread.sleep(1000)
-        changeFeedDF.schema.equals(
-            ChangeFeedTable.defaultFullFidelityChangeFeedSchemaForInferenceDisabled) shouldEqual true
-        microBatchQuery.processAllAvailable()
-        microBatchQuery.stop()
-
-        val sinkContainer = cosmosClient.getDatabase(cosmosDatabase).getContainer(sinkContainerName)
-        val feedResponses = sinkContainer.queryItems("SELECT * FROM c", classOf[ObjectNode]).byPage().collectList().block()
-
-        var numResults = 0
-        for (feedResponse <- feedResponses.asScala) {
-            numResults += feedResponse.getResults.size()
-        }
-
-        // Basic validation that something was written from bulk
-        numResults should be > 0
     }
 
   "spark change feed query (incremental)" can "proceed with simulated Spark2 Checkpoint" in {

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appnetwork.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -30,6 +29,12 @@ public final class ConnectivityProfile implements JsonSerializable<ConnectivityP
      * The network name for an Azure Kubernetes Application Network member.
      */
     private String network;
+
+    /*
+     * Fully qualified hostname of the member's managed control plane. Available after its DNS record is assigned;
+     * doesn't include a scheme, port, or path.
+     */
+    private String controlPlaneFqdn;
 
     /**
      * Creates an instance of ConnectivityProfile class.
@@ -98,6 +103,16 @@ public final class ConnectivityProfile implements JsonSerializable<ConnectivityP
     }
 
     /**
+     * Get the controlPlaneFqdn property: Fully qualified hostname of the member's managed control plane. Available
+     * after its DNS record is assigned; doesn't include a scheme, port, or path.
+     * 
+     * @return the controlPlaneFqdn value.
+     */
+    public String controlPlaneFqdn() {
+        return this.controlPlaneFqdn;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -118,24 +133,19 @@ public final class ConnectivityProfile implements JsonSerializable<ConnectivityP
      * @throws IOException If an error occurs while reading the ConnectivityProfile.
      */
     public static ConnectivityProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectivityProfile deserializedConnectivityProfile = new ConnectivityProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appnetwork.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectivityProfile::new, (deserializedConnectivityProfile, fieldName, reader) -> {
                 if ("eastWestGateway".equals(fieldName)) {
                     deserializedConnectivityProfile.eastWestGateway = EastWestGatewayProfile.fromJson(reader);
                 } else if ("privateConnect".equals(fieldName)) {
                     deserializedConnectivityProfile.privateConnect = PrivateConnectProfile.fromJson(reader);
                 } else if ("network".equals(fieldName)) {
                     deserializedConnectivityProfile.network = reader.getString();
+                } else if ("controlPlaneFqdn".equals(fieldName)) {
+                    deserializedConnectivityProfile.controlPlaneFqdn = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectivityProfile;
-        });
+            });
     }
 }

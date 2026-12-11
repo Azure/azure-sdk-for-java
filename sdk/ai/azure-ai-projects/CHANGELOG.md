@@ -1,14 +1,28 @@
 # Release History
 
-## 2.11.0-beta.1 (Unreleased)
+## 2.11.0 (2026-12-11)
 
 ### Features Added
 
+- Promoted skill management to GA through `SkillsClient` and `SkillsAsyncClient`, built directly with
+  `AIProjectClientBuilder.buildSkillsClient()` and `buildSkillsAsyncClient()`. Skill requests no longer require a
+  preview feature header.
+- Promoted `PromptBasedEvaluatorDefinition` and `EndpointBasedEvaluatorDefinition` out of class-level preview.
+  `EndpointBasedEvaluatorDefinition.getSchemaVersion()` and `setSchemaVersion(...)` remain preview.
+- Added `UserConversationSimulationSimulatorType` to default user-conversation simulation configuration for
+  default or adversarial simulated users.
+
 ### Breaking Changes
 
-### Bugs Fixed
+- Removed `BetaSkillsClient`, `BetaSkillsAsyncClient`, and their beta-builder methods. Use `SkillsClient` and
+  `SkillsAsyncClient` directly; `allowPreview(true)` is not needed for skill operations.
+- Removed `SkillInlineContent.getAllowedTools()` and `setAllowedTools(...)`; the service no longer supports
+  `allowed_tools` on inline skill content.
 
 ### Other Changes
+
+- Updated `azure-ai-agents` from `2.10.0` to `2.11.0`, `openai-java` from `4.99.0` to `4.119.0`,
+  and `azure-core` from `1.61.0` to `1.62.0`.
 
 ## 2.10.0 (2026-11-12)
 

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -68,13 +67,9 @@ public final class ReplicationEligibilityResultsCollectionInner
      * @throws IOException If an error occurs while reading the ReplicationEligibilityResultsCollectionInner.
      */
     public static ReplicationEligibilityResultsCollectionInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicationEligibilityResultsCollectionInner deserializedReplicationEligibilityResultsCollectionInner
-                = new ReplicationEligibilityResultsCollectionInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ReplicationEligibilityResultsCollectionInner::new,
+            (deserializedReplicationEligibilityResultsCollectionInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ReplicationEligibilityResultsInner> value
                         = reader.readArray(reader1 -> ReplicationEligibilityResultsInner.fromJson(reader1));
@@ -82,9 +77,6 @@ public final class ReplicationEligibilityResultsCollectionInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicationEligibilityResultsCollectionInner;
-        });
+            });
     }
 }

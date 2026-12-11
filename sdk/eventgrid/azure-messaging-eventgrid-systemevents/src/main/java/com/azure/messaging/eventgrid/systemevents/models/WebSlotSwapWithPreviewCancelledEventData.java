@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -167,12 +166,9 @@ public final class WebSlotSwapWithPreviewCancelledEventData
      */
     @Generated
     public static WebSlotSwapWithPreviewCancelledEventData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WebSlotSwapWithPreviewCancelledEventData deserializedWebSlotSwapWithPreviewCancelledEventData
-                = new WebSlotSwapWithPreviewCancelledEventData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            WebSlotSwapWithPreviewCancelledEventData::new,
+            (deserializedWebSlotSwapWithPreviewCancelledEventData, fieldName, reader) -> {
                 if ("appEventTypeDetail".equals(fieldName)) {
                     deserializedWebSlotSwapWithPreviewCancelledEventData.appEventTypeDetail
                         = AppEventTypeDetail.fromJson(reader);
@@ -191,8 +187,6 @@ public final class WebSlotSwapWithPreviewCancelledEventData
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedWebSlotSwapWithPreviewCancelledEventData;
-        });
+            });
     }
 }

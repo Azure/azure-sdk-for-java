@@ -1,15 +1,24 @@
 # Release History
 
-## 2.11.0-beta.1 (Unreleased)
+## 2.11.0 (2026-12-11)
 
 ### Features Added
 
-### Breaking Changes
-
-### Bugs Fixed
+- Added `unpublishAgentFromMicrosoft365` on `AgentsClient` and `AgentsAsyncClient` to remove a published agent from
+  Microsoft 365.
+- Added preview hosted-agent egress credential rules through `HostedAgentDefinition.setEgressPolicy(...)` and related
+  policy and credential-rule models.
+- Added preview inbound access-boundary authorization for Microsoft 365 digital workers through
+  `AccessBoundaryAuthorizationScheme` and read-access policy models.
+- Added `ImageGenTool` options for GIF frame count and `Duration`-typed frame duration, SVG settings, and image
+  complexity, along with new `ImageGenToolModel` values for `gpt-image-2.6` and `chatgpt-image-latest`.
+- Added `UserConversationSimulationSimulatorType` for default and adversarial user simulation, and cache-write
+  retention details in `ResponseUsageInputTokensDetails`.
+- Promoted the base `VoiceAgentSubagentConfiguration` from preview; inline subagents remain preview.
 
 ### Other Changes
 
+- Updated `openai-java` from `4.99.0` to `4.119.0` and `azure-core` from `1.61.0` to `1.62.0`.
 - Upgraded Netty dependencies from `4.2.19.Final` to `4.2.21.Final`.
 - Upgraded `reactor-netty-http` from `1.3.7` to `1.3.9`.
 

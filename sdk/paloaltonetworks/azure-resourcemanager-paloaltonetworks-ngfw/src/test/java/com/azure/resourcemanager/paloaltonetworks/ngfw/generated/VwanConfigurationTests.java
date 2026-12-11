@@ -14,35 +14,35 @@ public final class VwanConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VwanConfiguration model = BinaryData.fromString(
-            "{\"networkVirtualApplianceId\":\"mrsreuzvxurisjnh\",\"vHub\":{\"resourceId\":\"txifqj\",\"addressSpace\":\"xmrhu\"},\"trustSubnet\":{\"resourceId\":\"pcesutrg\",\"addressSpace\":\"pauutpw\"},\"unTrustSubnet\":{\"resourceId\":\"ih\",\"addressSpace\":\"qg\"},\"ipOfTrustSubnetForUdr\":{\"resourceId\":\"nfqn\",\"address\":\"ypsxjvfoim\"}}")
+            "{\"networkVirtualApplianceId\":\"umrtwnawjsl\",\"vHub\":{\"resourceId\":\"wkojgcyztsfmzn\",\"addressSpace\":\"eqphchqnrnr\"},\"trustSubnet\":{\"resourceId\":\"huwrykqgaifm\",\"addressSpace\":\"klbydv\"},\"unTrustSubnet\":{\"resourceId\":\"ejd\",\"addressSpace\":\"xcv\"},\"ipOfTrustSubnetForUdr\":{\"resourceId\":\"hnjivo\",\"address\":\"tnovqfzgemjdftul\"}}")
             .toObject(VwanConfiguration.class);
-        Assertions.assertEquals("mrsreuzvxurisjnh", model.networkVirtualApplianceId());
-        Assertions.assertEquals("txifqj", model.vHub().resourceId());
-        Assertions.assertEquals("xmrhu", model.vHub().addressSpace());
-        Assertions.assertEquals("pcesutrg", model.trustSubnet().resourceId());
-        Assertions.assertEquals("pauutpw", model.trustSubnet().addressSpace());
-        Assertions.assertEquals("ih", model.unTrustSubnet().resourceId());
-        Assertions.assertEquals("qg", model.unTrustSubnet().addressSpace());
-        Assertions.assertEquals("nfqn", model.ipOfTrustSubnetForUdr().resourceId());
-        Assertions.assertEquals("ypsxjvfoim", model.ipOfTrustSubnetForUdr().address());
+        Assertions.assertEquals("umrtwnawjsl", model.networkVirtualApplianceId());
+        Assertions.assertEquals("wkojgcyztsfmzn", model.vHub().resourceId());
+        Assertions.assertEquals("eqphchqnrnr", model.vHub().addressSpace());
+        Assertions.assertEquals("huwrykqgaifm", model.trustSubnet().resourceId());
+        Assertions.assertEquals("klbydv", model.trustSubnet().addressSpace());
+        Assertions.assertEquals("ejd", model.unTrustSubnet().resourceId());
+        Assertions.assertEquals("xcv", model.unTrustSubnet().addressSpace());
+        Assertions.assertEquals("hnjivo", model.ipOfTrustSubnetForUdr().resourceId());
+        Assertions.assertEquals("tnovqfzgemjdftul", model.ipOfTrustSubnetForUdr().address());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VwanConfiguration model = new VwanConfiguration().withNetworkVirtualApplianceId("mrsreuzvxurisjnh")
-            .withVHub(new IpAddressSpace().withResourceId("txifqj").withAddressSpace("xmrhu"))
-            .withTrustSubnet(new IpAddressSpace().withResourceId("pcesutrg").withAddressSpace("pauutpw"))
-            .withUnTrustSubnet(new IpAddressSpace().withResourceId("ih").withAddressSpace("qg"))
-            .withIpOfTrustSubnetForUdr(new IpAddress().withResourceId("nfqn").withAddress("ypsxjvfoim"));
+        VwanConfiguration model = new VwanConfiguration().withNetworkVirtualApplianceId("umrtwnawjsl")
+            .withVHub(new IpAddressSpace().withResourceId("wkojgcyztsfmzn").withAddressSpace("eqphchqnrnr"))
+            .withTrustSubnet(new IpAddressSpace().withResourceId("huwrykqgaifm").withAddressSpace("klbydv"))
+            .withUnTrustSubnet(new IpAddressSpace().withResourceId("ejd").withAddressSpace("xcv"))
+            .withIpOfTrustSubnetForUdr(new IpAddress().withResourceId("hnjivo").withAddress("tnovqfzgemjdftul"));
         model = BinaryData.fromObject(model).toObject(VwanConfiguration.class);
-        Assertions.assertEquals("mrsreuzvxurisjnh", model.networkVirtualApplianceId());
-        Assertions.assertEquals("txifqj", model.vHub().resourceId());
-        Assertions.assertEquals("xmrhu", model.vHub().addressSpace());
-        Assertions.assertEquals("pcesutrg", model.trustSubnet().resourceId());
-        Assertions.assertEquals("pauutpw", model.trustSubnet().addressSpace());
-        Assertions.assertEquals("ih", model.unTrustSubnet().resourceId());
-        Assertions.assertEquals("qg", model.unTrustSubnet().addressSpace());
-        Assertions.assertEquals("nfqn", model.ipOfTrustSubnetForUdr().resourceId());
-        Assertions.assertEquals("ypsxjvfoim", model.ipOfTrustSubnetForUdr().address());
+        Assertions.assertEquals("umrtwnawjsl", model.networkVirtualApplianceId());
+        Assertions.assertEquals("wkojgcyztsfmzn", model.vHub().resourceId());
+        Assertions.assertEquals("eqphchqnrnr", model.vHub().addressSpace());
+        Assertions.assertEquals("huwrykqgaifm", model.trustSubnet().resourceId());
+        Assertions.assertEquals("klbydv", model.trustSubnet().addressSpace());
+        Assertions.assertEquals("ejd", model.unTrustSubnet().resourceId());
+        Assertions.assertEquals("xcv", model.unTrustSubnet().addressSpace());
+        Assertions.assertEquals("hnjivo", model.ipOfTrustSubnetForUdr().resourceId());
+        Assertions.assertEquals("tnovqfzgemjdftul", model.ipOfTrustSubnetForUdr().address());
     }
 }
