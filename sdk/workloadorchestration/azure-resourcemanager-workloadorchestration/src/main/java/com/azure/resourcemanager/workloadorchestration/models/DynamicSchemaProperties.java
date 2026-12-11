@@ -16,6 +16,11 @@ import java.io.IOException;
 @Immutable
 public final class DynamicSchemaProperties implements JsonSerializable<DynamicSchemaProperties> {
     /*
+     * Display name of the dynamic schema
+     */
+    private String displayName;
+
+    /*
      * Type of configuration
      */
     private ConfigurationType configurationType;
@@ -34,6 +39,15 @@ public final class DynamicSchemaProperties implements JsonSerializable<DynamicSc
      * Creates an instance of DynamicSchemaProperties class.
      */
     public DynamicSchemaProperties() {
+    }
+
+    /**
+     * Get the displayName property: Display name of the dynamic schema.
+     * 
+     * @return the displayName value.
+     */
+    public String displayName() {
+        return this.displayName;
     }
 
     /**
@@ -83,7 +97,9 @@ public final class DynamicSchemaProperties implements JsonSerializable<DynamicSc
     public static DynamicSchemaProperties fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.readObject(
             jsonReader, DynamicSchemaProperties::new, (deserializedDynamicSchemaProperties, fieldName, reader) -> {
-                if ("configurationType".equals(fieldName)) {
+                if ("displayName".equals(fieldName)) {
+                    deserializedDynamicSchemaProperties.displayName = reader.getString();
+                } else if ("configurationType".equals(fieldName)) {
                     deserializedDynamicSchemaProperties.configurationType
                         = ConfigurationType.fromString(reader.getString());
                 } else if ("configurationModel".equals(fieldName)) {
