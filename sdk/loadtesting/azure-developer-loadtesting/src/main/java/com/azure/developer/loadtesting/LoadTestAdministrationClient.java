@@ -2485,4 +2485,13 @@ public final class LoadTestAdministrationClient {
         RequestOptions requestOptions = new RequestOptions();
         return getOperationStatusWithResponse(operationId, requestOptions).getValue().toObject(OperationStatus.class);
     }
+
+    /**
+     * Exposes a mock API for the API Review Hub label smoke test.
+     *
+     * @return the fixture identifier
+     */
+    public String apiReviewSmokeTest() {
+        return "load-testing-data";
+    }
 }
