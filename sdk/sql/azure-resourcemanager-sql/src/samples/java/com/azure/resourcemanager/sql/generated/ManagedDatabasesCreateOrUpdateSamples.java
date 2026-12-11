@@ -15,7 +15,7 @@ import java.util.Map;
  */
 public final class ManagedDatabasesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateRecovery.json
+     * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateRecovery.json
      */
     /**
      * Sample code: Creates a new managed database from restoring a geo-replicated backup.
@@ -35,7 +35,7 @@ public final class ManagedDatabasesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateRestoreExternalBackupManagedIdentity.json
+     * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateRestoreExternalBackupManagedIdentity.json
      */
     /**
      * Sample code: Creates a new managed database by restoring from an external backup using managed identity.
@@ -58,7 +58,7 @@ public final class ManagedDatabasesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/CreateManagedDatabaseLedger.json
+     * x-ms-original-file: 2026-11-01-preview/CreateManagedDatabaseLedger.json
      */
     /**
      * Sample code: Creates a new managed database with ledger on.
@@ -74,7 +74,7 @@ public final class ManagedDatabasesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateCrossSubscriptionPointInTimeRestore.json
+     * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateCrossSubscriptionPointInTimeRestore.json
      */
     /**
      * Sample code: Creates a new managed database using cross subscription point in time restore.
@@ -97,7 +97,7 @@ public final class ManagedDatabasesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateMax.json
+     * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateMax.json
      */
     /**
      * Sample code: Creates a new managed database with maximal properties.
@@ -115,7 +115,7 @@ public final class ManagedDatabasesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateRestoreExternalBackup.json
+     * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateRestoreExternalBackup.json
      */
     /**
      * Sample code: Creates a new managed database by restoring from an external backup.
@@ -138,7 +138,7 @@ public final class ManagedDatabasesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateMin.json
+     * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateMin.json
      */
     /**
      * Sample code: Creates a new managed database with minimal properties.
@@ -154,7 +154,28 @@ public final class ManagedDatabasesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreatePointInTimeRestore.json
+     * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreatePointInTimeRestoreFromDroppedManagedInstance.json
+     */
+    /**
+     * Sample code: Creates a new managed database using point in time restore from a dropped managed instance.
+     * 
+     * @param manager Entry point to SqlServerManager.
+     */
+    public static void createsANewManagedDatabaseUsingPointInTimeRestoreFromADroppedManagedInstance(
+        com.azure.resourcemanager.sql.SqlServerManager manager) {
+        manager.serviceClient()
+            .getManagedDatabases()
+            .createOrUpdate("target-rg", "target-mi", "restored-database", new ManagedDatabaseInner()
+                .withLocation("eastus")
+                .withRestorePointInTime(OffsetDateTime.parse("2026-08-01T12:20:00Z"))
+                .withCreateMode(ManagedDatabaseCreateMode.POINT_IN_TIME_RESTORE)
+                .withRestorableDroppedDatabaseId(
+                    "/subscriptions/00000000-1111-2222-3333-444444444444/providers/Microsoft.Sql/locations/eastus/restorableDroppedManagedInstances/dropped-mi,134300610000000000/restorableDroppedManagedDatabases/source-database,134300607000000000"),
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreatePointInTimeRestore.json
      */
     /**
      * Sample code: Creates a new managed database using point in time restore.
@@ -175,7 +196,7 @@ public final class ManagedDatabasesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/ManagedDatabaseCreateRestoreLtrBackup.json
+     * x-ms-original-file: 2026-11-01-preview/ManagedDatabaseCreateRestoreLtrBackup.json
      */
     /**
      * Sample code: Creates a new managed database from restoring a long term retention backup.
@@ -186,12 +207,11 @@ public final class ManagedDatabasesCreateOrUpdateSamples {
         com.azure.resourcemanager.sql.SqlServerManager manager) {
         manager.serviceClient()
             .getManagedDatabases()
-            .createOrUpdate("Default-SQL-SouthEastAsia", "managedInstance", "managedDatabase",
-                new ManagedDatabaseInner().withLocation("southeastasia")
-                    .withCollation("SQL_Latin1_General_CP1_CI_AS")
-                    .withCreateMode(ManagedDatabaseCreateMode.RESTORE_EXTERNAL_BACKUP)
-                    .withStorageContainerUri("https://myaccountname.blob.core.windows.net/backups")
-                    .withStorageContainerSasToken("fakeTokenPlaceholder"),
+            .createOrUpdate("Default-SQL-EastAsia", "managedInstance", "managedDatabase", new ManagedDatabaseInner()
+                .withLocation("EastAsia")
+                .withCreateMode(ManagedDatabaseCreateMode.RESTORE_LONG_TERM_RETENTION_BACKUP)
+                .withLongTermRetentionBackupResourceId(
+                    "/subscriptions/00000000-1111-2222-3333-444444444444/resourceGroups/Default-SQL-EastAsia/providers/Microsoft.Sql/locations/EastAsia/longTermRetentionManagedInstances/managedInstance/longTermRetentionDatabases/managedDatabase/longTermRetentionManagedInstanceBackups/66349b17-1afa-47af-af39-82d2118bbab8;134269634640000000;Hot"),
                 com.azure.core.util.Context.NONE);
     }
 
