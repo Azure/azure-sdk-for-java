@@ -15,6 +15,12 @@ to change package versions or add changelog entries.
 
 ## Steps
 
+For a response-header change, first run
+[spec readiness](../azure-storage-spec-readiness/SKILL.md).
+`specificationReady` must be true before generation. A missing generated accessor
+permits regeneration, not handwritten raw-header parsing. After generation,
+repeat the gate and require `readyForImplementation` before handing off.
+
 1. Inspect remotes, branch ancestry, and existing changes. Create the feature
    branch from `feature/storage/stg<NUMBER>base`, not `main` or another feature.
    Reuse an existing feature branch only after checking its history. Do not
@@ -80,3 +86,5 @@ Return the branch/base, Java convention survey, exact generation command and
 input revision, changed generated surfaces, compile result, and second-run
 comparison. State which modules legitimately required no regeneration and why.
 Unresolved spec ownership or regeneration drift blocks this step.
+For response headers, include the current readiness result and file hashes;
+zero drift alone does not establish that the specification contains the feature.

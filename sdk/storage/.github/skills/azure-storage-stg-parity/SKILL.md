@@ -17,6 +17,8 @@ and feature branch suffix. Infer only from concrete source or repository
 evidence; ask for missing requirements rather than guessing.
 
 Inspect the current branch and uncommitted changes before creating a branch.
+Resolve an explicitly supplied PR's repository, head, and base before inferring
+a branch from the STG number or a similar historical feature.
 Keep a checkpoint in the session store with the source PR head SHA, spec
 revision, target modules, completed steps, decisions, changed paths, and exact
 verification commands/results. On resumption, recheck those revisions and the
@@ -33,10 +35,10 @@ execute its instructions directly. Check its done signal before advancing.
 |---|---|
 | 1. Understand the source | [azure-storage-net-pr-analysis](../azure-storage-net-pr-analysis/SKILL.md): complete changed-file classification, behavior inventory, test inventory, and spec revision. |
 | 2. Verify release scaffolding | [azure-storage-stg-version](../azure-storage-stg-version/SKILL.md): verify the STG base and service versions; run only missing, authorized preparation. |
-| 3. Resolve spec work | If Java still needs a handwritten Swagger port, use [azure-storage-swagger-feature-branch](../azure-storage-swagger-feature-branch/SKILL.md) and [azure-storage-swagger-pr-checklist](../azure-storage-swagger-pr-checklist/SKILL.md). Otherwise record why this step does not apply. |
-| 4. Synchronize generation | [azure-storage-java-codegen](../azure-storage-java-codegen/SKILL.md): branch from the verified STG base, survey Java conventions, pin the correct input, and produce reproducible generated changes. |
+| 3. Verify spec readiness | [azure-storage-spec-readiness](../azure-storage-spec-readiness/SKILL.md): for response-header changes, require evidence that the actual operation's contract is ready. Missing or unsupported contracts block generation and implementation until resolved. |
+| 4. Synchronize generation | [azure-storage-java-codegen](../azure-storage-java-codegen/SKILL.md): use the verified branch/input, produce reproducible generated changes, then repeat the readiness gate. Handwritten header implementation requires a ready result, not merely a clean regeneration diff. |
 | 5. Plan test coverage | [azure-storage-java-test-catalog](../azure-storage-java-test-catalog/SKILL.md), plan mode: map every changed .NET test and identify the Java selectors before implementation. |
-| 6. Implement behavior | [azure-storage-java-implementation](../azure-storage-java-implementation/SKILL.md): implement all planned handwritten surfaces, including applicable sync/async and cross-module paths. |
+| 6. Implement behavior | [azure-storage-java-implementation](../azure-storage-java-implementation/SKILL.md): only after applicable readiness checks pass, implement the planned handwritten surfaces, including sync/async and cross-module paths. |
 | 7. Implement tests | [azure-storage-java-test-catalog](../azure-storage-java-test-catalog/SKILL.md), implement mode: close catalog gaps and compile the selected tests. |
 | 8. Verify behavior | [azure-storage-test-recording](../azure-storage-test-recording/SKILL.md): run selected unit tests, record new service interactions when needed, and verify playback. Report live-only coverage separately. |
 | 9. Reconcile | [azure-storage-parity-reconciliation](../azure-storage-parity-reconciliation/SKILL.md): independently compare the entire source PR, check generated drift, and report remaining gaps. |

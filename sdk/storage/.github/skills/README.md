@@ -28,6 +28,7 @@ These can also be used independently when their inputs are available.
 | Step | Skill |
 |---|---|
 | Classify the source PR and capture requirements | [azure-storage-net-pr-analysis](azure-storage-net-pr-analysis/SKILL.md) |
+| Gate response-header work on the consumed contract and generated accessor | [azure-storage-spec-readiness](azure-storage-spec-readiness/SKILL.md) |
 | Survey Java conventions and synchronize generation inputs/output | [azure-storage-java-codegen](azure-storage-java-codegen/SKILL.md) |
 | Plan and implement handwritten Java behavior | [azure-storage-java-implementation](azure-storage-java-implementation/SKILL.md) |
 | Map .NET tests and implement Java coverage | [azure-storage-java-test-catalog](azure-storage-java-test-catalog/SKILL.md) |

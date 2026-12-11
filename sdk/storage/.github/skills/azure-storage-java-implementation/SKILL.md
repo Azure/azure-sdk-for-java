@@ -12,6 +12,11 @@ Read the [execution boundaries](../README.md#execution-boundaries).
 The source behavior inventory, generated Java changes, Java convention survey,
 and planned test catalog. Resolve uncertain service semantics before writing
 code; do not implement a guessed behavior because a C# API has a similar name.
+For response-header changes, also require a current
+[spec-readiness result](../azure-storage-spec-readiness/SKILL.md) with
+`status: ready` and `readyForImplementation: true`. Missing or unsupported
+evidence blocks handwritten fields, getters, and response mapping. Another
+language's raw-header implementation is not an exception to this prerequisite.
 
 ## Steps
 
