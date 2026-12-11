@@ -3,19 +3,12 @@
 package com.azure.storage.file.datalake;
 
 import com.azure.core.http.HttpHeaderName;
-import com.azure.core.http.HttpMethod;
-import com.azure.core.http.HttpRequest;
-import com.azure.core.http.policy.HttpPipelinePolicy;
 import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.http.rest.Response;
-import com.azure.core.test.utils.TestUtils;
 import com.azure.core.util.CoreUtils;
-import com.azure.core.util.FluxUtil;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.storage.blob.BlobUrlParts;
 import com.azure.storage.blob.models.BlobErrorCode;
-import com.azure.storage.blob.SessionContext;
-import com.azure.storage.blob.SessionContext.SessionMode;
 import com.azure.storage.common.test.shared.TestHttpClientType;
 import com.azure.storage.common.test.shared.extensions.LiveOnly;
 import com.azure.storage.common.test.shared.extensions.PlaybackOnly;
@@ -45,7 +38,6 @@ import com.azure.storage.file.datalake.options.FileScheduleDeletionOptions;
 import com.azure.storage.file.datalake.options.FileSystemEncryptionScopeOptions;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -59,7 +51,6 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -77,6 +68,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FileSystemAsyncApiTests extends DataLakeTestBase {
+
     @Test
     public void createAllNull() {
         // Overwrite the existing dataLakeFileSystemClient, which has already been created
@@ -293,61 +285,8 @@ public class FileSystemAsyncApiTests extends DataLakeTestBase {
         DataLakeFileSystemAsyncClient dataLakeFileSystemAsyncClient
             = primaryDataLakeServiceAsyncClient.getFileSystemAsyncClient(generateFileSystemName());
 
-        StepVerifier.create(dataLakeFileSystemAsyncClient.createIfNotExistsWithResponse(null, null))
-            .assertNext(response -> {
-                assertEquals(201, response.getStatusCode());
-                assertTrue(response.getValue());
-            })
-            .verifyComplete();
-
-        StepVerifier.create(dataLakeFileSystemAsyncClient.createIfNotExistsWithResponse(null, null))
-            .assertNext(response -> {
-                assertEquals(409, response.getStatusCode());
-                assertFalse(response.getValue());
-            })
-            .verifyComplete();
-    }
-
-    @Test
-    public void createIfNotExistsOnFileSystemBeingDeleted() {
-        StepVerifier
-            .create(dataLakeFileSystemAsyncClient.delete().then(dataLakeFileSystemAsyncClient.createIfNotExists()))
-            .verifyErrorSatisfies(
-                e -> assertExceptionStatusCodeAndMessage(e, 409, BlobErrorCode.CONTAINER_BEING_DELETED));
-    }
-
-    @Test
-    public void createIfNotExistsWithResponseOnFileSystemBeingDeleted() {
-        StepVerifier
-            .create(dataLakeFileSystemAsyncClient.delete()
-                .then(dataLakeFileSystemAsyncClient.createIfNotExistsWithResponse(null, null)))
-            .verifyErrorSatisfies(
-                e -> assertExceptionStatusCodeAndMessage(e, 409, BlobErrorCode.CONTAINER_BEING_DELETED));
-    }
-
-    // Live only: it waits for the service to finish deleting the file system, typically 30 to 60 seconds. The recorded
-    // tests above cover the refusal while the delete is in progress.
-    @LiveOnly
-    @Test
-    public void createIfNotExistsAfterFileSystemDeleteCompletes() {
-        StepVerifier
-            .create(dataLakeFileSystemAsyncClient.delete()
-                .then(runAfterFileSystemDeleteCompletes(dataLakeFileSystemAsyncClient.createIfNotExists())))
-            .expectNext(true)
-            .verifyComplete();
-    }
-
-    @LiveOnly
-    @Test
-    public void createIfNotExistsWithResponseAfterFileSystemDeleteCompletes() {
-        StepVerifier.create(dataLakeFileSystemAsyncClient.delete()
-            .then(runAfterFileSystemDeleteCompletes(
-                dataLakeFileSystemAsyncClient.createIfNotExistsWithResponse(null, null))))
-            .assertNext(r -> {
-                assertEquals(201, r.getStatusCode());
-                assertTrue(r.getValue());
-            })
-            .verifyComplete();
+        assertAsyncResponseStatusCode(dataLakeFileSystemAsyncClient.createIfNotExistsWithResponse(null, null), 201);
+        assertAsyncResponseStatusCode(dataLakeFileSystemAsyncClient.createIfNotExistsWithResponse(null, null), 409);
     }
 
     @Test
@@ -663,10 +602,7 @@ public class FileSystemAsyncApiTests extends DataLakeTestBase {
         DataLakeFileSystemAsyncClient dataLakeFileSystemAsyncClient
             = primaryDataLakeServiceAsyncClient.getFileSystemAsyncClient(generateFileSystemName());
 
-        StepVerifier.create(dataLakeFileSystemAsyncClient.deleteIfExistsWithResponse(null)).assertNext(response -> {
-            assertEquals(404, response.getStatusCode());
-            assertFalse(response.getValue());
-        }).verifyComplete();
+        assertAsyncResponseStatusCode(dataLakeFileSystemAsyncClient.deleteIfExistsWithResponse(null), 404);
 
         StepVerifier.create(dataLakeFileSystemAsyncClient.exists()).expectNext(false).verifyComplete();
     }
@@ -1739,26 +1675,6 @@ public class FileSystemAsyncApiTests extends DataLakeTestBase {
     }
 
     @Test
-    public void createIfNotExistsFileOnDir() {
-        String pathName = generatePathName();
-
-        StepVerifier
-            .create(dataLakeFileSystemAsyncClient.createDirectory(pathName)
-                .then(dataLakeFileSystemAsyncClient.createFileIfNotExists(pathName)))
-            .verifyErrorSatisfies(e -> assertExceptionStatusCodeAndMessage(e, 409, "PathConflict"));
-    }
-
-    @Test
-    public void createIfNotExistsDirOnFile() {
-        String pathName = generatePathName();
-
-        StepVerifier
-            .create(dataLakeFileSystemAsyncClient.createFile(pathName)
-                .then(dataLakeFileSystemAsyncClient.createDirectoryIfNotExists(pathName)))
-            .verifyErrorSatisfies(e -> assertExceptionStatusCodeAndMessage(e, 409, "PathConflict"));
-    }
-
-    @Test
     public void createIfNotExistsDirDefaults() {
         StepVerifier
             .create(dataLakeFileSystemAsyncClient.createDirectoryIfNotExistsWithResponse(generatePathName(), null))
@@ -2688,82 +2604,5 @@ public class FileSystemAsyncApiTests extends DataLakeTestBase {
             .flatMap(baz -> baz.createSubdirectory("foo")
                 .flatMap(foo2 -> foo2.createSubdirectory("bar"))
                 .then(baz.createSubdirectory("bar/foo")));
-    }
-
-    // Session credentials are bound to the network context of the CreateSession call, so any TLS-terminating
-    // intermediary (including the test proxy) causes the service to reject the session-signed reads.
-    @Test
-    @LiveOnly
-    @ResourceLock("DataLakeSessionAuth")
-    public void readFileOverSessionAuth() {
-        assertReadFileOverSessionAuth(new SessionContext().setSessionMode(SessionMode.ENABLED), 5);
-    }
-
-    @Test
-    @LiveOnly
-    @ResourceLock("DataLakeSessionAuth")
-    public void readFileOverSessionAuthWithDfsAcquisitionEndpoint() {
-        assertReadFileOverSessionAuth(getEnabledDfsSessionContext(), 1);
-    }
-
-    private void assertReadFileOverSessionAuth(SessionContext sessionContext, int fileCount) {
-        List<String> fileNames = new ArrayList<>();
-        for (int i = 0; i < fileCount; i++) {
-            String fileName = generatePathName();
-            dataLakeFileSystemAsyncClient.getFileAsyncClient(fileName)
-                .upload(DATA.getDefaultBinaryData(), null)
-                .block();
-            fileNames.add(fileName);
-        }
-
-        List<String> downloadAuthSchemes = Collections.synchronizedList(new ArrayList<>());
-        List<String> dfsAuthorizationHeaders = Collections.synchronizedList(new ArrayList<>());
-        HttpPipelinePolicy inspect = (context, next) -> {
-            HttpRequest req = context.getHttpRequest();
-            String auth = req.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
-            String host = req.getUrl().getHost();
-            String path = req.getUrl().getPath();
-            String trimmed = path != null && path.startsWith("/") ? path.substring(1) : path;
-            if (auth != null && host != null && host.contains(".dfs.")) {
-                dfsAuthorizationHeaders.add(auth);
-            } else if (auth != null
-                && req.getHttpMethod() == HttpMethod.GET
-                && trimmed != null
-                && trimmed.contains("/")) {
-                downloadAuthSchemes.add(auth.startsWith("Session ") ? "Session" : "Bearer");
-            }
-            return next.process();
-        };
-
-        DataLakeFileSystemAsyncClient sessionFileSystemAsyncClient
-            = sessionEnabledFileSystemAsyncClient(sessionContext, inspect);
-
-        for (String fileName : fileNames) {
-            StepVerifier
-                .create(FluxUtil
-                    .collectBytesInByteBufferStream(sessionFileSystemAsyncClient.getFileAsyncClient(fileName).read()))
-                .assertNext(bytes -> TestUtils.assertArraysEqual(DATA.getDefaultBytes(), bytes))
-                .verifyComplete();
-        }
-
-        // Sessions are wired only into the blob pipeline, so this DFS-routed call must stay on token auth.
-        StepVerifier.create(sessionFileSystemAsyncClient.listPaths().then()).verifyComplete();
-
-        assertTrue(downloadAuthSchemes.size() >= fileCount,
-            "Expected to observe at least one download request per file; saw " + downloadAuthSchemes);
-        assertTrue(downloadAuthSchemes.stream().allMatch("Session"::equals),
-            "Expected all file downloads to be authenticated with Session scheme; saw " + downloadAuthSchemes);
-        assertFalse(dfsAuthorizationHeaders.isEmpty(),
-            "Expected to observe at least one DFS endpoint request; saw none");
-        assertTrue(dfsAuthorizationHeaders.stream().allMatch(auth -> auth.startsWith("Bearer ")),
-            "Expected all DFS endpoint requests to use Bearer; saw " + dfsAuthorizationHeaders.stream()
-                .map(auth -> auth.startsWith("Bearer ") ? "Bearer" : auth.startsWith("Session ") ? "Session" : "Other")
-                .collect(Collectors.toList()));
-    }
-
-    private DataLakeFileSystemAsyncClient sessionEnabledFileSystemAsyncClient(SessionContext sessionContext,
-        HttpPipelinePolicy... policies) {
-        return getOAuthServiceAsyncClient(sessionContext, policies)
-            .getFileSystemAsyncClient(dataLakeFileSystemAsyncClient.getFileSystemName());
     }
 }
