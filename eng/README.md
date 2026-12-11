@@ -48,10 +48,12 @@ unknown layouts, source/resources, or code-generation inputs can skip Build/Anal
 
 The YAML module is restored only when metadata is needed. The Java-owned
 [requirements file](scripts/pr-validation-requirements.psd1) pins `powershell-yaml` 0.4.7, matching the shared
-helper's requirement. `Save-Module` restores it from public PSGallery into the run-owned module directory, without
-registering feeds or changing persistent module settings. Cold runners need PowerShell 7 (included in
-`ubuntu-slim`), Git, the workflow's Node 24 setup, and access to PSGallery and the public npm registry. No Maven
-build, authenticated Azure feed, or Azure resources are needed.
+helper's requirement. Validation downloads the pinned package from the public `azure-sdk-tools` Azure Artifacts
+feed into the run-owned module directory, matching the shared helper's source without requiring a registered
+PowerShell repository or changing persistent module settings. If restore
+fails, changelog validation reports a dependency setup failure and does not attempt package discovery. Cold runners
+need PowerShell 7 (included in `ubuntu-slim`), Git, the workflow's Node 24 setup, and access to the `azure-sdk-tools`
+feed and the public npm registry. No Maven build, feed authentication, or Azure resources are needed.
 
 Spelling failures do not skip changelog validation. The final reporting step includes each
 step outcome, package/version/path, and validation errors in the job summary; failed, missing, or unexpectedly
