@@ -3,7 +3,8 @@ param(
   [Parameter(Mandatory=$true)][string]$SourcesDirectory,
   # The yml file whose artifacts and additionalModules lists will be updated
   [Parameter(Mandatory=$true)][string]$YmlToUpdate,
-  [switch]$IncrementMinorVersion
+  [switch]$IncrementMinorVersion,
+  [switch]$IncludeAzureIdentity
 )
 
 $StartTime = $(get-date)
@@ -78,7 +79,12 @@ $ArtifactInfos = New-Object System.Collections.Specialized.OrderedDictionary
 
 Write-Host "Loading libraries from text file."
 
-foreach ($line in Get-Content "${PSScriptRoot}/../pipelines/patch_release_client.txt") {
+$patchReleaseClients = @(Get-Content "${PSScriptRoot}/../pipelines/patch_release_client.txt")
+if ($IncludeAzureIdentity) {
+    $patchReleaseClients += "com.azure:azure-identity"
+}
+
+foreach ($line in $patchReleaseClients) {
     if (($line) -and !($line.StartsWith("#"))) {
         $libraryId = $line.split(" ")[0]
         $groupId, $artifactId = $libraryId.split(":")

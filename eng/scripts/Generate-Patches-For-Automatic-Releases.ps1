@@ -9,7 +9,9 @@ param(
     # When set, creates patch branches from the current branch instead of remote main.
     [switch]$UseCurrentBranch,
     # Increment the minor version instead of the patch version for every selected package.
-    [switch]$IncrementMinorVersion
+    [switch]$IncrementMinorVersion,
+    # Include azure-identity in the dependency analysis for this run.
+    [switch]$IncludeAzureIdentity
 )
 
 $StartTime = $( get-date )
@@ -23,7 +25,7 @@ try {
     $currentBranchName = GetCurrentBranchName
 
     # Generate the list of artifacts to update for a patch release.
-    . "${PSScriptRoot}/Update-Artifacts-List-For-Patch-Release.ps1" -SourcesDirectory $SourcesDirectory -YmlToUpdate $PackagesYmlPath -IncrementMinorVersion:$IncrementMinorVersion
+    . "${PSScriptRoot}/Update-Artifacts-List-For-Patch-Release.ps1" -SourcesDirectory $SourcesDirectory -YmlToUpdate $PackagesYmlPath -IncrementMinorVersion:$IncrementMinorVersion -IncludeAzureIdentity:$IncludeAzureIdentity
 
     # Update local repository with all the latest changes from remote repository
     # And clean up any references that have been deleted on the remote side.

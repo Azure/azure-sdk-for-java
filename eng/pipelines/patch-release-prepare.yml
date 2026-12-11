@@ -18,6 +18,11 @@ parameters:
     type: boolean
     default: false
 
+  - name: IncludeAzureIdentity
+    displayName: Include azure-identity in patch preparation
+    type: boolean
+    default: false
+
 extends:
   template: /eng/pipelines/templates/stages/1es-redirect.yml
   parameters:
@@ -73,6 +78,7 @@ extends:
                     -PackagesYmlPath eng/pipelines/patch-release.yml
                     -UseCurrentBranch
                     -IncrementMinorVersion:$${{ parameters.IncrementMinorVersion }}
+                    -IncludeAzureIdentity:$${{ parameters.IncludeAzureIdentity }}
                 env:
                   SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 

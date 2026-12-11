@@ -8,27 +8,31 @@ BeforeAll {
     Import-Module powershell-yaml
 }
 
-Describe 'Prepare pipeline version option' {
-    It 'binds the boolean queue option <Minor> as a PowerShell switch' -TestCases @(
-        @{ Minor = $false }
-        @{ Minor = $true }
+Describe 'Prepare pipeline options' {
+    It 'binds the boolean queue option <Name>=<Enabled> as a PowerShell switch' -TestCases @(
+        @{ Name = 'IncrementMinorVersion'; Enabled = $false }
+        @{ Name = 'IncrementMinorVersion'; Enabled = $true }
+        @{ Name = 'IncludeAzureIdentity'; Enabled = $false }
+        @{ Name = 'IncludeAzureIdentity'; Enabled = $true }
     ) {
-        param($Minor)
+        param($Name, $Enabled)
 
         $pipelinePath = Join-Path $script:ScriptsDirectory '../pipelines/patch-release-prepare.yml'
         $pipeline = Get-Content -LiteralPath $pipelinePath -Raw | ConvertFrom-Yaml
-        $parameter = $pipeline.parameters | Where-Object name -EQ 'IncrementMinorVersion'
+        $parameter = $pipeline.parameters | Where-Object name -EQ $Name
         $parameter.type | Should -Be 'boolean'
         $parameter.default | Should -BeOfType ([bool])
         $parameter.default | Should -BeFalse
         $step = $pipeline.extends.parameters.stages[0].jobs[0].steps |
             Where-Object { $_.inputs.filePath -eq 'eng/scripts/Generate-Patches-For-Automatic-Releases.ps1' }
-        $switchMatch = [regex]::Match($step.inputs.arguments, '-IncrementMinorVersion:\$\$\{\{ parameters\.IncrementMinorVersion \}\}')
+        $expression = '${{ parameters.' + $Name + ' }}'
+        $argumentTemplate = '-{0}:${1}' -f $Name, $expression
+        $switchMatch = [regex]::Match($step.inputs.arguments, [regex]::Escape($argumentTemplate) + '(?=\s|$)')
         $switchMatch.Success | Should -BeTrue
-        $argument = $switchMatch.Value.Replace('${{ parameters.IncrementMinorVersion }}', $Minor.ToString())
-        $binding = [scriptblock]::Create("& { param([switch]`$IncrementMinorVersion) `$IncrementMinorVersion.IsPresent } $argument")
+        $argument = $switchMatch.Value.Replace($expression, $Enabled.ToString())
+        $binding = [scriptblock]::Create("& { param([switch]`$$Name) `$$Name.IsPresent } $argument")
 
-        & $binding | Should -Be $Minor
+        & $binding | Should -Be $Enabled
     }
 }
 
@@ -161,5 +165,36 @@ extends:
             $PatchInfo.CurrentPomFileVersion -eq '9.0.0-beta.2'
         }
         Should -Invoke python -Times 1 -Exactly
+    }
+
+    It 'selects azure-identity only when opted in and out of date (opt-in: <Include>, dependency: <CoreVersion>)' -TestCases @(
+        @{ Include = $false; CoreVersion = '1.0.0'; Expected = $false }
+        @{ Include = $true; CoreVersion = '1.0.0'; Expected = $true }
+        @{ Include = $true; CoreVersion = '2.0.0'; Expected = $false }
+    ) {
+        param($Include, $CoreVersion, $Expected)
+
+        $names = @('azure-identity-broker', 'azure-identity-extensions')
+        $names | ForEach-Object { "com.azure:$_" } |
+            Set-Content -LiteralPath (Join-Path $script:FixtureRoot 'eng/pipelines/patch_release_client.txt')
+        $artifacts = foreach ($name in $names + 'azure-identity') {
+            $info = [ArtifactInfo]::new($name, 'com.azure', '1.0.4')
+            $info.Dependencies = @{ 'azure-core' = if ($name -eq 'azure-identity') { $CoreVersion } else { '1.0.0' } }
+            $script:TestArtifactInfos[$name] = $info
+            $script:StableVersions[$name] = $info.LatestGAOrPatchVersion
+            [ordered]@{ name = $name; groupId = 'com.azure' }
+        }
+        @{ extends = @{ parameters = @{ ServiceDirectory = 'example'; artifacts = $artifacts } } } |
+            ConvertTo-Yaml | Set-Content -LiteralPath (Join-Path $script:FixtureRoot 'sdk/example/ci.yml')
+
+        & (Join-Path $script:FixtureRoot 'eng/scripts/Generate-Patches-For-Automatic-Releases.ps1') `
+            -SourcesDirectory $script:FixtureRoot -PackagesYmlPath $script:PackagesPath -UseCurrentBranch -IncludeAzureIdentity:$Include
+
+        $expectedNames = if ($Expected) { $names + 'azure-identity' } else { $names }
+        $packages = Get-Content -LiteralPath $script:PackagesPath -Raw | ConvertFrom-Yaml
+        $packages.extends.parameters.artifacts.name | Should -Be $expectedNames
+        Should -Invoke GeneratePatch -Times ([int]$Expected) -Exactly -ParameterFilter {
+            $PatchInfo.ArtifactId -eq 'azure-identity' -and $PatchVersionOverrides['com.azure:azure-identity'] -eq '1.0.5'
+        }
     }
 }

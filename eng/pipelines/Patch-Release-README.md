@@ -16,6 +16,16 @@ including packages selected because they depend on another package being release
 | `IncrementMinorVersion: false` (default) | `1.24.7` | `1.24.8` |
 | `IncrementMinorVersion: true` | `1.24.7` | `1.25.0` |
 
+## Opting in to Azure Identity
+
+When running the prepare pipeline, set **Include azure-identity in patch
+preparation** (`IncludeAzureIdentity`) to **true** to consider
+`com.azure:azure-identity` for that run. The default is **false**. Enabling the
+option does not force a release: the same dependency analysis determines
+whether to prepare `azure-identity` as for other packages. If selected, it
+follows the `IncrementMinorVersion` setting. The existing eligibility of
+`azure-identity-broker` and `azure-identity-extensions` is unchanged.
+
 ## Prerequisites
 
 The patch release pipeline differs from service directory pipelines in that the Artifacts list should change, every time, prior to this pipeline being run. The list of what Artifacts and external dependencies that needs updated, built, and released, to enable the BOM release, is computed by other Java scripts. The last part of this computation feeds in the computed artifacts list to the [Update-Artifacts-List-For-Patch-Release.ps1][update_for_release_script] script which, in turn, updates the [patch-release.yml][patch_release_yml] file's Artifacts and AdditionalModules lists. The prepare pipeline also removes entries from `external_dependencies.txt` that are not referenced by version-update markers in any POM file. The updated patch-release.yml should be checked in along with the version_client.txt, external_dependencies.txt, pom, CHANGELOG, README, and generated `patch-changelog.md` updates when prepping for the patch release.
@@ -27,10 +37,13 @@ The script uses the powershell-yml module to load up all the ci.yml files in the
   **arguments:**
     **SourcesDirectory** The root of the repository.
     **YmlToUpdate** The yml file to update. *This should be the [patch-release.yml][patch_release_yml] file for the patch release pipeline*.
-    **ProjectList** Comma separated list of artifacts.
+    **IncrementMinorVersion** Use minor increments for selected artifacts.
+    **IncludeAzureIdentity** Consider `com.azure:azure-identity` in addition to the artifacts in `patch_release_client.txt`.
 
 **Example**:
-./eng/scripts/Update-Artifacts-List-For-Patch-Release.ps1 -SourcesDirectory \$\(Build.SourcesDirectory\) -YmlToUpdate $(Build.SourcesDirectory)/eng/pipelines/patch-release.yml -ProjectList com.azure:azure-sdk-template,com.azure:azure-sdk-template-two,com.azure:azure-sdk-template-three
+```powershell
+./eng/scripts/Update-Artifacts-List-For-Patch-Release.ps1 -SourcesDirectory . -YmlToUpdate eng/pipelines/patch-release.yml -IncludeAzureIdentity
+```
 
 ### [patch-release.yml][patch_release_yml]
 
