@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.network.implementation;
 
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -27,11 +23,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.CustomIpPrefixesClient;
@@ -151,39 +149,43 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets the specified custom IP prefix in a specified resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param expand Expands referenced resources.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified custom IP prefix in a specified resource group along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CustomIpPrefixInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String customIpPrefixName, String expand) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customIpPrefixName, "customIpPrefixName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName,
-            expand, APPLICATION_JSON, context), () -> this.client.getContext());
+        if (customIpPrefixName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customIpPrefixName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName, expand, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -202,22 +204,39 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomIpPrefixInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String customIpPrefixName, String expand, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customIpPrefixName, "customIpPrefixName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (customIpPrefixName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customIpPrefixName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName, expand, APPLICATION_JSON, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, customIpPrefixName, expand, accept, context);
     }
 
-    @Override
+    /**
+     * Gets the specified custom IP prefix in a specified resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified custom IP prefix in a specified resource group on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CustomIpPrefixInner> getByResourceGroupAsync(String resourceGroupName, String customIpPrefixName) {
         final String expand = null;
@@ -225,42 +244,83 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets the specified custom IP prefix in a specified resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param expand Expands referenced resources.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified custom IP prefix in a specified resource group along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CustomIpPrefixInner> getByResourceGroupWithResponse(String resourceGroupName,
         String customIpPrefixName, String expand, Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, customIpPrefixName, expand, context).block();
     }
 
-    @Override
+    /**
+     * Gets the specified custom IP prefix in a specified resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified custom IP prefix in a specified resource group.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomIpPrefixInner getByResourceGroup(String resourceGroupName, String customIpPrefixName) {
         final String expand = null;
         return getByResourceGroupWithResponse(resourceGroupName, customIpPrefixName, expand, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates or updates a custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to the create or update custom IP prefix operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return custom IP prefix resource along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String customIpPrefixName, CustomIpPrefixInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customIpPrefixName, "customIpPrefixName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (customIpPrefixName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customIpPrefixName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName, contentType, accept, parameters,
+                context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -278,28 +338,46 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String customIpPrefixName, CustomIpPrefixInner parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customIpPrefixName, "customIpPrefixName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (customIpPrefixName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customIpPrefixName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, customIpPrefixName, contentType, accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Creates or updates a custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to the create or update custom IP prefix operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of custom IP prefix resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<CustomIpPrefixInner>, CustomIpPrefixInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String customIpPrefixName, CustomIpPrefixInner parameters) {
@@ -331,14 +409,35 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
             CustomIpPrefixInner.class, CustomIpPrefixInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates or updates a custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to the create or update custom IP prefix operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of custom IP prefix resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CustomIpPrefixInner>, CustomIpPrefixInner>
         beginCreateOrUpdate(String resourceGroupName, String customIpPrefixName, CustomIpPrefixInner parameters) {
         return this.beginCreateOrUpdateAsync(resourceGroupName, customIpPrefixName, parameters).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates a custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to the create or update custom IP prefix operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of custom IP prefix resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CustomIpPrefixInner>, CustomIpPrefixInner> beginCreateOrUpdate(
         String resourceGroupName, String customIpPrefixName, CustomIpPrefixInner parameters, Context context) {
@@ -346,7 +445,17 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates a custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to the create or update custom IP prefix operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return custom IP prefix resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CustomIpPrefixInner> createOrUpdateAsync(String resourceGroupName, String customIpPrefixName,
         CustomIpPrefixInner parameters) {
@@ -373,42 +482,84 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates or updates a custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to the create or update custom IP prefix operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return custom IP prefix resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomIpPrefixInner createOrUpdate(String resourceGroupName, String customIpPrefixName,
         CustomIpPrefixInner parameters) {
         return createOrUpdateAsync(resourceGroupName, customIpPrefixName, parameters).block();
     }
 
-    @Override
+    /**
+     * Creates or updates a custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to the create or update custom IP prefix operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return custom IP prefix resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomIpPrefixInner createOrUpdate(String resourceGroupName, String customIpPrefixName,
         CustomIpPrefixInner parameters, Context context) {
         return createOrUpdateAsync(resourceGroupName, customIpPrefixName, parameters, context).block();
     }
 
-    @Override
+    /**
+     * Updates custom IP prefix tags.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to update custom IP prefix tags.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return custom IP prefix resource along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CustomIpPrefixInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String customIpPrefixName, TagsObject parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customIpPrefixName, "customIpPrefixName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (customIpPrefixName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customIpPrefixName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context), () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(
+                context -> service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                    resourceGroupName, customIpPrefixName, contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -426,28 +577,46 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomIpPrefixInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String customIpPrefixName, TagsObject parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customIpPrefixName, "customIpPrefixName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (customIpPrefixName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customIpPrefixName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context);
+        return service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, customIpPrefixName, contentType, accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Updates custom IP prefix tags.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to update custom IP prefix tags.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return custom IP prefix resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CustomIpPrefixInner> updateTagsAsync(String resourceGroupName, String customIpPrefixName,
         TagsObject parameters) {
@@ -455,37 +624,74 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Updates custom IP prefix tags.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to update custom IP prefix tags.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return custom IP prefix resource along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CustomIpPrefixInner> updateTagsWithResponse(String resourceGroupName, String customIpPrefixName,
         TagsObject parameters, Context context) {
         return updateTagsWithResponseAsync(resourceGroupName, customIpPrefixName, parameters, context).block();
     }
 
-    @Override
+    /**
+     * Updates custom IP prefix tags.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param parameters Parameters supplied to update custom IP prefix tags.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return custom IP prefix resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomIpPrefixInner updateTags(String resourceGroupName, String customIpPrefixName, TagsObject parameters) {
         return updateTagsWithResponse(resourceGroupName, customIpPrefixName, parameters, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Deletes the specified custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String customIpPrefixName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customIpPrefixName, "customIpPrefixName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName, context),
-            () -> this.client.getContext());
+        if (customIpPrefixName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customIpPrefixName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -502,22 +708,38 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String customIpPrefixName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customIpPrefixName, "customIpPrefixName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (customIpPrefixName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customIpPrefixName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, customIpPrefixName, context);
+        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            customIpPrefixName, context);
     }
 
-    @Override
+    /**
+     * Deletes the specified custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String customIpPrefixName) {
         Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, customIpPrefixName);
@@ -545,20 +767,48 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
             context);
     }
 
-    @Override
+    /**
+     * Deletes the specified custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String customIpPrefixName) {
         return this.beginDeleteAsync(resourceGroupName, customIpPrefixName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes the specified custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String customIpPrefixName,
         Context context) {
         return this.beginDeleteAsync(resourceGroupName, customIpPrefixName, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes the specified custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String customIpPrefixName) {
         return beginDeleteAsync(resourceGroupName, customIpPrefixName).last()
@@ -582,13 +832,30 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes the specified custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String customIpPrefixName) {
         deleteAsync(resourceGroupName, customIpPrefixName).block();
     }
 
-    @Override
+    /**
+     * Deletes the specified custom IP prefix.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param customIpPrefixName The name of the custom IP prefix.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String customIpPrefixName, Context context) {
         deleteAsync(resourceGroupName, customIpPrefixName, context).block();
@@ -606,19 +873,26 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomIpPrefixInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, accept, context))
+            .<PagedResponse<CustomIpPrefixInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -635,21 +909,37 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomIpPrefixInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets all custom IP prefixes in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all custom IP prefixes in a resource group as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<CustomIpPrefixInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
@@ -672,13 +962,30 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets all custom IP prefixes in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all custom IP prefixes in a resource group as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CustomIpPrefixInner> listByResourceGroup(String resourceGroupName) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
     }
 
-    @Override
+    /**
+     * Gets all custom IP prefixes in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all custom IP prefixes in a resource group as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CustomIpPrefixInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
@@ -694,16 +1001,22 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomIpPrefixInner>> listSinglePageAsync() {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                    APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                accept, context))
+            .<PagedResponse<CustomIpPrefixInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -718,18 +1031,29 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomIpPrefixInner>> listSinglePageAsync(Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets all the custom IP prefixes in a subscription.
+     * 
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the custom IP prefixes in a subscription as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<CustomIpPrefixInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listAllNextSinglePageAsync(nextLink));
@@ -750,13 +1074,27 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
             nextLink -> listAllNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets all the custom IP prefixes in a subscription.
+     * 
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the custom IP prefixes in a subscription as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CustomIpPrefixInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    @Override
+    /**
+     * Gets all the custom IP prefixes in a subscription.
+     * 
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the custom IP prefixes in a subscription as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CustomIpPrefixInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -774,17 +1112,18 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomIpPrefixInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<CustomIpPrefixInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -800,16 +1139,18 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomIpPrefixInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -824,17 +1165,19 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomIpPrefixInner>> listAllNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listAllNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listAllNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<CustomIpPrefixInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -850,15 +1193,17 @@ public final class CustomIpPrefixesClientImpl implements InnerSupportsGet<Custom
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomIpPrefixInner>> listAllNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAllNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listAllNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

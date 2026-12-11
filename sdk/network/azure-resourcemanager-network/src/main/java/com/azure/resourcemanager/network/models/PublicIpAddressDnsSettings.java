@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -173,8 +174,12 @@ public final class PublicIpAddressDnsSettings implements JsonSerializable<Public
      * @throws IOException If an error occurs while reading the PublicIpAddressDnsSettings.
      */
     public static PublicIpAddressDnsSettings fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PublicIpAddressDnsSettings::new, (deserializedPublicIpAddressDnsSettings, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PublicIpAddressDnsSettings deserializedPublicIpAddressDnsSettings = new PublicIpAddressDnsSettings();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("domainNameLabel".equals(fieldName)) {
                     deserializedPublicIpAddressDnsSettings.domainNameLabel = reader.getString();
                 } else if ("domainNameLabelScope".equals(fieldName)) {
@@ -187,6 +192,9 @@ public final class PublicIpAddressDnsSettings implements JsonSerializable<Public
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPublicIpAddressDnsSettings;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.InboundSecurityRuleType;
 import com.azure.resourcemanager.network.models.InboundSecurityRules;
@@ -123,8 +124,13 @@ public final class InboundSecurityRuleProperties implements JsonSerializable<Inb
      * @throws IOException If an error occurs while reading the InboundSecurityRuleProperties.
      */
     public static InboundSecurityRuleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            InboundSecurityRuleProperties::new, (deserializedInboundSecurityRuleProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            InboundSecurityRuleProperties deserializedInboundSecurityRuleProperties
+                = new InboundSecurityRuleProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("ruleType".equals(fieldName)) {
                     deserializedInboundSecurityRuleProperties.ruleType
                         = InboundSecurityRuleType.fromString(reader.getString());
@@ -138,6 +144,9 @@ public final class InboundSecurityRuleProperties implements JsonSerializable<Inb
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedInboundSecurityRuleProperties;
+        });
     }
 }

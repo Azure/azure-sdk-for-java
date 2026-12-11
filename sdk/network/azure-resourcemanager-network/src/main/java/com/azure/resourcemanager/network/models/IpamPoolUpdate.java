@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -103,8 +104,12 @@ public final class IpamPoolUpdate implements JsonSerializable<IpamPoolUpdate> {
      * @throws IOException If an error occurs while reading the IpamPoolUpdate.
      */
     public static IpamPoolUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            IpamPoolUpdate::new, (deserializedIpamPoolUpdate, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            IpamPoolUpdate deserializedIpamPoolUpdate = new IpamPoolUpdate();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedIpamPoolUpdate.tags = tags;
@@ -113,6 +118,9 @@ public final class IpamPoolUpdate implements JsonSerializable<IpamPoolUpdate> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedIpamPoolUpdate;
+        });
     }
 }

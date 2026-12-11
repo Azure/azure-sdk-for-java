@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.network.implementation;
 
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -27,11 +23,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.VirtualNetworkTapsClient;
@@ -148,40 +146,40 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Get a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a VirtualNetworkTap along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualNetworkTapInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String tapName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tapName, "tapName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, tapName, APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        if (tapName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tapName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, tapName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -198,63 +196,117 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualNetworkTapInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String tapName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tapName, "tapName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (tapName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tapName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, tapName, APPLICATION_JSON, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, tapName, accept, context);
     }
 
-    @Override
+    /**
+     * Get a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a VirtualNetworkTap on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkTapInner> getByResourceGroupAsync(String resourceGroupName, String tapName) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, tapName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Get a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a VirtualNetworkTap along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualNetworkTapInner> getByResourceGroupWithResponse(String resourceGroupName, String tapName,
         Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, tapName, context).block();
     }
 
-    @Override
+    /**
+     * Get a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a VirtualNetworkTap.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkTapInner getByResourceGroup(String resourceGroupName, String tapName) {
         return getByResourceGroupWithResponse(resourceGroupName, tapName, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Create a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param parameters Parameters supplied to the create or update virtual network tap operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return virtual Network Tap resource along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String tapName,
         VirtualNetworkTapInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tapName, "tapName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (tapName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tapName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, tapName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, tapName, contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -272,28 +324,45 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String tapName,
         VirtualNetworkTapInner parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tapName, "tapName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (tapName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tapName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, tapName, APPLICATION_JSON, APPLICATION_JSON, parameters,
-            context);
+        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, tapName, contentType, accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Create a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param parameters Parameters supplied to the create or update virtual network tap operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of virtual Network Tap resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VirtualNetworkTapInner>, VirtualNetworkTapInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String tapName, VirtualNetworkTapInner parameters) {
@@ -325,21 +394,52 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
             this.client.getHttpPipeline(), VirtualNetworkTapInner.class, VirtualNetworkTapInner.class, context);
     }
 
-    @Override
+    /**
+     * Create a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param parameters Parameters supplied to the create or update virtual network tap operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of virtual Network Tap resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkTapInner>, VirtualNetworkTapInner>
         beginCreateOrUpdate(String resourceGroupName, String tapName, VirtualNetworkTapInner parameters) {
         return this.beginCreateOrUpdateAsync(resourceGroupName, tapName, parameters).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Create a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param parameters Parameters supplied to the create or update virtual network tap operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of virtual Network Tap resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkTapInner>, VirtualNetworkTapInner> beginCreateOrUpdate(
         String resourceGroupName, String tapName, VirtualNetworkTapInner parameters, Context context) {
         return this.beginCreateOrUpdateAsync(resourceGroupName, tapName, parameters, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Create a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param parameters Parameters supplied to the create or update virtual network tap operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return virtual Network Tap resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkTapInner> createOrUpdateAsync(String resourceGroupName, String tapName,
         VirtualNetworkTapInner parameters) {
@@ -366,42 +466,83 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Create a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param parameters Parameters supplied to the create or update virtual network tap operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return virtual Network Tap resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkTapInner createOrUpdate(String resourceGroupName, String tapName,
         VirtualNetworkTapInner parameters) {
         return createOrUpdateAsync(resourceGroupName, tapName, parameters).block();
     }
 
-    @Override
+    /**
+     * Create a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param parameters Parameters supplied to the create or update virtual network tap operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return virtual Network Tap resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkTapInner createOrUpdate(String resourceGroupName, String tapName,
         VirtualNetworkTapInner parameters, Context context) {
         return createOrUpdateAsync(resourceGroupName, tapName, parameters, context).block();
     }
 
-    @Override
+    /**
+     * Update a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param tapParameters Parameters supplied to update VirtualNetworkTap tags.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return virtual Network Tap resource along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualNetworkTapInner>> updateTagsWithResponseAsync(String resourceGroupName, String tapName,
         TagsObject tapParameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tapName, "tapName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tapParameters, "tapParameters")) != null) {
-            return Mono.error(validationError);
+        if (tapName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tapName is required and cannot be null."));
+        }
+        if (tapParameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tapParameters is required and cannot be null."));
         } else {
             tapParameters.validate();
         }
-        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, tapName, APPLICATION_JSON, APPLICATION_JSON,
-            tapParameters, context), () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(
+                context -> service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                    resourceGroupName, tapName, contentType, accept, tapParameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -419,28 +560,45 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualNetworkTapInner>> updateTagsWithResponseAsync(String resourceGroupName, String tapName,
         TagsObject tapParameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tapName, "tapName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tapParameters, "tapParameters")) != null) {
-            return Mono.error(validationError);
+        if (tapName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tapName is required and cannot be null."));
+        }
+        if (tapParameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tapParameters is required and cannot be null."));
         } else {
             tapParameters.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, tapName, APPLICATION_JSON, APPLICATION_JSON,
-            tapParameters, context);
+        return service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, tapName, contentType, accept, tapParameters, context);
     }
 
-    @Override
+    /**
+     * Update a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param tapParameters Parameters supplied to update VirtualNetworkTap tags.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return virtual Network Tap resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkTapInner> updateTagsAsync(String resourceGroupName, String tapName,
         TagsObject tapParameters) {
@@ -448,34 +606,72 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Update a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param tapParameters Parameters supplied to update VirtualNetworkTap tags.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return virtual Network Tap resource along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualNetworkTapInner> updateTagsWithResponse(String resourceGroupName, String tapName,
         TagsObject tapParameters, Context context) {
         return updateTagsWithResponseAsync(resourceGroupName, tapName, tapParameters, context).block();
     }
 
-    @Override
+    /**
+     * Update a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param tapParameters Parameters supplied to update VirtualNetworkTap tags.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return virtual Network Tap resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkTapInner updateTags(String resourceGroupName, String tapName, TagsObject tapParameters) {
         return updateTagsWithResponse(resourceGroupName, tapName, tapParameters, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Delete a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String tapName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tapName, "tapName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, tapName, context), () -> this.client.getContext());
+        if (tapName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tapName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, tapName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -492,22 +688,37 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String tapName,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tapName, "tapName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (tapName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tapName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, tapName, context);
+        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            tapName, context);
     }
 
-    @Override
+    /**
+     * Delete a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String tapName) {
         Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, tapName);
@@ -535,19 +746,47 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
             context);
     }
 
-    @Override
+    /**
+     * Delete a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String tapName) {
         return this.beginDeleteAsync(resourceGroupName, tapName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Delete a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String tapName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, tapName, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Delete a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String tapName) {
         return beginDeleteAsync(resourceGroupName, tapName).last().flatMap(this.client::getLroFinalResultOrError);
@@ -570,13 +809,30 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Delete a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String tapName) {
         deleteAsync(resourceGroupName, tapName).block();
     }
 
-    @Override
+    /**
+     * Delete a VirtualNetworkTap.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param tapName The name of virtual network tap.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String tapName, Context context) {
         deleteAsync(resourceGroupName, tapName, context).block();
@@ -594,19 +850,26 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkTapInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, accept, context))
+            .<PagedResponse<VirtualNetworkTapInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -623,21 +886,37 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkTapInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets all the VirtualNetworkTaps in a subscription.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the VirtualNetworkTaps in a subscription as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<VirtualNetworkTapInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
@@ -660,13 +939,30 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets all the VirtualNetworkTaps in a subscription.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the VirtualNetworkTaps in a subscription as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkTapInner> listByResourceGroup(String resourceGroupName) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
     }
 
-    @Override
+    /**
+     * Gets all the VirtualNetworkTaps in a subscription.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the VirtualNetworkTaps in a subscription as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkTapInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
@@ -682,16 +978,22 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkTapInner>> listSinglePageAsync() {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                    APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                accept, context))
+            .<PagedResponse<VirtualNetworkTapInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -706,18 +1008,29 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkTapInner>> listSinglePageAsync(Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets all the VirtualNetworkTaps in a subscription.
+     * 
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the VirtualNetworkTaps in a subscription as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<VirtualNetworkTapInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listAllNextSinglePageAsync(nextLink));
@@ -738,13 +1051,27 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
             nextLink -> listAllNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets all the VirtualNetworkTaps in a subscription.
+     * 
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the VirtualNetworkTaps in a subscription as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkTapInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    @Override
+    /**
+     * Gets all the VirtualNetworkTaps in a subscription.
+     * 
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all the VirtualNetworkTaps in a subscription as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkTapInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -762,17 +1089,20 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkTapInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(
+                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<VirtualNetworkTapInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -789,16 +1119,18 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkTapInner>> listByResourceGroupNextSinglePageAsync(String nextLink,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -813,17 +1145,19 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkTapInner>> listAllNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listAllNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listAllNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<VirtualNetworkTapInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -839,15 +1173,17 @@ public final class VirtualNetworkTapsClientImpl implements InnerSupportsGet<Virt
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkTapInner>> listAllNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAllNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listAllNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

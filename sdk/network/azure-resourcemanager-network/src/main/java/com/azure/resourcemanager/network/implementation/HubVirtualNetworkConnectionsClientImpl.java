@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.network.implementation;
 
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,11 +22,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.HubVirtualNetworkConnectionsClient;
@@ -121,51 +119,56 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Creates a hub virtual network connection if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @param hubVirtualNetworkConnectionParameters Parameters supplied to create or update a hub virtual network
+     * connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return hubVirtualNetworkConnection Resource along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualHubName, String connectionName,
         HubVirtualNetworkConnectionInner hubVirtualNetworkConnectionParameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
-            return Mono.error(validationError);
+        if (virtualHubName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
         }
-        if ((validationError
-            = validateNotNull(hubVirtualNetworkConnectionParameters, "hubVirtualNetworkConnectionParameters"))
-            != null) {
-            return Mono.error(validationError);
+        if (connectionName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        }
+        if (hubVirtualNetworkConnectionParameters == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter hubVirtualNetworkConnectionParameters is required and cannot be null."));
         } else {
             hubVirtualNetworkConnectionParameters.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, virtualHubName,
-            connectionName, APPLICATION_JSON, APPLICATION_JSON, hubVirtualNetworkConnectionParameters, context),
-            () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, virtualHubName, connectionName, contentType, accept,
+                hubVirtualNetworkConnectionParameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -187,33 +190,52 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualHubName, String connectionName,
         HubVirtualNetworkConnectionInner hubVirtualNetworkConnectionParameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
-            return Mono.error(validationError);
+        if (virtualHubName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
         }
-        if ((validationError
-            = validateNotNull(hubVirtualNetworkConnectionParameters, "hubVirtualNetworkConnectionParameters"))
-            != null) {
-            return Mono.error(validationError);
+        if (connectionName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        }
+        if (hubVirtualNetworkConnectionParameters == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter hubVirtualNetworkConnectionParameters is required and cannot be null."));
         } else {
             hubVirtualNetworkConnectionParameters.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualHubName, connectionName, APPLICATION_JSON,
-            APPLICATION_JSON, hubVirtualNetworkConnectionParameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, virtualHubName, connectionName, contentType, accept,
+            hubVirtualNetworkConnectionParameters, context);
     }
 
-    @Override
+    /**
+     * Creates a hub virtual network connection if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @param hubVirtualNetworkConnectionParameters Parameters supplied to create or update a hub virtual network
+     * connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of hubVirtualNetworkConnection Resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<HubVirtualNetworkConnectionInner>, HubVirtualNetworkConnectionInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String virtualHubName, String connectionName,
@@ -251,7 +273,19 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             HubVirtualNetworkConnectionInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates a hub virtual network connection if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @param hubVirtualNetworkConnectionParameters Parameters supplied to create or update a hub virtual network
+     * connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of hubVirtualNetworkConnection Resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<HubVirtualNetworkConnectionInner>, HubVirtualNetworkConnectionInner>
         beginCreateOrUpdate(String resourceGroupName, String virtualHubName, String connectionName,
@@ -262,7 +296,20 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a hub virtual network connection if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @param hubVirtualNetworkConnectionParameters Parameters supplied to create or update a hub virtual network
+     * connection.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of hubVirtualNetworkConnection Resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<HubVirtualNetworkConnectionInner>, HubVirtualNetworkConnectionInner>
         beginCreateOrUpdate(String resourceGroupName, String virtualHubName, String connectionName,
@@ -273,7 +320,19 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a hub virtual network connection if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @param hubVirtualNetworkConnectionParameters Parameters supplied to create or update a hub virtual network
+     * connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return hubVirtualNetworkConnection Resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<HubVirtualNetworkConnectionInner> createOrUpdateAsync(String resourceGroupName, String virtualHubName,
         String connectionName, HubVirtualNetworkConnectionInner hubVirtualNetworkConnectionParameters) {
@@ -303,7 +362,19 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             hubVirtualNetworkConnectionParameters, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates a hub virtual network connection if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @param hubVirtualNetworkConnectionParameters Parameters supplied to create or update a hub virtual network
+     * connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return hubVirtualNetworkConnection Resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HubVirtualNetworkConnectionInner createOrUpdate(String resourceGroupName, String virtualHubName,
         String connectionName, HubVirtualNetworkConnectionInner hubVirtualNetworkConnectionParameters) {
@@ -311,7 +382,20 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             hubVirtualNetworkConnectionParameters).block();
     }
 
-    @Override
+    /**
+     * Creates a hub virtual network connection if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @param hubVirtualNetworkConnectionParameters Parameters supplied to create or update a hub virtual network
+     * connection.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return hubVirtualNetworkConnection Resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HubVirtualNetworkConnectionInner createOrUpdate(String resourceGroupName, String virtualHubName,
         String connectionName, HubVirtualNetworkConnectionInner hubVirtualNetworkConnectionParameters,
@@ -320,27 +404,43 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             hubVirtualNetworkConnectionParameters, context).block();
     }
 
-    @Override
+    /**
+     * Deletes a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String virtualHubName,
         String connectionName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
-            return Mono.error(validationError);
+        if (virtualHubName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, virtualHubName, connectionName, context),
-            () -> this.client.getContext());
+        if (connectionName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, virtualHubName, connectionName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -358,25 +458,41 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String virtualHubName,
         String connectionName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
-            return Mono.error(validationError);
+        if (virtualHubName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
         }
+        if (connectionName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualHubName, connectionName, context);
+        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            virtualHubName, connectionName, context);
     }
 
-    @Override
+    /**
+     * Deletes a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String virtualHubName,
         String connectionName) {
@@ -408,21 +524,52 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             context);
     }
 
-    @Override
+    /**
+     * Deletes a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualHubName,
         String connectionName) {
         return this.beginDeleteAsync(resourceGroupName, virtualHubName, connectionName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualHubName,
         String connectionName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, virtualHubName, connectionName, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String virtualHubName, String connectionName) {
         return beginDeleteAsync(resourceGroupName, virtualHubName, connectionName).last()
@@ -448,38 +595,76 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualHubName, String connectionName) {
         deleteAsync(resourceGroupName, virtualHubName, connectionName).block();
     }
 
-    @Override
+    /**
+     * Deletes a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualHubName, String connectionName, Context context) {
         deleteAsync(resourceGroupName, virtualHubName, connectionName, context).block();
     }
 
-    @Override
+    /**
+     * Retrieves the details of a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return hubVirtualNetworkConnection Resource along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<HubVirtualNetworkConnectionInner>> getWithResponseAsync(String resourceGroupName,
         String virtualHubName, String connectionName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
-            return Mono.error(validationError);
+        if (virtualHubName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualHubName, connectionName, APPLICATION_JSON,
-            context), () -> this.client.getContext());
+        if (connectionName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, virtualHubName, connectionName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -498,26 +683,42 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HubVirtualNetworkConnectionInner>> getWithResponseAsync(String resourceGroupName,
         String virtualHubName, String connectionName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
-            return Mono.error(validationError);
+        if (virtualHubName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
         }
+        if (connectionName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualHubName, connectionName, APPLICATION_JSON,
-            context);
+        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            virtualHubName, connectionName, accept, context);
     }
 
-    @Override
+    /**
+     * Retrieves the details of a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return hubVirtualNetworkConnection Resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<HubVirtualNetworkConnectionInner> getAsync(String resourceGroupName, String virtualHubName,
         String connectionName) {
@@ -525,14 +726,35 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Retrieves the details of a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return hubVirtualNetworkConnection Resource along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HubVirtualNetworkConnectionInner> getWithResponse(String resourceGroupName, String virtualHubName,
         String connectionName, Context context) {
         return getWithResponseAsync(resourceGroupName, virtualHubName, connectionName, context).block();
     }
 
-    @Override
+    /**
+     * Retrieves the details of a HubVirtualNetworkConnection.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the Virtual Hub.
+     * @param connectionName The connectionName parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return hubVirtualNetworkConnection Resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HubVirtualNetworkConnectionInner get(String resourceGroupName, String virtualHubName,
         String connectionName) {
@@ -553,22 +775,29 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HubVirtualNetworkConnectionInner>> listSinglePageAsync(String resourceGroupName,
         String virtualHubName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                    resourceGroupName, virtualHubName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (virtualHubName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, virtualHubName, accept, context))
+            .<PagedResponse<HubVirtualNetworkConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -586,24 +815,42 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HubVirtualNetworkConnectionInner>> listSinglePageAsync(String resourceGroupName,
         String virtualHubName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (virtualHubName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                resourceGroupName, virtualHubName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+                virtualHubName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Retrieves the details of all HubVirtualNetworkConnections.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the VirtualHub.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of HubVirtualNetworkConnections and a URL nextLink to get the next set of results as paginated
+     * response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<HubVirtualNetworkConnectionInner> listAsync(String resourceGroupName, String virtualHubName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, virtualHubName),
@@ -629,13 +876,34 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Retrieves the details of all HubVirtualNetworkConnections.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the VirtualHub.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of HubVirtualNetworkConnections and a URL nextLink to get the next set of results as paginated
+     * response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<HubVirtualNetworkConnectionInner> list(String resourceGroupName, String virtualHubName) {
         return new PagedIterable<>(listAsync(resourceGroupName, virtualHubName));
     }
 
-    @Override
+    /**
+     * Retrieves the details of all HubVirtualNetworkConnections.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualHubName The name of the VirtualHub.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of HubVirtualNetworkConnections and a URL nextLink to get the next set of results as paginated
+     * response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<HubVirtualNetworkConnectionInner> list(String resourceGroupName, String virtualHubName,
         Context context) {
@@ -654,17 +922,18 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HubVirtualNetworkConnectionInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<HubVirtualNetworkConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -681,15 +950,17 @@ public final class HubVirtualNetworkConnectionsClientImpl implements HubVirtualN
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HubVirtualNetworkConnectionInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

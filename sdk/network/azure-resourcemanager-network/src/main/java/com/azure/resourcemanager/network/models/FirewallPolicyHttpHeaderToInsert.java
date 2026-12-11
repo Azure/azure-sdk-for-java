@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,9 +100,13 @@ public final class FirewallPolicyHttpHeaderToInsert implements JsonSerializable<
      * @throws IOException If an error occurs while reading the FirewallPolicyHttpHeaderToInsert.
      */
     public static FirewallPolicyHttpHeaderToInsert fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FirewallPolicyHttpHeaderToInsert::new,
-            (deserializedFirewallPolicyHttpHeaderToInsert, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FirewallPolicyHttpHeaderToInsert deserializedFirewallPolicyHttpHeaderToInsert
+                = new FirewallPolicyHttpHeaderToInsert();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("headerName".equals(fieldName)) {
                     deserializedFirewallPolicyHttpHeaderToInsert.headerName = reader.getString();
                 } else if ("headerValue".equals(fieldName)) {
@@ -109,6 +114,9 @@ public final class FirewallPolicyHttpHeaderToInsert implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFirewallPolicyHttpHeaderToInsert;
+        });
     }
 }

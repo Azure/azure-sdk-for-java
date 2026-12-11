@@ -18,8 +18,8 @@ import java.util.List;
  * The response of a NetworkInterfaceIPConfiguration list operation.
  */
 @Immutable
-public final class NetworkInterfaceIpConfigurationListResult
-    implements JsonSerializable<NetworkInterfaceIpConfigurationListResult> {
+public final class NetworkInterfaceIPConfigurationListResult
+    implements JsonSerializable<NetworkInterfaceIPConfigurationListResult> {
     /*
      * The NetworkInterfaceIPConfiguration items on this page
      */
@@ -31,9 +31,9 @@ public final class NetworkInterfaceIpConfigurationListResult
     private String nextLink;
 
     /**
-     * Creates an instance of NetworkInterfaceIpConfigurationListResult class.
+     * Creates an instance of NetworkInterfaceIPConfigurationListResult class.
      */
-    private NetworkInterfaceIpConfigurationListResult() {
+    private NetworkInterfaceIPConfigurationListResult() {
     }
 
     /**
@@ -63,13 +63,13 @@ public final class NetworkInterfaceIpConfigurationListResult
         if (value() == null) {
             throw LOGGER.atError()
                 .log(new IllegalArgumentException(
-                    "Missing required property value in model NetworkInterfaceIpConfigurationListResult"));
+                    "Missing required property value in model NetworkInterfaceIPConfigurationListResult"));
         } else {
             value().forEach(e -> e.validate());
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(NetworkInterfaceIpConfigurationListResult.class);
+    private static final ClientLogger LOGGER = new ClientLogger(NetworkInterfaceIPConfigurationListResult.class);
 
     /**
      * {@inheritDoc}
@@ -83,18 +83,18 @@ public final class NetworkInterfaceIpConfigurationListResult
     }
 
     /**
-     * Reads an instance of NetworkInterfaceIpConfigurationListResult from the JsonReader.
+     * Reads an instance of NetworkInterfaceIPConfigurationListResult from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of NetworkInterfaceIpConfigurationListResult if the JsonReader was pointing to an instance of
+     * @return An instance of NetworkInterfaceIPConfigurationListResult if the JsonReader was pointing to an instance of
      * it, or null if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the NetworkInterfaceIpConfigurationListResult.
+     * @throws IOException If an error occurs while reading the NetworkInterfaceIPConfigurationListResult.
      */
-    public static NetworkInterfaceIpConfigurationListResult fromJson(JsonReader jsonReader) throws IOException {
+    public static NetworkInterfaceIPConfigurationListResult fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            NetworkInterfaceIpConfigurationListResult deserializedNetworkInterfaceIpConfigurationListResult
-                = new NetworkInterfaceIpConfigurationListResult();
+            NetworkInterfaceIPConfigurationListResult deserializedNetworkInterfaceIPConfigurationListResult
+                = new NetworkInterfaceIPConfigurationListResult();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -102,15 +102,15 @@ public final class NetworkInterfaceIpConfigurationListResult
                 if ("value".equals(fieldName)) {
                     List<NetworkInterfaceIpConfigurationInner> value
                         = reader.readArray(reader1 -> NetworkInterfaceIpConfigurationInner.fromJson(reader1));
-                    deserializedNetworkInterfaceIpConfigurationListResult.value = value;
+                    deserializedNetworkInterfaceIPConfigurationListResult.value = value;
                 } else if ("nextLink".equals(fieldName)) {
-                    deserializedNetworkInterfaceIpConfigurationListResult.nextLink = reader.getString();
+                    deserializedNetworkInterfaceIPConfigurationListResult.nextLink = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedNetworkInterfaceIpConfigurationListResult;
+            return deserializedNetworkInterfaceIPConfigurationListResult;
         });
     }
 }

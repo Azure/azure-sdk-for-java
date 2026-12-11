@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -153,9 +154,13 @@ public final class AvailableProvidersListParameters implements JsonSerializable<
      * @throws IOException If an error occurs while reading the AvailableProvidersListParameters.
      */
     public static AvailableProvidersListParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AvailableProvidersListParameters::new,
-            (deserializedAvailableProvidersListParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AvailableProvidersListParameters deserializedAvailableProvidersListParameters
+                = new AvailableProvidersListParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("azureLocations".equals(fieldName)) {
                     List<String> azureLocations = reader.readArray(reader1 -> reader1.getString());
                     deserializedAvailableProvidersListParameters.azureLocations = azureLocations;
@@ -168,6 +173,9 @@ public final class AvailableProvidersListParameters implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAvailableProvidersListParameters;
+        });
     }
 }

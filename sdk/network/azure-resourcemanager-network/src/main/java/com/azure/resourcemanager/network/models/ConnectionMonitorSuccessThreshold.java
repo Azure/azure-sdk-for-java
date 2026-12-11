@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,9 +104,13 @@ public final class ConnectionMonitorSuccessThreshold implements JsonSerializable
      * @throws IOException If an error occurs while reading the ConnectionMonitorSuccessThreshold.
      */
     public static ConnectionMonitorSuccessThreshold fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ConnectionMonitorSuccessThreshold::new,
-            (deserializedConnectionMonitorSuccessThreshold, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ConnectionMonitorSuccessThreshold deserializedConnectionMonitorSuccessThreshold
+                = new ConnectionMonitorSuccessThreshold();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("checksFailedPercent".equals(fieldName)) {
                     deserializedConnectionMonitorSuccessThreshold.checksFailedPercent
                         = reader.getNullable(JsonReader::getInt);
@@ -115,6 +120,9 @@ public final class ConnectionMonitorSuccessThreshold implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedConnectionMonitorSuccessThreshold;
+        });
     }
 }

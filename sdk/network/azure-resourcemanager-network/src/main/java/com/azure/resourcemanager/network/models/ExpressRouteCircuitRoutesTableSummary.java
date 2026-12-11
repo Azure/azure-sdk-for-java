@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -127,9 +128,13 @@ public final class ExpressRouteCircuitRoutesTableSummary
      * @throws IOException If an error occurs while reading the ExpressRouteCircuitRoutesTableSummary.
      */
     public static ExpressRouteCircuitRoutesTableSummary fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExpressRouteCircuitRoutesTableSummary::new,
-            (deserializedExpressRouteCircuitRoutesTableSummary, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExpressRouteCircuitRoutesTableSummary deserializedExpressRouteCircuitRoutesTableSummary
+                = new ExpressRouteCircuitRoutesTableSummary();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("neighbor".equals(fieldName)) {
                     deserializedExpressRouteCircuitRoutesTableSummary.neighbor = reader.getString();
                 } else if ("v".equals(fieldName)) {
@@ -143,6 +148,9 @@ public final class ExpressRouteCircuitRoutesTableSummary
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExpressRouteCircuitRoutesTableSummary;
+        });
     }
 }

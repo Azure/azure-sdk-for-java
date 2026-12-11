@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -64,14 +65,21 @@ public final class MigratedPoolsInner implements JsonSerializable<MigratedPoolsI
      * @throws IOException If an error occurs while reading the MigratedPoolsInner.
      */
     public static MigratedPoolsInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MigratedPoolsInner::new, (deserializedMigratedPoolsInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MigratedPoolsInner deserializedMigratedPoolsInner = new MigratedPoolsInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("migratedPools".equals(fieldName)) {
                     List<String> migratedPools = reader.readArray(reader1 -> reader1.getString());
                     deserializedMigratedPoolsInner.migratedPools = migratedPools;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMigratedPoolsInner;
+        });
     }
 }

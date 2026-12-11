@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -121,8 +122,12 @@ public final class VnetRoute implements JsonSerializable<VnetRoute> {
      * @throws IOException If an error occurs while reading the VnetRoute.
      */
     public static VnetRoute fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VnetRoute::new, (deserializedVnetRoute, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VnetRoute deserializedVnetRoute = new VnetRoute();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("staticRoutesConfig".equals(fieldName)) {
                     deserializedVnetRoute.staticRoutesConfig = StaticRoutesConfig.fromJson(reader);
                 } else if ("staticRoutes".equals(fieldName)) {
@@ -134,6 +139,9 @@ public final class VnetRoute implements JsonSerializable<VnetRoute> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVnetRoute;
+        });
     }
 }

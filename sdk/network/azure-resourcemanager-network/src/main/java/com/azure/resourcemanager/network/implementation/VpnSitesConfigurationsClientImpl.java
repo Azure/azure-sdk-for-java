@@ -4,9 +4,6 @@
 
 package com.azure.resourcemanager.network.implementation;
 
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -25,6 +22,7 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.VpnSitesConfigurationsClient;
@@ -76,41 +74,46 @@ public final class VpnSitesConfigurationsClientImpl implements VpnSitesConfigura
             @BodyParam("application/json") GetVpnSitesConfigurationRequest request, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    @Override
+    /**
+     * Gives the sas-url to download the configurations for vpn-sites in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualWANName The name of the VirtualWAN.
+     * @param request Parameters supplied to download vpn-sites configuration.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> downloadWithResponseAsync(String resourceGroupName, String virtualWANName,
         GetVpnSitesConfigurationRequest request) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualWANName, "virtualWANName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(request, "request")) != null) {
-            return Mono.error(validationError);
+        if (virtualWANName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter virtualWANName is required and cannot be null."));
+        }
+        if (request == null) {
+            return Mono.error(new IllegalArgumentException("Parameter request is required and cannot be null."));
         } else {
             request.validate();
         }
-        return withContext(
-            context -> service.download(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, virtualWANName, APPLICATION_JSON, request, context),
-            () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        return FluxUtil
+            .withContext(context -> service.download(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, virtualWANName, contentType, request, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -128,27 +131,44 @@ public final class VpnSitesConfigurationsClientImpl implements VpnSitesConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> downloadWithResponseAsync(String resourceGroupName, String virtualWANName,
         GetVpnSitesConfigurationRequest request, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualWANName, "virtualWANName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(request, "request")) != null) {
-            return Mono.error(validationError);
+        if (virtualWANName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter virtualWANName is required and cannot be null."));
+        }
+        if (request == null) {
+            return Mono.error(new IllegalArgumentException("Parameter request is required and cannot be null."));
         } else {
             request.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
         context = this.client.mergeContext(context);
-        return service.download(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualWANName, APPLICATION_JSON, request, context);
+        return service.download(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, virtualWANName, contentType, request, context);
     }
 
-    @Override
+    /**
+     * Gives the sas-url to download the configurations for vpn-sites in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualWANName The name of the VirtualWAN.
+     * @param request Parameters supplied to download vpn-sites configuration.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDownloadAsync(String resourceGroupName, String virtualWANName,
         GetVpnSitesConfigurationRequest request) {
@@ -179,21 +199,52 @@ public final class VpnSitesConfigurationsClientImpl implements VpnSitesConfigura
             context);
     }
 
-    @Override
+    /**
+     * Gives the sas-url to download the configurations for vpn-sites in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualWANName The name of the VirtualWAN.
+     * @param request Parameters supplied to download vpn-sites configuration.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDownload(String resourceGroupName, String virtualWANName,
         GetVpnSitesConfigurationRequest request) {
         return this.beginDownloadAsync(resourceGroupName, virtualWANName, request).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Gives the sas-url to download the configurations for vpn-sites in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualWANName The name of the VirtualWAN.
+     * @param request Parameters supplied to download vpn-sites configuration.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDownload(String resourceGroupName, String virtualWANName,
         GetVpnSitesConfigurationRequest request, Context context) {
         return this.beginDownloadAsync(resourceGroupName, virtualWANName, request, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Gives the sas-url to download the configurations for vpn-sites in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualWANName The name of the VirtualWAN.
+     * @param request Parameters supplied to download vpn-sites configuration.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> downloadAsync(String resourceGroupName, String virtualWANName,
         GetVpnSitesConfigurationRequest request) {
@@ -220,13 +271,32 @@ public final class VpnSitesConfigurationsClientImpl implements VpnSitesConfigura
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Gives the sas-url to download the configurations for vpn-sites in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualWANName The name of the VirtualWAN.
+     * @param request Parameters supplied to download vpn-sites configuration.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void download(String resourceGroupName, String virtualWANName, GetVpnSitesConfigurationRequest request) {
         downloadAsync(resourceGroupName, virtualWANName, request).block();
     }
 
-    @Override
+    /**
+     * Gives the sas-url to download the configurations for vpn-sites in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualWANName The name of the VirtualWAN.
+     * @param request Parameters supplied to download vpn-sites configuration.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void download(String resourceGroupName, String virtualWANName, GetVpnSitesConfigurationRequest request,
         Context context) {

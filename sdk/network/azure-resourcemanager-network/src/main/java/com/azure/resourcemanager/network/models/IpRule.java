@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,13 +74,20 @@ public final class IpRule implements JsonSerializable<IpRule> {
      * @throws IOException If an error occurs while reading the IpRule.
      */
     public static IpRule fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader, IpRule::new,
-            (deserializedIpRule, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            IpRule deserializedIpRule = new IpRule();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("addressPrefix".equals(fieldName)) {
                     deserializedIpRule.addressPrefix = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedIpRule;
+        });
     }
 }

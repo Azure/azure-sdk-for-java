@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -89,9 +90,13 @@ public final class PartnerManagedResourceProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the PartnerManagedResourceProperties.
      */
     public static PartnerManagedResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PartnerManagedResourceProperties::new,
-            (deserializedPartnerManagedResourceProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PartnerManagedResourceProperties deserializedPartnerManagedResourceProperties
+                = new PartnerManagedResourceProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedPartnerManagedResourceProperties.id = reader.getString();
                 } else if ("internalLoadBalancerId".equals(fieldName)) {
@@ -101,6 +106,9 @@ public final class PartnerManagedResourceProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPartnerManagedResourceProperties;
+        });
     }
 }

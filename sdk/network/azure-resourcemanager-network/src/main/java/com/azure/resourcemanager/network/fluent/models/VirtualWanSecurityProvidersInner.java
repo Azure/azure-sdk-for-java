@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.VirtualWanSecurityProvider;
 import java.io.IOException;
@@ -68,9 +69,13 @@ public final class VirtualWanSecurityProvidersInner implements JsonSerializable<
      * @throws IOException If an error occurs while reading the VirtualWanSecurityProvidersInner.
      */
     public static VirtualWanSecurityProvidersInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualWanSecurityProvidersInner::new,
-            (deserializedVirtualWanSecurityProvidersInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualWanSecurityProvidersInner deserializedVirtualWanSecurityProvidersInner
+                = new VirtualWanSecurityProvidersInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("supportedProviders".equals(fieldName)) {
                     List<VirtualWanSecurityProvider> supportedProviders
                         = reader.readArray(reader1 -> VirtualWanSecurityProvider.fromJson(reader1));
@@ -78,6 +83,9 @@ public final class VirtualWanSecurityProvidersInner implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualWanSecurityProvidersInner;
+        });
     }
 }

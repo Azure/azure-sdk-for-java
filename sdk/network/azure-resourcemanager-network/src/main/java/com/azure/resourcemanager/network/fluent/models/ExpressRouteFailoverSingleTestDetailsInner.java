@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ExpressRouteFailoverRedundantRoute;
 import com.azure.resourcemanager.network.models.FailoverConnectionDetails;
@@ -182,9 +183,13 @@ public final class ExpressRouteFailoverSingleTestDetailsInner
      * @throws IOException If an error occurs while reading the ExpressRouteFailoverSingleTestDetailsInner.
      */
     public static ExpressRouteFailoverSingleTestDetailsInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExpressRouteFailoverSingleTestDetailsInner::new,
-            (deserializedExpressRouteFailoverSingleTestDetailsInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExpressRouteFailoverSingleTestDetailsInner deserializedExpressRouteFailoverSingleTestDetailsInner
+                = new ExpressRouteFailoverSingleTestDetailsInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("peeringLocation".equals(fieldName)) {
                     deserializedExpressRouteFailoverSingleTestDetailsInner.peeringLocation = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -212,6 +217,9 @@ public final class ExpressRouteFailoverSingleTestDetailsInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExpressRouteFailoverSingleTestDetailsInner;
+        });
     }
 }

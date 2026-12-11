@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ConnectionStatus;
 import com.azure.resourcemanager.network.models.ConnectivityHop;
@@ -151,8 +152,12 @@ public final class ConnectivityInformationInner implements JsonSerializable<Conn
      * @throws IOException If an error occurs while reading the ConnectivityInformationInner.
      */
     public static ConnectivityInformationInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ConnectivityInformationInner::new, (deserializedConnectivityInformationInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ConnectivityInformationInner deserializedConnectivityInformationInner = new ConnectivityInformationInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("hops".equals(fieldName)) {
                     List<ConnectivityHop> hops = reader.readArray(reader1 -> ConnectivityHop.fromJson(reader1));
                     deserializedConnectivityInformationInner.hops = hops;
@@ -172,6 +177,9 @@ public final class ConnectivityInformationInner implements JsonSerializable<Conn
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedConnectivityInformationInner;
+        });
     }
 }

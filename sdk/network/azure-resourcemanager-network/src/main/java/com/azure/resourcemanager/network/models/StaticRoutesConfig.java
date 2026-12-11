@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,8 +107,12 @@ public final class StaticRoutesConfig implements JsonSerializable<StaticRoutesCo
      * @throws IOException If an error occurs while reading the StaticRoutesConfig.
      */
     public static StaticRoutesConfig fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StaticRoutesConfig::new, (deserializedStaticRoutesConfig, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StaticRoutesConfig deserializedStaticRoutesConfig = new StaticRoutesConfig();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("propagateStaticRoutes".equals(fieldName)) {
                     deserializedStaticRoutesConfig.propagateStaticRoutes = reader.getNullable(JsonReader::getBoolean);
                 } else if ("vnetLocalRouteOverrideCriteria".equals(fieldName)) {
@@ -116,6 +121,9 @@ public final class StaticRoutesConfig implements JsonSerializable<StaticRoutesCo
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStaticRoutesConfig;
+        });
     }
 }

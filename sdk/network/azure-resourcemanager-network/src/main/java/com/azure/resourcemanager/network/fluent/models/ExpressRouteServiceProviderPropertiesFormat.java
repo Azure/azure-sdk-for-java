@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ExpressRouteServiceProviderBandwidthsOffered;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -100,9 +101,13 @@ public final class ExpressRouteServiceProviderPropertiesFormat
      * @throws IOException If an error occurs while reading the ExpressRouteServiceProviderPropertiesFormat.
      */
     public static ExpressRouteServiceProviderPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExpressRouteServiceProviderPropertiesFormat::new,
-            (deserializedExpressRouteServiceProviderPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExpressRouteServiceProviderPropertiesFormat deserializedExpressRouteServiceProviderPropertiesFormat
+                = new ExpressRouteServiceProviderPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("peeringLocations".equals(fieldName)) {
                     List<String> peeringLocations = reader.readArray(reader1 -> reader1.getString());
                     deserializedExpressRouteServiceProviderPropertiesFormat.peeringLocations = peeringLocations;
@@ -116,6 +121,9 @@ public final class ExpressRouteServiceProviderPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExpressRouteServiceProviderPropertiesFormat;
+        });
     }
 }

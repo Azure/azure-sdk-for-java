@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayBackendHealthServerHealth;
 import java.io.IOException;
@@ -112,9 +113,13 @@ public final class ApplicationGatewayBackendHealthServerInner
      * @throws IOException If an error occurs while reading the ApplicationGatewayBackendHealthServerInner.
      */
     public static ApplicationGatewayBackendHealthServerInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ApplicationGatewayBackendHealthServerInner::new,
-            (deserializedApplicationGatewayBackendHealthServerInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ApplicationGatewayBackendHealthServerInner deserializedApplicationGatewayBackendHealthServerInner
+                = new ApplicationGatewayBackendHealthServerInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("address".equals(fieldName)) {
                     deserializedApplicationGatewayBackendHealthServerInner.address = reader.getString();
                 } else if ("ipConfiguration".equals(fieldName)) {
@@ -128,6 +133,9 @@ public final class ApplicationGatewayBackendHealthServerInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedApplicationGatewayBackendHealthServerInner;
+        });
     }
 }

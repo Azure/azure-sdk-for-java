@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,14 +76,21 @@ public final class ConnectionMonitorEndpointLocationDetails
      * @throws IOException If an error occurs while reading the ConnectionMonitorEndpointLocationDetails.
      */
     public static ConnectionMonitorEndpointLocationDetails fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ConnectionMonitorEndpointLocationDetails::new,
-            (deserializedConnectionMonitorEndpointLocationDetails, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ConnectionMonitorEndpointLocationDetails deserializedConnectionMonitorEndpointLocationDetails
+                = new ConnectionMonitorEndpointLocationDetails();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("region".equals(fieldName)) {
                     deserializedConnectionMonitorEndpointLocationDetails.region = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedConnectionMonitorEndpointLocationDetails;
+        });
     }
 }

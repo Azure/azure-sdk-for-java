@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,8 +108,12 @@ public final class DiagnosticOperationsSettings implements JsonSerializable<Diag
      * @throws IOException If an error occurs while reading the DiagnosticOperationsSettings.
      */
     public static DiagnosticOperationsSettings fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DiagnosticOperationsSettings::new, (deserializedDiagnosticOperationsSettings, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DiagnosticOperationsSettings deserializedDiagnosticOperationsSettings = new DiagnosticOperationsSettings();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("connectivityCheckSettings".equals(fieldName)) {
                     deserializedDiagnosticOperationsSettings.connectivityCheckSettings
                         = ConnectivityCheckSettings.fromJson(reader);
@@ -118,6 +123,9 @@ public final class DiagnosticOperationsSettings implements JsonSerializable<Diag
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDiagnosticOperationsSettings;
+        });
     }
 }

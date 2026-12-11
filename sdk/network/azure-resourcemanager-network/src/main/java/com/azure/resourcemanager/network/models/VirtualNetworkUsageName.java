@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,8 +76,12 @@ public final class VirtualNetworkUsageName implements JsonSerializable<VirtualNe
      * @throws IOException If an error occurs while reading the VirtualNetworkUsageName.
      */
     public static VirtualNetworkUsageName fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualNetworkUsageName::new, (deserializedVirtualNetworkUsageName, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualNetworkUsageName deserializedVirtualNetworkUsageName = new VirtualNetworkUsageName();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("localizedValue".equals(fieldName)) {
                     deserializedVirtualNetworkUsageName.localizedValue = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -84,6 +89,9 @@ public final class VirtualNetworkUsageName implements JsonSerializable<VirtualNe
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualNetworkUsageName;
+        });
     }
 }

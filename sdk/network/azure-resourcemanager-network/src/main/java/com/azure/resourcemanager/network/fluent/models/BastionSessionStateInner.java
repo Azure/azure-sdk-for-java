@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -89,8 +90,12 @@ public final class BastionSessionStateInner implements JsonSerializable<BastionS
      * @throws IOException If an error occurs while reading the BastionSessionStateInner.
      */
     public static BastionSessionStateInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BastionSessionStateInner::new, (deserializedBastionSessionStateInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BastionSessionStateInner deserializedBastionSessionStateInner = new BastionSessionStateInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sessionId".equals(fieldName)) {
                     deserializedBastionSessionStateInner.sessionId = reader.getString();
                 } else if ("message".equals(fieldName)) {
@@ -100,6 +105,9 @@ public final class BastionSessionStateInner implements JsonSerializable<BastionS
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBastionSessionStateInner;
+        });
     }
 }

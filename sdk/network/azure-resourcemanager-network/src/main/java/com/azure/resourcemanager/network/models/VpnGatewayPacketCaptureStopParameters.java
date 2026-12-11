@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,14 +75,21 @@ public final class VpnGatewayPacketCaptureStopParameters
      * @throws IOException If an error occurs while reading the VpnGatewayPacketCaptureStopParameters.
      */
     public static VpnGatewayPacketCaptureStopParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VpnGatewayPacketCaptureStopParameters::new,
-            (deserializedVpnGatewayPacketCaptureStopParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VpnGatewayPacketCaptureStopParameters deserializedVpnGatewayPacketCaptureStopParameters
+                = new VpnGatewayPacketCaptureStopParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sasUrl".equals(fieldName)) {
                     deserializedVpnGatewayPacketCaptureStopParameters.sasUrl = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVpnGatewayPacketCaptureStopParameters;
+        });
     }
 }

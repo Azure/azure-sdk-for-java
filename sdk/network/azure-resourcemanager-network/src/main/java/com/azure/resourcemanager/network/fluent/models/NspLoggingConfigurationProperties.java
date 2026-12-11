@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -101,9 +102,13 @@ public final class NspLoggingConfigurationProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the NspLoggingConfigurationProperties.
      */
     public static NspLoggingConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NspLoggingConfigurationProperties::new,
-            (deserializedNspLoggingConfigurationProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NspLoggingConfigurationProperties deserializedNspLoggingConfigurationProperties
+                = new NspLoggingConfigurationProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enabledLogCategories".equals(fieldName)) {
                     List<String> enabledLogCategories = reader.readArray(reader1 -> reader1.getString());
                     deserializedNspLoggingConfigurationProperties.enabledLogCategories = enabledLogCategories;
@@ -112,6 +117,9 @@ public final class NspLoggingConfigurationProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNspLoggingConfigurationProperties;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,9 +102,13 @@ public final class FirewallPolicyCertificateAuthority implements JsonSerializabl
      * @throws IOException If an error occurs while reading the FirewallPolicyCertificateAuthority.
      */
     public static FirewallPolicyCertificateAuthority fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FirewallPolicyCertificateAuthority::new,
-            (deserializedFirewallPolicyCertificateAuthority, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FirewallPolicyCertificateAuthority deserializedFirewallPolicyCertificateAuthority
+                = new FirewallPolicyCertificateAuthority();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("keyVaultSecretId".equals(fieldName)) {
                     deserializedFirewallPolicyCertificateAuthority.keyVaultSecretId = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -111,6 +116,9 @@ public final class FirewallPolicyCertificateAuthority implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFirewallPolicyCertificateAuthority;
+        });
     }
 }

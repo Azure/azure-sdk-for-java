@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ExpressRouteLinkAdminState;
 import com.azure.resourcemanager.network.models.ExpressRouteLinkConnectorType;
@@ -206,9 +207,13 @@ public final class ExpressRouteLinkPropertiesFormat implements JsonSerializable<
      * @throws IOException If an error occurs while reading the ExpressRouteLinkPropertiesFormat.
      */
     public static ExpressRouteLinkPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExpressRouteLinkPropertiesFormat::new,
-            (deserializedExpressRouteLinkPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExpressRouteLinkPropertiesFormat deserializedExpressRouteLinkPropertiesFormat
+                = new ExpressRouteLinkPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("routerName".equals(fieldName)) {
                     deserializedExpressRouteLinkPropertiesFormat.routerName = reader.getString();
                 } else if ("interfaceName".equals(fieldName)) {
@@ -234,6 +239,9 @@ public final class ExpressRouteLinkPropertiesFormat implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExpressRouteLinkPropertiesFormat;
+        });
     }
 }

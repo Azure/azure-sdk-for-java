@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.DdosFrontendIpConfigurationSettings;
 import com.azure.resourcemanager.network.models.IpAllocationMethod;
@@ -381,9 +382,13 @@ public final class FrontendIpConfigurationPropertiesFormatInner
      * @throws IOException If an error occurs while reading the FrontendIpConfigurationPropertiesFormatInner.
      */
     public static FrontendIpConfigurationPropertiesFormatInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FrontendIpConfigurationPropertiesFormatInner::new,
-            (deserializedFrontendIpConfigurationPropertiesFormatInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FrontendIpConfigurationPropertiesFormatInner deserializedFrontendIpConfigurationPropertiesFormatInner
+                = new FrontendIpConfigurationPropertiesFormatInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("inboundNatRules".equals(fieldName)) {
                     List<SubResource> inboundNatRules = reader.readArray(reader1 -> SubResource.fromJson(reader1));
                     deserializedFrontendIpConfigurationPropertiesFormatInner.inboundNatRules = inboundNatRules;
@@ -427,6 +432,9 @@ public final class FrontendIpConfigurationPropertiesFormatInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFrontendIpConfigurationPropertiesFormatInner;
+        });
     }
 }

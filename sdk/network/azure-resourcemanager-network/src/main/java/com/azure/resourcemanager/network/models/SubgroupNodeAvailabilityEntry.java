@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -122,8 +123,13 @@ public final class SubgroupNodeAvailabilityEntry implements JsonSerializable<Sub
      * @throws IOException If an error occurs while reading the SubgroupNodeAvailabilityEntry.
      */
     public static SubgroupNodeAvailabilityEntry fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SubgroupNodeAvailabilityEntry::new, (deserializedSubgroupNodeAvailabilityEntry, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SubgroupNodeAvailabilityEntry deserializedSubgroupNodeAvailabilityEntry
+                = new SubgroupNodeAvailabilityEntry();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedSubgroupNodeAvailabilityEntry.name = reader.getString();
                 } else if ("internalSubgroupId".equals(fieldName)) {
@@ -138,6 +144,9 @@ public final class SubgroupNodeAvailabilityEntry implements JsonSerializable<Sub
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSubgroupNodeAvailabilityEntry;
+        });
     }
 }

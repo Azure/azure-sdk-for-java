@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -137,8 +138,13 @@ public final class GatewayResiliencyRecommendation implements JsonSerializable<G
      * @throws IOException If an error occurs while reading the GatewayResiliencyRecommendation.
      */
     public static GatewayResiliencyRecommendation fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            GatewayResiliencyRecommendation::new, (deserializedGatewayResiliencyRecommendation, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            GatewayResiliencyRecommendation deserializedGatewayResiliencyRecommendation
+                = new GatewayResiliencyRecommendation();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("recommendationTitle".equals(fieldName)) {
                     deserializedGatewayResiliencyRecommendation.recommendationTitle = reader.getString();
                 } else if ("recommendationId".equals(fieldName)) {
@@ -154,6 +160,9 @@ public final class GatewayResiliencyRecommendation implements JsonSerializable<G
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedGatewayResiliencyRecommendation;
+        });
     }
 }

@@ -18,7 +18,7 @@ import java.util.List;
  * The response of a PublicIPAddress list operation.
  */
 @Immutable
-public final class PublicIpAddressListResult implements JsonSerializable<PublicIpAddressListResult> {
+public final class PublicIPAddressListResult implements JsonSerializable<PublicIPAddressListResult> {
     /*
      * The PublicIPAddress items on this page
      */
@@ -30,9 +30,9 @@ public final class PublicIpAddressListResult implements JsonSerializable<PublicI
     private String nextLink;
 
     /**
-     * Creates an instance of PublicIpAddressListResult class.
+     * Creates an instance of PublicIPAddressListResult class.
      */
-    private PublicIpAddressListResult() {
+    private PublicIPAddressListResult() {
     }
 
     /**
@@ -62,13 +62,13 @@ public final class PublicIpAddressListResult implements JsonSerializable<PublicI
         if (value() == null) {
             throw LOGGER.atError()
                 .log(
-                    new IllegalArgumentException("Missing required property value in model PublicIpAddressListResult"));
+                    new IllegalArgumentException("Missing required property value in model PublicIPAddressListResult"));
         } else {
             value().forEach(e -> e.validate());
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(PublicIpAddressListResult.class);
+    private static final ClientLogger LOGGER = new ClientLogger(PublicIPAddressListResult.class);
 
     /**
      * {@inheritDoc}
@@ -82,17 +82,17 @@ public final class PublicIpAddressListResult implements JsonSerializable<PublicI
     }
 
     /**
-     * Reads an instance of PublicIpAddressListResult from the JsonReader.
+     * Reads an instance of PublicIPAddressListResult from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of PublicIpAddressListResult if the JsonReader was pointing to an instance of it, or null if
+     * @return An instance of PublicIPAddressListResult if the JsonReader was pointing to an instance of it, or null if
      * it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the PublicIpAddressListResult.
+     * @throws IOException If an error occurs while reading the PublicIPAddressListResult.
      */
-    public static PublicIpAddressListResult fromJson(JsonReader jsonReader) throws IOException {
+    public static PublicIPAddressListResult fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            PublicIpAddressListResult deserializedPublicIpAddressListResult = new PublicIpAddressListResult();
+            PublicIPAddressListResult deserializedPublicIPAddressListResult = new PublicIPAddressListResult();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -100,15 +100,15 @@ public final class PublicIpAddressListResult implements JsonSerializable<PublicI
                 if ("value".equals(fieldName)) {
                     List<PublicIpAddressInner> value
                         = reader.readArray(reader1 -> PublicIpAddressInner.fromJson(reader1));
-                    deserializedPublicIpAddressListResult.value = value;
+                    deserializedPublicIPAddressListResult.value = value;
                 } else if ("nextLink".equals(fieldName)) {
-                    deserializedPublicIpAddressListResult.nextLink = reader.getString();
+                    deserializedPublicIPAddressListResult.nextLink = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedPublicIpAddressListResult;
+            return deserializedPublicIPAddressListResult;
         });
     }
 }

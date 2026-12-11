@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -113,8 +114,12 @@ public final class VirtualNetworkGatewaySku implements JsonSerializable<VirtualN
      * @throws IOException If an error occurs while reading the VirtualNetworkGatewaySku.
      */
     public static VirtualNetworkGatewaySku fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualNetworkGatewaySku::new, (deserializedVirtualNetworkGatewaySku, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualNetworkGatewaySku deserializedVirtualNetworkGatewaySku = new VirtualNetworkGatewaySku();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedVirtualNetworkGatewaySku.name
                         = VirtualNetworkGatewaySkuName.fromString(reader.getString());
@@ -126,6 +131,9 @@ public final class VirtualNetworkGatewaySku implements JsonSerializable<VirtualN
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualNetworkGatewaySku;
+        });
     }
 }

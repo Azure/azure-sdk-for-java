@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,8 +68,12 @@ public final class SignaturesOverridesListInner implements JsonSerializable<Sign
      * @throws IOException If an error occurs while reading the SignaturesOverridesListInner.
      */
     public static SignaturesOverridesListInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SignaturesOverridesListInner::new, (deserializedSignaturesOverridesListInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SignaturesOverridesListInner deserializedSignaturesOverridesListInner = new SignaturesOverridesListInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<SignaturesOverridesInner> value
                         = reader.readArray(reader1 -> SignaturesOverridesInner.fromJson(reader1));
@@ -76,6 +81,9 @@ public final class SignaturesOverridesListInner implements JsonSerializable<Sign
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSignaturesOverridesListInner;
+        });
     }
 }

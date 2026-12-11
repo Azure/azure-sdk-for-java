@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -84,9 +85,13 @@ public final class NetworkConfigurationDiagnosticResult
      * @throws IOException If an error occurs while reading the NetworkConfigurationDiagnosticResult.
      */
     public static NetworkConfigurationDiagnosticResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkConfigurationDiagnosticResult::new,
-            (deserializedNetworkConfigurationDiagnosticResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkConfigurationDiagnosticResult deserializedNetworkConfigurationDiagnosticResult
+                = new NetworkConfigurationDiagnosticResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("profile".equals(fieldName)) {
                     deserializedNetworkConfigurationDiagnosticResult.profile
                         = NetworkConfigurationDiagnosticProfile.fromJson(reader);
@@ -96,6 +101,9 @@ public final class NetworkConfigurationDiagnosticResult
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkConfigurationDiagnosticResult;
+        });
     }
 }

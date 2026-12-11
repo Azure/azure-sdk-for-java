@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,8 +106,12 @@ public final class DdosGeoMatch implements JsonSerializable<DdosGeoMatch> {
      * @throws IOException If an error occurs while reading the DdosGeoMatch.
      */
     public static DdosGeoMatch fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DdosGeoMatch::new, (deserializedDdosGeoMatch, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DdosGeoMatch deserializedDdosGeoMatch = new DdosGeoMatch();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("continent".equals(fieldName)) {
                     deserializedDdosGeoMatch.continent = DdosContinent.fromString(reader.getString());
                 } else if ("countryCode".equals(fieldName)) {
@@ -114,6 +119,9 @@ public final class DdosGeoMatch implements JsonSerializable<DdosGeoMatch> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDdosGeoMatch;
+        });
     }
 }

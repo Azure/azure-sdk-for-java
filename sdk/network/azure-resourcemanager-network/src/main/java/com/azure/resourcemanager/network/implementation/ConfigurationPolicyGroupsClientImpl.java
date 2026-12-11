@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.network.implementation;
 
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,11 +22,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.ConfigurationPolicyGroupsClient;
@@ -125,42 +123,49 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Retrieves the details of a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return vpnServerConfigurationPolicyGroup Resource along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VpnServerConfigurationPolicyGroupInner>> getWithResponseAsync(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(vpnServerConfigurationName, "vpnServerConfigurationName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(configurationPolicyGroupName, "configurationPolicyGroupName")) != null) {
-            return Mono.error(validationError);
+        if (vpnServerConfigurationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter vpnServerConfigurationName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, vpnServerConfigurationName,
-            configurationPolicyGroupName, APPLICATION_JSON, context), () -> this.client.getContext());
+        if (configurationPolicyGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter configurationPolicyGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, vpnServerConfigurationName, configurationPolicyGroupName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -181,26 +186,46 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VpnServerConfigurationPolicyGroupInner>> getWithResponseAsync(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(vpnServerConfigurationName, "vpnServerConfigurationName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(configurationPolicyGroupName, "configurationPolicyGroupName")) != null) {
-            return Mono.error(validationError);
+        if (vpnServerConfigurationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter vpnServerConfigurationName is required and cannot be null."));
         }
+        if (configurationPolicyGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter configurationPolicyGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, vpnServerConfigurationName,
-            configurationPolicyGroupName, APPLICATION_JSON, context);
+        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            vpnServerConfigurationName, configurationPolicyGroupName, accept, context);
     }
 
-    @Override
+    /**
+     * Retrieves the details of a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return vpnServerConfigurationPolicyGroup Resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VpnServerConfigurationPolicyGroupInner> getAsync(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName) {
@@ -208,7 +233,20 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Retrieves the details of a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return vpnServerConfigurationPolicyGroup Resource along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VpnServerConfigurationPolicyGroupInner> getWithResponse(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName, Context context) {
@@ -216,7 +254,19 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             context).block();
     }
 
-    @Override
+    /**
+     * Retrieves the details of a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return vpnServerConfigurationPolicyGroup Resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VpnServerConfigurationPolicyGroupInner get(String resourceGroupName, String vpnServerConfigurationName,
         String configurationPolicyGroupName) {
@@ -224,34 +274,59 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates a ConfigurationPolicyGroup if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @param vpnServerConfigurationPolicyGroupParameters Parameters supplied to create or update a
+     * VpnServerConfiguration PolicyGroup.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return vpnServerConfigurationPolicyGroup Resource along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName,
         VpnServerConfigurationPolicyGroupInner vpnServerConfigurationPolicyGroupParameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(vpnServerConfigurationName, "vpnServerConfigurationName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(configurationPolicyGroupName, "configurationPolicyGroupName")) != null) {
-            return Mono.error(validationError);
+        if (vpnServerConfigurationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter vpnServerConfigurationName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(vpnServerConfigurationPolicyGroupParameters,
-            "vpnServerConfigurationPolicyGroupParameters")) != null) {
-            return Mono.error(validationError);
+        if (configurationPolicyGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter configurationPolicyGroupName is required and cannot be null."));
+        }
+        if (vpnServerConfigurationPolicyGroupParameters == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter vpnServerConfigurationPolicyGroupParameters is required and cannot be null."));
         } else {
             vpnServerConfigurationPolicyGroupParameters.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-            vpnServerConfigurationName, configurationPolicyGroupName, APPLICATION_JSON, APPLICATION_JSON,
-            vpnServerConfigurationPolicyGroupParameters, context), () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+            this.client.getSubscriptionId(), resourceGroupName, vpnServerConfigurationName,
+            configurationPolicyGroupName, contentType, accept, vpnServerConfigurationPolicyGroupParameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -275,33 +350,56 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName,
         VpnServerConfigurationPolicyGroupInner vpnServerConfigurationPolicyGroupParameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(vpnServerConfigurationName, "vpnServerConfigurationName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(configurationPolicyGroupName, "configurationPolicyGroupName")) != null) {
-            return Mono.error(validationError);
+        if (vpnServerConfigurationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter vpnServerConfigurationName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(vpnServerConfigurationPolicyGroupParameters,
-            "vpnServerConfigurationPolicyGroupParameters")) != null) {
-            return Mono.error(validationError);
+        if (configurationPolicyGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter configurationPolicyGroupName is required and cannot be null."));
+        }
+        if (vpnServerConfigurationPolicyGroupParameters == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter vpnServerConfigurationPolicyGroupParameters is required and cannot be null."));
         } else {
             vpnServerConfigurationPolicyGroupParameters.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, vpnServerConfigurationName,
-            configurationPolicyGroupName, APPLICATION_JSON, APPLICATION_JSON,
+        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, vpnServerConfigurationName, configurationPolicyGroupName, contentType, accept,
             vpnServerConfigurationPolicyGroupParameters, context);
     }
 
-    @Override
+    /**
+     * Creates a ConfigurationPolicyGroup if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @param vpnServerConfigurationPolicyGroupParameters Parameters supplied to create or update a
+     * VpnServerConfiguration PolicyGroup.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of vpnServerConfigurationPolicyGroup Resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VpnServerConfigurationPolicyGroupInner>, VpnServerConfigurationPolicyGroupInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String vpnServerConfigurationName,
@@ -344,7 +442,21 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             VpnServerConfigurationPolicyGroupInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates a ConfigurationPolicyGroup if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @param vpnServerConfigurationPolicyGroupParameters Parameters supplied to create or update a
+     * VpnServerConfiguration PolicyGroup.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of vpnServerConfigurationPolicyGroup Resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VpnServerConfigurationPolicyGroupInner>, VpnServerConfigurationPolicyGroupInner>
         beginCreateOrUpdate(String resourceGroupName, String vpnServerConfigurationName,
@@ -356,7 +468,22 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a ConfigurationPolicyGroup if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @param vpnServerConfigurationPolicyGroupParameters Parameters supplied to create or update a
+     * VpnServerConfiguration PolicyGroup.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of vpnServerConfigurationPolicyGroup Resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VpnServerConfigurationPolicyGroupInner>, VpnServerConfigurationPolicyGroupInner>
         beginCreateOrUpdate(String resourceGroupName, String vpnServerConfigurationName,
@@ -368,7 +495,21 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a ConfigurationPolicyGroup if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @param vpnServerConfigurationPolicyGroupParameters Parameters supplied to create or update a
+     * VpnServerConfiguration PolicyGroup.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return vpnServerConfigurationPolicyGroup Resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VpnServerConfigurationPolicyGroupInner> createOrUpdateAsync(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName,
@@ -401,7 +542,21 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             vpnServerConfigurationPolicyGroupParameters, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates a ConfigurationPolicyGroup if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @param vpnServerConfigurationPolicyGroupParameters Parameters supplied to create or update a
+     * VpnServerConfiguration PolicyGroup.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return vpnServerConfigurationPolicyGroup Resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VpnServerConfigurationPolicyGroupInner createOrUpdate(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName,
@@ -410,7 +565,22 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             vpnServerConfigurationPolicyGroupParameters).block();
     }
 
-    @Override
+    /**
+     * Creates a ConfigurationPolicyGroup if it doesn't exist else updates the existing one.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @param vpnServerConfigurationPolicyGroupParameters Parameters supplied to create or update a
+     * VpnServerConfiguration PolicyGroup.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return vpnServerConfigurationPolicyGroup Resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VpnServerConfigurationPolicyGroupInner createOrUpdate(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName,
@@ -419,26 +589,48 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             vpnServerConfigurationPolicyGroupParameters, context).block();
     }
 
-    @Override
+    /**
+     * Deletes a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(vpnServerConfigurationName, "vpnServerConfigurationName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(configurationPolicyGroupName, "configurationPolicyGroupName")) != null) {
-            return Mono.error(validationError);
+        if (vpnServerConfigurationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter vpnServerConfigurationName is required and cannot be null."));
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, vpnServerConfigurationName,
-            configurationPolicyGroupName, context), () -> this.client.getContext());
+        if (configurationPolicyGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter configurationPolicyGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        return FluxUtil
+            .withContext(
+                context -> service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                    resourceGroupName, vpnServerConfigurationName, configurationPolicyGroupName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -458,26 +650,45 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(vpnServerConfigurationName, "vpnServerConfigurationName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(configurationPolicyGroupName, "configurationPolicyGroupName")) != null) {
-            return Mono.error(validationError);
+        if (vpnServerConfigurationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter vpnServerConfigurationName is required and cannot be null."));
         }
+        if (configurationPolicyGroupName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter configurationPolicyGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, vpnServerConfigurationName,
-            configurationPolicyGroupName, context);
+        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            vpnServerConfigurationName, configurationPolicyGroupName, context);
     }
 
-    @Override
+    /**
+     * Deletes a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName,
         String vpnServerConfigurationName, String configurationPolicyGroupName) {
@@ -511,7 +722,19 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             context);
     }
 
-    @Override
+    /**
+     * Deletes a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String vpnServerConfigurationName,
         String configurationPolicyGroupName) {
@@ -519,7 +742,20 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String vpnServerConfigurationName,
         String configurationPolicyGroupName, Context context) {
@@ -528,7 +764,19 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String vpnServerConfigurationName,
         String configurationPolicyGroupName) {
@@ -558,14 +806,37 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String vpnServerConfigurationName,
         String configurationPolicyGroupName) {
         deleteAsync(resourceGroupName, vpnServerConfigurationName, configurationPolicyGroupName).block();
     }
 
-    @Override
+    /**
+     * Deletes a ConfigurationPolicyGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param configurationPolicyGroupName The name of the resource that is unique within a resource group. This name
+     * can be used to access the resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String vpnServerConfigurationName, String configurationPolicyGroupName,
         Context context) {
@@ -587,23 +858,30 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VpnServerConfigurationPolicyGroupInner>>
         listByVpnServerConfigurationSinglePageAsync(String resourceGroupName, String vpnServerConfigurationName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(vpnServerConfigurationName, "vpnServerConfigurationName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByVpnServerConfiguration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                    this.client.getSubscriptionId(), resourceGroupName, vpnServerConfigurationName, APPLICATION_JSON,
-                    context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (vpnServerConfigurationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter vpnServerConfigurationName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByVpnServerConfiguration(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, vpnServerConfigurationName, accept, context))
+            .<PagedResponse<VpnServerConfigurationPolicyGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -622,23 +900,44 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VpnServerConfigurationPolicyGroupInner>> listByVpnServerConfigurationSinglePageAsync(
         String resourceGroupName, String vpnServerConfigurationName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(vpnServerConfigurationName, "vpnServerConfigurationName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (vpnServerConfigurationName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter vpnServerConfigurationName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByVpnServerConfiguration(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, vpnServerConfigurationName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .listByVpnServerConfiguration(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, vpnServerConfigurationName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Lists all the configurationPolicyGroups in a resource group for a vpnServerConfiguration.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return result of the request to list VpnServerConfigurationPolicyGroups as paginated response with
+     * {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<VpnServerConfigurationPolicyGroupInner> listByVpnServerConfigurationAsync(String resourceGroupName,
         String vpnServerConfigurationName) {
@@ -668,14 +967,37 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
             nextLink -> listByVpnServerConfigurationNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Lists all the configurationPolicyGroups in a resource group for a vpnServerConfiguration.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return result of the request to list VpnServerConfigurationPolicyGroups as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VpnServerConfigurationPolicyGroupInner> listByVpnServerConfiguration(String resourceGroupName,
         String vpnServerConfigurationName) {
         return new PagedIterable<>(listByVpnServerConfigurationAsync(resourceGroupName, vpnServerConfigurationName));
     }
 
-    @Override
+    /**
+     * Lists all the configurationPolicyGroups in a resource group for a vpnServerConfiguration.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param vpnServerConfigurationName The name of the resource that is unique within a resource group. This name can
+     * be used to access the resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return result of the request to list VpnServerConfigurationPolicyGroups as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VpnServerConfigurationPolicyGroupInner> listByVpnServerConfiguration(String resourceGroupName,
         String vpnServerConfigurationName, Context context) {
@@ -696,18 +1018,19 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VpnServerConfigurationPolicyGroupInner>>
         listByVpnServerConfigurationNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByVpnServerConfigurationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(
+            context -> service.listByVpnServerConfigurationNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<VpnServerConfigurationPolicyGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -724,15 +1047,17 @@ public final class ConfigurationPolicyGroupsClientImpl implements ConfigurationP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VpnServerConfigurationPolicyGroupInner>>
         listByVpnServerConfigurationNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByVpnServerConfigurationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByVpnServerConfigurationNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

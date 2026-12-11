@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.TroubleshootingDetails;
 import java.io.IOException;
@@ -117,8 +118,12 @@ public final class TroubleshootingResultInner implements JsonSerializable<Troubl
      * @throws IOException If an error occurs while reading the TroubleshootingResultInner.
      */
     public static TroubleshootingResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TroubleshootingResultInner::new, (deserializedTroubleshootingResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TroubleshootingResultInner deserializedTroubleshootingResultInner = new TroubleshootingResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("startTime".equals(fieldName)) {
                     deserializedTroubleshootingResultInner.startTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -134,6 +139,9 @@ public final class TroubleshootingResultInner implements JsonSerializable<Troubl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTroubleshootingResultInner;
+        });
     }
 }

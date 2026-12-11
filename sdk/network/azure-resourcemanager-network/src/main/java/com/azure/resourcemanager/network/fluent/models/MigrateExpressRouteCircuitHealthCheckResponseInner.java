@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.MigrateExpressRouteCircuitHealthCheckDetails;
 import java.io.IOException;
@@ -195,9 +196,13 @@ public final class MigrateExpressRouteCircuitHealthCheckResponseInner
      */
     public static MigrateExpressRouteCircuitHealthCheckResponseInner fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MigrateExpressRouteCircuitHealthCheckResponseInner::new,
-            (deserializedMigrateExpressRouteCircuitHealthCheckResponseInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MigrateExpressRouteCircuitHealthCheckResponseInner deserializedMigrateExpressRouteCircuitHealthCheckResponseInner
+                = new MigrateExpressRouteCircuitHealthCheckResponseInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("status".equals(fieldName)) {
                     deserializedMigrateExpressRouteCircuitHealthCheckResponseInner.status = reader.getString();
                 } else if ("phase".equals(fieldName)) {
@@ -224,6 +229,9 @@ public final class MigrateExpressRouteCircuitHealthCheckResponseInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMigrateExpressRouteCircuitHealthCheckResponseInner;
+        });
     }
 }

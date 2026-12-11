@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.BastionHostIpConfiguration;
 import com.azure.resourcemanager.network.models.BastionHostPropertiesFormatNetworkAcls;
@@ -444,8 +445,12 @@ public final class BastionHostPropertiesFormat implements JsonSerializable<Basti
      * @throws IOException If an error occurs while reading the BastionHostPropertiesFormat.
      */
     public static BastionHostPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BastionHostPropertiesFormat::new, (deserializedBastionHostPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BastionHostPropertiesFormat deserializedBastionHostPropertiesFormat = new BastionHostPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("ipConfigurations".equals(fieldName)) {
                     List<BastionHostIpConfiguration> ipConfigurations
                         = reader.readArray(reader1 -> BastionHostIpConfiguration.fromJson(reader1));
@@ -490,6 +495,9 @@ public final class BastionHostPropertiesFormat implements JsonSerializable<Basti
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBastionHostPropertiesFormat;
+        });
     }
 }

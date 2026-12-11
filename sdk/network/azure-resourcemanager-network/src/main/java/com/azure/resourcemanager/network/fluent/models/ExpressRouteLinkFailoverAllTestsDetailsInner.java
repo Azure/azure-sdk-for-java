@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ExpressRouteFailoverLinkType;
 import com.azure.resourcemanager.network.models.ExpressRouteLinkFailoverTestBgpStatus;
@@ -208,9 +209,13 @@ public final class ExpressRouteLinkFailoverAllTestsDetailsInner
      * @throws IOException If an error occurs while reading the ExpressRouteLinkFailoverAllTestsDetailsInner.
      */
     public static ExpressRouteLinkFailoverAllTestsDetailsInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExpressRouteLinkFailoverAllTestsDetailsInner::new,
-            (deserializedExpressRouteLinkFailoverAllTestsDetailsInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExpressRouteLinkFailoverAllTestsDetailsInner deserializedExpressRouteLinkFailoverAllTestsDetailsInner
+                = new ExpressRouteLinkFailoverAllTestsDetailsInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("status".equals(fieldName)) {
                     deserializedExpressRouteLinkFailoverAllTestsDetailsInner.status
                         = FailoverTestStatus.fromString(reader.getString());
@@ -242,6 +247,9 @@ public final class ExpressRouteLinkFailoverAllTestsDetailsInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExpressRouteLinkFailoverAllTestsDetailsInner;
+        });
     }
 }

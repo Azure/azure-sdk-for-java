@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -63,14 +64,21 @@ public final class NspServiceTagsResourceInner implements JsonSerializable<NspSe
      * @throws IOException If an error occurs while reading the NspServiceTagsResourceInner.
      */
     public static NspServiceTagsResourceInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NspServiceTagsResourceInner::new, (deserializedNspServiceTagsResourceInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NspServiceTagsResourceInner deserializedNspServiceTagsResourceInner = new NspServiceTagsResourceInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("serviceTags".equals(fieldName)) {
                     List<String> serviceTags = reader.readArray(reader1 -> reader1.getString());
                     deserializedNspServiceTagsResourceInner.serviceTags = serviceTags;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNspServiceTagsResourceInner;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -100,9 +101,13 @@ public final class FirewallPolicyThreatIntelWhitelist implements JsonSerializabl
      * @throws IOException If an error occurs while reading the FirewallPolicyThreatIntelWhitelist.
      */
     public static FirewallPolicyThreatIntelWhitelist fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FirewallPolicyThreatIntelWhitelist::new,
-            (deserializedFirewallPolicyThreatIntelWhitelist, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FirewallPolicyThreatIntelWhitelist deserializedFirewallPolicyThreatIntelWhitelist
+                = new FirewallPolicyThreatIntelWhitelist();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("ipAddresses".equals(fieldName)) {
                     List<String> ipAddresses = reader.readArray(reader1 -> reader1.getString());
                     deserializedFirewallPolicyThreatIntelWhitelist.ipAddresses = ipAddresses;
@@ -112,6 +117,9 @@ public final class FirewallPolicyThreatIntelWhitelist implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFirewallPolicyThreatIntelWhitelist;
+        });
     }
 }

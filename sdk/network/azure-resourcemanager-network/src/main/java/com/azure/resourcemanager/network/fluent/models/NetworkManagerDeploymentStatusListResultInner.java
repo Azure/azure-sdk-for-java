@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.NetworkManagerDeploymentStatus;
 import java.io.IOException;
@@ -85,9 +86,13 @@ public final class NetworkManagerDeploymentStatusListResultInner
      * @throws IOException If an error occurs while reading the NetworkManagerDeploymentStatusListResultInner.
      */
     public static NetworkManagerDeploymentStatusListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkManagerDeploymentStatusListResultInner::new,
-            (deserializedNetworkManagerDeploymentStatusListResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkManagerDeploymentStatusListResultInner deserializedNetworkManagerDeploymentStatusListResultInner
+                = new NetworkManagerDeploymentStatusListResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<NetworkManagerDeploymentStatus> value
                         = reader.readArray(reader1 -> NetworkManagerDeploymentStatus.fromJson(reader1));
@@ -97,6 +102,9 @@ public final class NetworkManagerDeploymentStatusListResultInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkManagerDeploymentStatusListResultInner;
+        });
     }
 }

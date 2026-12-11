@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,8 +100,13 @@ public final class ExpressRouteDiagnosticsSettings implements JsonSerializable<E
      * @throws IOException If an error occurs while reading the ExpressRouteDiagnosticsSettings.
      */
     public static ExpressRouteDiagnosticsSettings fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExpressRouteDiagnosticsSettings::new, (deserializedExpressRouteDiagnosticsSettings, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExpressRouteDiagnosticsSettings deserializedExpressRouteDiagnosticsSettings
+                = new ExpressRouteDiagnosticsSettings();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("erCircuitResourceId".equals(fieldName)) {
                     deserializedExpressRouteDiagnosticsSettings.erCircuitResourceId = reader.getString();
                 } else if ("bandwidth".equals(fieldName)) {
@@ -108,6 +114,9 @@ public final class ExpressRouteDiagnosticsSettings implements JsonSerializable<E
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExpressRouteDiagnosticsSettings;
+        });
     }
 }

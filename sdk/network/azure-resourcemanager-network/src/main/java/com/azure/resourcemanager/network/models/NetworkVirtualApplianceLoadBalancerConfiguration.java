@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -115,9 +116,13 @@ public final class NetworkVirtualApplianceLoadBalancerConfiguration
      * @throws IOException If an error occurs while reading the NetworkVirtualApplianceLoadBalancerConfiguration.
      */
     public static NetworkVirtualApplianceLoadBalancerConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkVirtualApplianceLoadBalancerConfiguration::new,
-            (deserializedNetworkVirtualApplianceLoadBalancerConfiguration, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkVirtualApplianceLoadBalancerConfiguration deserializedNetworkVirtualApplianceLoadBalancerConfiguration
+                = new NetworkVirtualApplianceLoadBalancerConfiguration();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("loadDistribution".equals(fieldName)) {
                     deserializedNetworkVirtualApplianceLoadBalancerConfiguration.loadDistribution
                         = NetworkVirtualApplianceLoadDistribution.fromString(reader.getString());
@@ -127,6 +132,9 @@ public final class NetworkVirtualApplianceLoadBalancerConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkVirtualApplianceLoadBalancerConfiguration;
+        });
     }
 }

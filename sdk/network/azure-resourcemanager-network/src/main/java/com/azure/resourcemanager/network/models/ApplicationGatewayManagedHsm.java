@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,8 +100,12 @@ public final class ApplicationGatewayManagedHsm implements JsonSerializable<Appl
      * @throws IOException If an error occurs while reading the ApplicationGatewayManagedHsm.
      */
     public static ApplicationGatewayManagedHsm fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ApplicationGatewayManagedHsm::new, (deserializedApplicationGatewayManagedHsm, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ApplicationGatewayManagedHsm deserializedApplicationGatewayManagedHsm = new ApplicationGatewayManagedHsm();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("keyId".equals(fieldName)) {
                     deserializedApplicationGatewayManagedHsm.keyId = reader.getString();
                 } else if ("publicCertData".equals(fieldName)) {
@@ -108,6 +113,9 @@ public final class ApplicationGatewayManagedHsm implements JsonSerializable<Appl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedApplicationGatewayManagedHsm;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,8 +93,12 @@ public final class EffectiveRouteMapRoute implements JsonSerializable<EffectiveR
      * @throws IOException If an error occurs while reading the EffectiveRouteMapRoute.
      */
     public static EffectiveRouteMapRoute fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            EffectiveRouteMapRoute::new, (deserializedEffectiveRouteMapRoute, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            EffectiveRouteMapRoute deserializedEffectiveRouteMapRoute = new EffectiveRouteMapRoute();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("prefix".equals(fieldName)) {
                     deserializedEffectiveRouteMapRoute.prefix = reader.getString();
                 } else if ("bgpCommunities".equals(fieldName)) {
@@ -103,6 +108,9 @@ public final class EffectiveRouteMapRoute implements JsonSerializable<EffectiveR
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedEffectiveRouteMapRoute;
+        });
     }
 }

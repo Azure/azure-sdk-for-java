@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -90,8 +91,12 @@ public final class CrossTenantScopes implements JsonSerializable<CrossTenantScop
      * @throws IOException If an error occurs while reading the CrossTenantScopes.
      */
     public static CrossTenantScopes fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CrossTenantScopes::new, (deserializedCrossTenantScopes, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CrossTenantScopes deserializedCrossTenantScopes = new CrossTenantScopes();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("tenantId".equals(fieldName)) {
                     deserializedCrossTenantScopes.tenantId = reader.getString();
                 } else if ("managementGroups".equals(fieldName)) {
@@ -103,6 +108,9 @@ public final class CrossTenantScopes implements JsonSerializable<CrossTenantScop
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCrossTenantScopes;
+        });
     }
 }

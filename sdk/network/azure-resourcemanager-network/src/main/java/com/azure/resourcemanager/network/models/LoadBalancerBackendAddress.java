@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.fluent.models.LoadBalancerBackendAddressPropertiesFormat;
 import java.io.IOException;
@@ -234,8 +235,12 @@ public final class LoadBalancerBackendAddress implements JsonSerializable<LoadBa
      * @throws IOException If an error occurs while reading the LoadBalancerBackendAddress.
      */
     public static LoadBalancerBackendAddress fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            LoadBalancerBackendAddress::new, (deserializedLoadBalancerBackendAddress, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            LoadBalancerBackendAddress deserializedLoadBalancerBackendAddress = new LoadBalancerBackendAddress();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("properties".equals(fieldName)) {
                     deserializedLoadBalancerBackendAddress.innerProperties
                         = LoadBalancerBackendAddressPropertiesFormat.fromJson(reader);
@@ -244,6 +249,9 @@ public final class LoadBalancerBackendAddress implements JsonSerializable<LoadBa
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLoadBalancerBackendAddress;
+        });
     }
 }

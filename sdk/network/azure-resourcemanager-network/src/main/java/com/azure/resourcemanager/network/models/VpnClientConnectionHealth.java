@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -108,8 +109,12 @@ public final class VpnClientConnectionHealth implements JsonSerializable<VpnClie
      * @throws IOException If an error occurs while reading the VpnClientConnectionHealth.
      */
     public static VpnClientConnectionHealth fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VpnClientConnectionHealth::new, (deserializedVpnClientConnectionHealth, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VpnClientConnectionHealth deserializedVpnClientConnectionHealth = new VpnClientConnectionHealth();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("totalIngressBytesTransferred".equals(fieldName)) {
                     deserializedVpnClientConnectionHealth.totalIngressBytesTransferred
                         = reader.getNullable(JsonReader::getLong);
@@ -125,6 +130,9 @@ public final class VpnClientConnectionHealth implements JsonSerializable<VpnClie
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVpnClientConnectionHealth;
+        });
     }
 }

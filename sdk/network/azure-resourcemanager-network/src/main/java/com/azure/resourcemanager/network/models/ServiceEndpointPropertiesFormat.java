@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -141,8 +142,13 @@ public final class ServiceEndpointPropertiesFormat implements JsonSerializable<S
      * @throws IOException If an error occurs while reading the ServiceEndpointPropertiesFormat.
      */
     public static ServiceEndpointPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ServiceEndpointPropertiesFormat::new, (deserializedServiceEndpointPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ServiceEndpointPropertiesFormat deserializedServiceEndpointPropertiesFormat
+                = new ServiceEndpointPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("service".equals(fieldName)) {
                     deserializedServiceEndpointPropertiesFormat.service = reader.getString();
                 } else if ("networkIdentifier".equals(fieldName)) {
@@ -156,6 +162,9 @@ public final class ServiceEndpointPropertiesFormat implements JsonSerializable<S
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedServiceEndpointPropertiesFormat;
+        });
     }
 }

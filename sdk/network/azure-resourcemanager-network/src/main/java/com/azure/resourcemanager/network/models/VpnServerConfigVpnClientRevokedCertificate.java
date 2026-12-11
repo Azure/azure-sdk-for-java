@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,9 +101,13 @@ public final class VpnServerConfigVpnClientRevokedCertificate
      * @throws IOException If an error occurs while reading the VpnServerConfigVpnClientRevokedCertificate.
      */
     public static VpnServerConfigVpnClientRevokedCertificate fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VpnServerConfigVpnClientRevokedCertificate::new,
-            (deserializedVpnServerConfigVpnClientRevokedCertificate, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VpnServerConfigVpnClientRevokedCertificate deserializedVpnServerConfigVpnClientRevokedCertificate
+                = new VpnServerConfigVpnClientRevokedCertificate();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedVpnServerConfigVpnClientRevokedCertificate.name = reader.getString();
                 } else if ("thumbprint".equals(fieldName)) {
@@ -110,6 +115,9 @@ public final class VpnServerConfigVpnClientRevokedCertificate
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVpnServerConfigVpnClientRevokedCertificate;
+        });
     }
 }

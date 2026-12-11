@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -105,8 +106,12 @@ public final class HubPublicIpAddresses implements JsonSerializable<HubPublicIpA
      * @throws IOException If an error occurs while reading the HubPublicIpAddresses.
      */
     public static HubPublicIpAddresses fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            HubPublicIpAddresses::new, (deserializedHubPublicIpAddresses, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            HubPublicIpAddresses deserializedHubPublicIpAddresses = new HubPublicIpAddresses();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("addresses".equals(fieldName)) {
                     List<AzureFirewallPublicIpAddress> addresses
                         = reader.readArray(reader1 -> AzureFirewallPublicIpAddress.fromJson(reader1));
@@ -116,6 +121,9 @@ public final class HubPublicIpAddresses implements JsonSerializable<HubPublicIpA
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedHubPublicIpAddresses;
+        });
     }
 }

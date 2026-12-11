@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import com.azure.resourcemanager.network.models.VpnNatRuleMapping;
@@ -205,9 +206,13 @@ public final class VirtualNetworkGatewayNatRuleProperties
      * @throws IOException If an error occurs while reading the VirtualNetworkGatewayNatRuleProperties.
      */
     public static VirtualNetworkGatewayNatRuleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualNetworkGatewayNatRuleProperties::new,
-            (deserializedVirtualNetworkGatewayNatRuleProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualNetworkGatewayNatRuleProperties deserializedVirtualNetworkGatewayNatRuleProperties
+                = new VirtualNetworkGatewayNatRuleProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("provisioningState".equals(fieldName)) {
                     deserializedVirtualNetworkGatewayNatRuleProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -230,6 +235,9 @@ public final class VirtualNetworkGatewayNatRuleProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualNetworkGatewayNatRuleProperties;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,9 +101,13 @@ public final class VirtualNetworkGatewayConnectionTunnelProperties
      * @throws IOException If an error occurs while reading the VirtualNetworkGatewayConnectionTunnelProperties.
      */
     public static VirtualNetworkGatewayConnectionTunnelProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualNetworkGatewayConnectionTunnelProperties::new,
-            (deserializedVirtualNetworkGatewayConnectionTunnelProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualNetworkGatewayConnectionTunnelProperties deserializedVirtualNetworkGatewayConnectionTunnelProperties
+                = new VirtualNetworkGatewayConnectionTunnelProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("tunnelIpAddress".equals(fieldName)) {
                     deserializedVirtualNetworkGatewayConnectionTunnelProperties.tunnelIpAddress = reader.getString();
                 } else if ("bgpPeeringAddress".equals(fieldName)) {
@@ -110,6 +115,9 @@ public final class VirtualNetworkGatewayConnectionTunnelProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualNetworkGatewayConnectionTunnelProperties;
+        });
     }
 }

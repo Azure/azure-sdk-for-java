@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -82,9 +83,13 @@ public final class AzureReachabilityReportLatencyInfo implements JsonSerializabl
      * @throws IOException If an error occurs while reading the AzureReachabilityReportLatencyInfo.
      */
     public static AzureReachabilityReportLatencyInfo fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AzureReachabilityReportLatencyInfo::new,
-            (deserializedAzureReachabilityReportLatencyInfo, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AzureReachabilityReportLatencyInfo deserializedAzureReachabilityReportLatencyInfo
+                = new AzureReachabilityReportLatencyInfo();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("timeStamp".equals(fieldName)) {
                     deserializedAzureReachabilityReportLatencyInfo.timestamp = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -93,6 +98,9 @@ public final class AzureReachabilityReportLatencyInfo implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAzureReachabilityReportLatencyInfo;
+        });
     }
 }

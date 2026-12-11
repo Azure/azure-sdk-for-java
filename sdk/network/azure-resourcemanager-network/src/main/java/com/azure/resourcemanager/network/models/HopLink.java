@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.fluent.models.HopLinkProperties;
 import java.io.IOException;
@@ -168,8 +169,12 @@ public final class HopLink implements JsonSerializable<HopLink> {
      * @throws IOException If an error occurs while reading the HopLink.
      */
     public static HopLink fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            HopLink::new, (deserializedHopLink, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            HopLink deserializedHopLink = new HopLink();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("nextHopId".equals(fieldName)) {
                     deserializedHopLink.nextHopId = reader.getString();
                 } else if ("linkType".equals(fieldName)) {
@@ -187,6 +192,9 @@ public final class HopLink implements JsonSerializable<HopLink> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedHopLink;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,13 +74,20 @@ public final class AzureFirewallPublicIpAddress implements JsonSerializable<Azur
      * @throws IOException If an error occurs while reading the AzureFirewallPublicIpAddress.
      */
     public static AzureFirewallPublicIpAddress fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AzureFirewallPublicIpAddress::new, (deserializedAzureFirewallPublicIpAddress, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AzureFirewallPublicIpAddress deserializedAzureFirewallPublicIpAddress = new AzureFirewallPublicIpAddress();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("address".equals(fieldName)) {
                     deserializedAzureFirewallPublicIpAddress.address = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAzureFirewallPublicIpAddress;
+        });
     }
 }

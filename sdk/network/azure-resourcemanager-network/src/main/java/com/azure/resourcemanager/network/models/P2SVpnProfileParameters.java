@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,14 +75,21 @@ public final class P2SVpnProfileParameters implements JsonSerializable<P2SVpnPro
      * @throws IOException If an error occurs while reading the P2SVpnProfileParameters.
      */
     public static P2SVpnProfileParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            P2SVpnProfileParameters::new, (deserializedP2SVpnProfileParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            P2SVpnProfileParameters deserializedP2SVpnProfileParameters = new P2SVpnProfileParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("authenticationMethod".equals(fieldName)) {
                     deserializedP2SVpnProfileParameters.authenticationMethod
                         = AuthenticationMethod.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedP2SVpnProfileParameters;
+        });
     }
 }

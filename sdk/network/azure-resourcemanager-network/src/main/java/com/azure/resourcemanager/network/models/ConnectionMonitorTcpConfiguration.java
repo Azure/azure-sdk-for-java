@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -127,9 +128,13 @@ public final class ConnectionMonitorTcpConfiguration implements JsonSerializable
      * @throws IOException If an error occurs while reading the ConnectionMonitorTcpConfiguration.
      */
     public static ConnectionMonitorTcpConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ConnectionMonitorTcpConfiguration::new,
-            (deserializedConnectionMonitorTcpConfiguration, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ConnectionMonitorTcpConfiguration deserializedConnectionMonitorTcpConfiguration
+                = new ConnectionMonitorTcpConfiguration();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("port".equals(fieldName)) {
                     deserializedConnectionMonitorTcpConfiguration.port = reader.getNullable(JsonReader::getInt);
                 } else if ("disableTraceRoute".equals(fieldName)) {
@@ -141,6 +146,9 @@ public final class ConnectionMonitorTcpConfiguration implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedConnectionMonitorTcpConfiguration;
+        });
     }
 }

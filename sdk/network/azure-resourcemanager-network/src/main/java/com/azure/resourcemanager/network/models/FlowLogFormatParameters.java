@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,8 +100,12 @@ public final class FlowLogFormatParameters implements JsonSerializable<FlowLogFo
      * @throws IOException If an error occurs while reading the FlowLogFormatParameters.
      */
     public static FlowLogFormatParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FlowLogFormatParameters::new, (deserializedFlowLogFormatParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FlowLogFormatParameters deserializedFlowLogFormatParameters = new FlowLogFormatParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("type".equals(fieldName)) {
                     deserializedFlowLogFormatParameters.type = FlowLogFormatType.fromString(reader.getString());
                 } else if ("version".equals(fieldName)) {
@@ -108,6 +113,9 @@ public final class FlowLogFormatParameters implements JsonSerializable<FlowLogFo
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFlowLogFormatParameters;
+        });
     }
 }

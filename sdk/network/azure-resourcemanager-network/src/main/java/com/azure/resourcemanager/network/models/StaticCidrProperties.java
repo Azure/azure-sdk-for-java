@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -158,8 +159,12 @@ public final class StaticCidrProperties implements JsonSerializable<StaticCidrPr
      * @throws IOException If an error occurs while reading the StaticCidrProperties.
      */
     public static StaticCidrProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StaticCidrProperties::new, (deserializedStaticCidrProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StaticCidrProperties deserializedStaticCidrProperties = new StaticCidrProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("description".equals(fieldName)) {
                     deserializedStaticCidrProperties.description = reader.getString();
                 } else if ("numberOfIPAddressesToAllocate".equals(fieldName)) {
@@ -175,6 +180,9 @@ public final class StaticCidrProperties implements JsonSerializable<StaticCidrPr
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStaticCidrProperties;
+        });
     }
 }

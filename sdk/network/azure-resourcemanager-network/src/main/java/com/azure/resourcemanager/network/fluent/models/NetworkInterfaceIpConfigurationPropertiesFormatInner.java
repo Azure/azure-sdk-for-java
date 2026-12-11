@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayBackendAddressPool;
 import com.azure.resourcemanager.network.models.IpAllocationMethod;
@@ -473,9 +474,13 @@ public final class NetworkInterfaceIpConfigurationPropertiesFormatInner
      */
     public static NetworkInterfaceIpConfigurationPropertiesFormatInner fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkInterfaceIpConfigurationPropertiesFormatInner::new,
-            (deserializedNetworkInterfaceIpConfigurationPropertiesFormatInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkInterfaceIpConfigurationPropertiesFormatInner deserializedNetworkInterfaceIpConfigurationPropertiesFormatInner
+                = new NetworkInterfaceIpConfigurationPropertiesFormatInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("gatewayLoadBalancer".equals(fieldName)) {
                     deserializedNetworkInterfaceIpConfigurationPropertiesFormatInner.gatewayLoadBalancer
                         = SubResource.fromJson(reader);
@@ -534,6 +539,9 @@ public final class NetworkInterfaceIpConfigurationPropertiesFormatInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkInterfaceIpConfigurationPropertiesFormatInner;
+        });
     }
 }

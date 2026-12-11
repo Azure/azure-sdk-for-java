@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,9 +102,13 @@ public final class FirewallPolicyRuleApplicationProtocol
      * @throws IOException If an error occurs while reading the FirewallPolicyRuleApplicationProtocol.
      */
     public static FirewallPolicyRuleApplicationProtocol fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FirewallPolicyRuleApplicationProtocol::new,
-            (deserializedFirewallPolicyRuleApplicationProtocol, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FirewallPolicyRuleApplicationProtocol deserializedFirewallPolicyRuleApplicationProtocol
+                = new FirewallPolicyRuleApplicationProtocol();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("protocolType".equals(fieldName)) {
                     deserializedFirewallPolicyRuleApplicationProtocol.protocolType
                         = FirewallPolicyRuleApplicationProtocolType.fromString(reader.getString());
@@ -112,6 +117,9 @@ public final class FirewallPolicyRuleApplicationProtocol
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFirewallPolicyRuleApplicationProtocol;
+        });
     }
 }

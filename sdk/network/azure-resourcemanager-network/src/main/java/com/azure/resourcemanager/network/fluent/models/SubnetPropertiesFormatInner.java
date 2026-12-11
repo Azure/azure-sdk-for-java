@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.Delegation;
 import com.azure.resourcemanager.network.models.IpamPoolPrefixAllocation;
@@ -636,8 +637,12 @@ public final class SubnetPropertiesFormatInner implements JsonSerializable<Subne
      * @throws IOException If an error occurs while reading the SubnetPropertiesFormatInner.
      */
     public static SubnetPropertiesFormatInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SubnetPropertiesFormatInner::new, (deserializedSubnetPropertiesFormatInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SubnetPropertiesFormatInner deserializedSubnetPropertiesFormatInner = new SubnetPropertiesFormatInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("addressPrefix".equals(fieldName)) {
                     deserializedSubnetPropertiesFormatInner.addressPrefix = reader.getString();
                 } else if ("addressPrefixes".equals(fieldName)) {
@@ -714,6 +719,9 @@ public final class SubnetPropertiesFormatInner implements JsonSerializable<Subne
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSubnetPropertiesFormatInner;
+        });
     }
 }

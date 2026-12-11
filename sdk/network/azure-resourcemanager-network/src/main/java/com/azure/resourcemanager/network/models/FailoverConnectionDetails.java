@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -127,8 +128,12 @@ public final class FailoverConnectionDetails implements JsonSerializable<Failove
      * @throws IOException If an error occurs while reading the FailoverConnectionDetails.
      */
     public static FailoverConnectionDetails fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FailoverConnectionDetails::new, (deserializedFailoverConnectionDetails, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FailoverConnectionDetails deserializedFailoverConnectionDetails = new FailoverConnectionDetails();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("failoverConnectionName".equals(fieldName)) {
                     deserializedFailoverConnectionDetails.failoverConnectionName = reader.getString();
                 } else if ("failoverLocation".equals(fieldName)) {
@@ -138,6 +143,9 @@ public final class FailoverConnectionDetails implements JsonSerializable<Failove
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFailoverConnectionDetails;
+        });
     }
 }

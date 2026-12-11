@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.LoadBalancerHealthPerRulePerBackendAddress;
 import java.io.IOException;
@@ -98,8 +99,13 @@ public final class LoadBalancerHealthPerRuleInner implements JsonSerializable<Lo
      * @throws IOException If an error occurs while reading the LoadBalancerHealthPerRuleInner.
      */
     public static LoadBalancerHealthPerRuleInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            LoadBalancerHealthPerRuleInner::new, (deserializedLoadBalancerHealthPerRuleInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            LoadBalancerHealthPerRuleInner deserializedLoadBalancerHealthPerRuleInner
+                = new LoadBalancerHealthPerRuleInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("up".equals(fieldName)) {
                     deserializedLoadBalancerHealthPerRuleInner.up = reader.getNullable(JsonReader::getInt);
                 } else if ("down".equals(fieldName)) {
@@ -112,6 +118,9 @@ public final class LoadBalancerHealthPerRuleInner implements JsonSerializable<Lo
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLoadBalancerHealthPerRuleInner;
+        });
     }
 }

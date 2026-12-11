@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayProbeHealthResponseMatch;
 import com.azure.resourcemanager.network.models.ApplicationGatewayProtocol;
@@ -407,9 +408,13 @@ public final class ApplicationGatewayProbePropertiesFormat
      * @throws IOException If an error occurs while reading the ApplicationGatewayProbePropertiesFormat.
      */
     public static ApplicationGatewayProbePropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ApplicationGatewayProbePropertiesFormat::new,
-            (deserializedApplicationGatewayProbePropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ApplicationGatewayProbePropertiesFormat deserializedApplicationGatewayProbePropertiesFormat
+                = new ApplicationGatewayProbePropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("protocol".equals(fieldName)) {
                     deserializedApplicationGatewayProbePropertiesFormat.protocol
                         = ApplicationGatewayProtocol.fromString(reader.getString());
@@ -449,6 +454,9 @@ public final class ApplicationGatewayProbePropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedApplicationGatewayProbePropertiesFormat;
+        });
     }
 }

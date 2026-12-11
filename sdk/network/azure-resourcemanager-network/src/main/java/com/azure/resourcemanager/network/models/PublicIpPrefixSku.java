@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,8 +100,12 @@ public final class PublicIpPrefixSku implements JsonSerializable<PublicIpPrefixS
      * @throws IOException If an error occurs while reading the PublicIpPrefixSku.
      */
     public static PublicIpPrefixSku fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PublicIpPrefixSku::new, (deserializedPublicIpPrefixSku, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PublicIpPrefixSku deserializedPublicIpPrefixSku = new PublicIpPrefixSku();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedPublicIpPrefixSku.name = PublicIpPrefixSkuName.fromString(reader.getString());
                 } else if ("tier".equals(fieldName)) {
@@ -108,6 +113,9 @@ public final class PublicIpPrefixSku implements JsonSerializable<PublicIpPrefixS
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPublicIpPrefixSku;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,9 +103,13 @@ public final class ExpressRouteGatewayPropertiesAutoScaleConfigurationBounds
      */
     public static ExpressRouteGatewayPropertiesAutoScaleConfigurationBounds fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExpressRouteGatewayPropertiesAutoScaleConfigurationBounds::new,
-            (deserializedExpressRouteGatewayPropertiesAutoScaleConfigurationBounds, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExpressRouteGatewayPropertiesAutoScaleConfigurationBounds deserializedExpressRouteGatewayPropertiesAutoScaleConfigurationBounds
+                = new ExpressRouteGatewayPropertiesAutoScaleConfigurationBounds();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("min".equals(fieldName)) {
                     deserializedExpressRouteGatewayPropertiesAutoScaleConfigurationBounds.min
                         = reader.getNullable(JsonReader::getInt);
@@ -114,6 +119,9 @@ public final class ExpressRouteGatewayPropertiesAutoScaleConfigurationBounds
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExpressRouteGatewayPropertiesAutoScaleConfigurationBounds;
+        });
     }
 }

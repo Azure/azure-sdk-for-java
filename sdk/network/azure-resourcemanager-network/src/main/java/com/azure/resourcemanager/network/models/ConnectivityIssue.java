@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -105,8 +106,12 @@ public final class ConnectivityIssue implements JsonSerializable<ConnectivityIss
      * @throws IOException If an error occurs while reading the ConnectivityIssue.
      */
     public static ConnectivityIssue fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ConnectivityIssue::new, (deserializedConnectivityIssue, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ConnectivityIssue deserializedConnectivityIssue = new ConnectivityIssue();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("origin".equals(fieldName)) {
                     deserializedConnectivityIssue.origin = Origin.fromString(reader.getString());
                 } else if ("severity".equals(fieldName)) {
@@ -120,6 +125,9 @@ public final class ConnectivityIssue implements JsonSerializable<ConnectivityIss
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedConnectivityIssue;
+        });
     }
 }
