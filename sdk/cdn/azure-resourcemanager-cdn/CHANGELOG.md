@@ -1,5 +1,14 @@
 # Release History
 
+## 2.55.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.55.0` to version `2.56.2`.
+
+
 ## 2.55.1 (2026-11-02)
 
 ### Other Changes
