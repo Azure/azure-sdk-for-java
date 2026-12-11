@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -147,8 +148,12 @@ public final class FhirR4ObservationReferenceRange implements JsonSerializable<F
      */
     @Generated
     public static FhirR4ObservationReferenceRange fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.health.insights.radiologyinsights.implementation.ClientUtils.readObject(jsonReader,
-            FhirR4ObservationReferenceRange::new, (deserializedFhirR4ObservationReferenceRange, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FhirR4ObservationReferenceRange deserializedFhirR4ObservationReferenceRange
+                = new FhirR4ObservationReferenceRange();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("low".equals(fieldName)) {
                     deserializedFhirR4ObservationReferenceRange.low = FhirR4Quantity.fromJson(reader);
                 } else if ("high".equals(fieldName)) {
@@ -166,6 +171,8 @@ public final class FhirR4ObservationReferenceRange implements JsonSerializable<F
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedFhirR4ObservationReferenceRange;
+        });
     }
 }

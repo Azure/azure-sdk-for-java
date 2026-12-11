@@ -6,7 +6,6 @@ package com.azure.health.insights.radiologyinsights.implementation;
 
 import com.azure.core.exception.AzureException;
 import com.azure.core.http.HttpHeader;
-import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.rest.Response;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.logging.ClientLogger;
@@ -39,7 +38,6 @@ public final class SyncOperationLocationPollingStrategy<T, U> extends SyncOperat
     private final ObjectSerializer serializer;
     private final String endpoint;
     private final String propertyName;
-    private final HttpHeaderName pollingHeaderName;
 
     /**
      * Creates an instance of the operation resource polling strategy.
@@ -59,20 +57,7 @@ public final class SyncOperationLocationPollingStrategy<T, U> extends SyncOperat
      * @throws NullPointerException if {@code pollingStrategyOptions} is null.
      */
     public SyncOperationLocationPollingStrategy(PollingStrategyOptions pollingStrategyOptions, String propertyName) {
-        this(pollingStrategyOptions, propertyName, PollingUtils.OPERATION_LOCATION_HEADER.getCaseSensitiveName());
-    }
-
-    /**
-     * Creates a strategy for the selected status-monitor response header.
-     *
-     * @param pollingStrategyOptions the polling options.
-     * @param propertyName the property containing the final result.
-     * @param pollingHeaderName the response header containing the polling URL.
-     */
-    public SyncOperationLocationPollingStrategy(PollingStrategyOptions pollingStrategyOptions, String propertyName,
-        String pollingHeaderName) {
-        super(HttpHeaderName.fromString(pollingHeaderName), pollingStrategyOptions);
-        this.pollingHeaderName = HttpHeaderName.fromString(pollingHeaderName);
+        super(PollingUtils.OPERATION_LOCATION_HEADER, pollingStrategyOptions);
         this.propertyName = propertyName;
         this.endpoint = pollingStrategyOptions.getEndpoint();
         this.serializer = pollingStrategyOptions.getSerializer() != null
@@ -88,9 +73,9 @@ public final class SyncOperationLocationPollingStrategy<T, U> extends SyncOperat
         TypeReference<T> pollResponseType) {
         // Response<?> is Response<BinaryData>
 
-        HttpHeader operationLocationHeader = response.getHeaders().get(pollingHeaderName);
+        HttpHeader operationLocationHeader = response.getHeaders().get(PollingUtils.OPERATION_LOCATION_HEADER);
         if (operationLocationHeader != null) {
-            pollingContext.setData(pollingHeaderName.getCaseSensitiveName(),
+            pollingContext.setData(PollingUtils.OPERATION_LOCATION_HEADER.getCaseSensitiveName(),
                 PollingUtils.getAbsolutePath(operationLocationHeader.getValue(), endpoint, LOGGER));
         }
         final String httpMethod = response.getRequest().getHttpMethod().name();
@@ -115,7 +100,8 @@ public final class SyncOperationLocationPollingStrategy<T, U> extends SyncOperat
 
         throw LOGGER.logExceptionAsError(new AzureException(
             String.format("Operation failed or cancelled with status code %d, '%s' header: %s, and response body: %s",
-                response.getStatusCode(), pollingHeaderName, operationLocationHeader, response.getValue())));
+                response.getStatusCode(), PollingUtils.OPERATION_LOCATION_HEADER, operationLocationHeader,
+                response.getValue())));
     }
 
     /**
