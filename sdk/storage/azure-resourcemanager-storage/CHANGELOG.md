@@ -1,5 +1,16 @@
 # Release History
 
+## 2.60.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-msi` from `2.54.3` to version `2.55.2`.
+- Upgraded `azure-resourcemanager-resources` from `2.55.0` to version `2.56.2`.
+- Upgraded `azure-resourcemanager-authorization` from `2.53.14` to version `2.54.2`.
+
+
 ## 2.60.1 (2026-11-02)
 
 ### Other Changes
