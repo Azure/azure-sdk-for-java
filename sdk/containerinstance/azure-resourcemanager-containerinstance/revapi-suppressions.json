@@ -11,28 +11,9 @@
           "justification": "Renamed to userManagedIdentityClientId() to match the only wire property the service ever supported."
         },
         {
-          "code": "java.method.visibilityReduced",
-          "old": {
-            "matcher": "regex",
-            "match": "method void com\\.azure\\.resourcemanager\\.containerinstance\\.models\\..*\\:\\:\\<init\\>\\(\\)"
-          },
-          "justification": "Output-only immutable models' constructors are now private."
-        },
-        {
           "code": "java.method.removed",
-          "old": {
-            "matcher": "regex",
-            "match": "method .* com\\.azure\\.resourcemanager\\.containerinstance\\.models\\..*\\:\\:with.*\\(.*\\).*"
-          },
-          "justification": "Output-only immutable models' setters are removed."
-        },
-        {
-          "code": "java.class.removed",
-          "old": {
-            "matcher": "regex",
-            "match": "class com\\.azure\\.resourcemanager\\.containerinstance\\.models\\.(CachedImagesListResult|CapabilitiesListResult|ContainerGroupListResult|OperationListResult|UsageListResult)"
-          },
-          "justification": "Pageable models moved to implementation package. Unlikely used by user."
+          "old": "method com.azure.resourcemanager.containerinstance.models.AzureFileVolume com.azure.resourcemanager.containerinstance.models.AzureFileVolume::withUserAssignedIdentityClientId(java.lang.String)",
+          "justification": "Renamed to withUserManagedIdentityClientId(String) to match the only wire property the service ever supported."
         }
       ]
     }
