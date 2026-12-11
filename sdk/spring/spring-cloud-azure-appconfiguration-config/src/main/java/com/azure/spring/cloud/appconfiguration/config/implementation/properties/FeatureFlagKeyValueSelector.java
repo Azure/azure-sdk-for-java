@@ -6,7 +6,6 @@ import static com.azure.spring.cloud.appconfiguration.config.implementation.AppC
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.LABEL_SEPARATOR;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -34,6 +33,11 @@ public final class FeatureFlagKeyValueSelector {
      * are loaded.
      */
     private String keyFilter = "";
+
+    /**
+     * Filters dedicated feature flag resources by name. When unset, the key filter is used as the name filter.
+     */
+    private String nameFilter;
 
     /**
      * Filters feature flags by label. When unset, only feature flags with no
@@ -70,6 +74,26 @@ public final class FeatureFlagKeyValueSelector {
     }
 
     /**
+     * Returns the name filter for dedicated feature flag resources.
+     *
+     * @return the name filter, or {@code null} if unset
+     */
+    public String getNameFilter() {
+        return nameFilter;
+    }
+
+    /**
+     * Sets the name filter for dedicated feature flag resources.
+     *
+     * @param nameFilter the feature flag name filter
+     * @return this {@link FeatureFlagKeyValueSelector} for chaining
+     */
+    public FeatureFlagKeyValueSelector setNameFilter(String nameFilter) {
+        this.nameFilter = nameFilter;
+        return this;
+    }
+
+    /**
      * Returns the raw label filter string, or {@code null} if not set.
      *
      * @return the label filter
@@ -80,7 +104,7 @@ public final class FeatureFlagKeyValueSelector {
 
     /**
      * Resolves the label filter into an array of labels. When no label filter is
-     * set, falls back to the active Spring profiles (in reverse priority order).
+     * set, falls back to the active Spring profiles in their configured order.
      * If neither is available, returns the empty-label sentinel.
      *
      * @param profiles the active Spring profiles to use as a fallback
@@ -88,9 +112,7 @@ public final class FeatureFlagKeyValueSelector {
      */
     public String[] getLabelFilter(List<String> profiles) {
         if (labelFilter == null && !profiles.isEmpty()) {
-            List<String> mutableProfiles = new ArrayList<>(profiles);
-            Collections.reverse(mutableProfiles);
-            return mutableProfiles.toArray(String[]::new);
+            return profiles.toArray(String[]::new);
         } else if (!StringUtils.hasText(labelFilter)) {
             return EMPTY_LABEL_ARRAY;
         }
@@ -105,7 +127,6 @@ public final class FeatureFlagKeyValueSelector {
             labels.add(EMPTY_LABEL);
         }
 
-        Collections.reverse(labels);
         return labels.toArray(String[]::new);
     }
 

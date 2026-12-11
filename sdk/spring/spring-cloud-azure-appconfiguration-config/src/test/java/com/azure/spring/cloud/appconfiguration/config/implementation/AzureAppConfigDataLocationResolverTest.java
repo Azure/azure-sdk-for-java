@@ -5,6 +5,7 @@ package com.azure.spring.cloud.appconfiguration.config.implementation;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,15 +18,23 @@ import org.mockito.Mock;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.bootstrap.BootstrapRegistry.InstanceSupplier;
+import org.springframework.boot.bootstrap.DefaultBootstrapContext;
 import org.springframework.boot.context.config.ConfigDataLocation;
 import org.springframework.boot.context.config.ConfigDataLocationNotFoundException;
 import org.springframework.boot.context.config.ConfigDataLocationResolverContext;
 import org.springframework.boot.context.config.Profiles;
 import org.springframework.boot.context.properties.bind.BindResult;
 import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 
+import com.azure.data.appconfiguration.ConfigurationClientBuilder;
+import com.azure.data.appconfiguration.FeatureFlagClientBuilder;
+import com.azure.spring.cloud.appconfiguration.config.ConfigurationClientCustomizer;
+import com.azure.spring.cloud.appconfiguration.config.implementation.autofailover.ReplicaLookUp;
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.AppConfigurationProperties;
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.ConfigStore;
+import com.azure.spring.cloud.core.customizer.AzureServiceClientBuilderCustomizer;
 
 /**
  * Test class for AzureAppConfigDataLocationResolver.
@@ -446,6 +455,51 @@ class AzureAppConfigDataLocationResolverTest {
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals(null, result.get(0).getRefreshInterval());
+    }
+
+    @Test
+    void testBootstrapCustomizersRemainScopedToTheirClientBuilders() {
+        DefaultBootstrapContext bootstrapContext = new DefaultBootstrapContext();
+        when(mockContext.getBootstrapContext()).thenReturn(bootstrapContext);
+        AtomicInteger configurationCustomizations = new AtomicInteger();
+        AtomicInteger featureFlagCustomizations = new AtomicInteger();
+        AzureServiceClientBuilderCustomizer<ConfigurationClientBuilder> configurationCustomizer = builder -> {
+            assertNotNull(builder);
+            configurationCustomizations.incrementAndGet();
+        };
+        bootstrapContext.register(AzureServiceClientBuilderCustomizer.class,
+            InstanceSupplier.of(configurationCustomizer));
+        bootstrapContext.register(ConfigurationClientCustomizer.class,
+            InstanceSupplier.of(new ConfigurationClientCustomizer() {
+                @Override
+                public void customize(ConfigurationClientBuilder builder, String endpoint) {
+                    assertEquals("https://test.config.io", endpoint);
+                }
+
+                @Override
+                public void customize(FeatureFlagClientBuilder builder, String endpoint) {
+                    assertNotNull(builder);
+                    assertEquals("https://test.config.io", endpoint);
+                    featureFlagCustomizations.incrementAndGet();
+                }
+            }));
+
+        ConfigStore store = new ConfigStore();
+        store.setEndpoint("https://test.config.io");
+        store.getFeatureFlags().setEnabled(true);
+        store.validateAndInit();
+        AppConfigurationProperties properties = new AppConfigurationProperties();
+        properties.setStores(List.of(store));
+
+        AzureAppConfigurationBootstrapRegistrar.register(mockContext,
+            new Binder(new MapConfigurationPropertySource()), properties, mock(ReplicaLookUp.class));
+        AppConfigurationReplicaClientFactory clientFactory = bootstrapContext
+            .get(AppConfigurationReplicaClientFactory.class);
+        clientFactory.findActiveClients(store.getEndpoint());
+
+        assertNotNull(clientFactory.getNextActiveClient(store.getEndpoint(), false));
+        assertEquals(1, configurationCustomizations.get());
+        assertEquals(1, featureFlagCustomizations.get());
     }
 
     @Test

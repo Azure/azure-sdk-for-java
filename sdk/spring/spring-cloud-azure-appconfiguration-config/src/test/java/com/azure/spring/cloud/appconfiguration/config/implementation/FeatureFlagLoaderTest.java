@@ -24,10 +24,14 @@ import static org.mockito.Mockito.when;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -37,23 +41,39 @@ import org.mockito.quality.Strictness;
 
 import com.azure.core.util.Context;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
+import com.azure.data.appconfiguration.models.FeatureFilter;
+import com.azure.data.appconfiguration.models.FeatureFlag;
+import com.azure.data.appconfiguration.models.FeatureFlagAllocation;
+import com.azure.data.appconfiguration.models.FeatureFlagConditions;
 import com.azure.data.appconfiguration.models.FeatureFlagConfigurationSetting;
 import com.azure.data.appconfiguration.models.FeatureFlagFilter;
+import com.azure.data.appconfiguration.models.FeatureFlagSelector;
+import com.azure.data.appconfiguration.models.FeatureFlagTelemetryConfiguration;
+import com.azure.data.appconfiguration.models.FeatureFlagVariantDefinition;
+import com.azure.data.appconfiguration.models.GroupAllocation;
+import com.azure.data.appconfiguration.models.PercentileAllocation;
+import com.azure.data.appconfiguration.models.RequirementType;
 import com.azure.data.appconfiguration.models.SettingSelector;
+import com.azure.data.appconfiguration.models.StatusOverride;
+import com.azure.data.appconfiguration.models.UserAllocation;
 import com.azure.spring.cloud.appconfiguration.config.implementation.configuration.WatchedConfigurationSettings;
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Allocation;
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Feature;
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Variant;
 import com.azure.spring.cloud.appconfiguration.config.implementation.http.policy.FeatureFlagTracing;
+import com.azure.spring.cloud.appconfiguration.config.implementation.properties.FeatureFlagKeyValueSelector;
+import com.azure.spring.cloud.feature.management.filters.TargetingFilter;
+import com.azure.spring.cloud.feature.management.models.FeatureFilterEvaluationContext;
+import com.azure.spring.cloud.feature.management.targeting.TargetingFilterContext;
 
-public class FeatureFlagClientTest {
+public class FeatureFlagLoaderTest {
 
     @Mock
     private AppConfigurationReplicaClient clientMock;
 
     private final Context context = Context.NONE;
 
-    private FeatureFlagClient featureFlagClient;
+    private FeatureFlagLoader featureFlagLoader;
 
     private String[] emptyLabelList = { "\0" };
 
@@ -72,7 +92,7 @@ public class FeatureFlagClientTest {
         session = Mockito.mockitoSession().initMocks(this).strictness(Strictness.STRICT_STUBS).startMocking();
         MockitoAnnotations.openMocks(this);
 
-        featureFlagClient = new FeatureFlagClient();
+        featureFlagLoader = new FeatureFlagLoader();
     }
 
     @AfterEach
@@ -87,10 +107,10 @@ public class FeatureFlagClientTest {
         WatchedConfigurationSettings featureFlags = new WatchedConfigurationSettings(null, settings);
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenReturn(featureFlags);
 
-        List<WatchedConfigurationSettings> featureFlagsList = featureFlagClient.loadFeatureFlags(clientMock, null,
+        List<WatchedConfigurationSettings> featureFlagsList = featureFlagLoader.loadFeatureFlags(clientMock, null,
             emptyLabelList, null,
             context);
-        assertEquals(0, featureFlagClient.getFeatureFlags().size());
+        assertEquals(0, featureFlagLoader.getFeatureFlags().size());
     }
 
     @Test
@@ -100,7 +120,7 @@ public class FeatureFlagClientTest {
         WatchedConfigurationSettings featureFlags = new WatchedConfigurationSettings(null, settings);
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenReturn(featureFlags);
 
-        List<WatchedConfigurationSettings> featureFlagsList = featureFlagClient.loadFeatureFlags(clientMock, null,
+        List<WatchedConfigurationSettings> featureFlagsList = featureFlagLoader.loadFeatureFlags(clientMock, null,
             emptyLabelList, null,
             context);
         assertEquals(1, featureFlagsList.size());
@@ -108,7 +128,7 @@ public class FeatureFlagClientTest {
         assertEquals(".appconfig.featureflag/Alpha",
             featureFlagsList.get(0).getConfigurationSettings().get(0).getKey());
         assertEquals(".appconfig.featureflag/Beta", featureFlagsList.get(0).getConfigurationSettings().get(1).getKey());
-        assertEquals(2, featureFlagClient.getFeatureFlags().size());
+        assertEquals(2, featureFlagLoader.getFeatureFlags().size());
     }
 
     @Test
@@ -118,7 +138,7 @@ public class FeatureFlagClientTest {
         WatchedConfigurationSettings featureFlags = new WatchedConfigurationSettings(null, settings);
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenReturn(featureFlags);
 
-        List<WatchedConfigurationSettings> featureFlagsList = featureFlagClient.loadFeatureFlags(clientMock, null,
+        List<WatchedConfigurationSettings> featureFlagsList = featureFlagLoader.loadFeatureFlags(clientMock, null,
             emptyLabelList, null,
             context);
         assertEquals(1, featureFlagsList.size());
@@ -126,22 +146,22 @@ public class FeatureFlagClientTest {
         assertEquals(".appconfig.featureflag/Alpha",
             featureFlagsList.get(0).getConfigurationSettings().get(0).getKey());
         assertEquals(".appconfig.featureflag/Beta", featureFlagsList.get(0).getConfigurationSettings().get(1).getKey());
-        assertEquals(2, featureFlagClient.getFeatureFlags().size());
+        assertEquals(2, featureFlagLoader.getFeatureFlags().size());
 
         List<ConfigurationSetting> settings2 = List.of(new FeatureFlagConfigurationSetting("Alpha", true),
             new FeatureFlagConfigurationSetting("Gamma", false));
         featureFlags = new WatchedConfigurationSettings(null, settings2);
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenReturn(featureFlags);
 
-        featureFlagsList = featureFlagClient.loadFeatureFlags(clientMock, null, emptyLabelList, null, context);
+        featureFlagsList = featureFlagLoader.loadFeatureFlags(clientMock, null, emptyLabelList, null, context);
         assertEquals(1, featureFlagsList.size());
         assertEquals(featureFlags, featureFlagsList.get(0));
         assertEquals(".appconfig.featureflag/Alpha",
             featureFlagsList.get(0).getConfigurationSettings().get(0).getKey());
         assertEquals(".appconfig.featureflag/Gamma",
             featureFlagsList.get(0).getConfigurationSettings().get(1).getKey());
-        assertEquals(3, featureFlagClient.getFeatureFlags().size());
-        List<Feature> features = featureFlagClient.getFeatureFlags();
+        assertEquals(3, featureFlagLoader.getFeatureFlags().size());
+        List<Feature> features = featureFlagLoader.getFeatureFlags();
         assertTrue(features.get(0).isEnabled());
         assertTrue(features.get(1).isEnabled());
         assertFalse(features.get(2).isEnabled());
@@ -181,25 +201,215 @@ public class FeatureFlagClientTest {
         WatchedConfigurationSettings featureFlags = new WatchedConfigurationSettings(null, settings);
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenReturn(featureFlags);
 
-        List<WatchedConfigurationSettings> featureFlagsList = featureFlagClient.loadFeatureFlags(clientMock, null,
+        List<WatchedConfigurationSettings> featureFlagsList = featureFlagLoader.loadFeatureFlags(clientMock, null,
             emptyLabelList, null,
             context);
         assertEquals(1, featureFlagsList.size());
         assertEquals(featureFlags, featureFlagsList.get(0));
         assertEquals(".appconfig.featureflag/TargetingTest",
             featureFlagsList.get(0).getConfigurationSettings().get(0).getKey());
-        assertEquals(1, featureFlagClient.getFeatureFlags().size());
+        assertEquals(1, featureFlagLoader.getFeatureFlags().size());
+    }
+
+    @Test
+    public void loadEnhancedFeatureFlagsMapsResourceAndOverridesKeyValueFlag() {
+        FeatureFlagConfigurationSetting keyValueFlag = new FeatureFlagConfigurationSetting("Beta", false);
+        keyValueFlag.setKey(".appconfig.featureflag/Beta");
+        keyValueFlag.setValue("{\"conditions\":{\"client_filters\":[]}}");
+        keyValueFlag.setContentType(FEATURE_FLAG_CONTENT_TYPE);
+        featureFlagLoader.processFeatureFlags(List.of(keyValueFlag), TEST_ENDPOINT);
+
+        FeatureFlag resourceFlag = new FeatureFlag("Beta", true)
+            .setLabel(FEATURE_LABEL)
+            .setETag(TEST_E_TAG)
+            .setDescription("Dedicated feature flag")
+            .setConditions(new FeatureFlagConditions().setRequirementType(RequirementType.ALL)
+                .setFilters(List.of(new FeatureFilter("Microsoft.Targeting")
+                    .setParameters(java.util.Map.of("Audience", "sample")))))
+            .setVariants(List.of(
+                new FeatureFlagVariantDefinition("treatment").setValue("{\"color\":\"blue\"}")
+                    .setContentType("application/json").setStatusOverride(StatusOverride.ENABLED),
+                new FeatureFlagVariantDefinition("control").setValue("off")
+                    .setContentType("text/plain").setStatusOverride(StatusOverride.DISABLED)))
+            .setAllocation(new FeatureFlagAllocation()
+                .setDefaultWhenEnabled("treatment").setDefaultWhenDisabled("control").setSeed("seed")
+                .setUser(List.of(new UserAllocation("treatment", List.of("Alice", "Bob"))))
+                .setGroup(List.of(new GroupAllocation("control", List.of("preview", "staff"))))
+                .setPercentile(List.of(
+                    new PercentileAllocation("control", 0, 25),
+                    new PercentileAllocation("treatment", 25, 100))))
+            .setTelemetry(new FeatureFlagTelemetryConfiguration(true)
+                .setMetadata(new LinkedHashMap<>()));
+        when(clientMock.getOriginClient()).thenReturn(TEST_ENDPOINT);
+        when(clientMock.listFeatureFlagsByPage(Mockito.any(FeatureFlagSelector.class), Mockito.any(Context.class)))
+            .thenReturn(List.of(resourceFlag));
+
+        FeatureFlagKeyValueSelector selector = new FeatureFlagKeyValueSelector()
+            .setKeyFilter("Beta*")
+            .setTagsFilter(List.of("tier=preview"));
+        List<FeatureFlagSelector> watchSelectors = featureFlagLoader.loadEnhancedFeatureFlags(clientMock, selector,
+            emptyLabelList, selector.getTagsFilter(), context);
+
+        Feature feature = featureFlagLoader.getFeatureFlags().get(0);
+        assertTrue(feature.isEnabled(), "Dedicated feature flags should replace key-value flags with the same name.");
+        assertEquals("All", feature.getConditions().getRequirementType());
+        assertEquals("Microsoft.Targeting", feature.getConditions().getClientFilters().get(0).getName());
+        assertEquals("sample",
+            feature.getConditions().getClientFilters().get(0).getParameters().get("Audience"));
+        assertEquals(java.util.Map.of("color", "blue"), feature.getVariants().get(0).getConfigurationValue());
+        assertEquals("Enabled", feature.getVariants().get(0).getStatusOverride());
+        assertEquals("off", feature.getVariants().get(1).getConfigurationValue());
+        assertEquals("Disabled", feature.getVariants().get(1).getStatusOverride());
+        Allocation allocation = feature.getAllocation();
+        assertEquals("treatment", allocation.getDefaultWhenEnabled());
+        assertEquals("control", allocation.getDefaultWhenDisabled());
+        assertEquals("seed", allocation.getSeed());
+        assertEquals(1, allocation.getUser().size());
+        assertEquals("treatment", allocation.getUser().get(0).getVariant());
+        assertEquals(List.of("Alice", "Bob"), allocation.getUser().get(0).getUsers());
+        assertEquals(1, allocation.getGroup().size());
+        assertEquals("control", allocation.getGroup().get(0).getVariant());
+        assertEquals(List.of("preview", "staff"), allocation.getGroup().get(0).getGroups());
+        assertEquals(2, allocation.getPercentile().size());
+        assertEquals("control", allocation.getPercentile().get(0).getVariant());
+        assertEquals(0.0, allocation.getPercentile().get(0).getFrom());
+        assertEquals(25.0, allocation.getPercentile().get(0).getTo());
+        assertEquals("treatment", allocation.getPercentile().get(1).getVariant());
+        assertEquals(25.0, allocation.getPercentile().get(1).getFrom());
+        assertEquals(100.0, allocation.getPercentile().get(1).getTo());
+        assertEquals(TEST_E_TAG, feature.getTelemetry().getMetadata().get(E_TAG));
+        assertTrue(feature.getTelemetry().getMetadata().get(FEATURE_FLAG_REFERENCE)
+            .endsWith("/ff/Beta"));
+        assertEquals("PQ9R_7Ur5huUJ9f35Fem", feature.getTelemetry().getMetadata().get("AllocationId"));
+
+        assertEquals(1, watchSelectors.size());
+        assertEquals("Beta*", watchSelectors.get(0).getNameFilter());
+        assertEquals("\0", watchSelectors.get(0).getLabelFilter());
+        assertEquals(List.of("tier=preview"), watchSelectors.get(0).getTagsFilter());
+
+        resourceFlag.setVariants(List.of(resourceFlag.getVariants().get(1), resourceFlag.getVariants().get(0)));
+        resourceFlag.getAllocation().setPercentile(List.of(
+            resourceFlag.getAllocation().getPercentile().get(1),
+            resourceFlag.getAllocation().getPercentile().get(0)));
+        featureFlagLoader.loadEnhancedFeatureFlags(clientMock, selector,
+            emptyLabelList, selector.getTagsFilter(), context);
+
+        assertEquals("PQ9R_7Ur5huUJ9f35Fem",
+            featureFlagLoader.getFeatureFlags().get(0).getTelemetry().getMetadata().get("AllocationId"));
+    }
+
+    @Test
+    public void enhancedFeatureFlagVariantPreservesMalformedJson() {
+        FeatureFlag resourceFlag = new FeatureFlag("Beta", true)
+            .setVariants(List.of(new FeatureFlagVariantDefinition("treatment")
+                .setValue("{not json}").setContentType("application/json")));
+        when(clientMock.listFeatureFlagsByPage(Mockito.any(), Mockito.any())).thenReturn(List.of(resourceFlag));
+
+        featureFlagLoader.loadEnhancedFeatureFlags(clientMock, new FeatureFlagKeyValueSelector(),
+            emptyLabelList, null, context);
+
+        assertEquals("{not json}",
+            featureFlagLoader.getFeatureFlags().get(0).getVariants().get(0).getConfigurationValue());
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = { "dev,prod", "dev," })
+    public void featureFlagLabelsPreserveSpringPriorityAndLastLabelWins(String configuredLabels) {
+        List<String> profiles = List.of("dev", "prod");
+        FeatureFlagKeyValueSelector selector = new FeatureFlagKeyValueSelector().setLabelFilter(configuredLabels);
+        List<String> expectedLabels = "dev,".equals(configuredLabels) ? List.of("dev", "\0") : profiles;
+        String[] labelsInLoadOrder = selector.getLabelFilter(profiles);
+        assertEquals(expectedLabels, Arrays.asList(labelsInLoadOrder));
+        when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any())).thenAnswer(invocation -> {
+            SettingSelector settingSelector = invocation.getArgument(0);
+            FeatureFlagConfigurationSetting flag = new FeatureFlagConfigurationSetting("Beta", true);
+            flag.setDescription(settingSelector.getLabelFilter());
+            return new WatchedConfigurationSettings(settingSelector, List.of(flag));
+        });
+
+        featureFlagLoader.loadFeatureFlags(clientMock, selector.getKeyFilter(),
+            labelsInLoadOrder, null, context);
+
+        ArgumentCaptor<SettingSelector> keyValueSelectors = ArgumentCaptor.forClass(SettingSelector.class);
+        Mockito.verify(clientMock, Mockito.times(2)).listSettingsByPage(keyValueSelectors.capture(), Mockito.any());
+        assertEquals(expectedLabels,
+            keyValueSelectors.getAllValues().stream().map(SettingSelector::getLabelFilter).toList());
+        assertEquals(expectedLabels.get(1), featureFlagLoader.getFeatureFlags().get(0).getDescription());
+
+        when(clientMock.listFeatureFlagsByPage(Mockito.any(), Mockito.any())).thenAnswer(invocation -> {
+            FeatureFlagSelector resourceSelector = invocation.getArgument(0);
+            return List.of(new FeatureFlag("Beta", true).setDescription(resourceSelector.getLabelFilter()));
+        });
+
+        List<FeatureFlagSelector> watchedSelectors = featureFlagLoader.loadEnhancedFeatureFlags(clientMock, selector,
+            labelsInLoadOrder, null, context);
+
+        assertEquals(expectedLabels, watchedSelectors.stream().map(FeatureFlagSelector::getLabelFilter).toList());
+        assertEquals(expectedLabels.get(1), featureFlagLoader.getFeatureFlags().get(0).getDescription());
+    }
+
+    @Test
+    public void enhancedFeatureFlagTargetingAudienceCanBeEvaluated() {
+        FeatureFlag resourceFlag = new FeatureFlag("TargetingTest", true)
+            .setConditions(new FeatureFlagConditions().setFilters(List.of(new FeatureFilter("Microsoft.Targeting")
+                .setParameters(Map.of("Audience",
+                    "{\"Users\":[\"Alice\"],\"Groups\":[],\"DefaultRolloutPercentage\":0,"
+                        + "\"Exclusion\":{\"Users\":[],\"Groups\":[]}}")))));
+        when(clientMock.listFeatureFlagsByPage(Mockito.any(), Mockito.any())).thenReturn(List.of(resourceFlag));
+
+        featureFlagLoader.loadEnhancedFeatureFlags(clientMock, new FeatureFlagKeyValueSelector(),
+            emptyLabelList, null, context);
+
+        FeatureFlagFilter filter = featureFlagLoader.getFeatureFlags().get(0).getConditions().getClientFilters().get(0);
+        FeatureFilterEvaluationContext evaluationContext = new FeatureFilterEvaluationContext()
+            .setFeatureName("TargetingTest").setName(filter.getName()).setParameters(filter.getParameters());
+        TargetingFilter targetingFilter = new TargetingFilter(null);
+        TargetingFilterContext targetingContext = new TargetingFilterContext();
+        targetingContext.setUserId("Alice");
+        assertTrue(targetingFilter.evaluate(evaluationContext, targetingContext));
+
+        targetingContext.setUserId("Bob");
+        assertFalse(targetingFilter.evaluate(evaluationContext, targetingContext));
+    }
+
+    @Test
+    public void enhancedFeatureFlagParametersDecodeCollectionsAndPreserveStrings() {
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("Users", " [\"Alice\",\"Bob\"] ");
+        parameters.put("Value", "50");
+        parameters.put("BooleanText", "true");
+        parameters.put("NullText", "null");
+        parameters.put("QuotedText", "\"blue\"");
+        parameters.put("Text", " sample ");
+        parameters.put("InvalidObject", "{not json}");
+        parameters.put("InvalidArray", "[not json]");
+        parameters.put("Empty", "");
+        parameters.put("Missing", null);
+        FeatureFlag resourceFlag = new FeatureFlag("CustomFilterTest", true)
+            .setConditions(new FeatureFlagConditions()
+                .setFilters(List.of(new FeatureFilter("CustomFilter").setParameters(parameters))));
+        when(clientMock.listFeatureFlagsByPage(Mockito.any(), Mockito.any())).thenReturn(List.of(resourceFlag));
+
+        featureFlagLoader.loadEnhancedFeatureFlags(clientMock, new FeatureFlagKeyValueSelector(),
+            emptyLabelList, null, context);
+
+        Map<String, Object> converted = featureFlagLoader.getFeatureFlags().get(0)
+            .getConditions().getClientFilters().get(0).getParameters();
+        Map<String, Object> expected = new LinkedHashMap<>(parameters);
+        expected.put("Users", List.of("Alice", "Bob"));
+        assertEquals(expected, converted);
     }
 
     @Test
     public void testAndRequirementType() {
-        Feature feature = FeatureFlagClient.createFeature(ALL_FEATURE, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(ALL_FEATURE, TEST_ENDPOINT);
         assertEquals("All", feature.getConditions().getRequirementType());
     }
 
     @Test
     public void testFeatureFlagTelemetry() {
-        Feature feature = FeatureFlagClient.createFeature(TELEMETRY_FEATURE, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(TELEMETRY_FEATURE, TEST_ENDPOINT);
         String featureFlagReference = String.format("%s/kv/%s", TEST_ENDPOINT, ".appconfig.featureflag/Delta");
 
         assertEquals(featureFlagReference, feature.getTelemetry().getMetadata().get(FEATURE_FLAG_REFERENCE));
@@ -208,11 +418,11 @@ public class FeatureFlagClientTest {
 
     @Test
     public void testAllocationIdInTelemetry() {
-        Feature feature = FeatureFlagClient.createFeature(TELEMETRY_FEATURE, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(TELEMETRY_FEATURE, TEST_ENDPOINT);
 
         assertEquals("wz4oTwm3SjARe1SrmzT7", feature.getTelemetry().getMetadata().get("AllocationId"));
 
-        feature = FeatureFlagClient.createFeature(ALL_FEATURE, TEST_ENDPOINT);
+        feature = FeatureFlagLoader.createFeature(ALL_FEATURE, TEST_ENDPOINT);
         assertNull(feature.getTelemetry());
     }
 
@@ -223,7 +433,7 @@ public class FeatureFlagClientTest {
             "{\"allocation\":{\"seed\":\"newSeed\"},\"telemetry\":{\"enabled\":true}}", FEATURE_LABEL,
             FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
 
-        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(featureFlag, TEST_ENDPOINT);
         assertEquals("RkxUK5CoaOaNWBjc55Mi", feature.getTelemetry().getMetadata().get("AllocationId"));
     }
 
@@ -233,7 +443,7 @@ public class FeatureFlagClientTest {
         FeatureFlagConfigurationSetting featureFlag = createItemFeatureFlag(
             ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
 
-        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(featureFlag, TEST_ENDPOINT);
         assertEquals("wGzzPy4qGy92SHnMtSvY", feature.getTelemetry().getMetadata().get("AllocationId"));
     }
 
@@ -244,7 +454,7 @@ public class FeatureFlagClientTest {
             "{\"allocation\":{},\"telemetry\":{\"enabled\":true}}}", FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE,
             TEST_E_TAG);
 
-        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(featureFlag, TEST_ENDPOINT);
         assertNull(feature.getTelemetry().getMetadata().get("AllocationId"));
     }
 
@@ -258,7 +468,7 @@ public class FeatureFlagClientTest {
         FeatureFlagConfigurationSetting featureFlag = createItemFeatureFlag(
             ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
 
-        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(featureFlag, TEST_ENDPOINT);
 
         assertNull(feature.getAllocation());
         assertEquals(2, feature.getVariants().size());
@@ -288,7 +498,7 @@ public class FeatureFlagClientTest {
         FeatureFlagConfigurationSetting featureFlag = createItemFeatureFlag(
             ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
 
-        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(featureFlag, TEST_ENDPOINT);
 
         assertNull(feature.getVariants());
         Allocation allocation = feature.getAllocation();
@@ -330,7 +540,7 @@ public class FeatureFlagClientTest {
         FeatureFlagConfigurationSetting featureFlag = createItemFeatureFlag(
             ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
 
-        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(featureFlag, TEST_ENDPOINT);
 
         // Test variants
         assertEquals(2, feature.getVariants().size());
@@ -355,7 +565,7 @@ public class FeatureFlagClientTest {
         FeatureFlagConfigurationSetting featureFlag = createItemFeatureFlag(
             ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
 
-        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(featureFlag, TEST_ENDPOINT);
 
         assertEquals(4, feature.getVariants().size());
 
@@ -373,7 +583,7 @@ public class FeatureFlagClientTest {
         FeatureFlagConfigurationSetting featureFlag = createItemFeatureFlag(
             ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
 
-        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+        Feature feature = FeatureFlagLoader.createFeature(featureFlag, TEST_ENDPOINT);
 
         assertNull(feature.getVariants());
         assertNull(feature.getAllocation());
@@ -388,7 +598,7 @@ public class FeatureFlagClientTest {
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenReturn(featureFlags);
 
         List<String> tagsFilter = Arrays.asList("env=prod", "team=backend");
-        featureFlagClient.loadFeatureFlags(clientMock, null, emptyLabelList, tagsFilter, context);
+        featureFlagLoader.loadFeatureFlags(clientMock, null, emptyLabelList, tagsFilter, context);
 
         // Capture the SettingSelector passed to listSettingsByPage
         ArgumentCaptor<SettingSelector> selectorCaptor = ArgumentCaptor.forClass(SettingSelector.class);
@@ -406,7 +616,7 @@ public class FeatureFlagClientTest {
         WatchedConfigurationSettings featureFlags = new WatchedConfigurationSettings(null, settings);
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenReturn(featureFlags);
 
-        featureFlagClient.loadFeatureFlags(clientMock, null, emptyLabelList, null, context);
+        featureFlagLoader.loadFeatureFlags(clientMock, null, emptyLabelList, null, context);
 
         // Capture the SettingSelector passed to listSettingsByPage
         ArgumentCaptor<SettingSelector> selectorCaptor = ArgumentCaptor.forClass(SettingSelector.class);
@@ -424,7 +634,7 @@ public class FeatureFlagClientTest {
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenReturn(featureFlags);
 
         List<String> emptyTags = List.of();
-        featureFlagClient.loadFeatureFlags(clientMock, null, emptyLabelList, emptyTags, context);
+        featureFlagLoader.loadFeatureFlags(clientMock, null, emptyLabelList, emptyTags, context);
 
         // Capture the SettingSelector passed to listSettingsByPage
         ArgumentCaptor<SettingSelector> selectorCaptor = ArgumentCaptor.forClass(SettingSelector.class);
@@ -443,7 +653,7 @@ public class FeatureFlagClientTest {
 
         String[] multiLabelList = { "dev", "prod" };
         List<String> tagsFilter = Arrays.asList("env=staging");
-        featureFlagClient.loadFeatureFlags(clientMock, null, multiLabelList, tagsFilter, context);
+        featureFlagLoader.loadFeatureFlags(clientMock, null, multiLabelList, tagsFilter, context);
 
         // Capture all SettingSelector instances passed to listFeatureFlags (one per label)
         ArgumentCaptor<SettingSelector> selectorCaptor = ArgumentCaptor.forClass(SettingSelector.class);
@@ -459,7 +669,7 @@ public class FeatureFlagClientTest {
 
     /**
      * Walks the config-level telemetry flow end-to-end: an initial load with Seed+Telemetry must populate the shared
-     * FeatureFlagTracing reference that FeatureFlagClient hands to the HTTP pipeline through the request Context. The
+     * FeatureFlagTracing reference that FeatureFlagLoader hands to the HTTP pipeline through the request Context. The
      * same reference is read by TracingInfo on every subsequent request, so the FFFeatures string it produces must
      * track the latest load. After resetting and reloading with telemetry disabled, the reference must report Seed only.
      */
@@ -476,7 +686,7 @@ public class FeatureFlagClientTest {
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenReturn(firstLoad);
 
         // Step 2: initial load.
-        featureFlagClient.loadFeatureFlags(clientMock, null, emptyLabelList, null, context);
+        featureFlagLoader.loadFeatureFlags(clientMock, null, emptyLabelList, null, context);
 
         // Pull the live FeatureFlagTracing reference out of the Context the client received during load. This is the
         // same reference TracingInfo caches and reads on every outbound request (including refresh checks that pass
@@ -485,7 +695,7 @@ public class FeatureFlagClientTest {
         Mockito.verify(clientMock).listSettingsByPage(Mockito.any(), contextCaptor.capture());
         FeatureFlagTracing ffTracing = (FeatureFlagTracing) contextCaptor.getValue()
             .getData("FeatureFlagTracing").orElse(null);
-        assertNotNull(ffTracing, "FeatureFlagClient must publish its tracing instance through the request Context");
+        assertNotNull(ffTracing, "FeatureFlagLoader must publish its tracing instance through the request Context");
 
         // Steps 3 + 4: the shared reference now advertises Seed+Telemetry for subsequent requests.
         assertEquals("Seed+Telemetry", ffTracing.createFFFeaturesString(),
@@ -502,8 +712,8 @@ public class FeatureFlagClientTest {
             List.of((ConfigurationSetting) seedOnly));
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenReturn(secondLoad);
 
-        featureFlagClient.resetTelemetry();
-        featureFlagClient.loadFeatureFlags(clientMock, null, emptyLabelList, null, context);
+        featureFlagLoader.resetTelemetry();
+        featureFlagLoader.loadFeatureFlags(clientMock, null, emptyLabelList, null, context);
 
         // Steps 7 + 8: the same shared reference now advertises Seed only.
         assertEquals("Seed", ffTracing.createFFFeaturesString(),

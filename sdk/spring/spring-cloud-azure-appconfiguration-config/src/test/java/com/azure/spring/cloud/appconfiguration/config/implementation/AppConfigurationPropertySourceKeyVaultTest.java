@@ -78,7 +78,7 @@ public class AppConfigurationPropertySourceKeyVaultTest {
     private Context contextMock;
 
     @Mock
-    private FeatureFlagClient featureFlagClientMock;
+    private FeatureFlagLoader featureFlagLoaderMock;
 
     private MockitoSession session;
 
@@ -96,7 +96,7 @@ public class AppConfigurationPropertySourceKeyVaultTest {
 
         String[] labelFilter = { "\0" };
         propertySource = new AppConfigurationApplicationSettingPropertySource(TEST_STORE_NAME, replicaClientMock,
-            keyVaultClientFactoryMock, KEY_FILTER, labelFilter, null, featureFlagClientMock);
+            keyVaultClientFactoryMock, KEY_FILTER, labelFilter, null, featureFlagLoaderMock);
     }
 
     @AfterEach

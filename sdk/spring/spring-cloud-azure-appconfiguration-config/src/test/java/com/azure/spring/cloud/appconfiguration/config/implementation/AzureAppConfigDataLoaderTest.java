@@ -25,6 +25,8 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -44,6 +46,7 @@ import com.azure.spring.cloud.appconfiguration.config.implementation.properties.
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.AppConfigurationStoreMonitoring;
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.AppConfigurationStoreTrigger;
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.ConfigStore;
+import com.azure.spring.cloud.appconfiguration.config.implementation.properties.FeatureFlagKeyValueSelector;
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.FeatureFlagStore;
 
 public class AzureAppConfigDataLoaderTest {
@@ -108,7 +111,7 @@ public class AzureAppConfigDataLoaderTest {
 
         // Setup common mocks for ConfigDataLoaderContext
         lenient().when(configDataLoaderContextMock.getBootstrapContext()).thenReturn(bootstrapContextMock);
-        lenient().when(bootstrapContextMock.isRegistered(FeatureFlagClient.class)).thenReturn(false);
+        lenient().when(bootstrapContextMock.isRegistered(FeatureFlagLoader.class)).thenReturn(false);
         lenient().when(bootstrapContextMock.get(AppConfigurationReplicaClientFactory.class))
             .thenReturn(replicaClientFactoryMock);
         lenient().when(bootstrapContextMock.get(AppConfigurationKeyVaultClientFactory.class))
@@ -193,6 +196,28 @@ public class AzureAppConfigDataLoaderTest {
         verify(stateHolderMock).setLoadState(ENDPOINT, true);
         verify(replicaClientFactoryMock, times(1)).findActiveClients(ENDPOINT);
         verify(replicaClientFactoryMock, times(1)).getNextActiveClient(eq(ENDPOINT), eq(true));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void disabledFeatureFlagsIgnoreConfiguredSelectorsTest(boolean startup) throws IOException {
+        configStore.getSelects().add(new AppConfigurationKeyValueSelector()
+            .setKeyFilter(KEY_FILTER).setLabelFilter(LABEL_FILTER));
+        configStore.getFeatureFlags().setSelects(List.of(new FeatureFlagKeyValueSelector().setKeyFilter("Beta*")));
+        AzureAppConfigDataResource disabledFeatureFlagResource = new AzureAppConfigDataResource(
+            true, configStore, resource.getProfiles(), startup, Duration.ofMinutes(1), Duration.ofMillis(100));
+        when(replicaClientFactoryMock.getNextActiveClient(ENDPOINT, true)).thenReturn(clientMock);
+        when(clientMock.listSettings(any(), any())).thenReturn(List.of(
+            new ConfigurationSetting().setKey("/application/setting").setValue("hello")));
+
+        ConfigData result = new AzureAppConfigDataLoader(logFactoryMock)
+            .load(configDataLoaderContextMock, disabledFeatureFlagResource);
+
+        assertEquals(1, result.getPropertySources().size());
+        assertEquals("hello", result.getPropertySources().get(0).getProperty("setting"));
+        verify(clientMock, never()).listSettingsByPage(any(), any());
+        verify(clientMock, never()).listFeatureFlagsByPage(any(), any());
+        verify(stateHolderMock).setLoadState(ENDPOINT, true);
     }
 
     @Test

@@ -32,6 +32,7 @@ import org.mockito.quality.Strictness;
 import com.azure.core.util.Context;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
 import com.azure.data.appconfiguration.models.FeatureFlagConfigurationSetting;
+import com.azure.data.appconfiguration.models.FeatureFlagSelector;
 import com.azure.data.appconfiguration.models.SettingSelector;
 import com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationRefreshUtil.RefreshEventData;
 import com.azure.spring.cloud.appconfiguration.config.implementation.autofailover.ReplicaLookUp;
@@ -531,6 +532,28 @@ public class AppConfigurationRefreshUtilTest {
             Duration.ofMinutes(10), (long) 60, replicaLookUpMock);
         assertTrue(eventData.getDoRefresh());
         verify(clientOriginMock, times(0)).getWatchKey(Mockito.anyString(), Mockito.anyString(),
+            Mockito.any(Context.class));
+    }
+
+    @Test
+    public void refreshStoresCheckDedicatedFeatureFlagTestTriggerRefresh(TestInfo testInfo) {
+        endpoint = testInfo.getDisplayName() + ".azconfig.io";
+        setupFeatureFlagLoad();
+
+        FeatureFlagState ffState = new FeatureFlagState(List.of(),
+            List.of(new FeatureFlagSelector().setNameFilter("Beta*")),
+            Math.toIntExact(Duration.ofMinutes(-1).getSeconds()), endpoint);
+
+        when(currentStateMock.getLoadState(endpoint)).thenReturn(true);
+        when(currentStateMock.getStateFeatureFlag(endpoint)).thenReturn(ffState);
+        when(clientOriginMock.checkFeatureFlagWatch(Mockito.any(FeatureFlagSelector.class),
+            Mockito.any(Context.class))).thenReturn(true);
+
+        RefreshEventData eventData = refreshUtil.refreshStoresCheck(clientFactoryMock,
+            Duration.ofMinutes(10), (long) 60, replicaLookUpMock);
+
+        assertTrue(eventData.getDoRefresh());
+        verify(clientOriginMock).checkFeatureFlagWatch(Mockito.any(FeatureFlagSelector.class),
             Mockito.any(Context.class));
     }
 
