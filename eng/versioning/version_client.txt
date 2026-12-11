@@ -296,7 +296,7 @@ com.azure.resourcemanager:azure-resourcemanager-relay;1.1.0;1.2.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-costmanagement;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-recoveryservices;1.9.0;1.10.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-kusto;1.2.0;1.3.0-beta.1
-com.azure.resourcemanager:azure-resourcemanager-loganalytics;2.2.0;2.3.0-beta.1
+com.azure.resourcemanager:azure-resourcemanager-loganalytics;2.3.0;2.4.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-eventgrid;1.2.0;1.3.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-healthbot;1.2.0;1.3.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-confluent;1.2.0;1.3.0-beta.3
@@ -421,7 +421,7 @@ com.azure.resourcemanager:azure-resourcemanager-containerservicefleet;1.4.0;1.5.
 com.azure.resourcemanager:azure-resourcemanager-storagemover;1.6.0;1.7.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-graphservices;1.1.0;1.2.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-voiceservices;1.1.0;1.2.0-beta.1
-com.azure.resourcemanager:azure-resourcemanager-paloaltonetworks-ngfw;1.3.0;1.4.0-beta.1
+com.azure.resourcemanager:azure-resourcemanager-paloaltonetworks-ngfw;1.3.0;1.4.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-newrelicobservability;1.3.0;1.4.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-qumulo;1.2.0;1.3.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-selfhelp;1.0.0;1.1.0-beta.7
@@ -510,7 +510,7 @@ com.azure.resourcemanager:azure-resourcemanager-monitor-slis;1.0.0-beta.2;1.0.0-
 com.azure.resourcemanager:azure-resourcemanager-monitor-workspaces;1.0.0;1.1.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-programenrollment;1.0.0-beta.1;1.0.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-resiliencemanagement;1.0.0;1.1.0-beta.1
-com.azure.resourcemanager:azure-resourcemanager-napsteromniagentapi;1.0.0-beta.1;1.0.0-beta.2
+com.azure.resourcemanager:azure-resourcemanager-napsteromniagentapi;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-compute-bulkactions;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-commvaultcontentstore;1.1.0;1.2.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-billing-trust;1.0.0-beta.1;1.0.0-beta.2

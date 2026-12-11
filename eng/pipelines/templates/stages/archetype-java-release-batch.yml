@@ -349,7 +349,7 @@ stages:
               fetchFilter: tree:0
               fetchDepth: 0
               fetchTags: false
-              sparseCheckoutPatterns: /* !/*/ /eng /.config ${{ parameters.ServiceDirectory }} **/*.xml **/*.md !sdk/**/test-recordings !sdk/**/session-records
+              sparseCheckoutPatterns: /* !/*/ /eng /.config ${{ parameters.ServiceDirectory }} **/*.xml **/*.md **/perf-tests*.yml **/perf-tests*.yaml !sdk/**/test-recordings !sdk/**/session-records
               env:
                 AGENT_SOURCE_CHECKOUT_QUIET: 'true'
 
@@ -371,8 +371,8 @@ stages:
 
             - script: |
                 python --version
-                python eng/versioning/update_versions.py --auto-version-increment --skip-readme
-              displayName: Update pom files for incremented versions
+                python eng/versioning/update_versions.py --auto-version-increment --skip-readme --include-perf-tests --perf-tests-ga-only
+              displayName: Update pom and perf test files for incremented versions
 
             - template: /eng/common/pipelines/templates/steps/create-pull-request.yml
               parameters:

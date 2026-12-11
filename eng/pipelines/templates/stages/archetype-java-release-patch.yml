@@ -226,7 +226,7 @@ stages:
               fetchFilter: tree:0
               fetchDepth: 0
               fetchTags: false
-              sparseCheckoutPatterns: /* !/*/ /eng /.config **/*.xml **/*.md !sdk/**/test-recordings/* !sdk/**/session-records/*
+              sparseCheckoutPatterns: /* !/*/ /eng /.config **/*.xml **/*.md **/perf-tests*.yml **/perf-tests*.yaml !sdk/**/test-recordings/* !sdk/**/session-records/*
               env:
                 AGENT_SOURCE_CHECKOUT_QUIET: 'true'
 
@@ -251,7 +251,7 @@ stages:
                   PRBranchName: merge-back-patch-release-$(Build.SourceBranchName)-$(Build.BuildId)
                   CommitMsg: "Merge back patch release $(Build.SourceBranchName)"
                   PRTitle: "Merge back patch release $(Build.SourceBranchName)"
-                  PRBody: "Promotes released patch dependency versions, inserts the prepared patch changelog entries, and regenerates pom.xml files. Source resets and README changes are intentionally excluded."
+                  PRBody: "Promotes released patch dependency versions, inserts the prepared patch changelog entries, and updates pom.xml and perf test files. Source resets and README changes are intentionally excluded."
                   CloseAfterOpenForTesting: '${{ parameters.TestPipeline }}'
                   AuthToken: ''
 
@@ -272,7 +272,9 @@ stages:
                   arguments: >
                     --auto-version-increment
                     --skip-readme
-                displayName: Update pom files for incremented versions
+                    --include-perf-tests
+                    --perf-tests-ga-only
+                displayName: Update pom and perf test files for incremented versions
 
               - template: /eng/common/pipelines/templates/steps/create-pull-request.yml
                 parameters:
