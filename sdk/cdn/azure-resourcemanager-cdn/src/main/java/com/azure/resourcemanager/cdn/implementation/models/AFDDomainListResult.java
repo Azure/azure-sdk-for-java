@@ -10,19 +10,19 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.cdn.fluent.models.AfdOriginGroupInner;
+import com.azure.resourcemanager.cdn.fluent.models.AfdDomainInner;
 import java.io.IOException;
 import java.util.List;
 
 /**
- * The response of a AFDOriginGroup list operation.
+ * The response of a AFDDomain list operation.
  */
 @Immutable
-public final class AfdOriginGroupListResult implements JsonSerializable<AfdOriginGroupListResult> {
+public final class AFDDomainListResult implements JsonSerializable<AFDDomainListResult> {
     /*
-     * The AFDOriginGroup items on this page
+     * The AFDDomain items on this page
      */
-    private List<AfdOriginGroupInner> value;
+    private List<AfdDomainInner> value;
 
     /*
      * The link to the next page of items
@@ -30,17 +30,17 @@ public final class AfdOriginGroupListResult implements JsonSerializable<AfdOrigi
     private String nextLink;
 
     /**
-     * Creates an instance of AfdOriginGroupListResult class.
+     * Creates an instance of AFDDomainListResult class.
      */
-    private AfdOriginGroupListResult() {
+    private AFDDomainListResult() {
     }
 
     /**
-     * Get the value property: The AFDOriginGroup items on this page.
+     * Get the value property: The AFDDomain items on this page.
      * 
      * @return the value value.
      */
-    public List<AfdOriginGroupInner> value() {
+    public List<AfdDomainInner> value() {
         return this.value;
     }
 
@@ -61,13 +61,13 @@ public final class AfdOriginGroupListResult implements JsonSerializable<AfdOrigi
     public void validate() {
         if (value() == null) {
             throw LOGGER.atError()
-                .log(new IllegalArgumentException("Missing required property value in model AfdOriginGroupListResult"));
+                .log(new IllegalArgumentException("Missing required property value in model AFDDomainListResult"));
         } else {
             value().forEach(e -> e.validate());
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(AfdOriginGroupListResult.class);
+    private static final ClientLogger LOGGER = new ClientLogger(AFDDomainListResult.class);
 
     /**
      * {@inheritDoc}
@@ -81,33 +81,32 @@ public final class AfdOriginGroupListResult implements JsonSerializable<AfdOrigi
     }
 
     /**
-     * Reads an instance of AfdOriginGroupListResult from the JsonReader.
+     * Reads an instance of AFDDomainListResult from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of AfdOriginGroupListResult if the JsonReader was pointing to an instance of it, or null if
-     * it was pointing to JSON null.
+     * @return An instance of AFDDomainListResult if the JsonReader was pointing to an instance of it, or null if it was
+     * pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the AfdOriginGroupListResult.
+     * @throws IOException If an error occurs while reading the AFDDomainListResult.
      */
-    public static AfdOriginGroupListResult fromJson(JsonReader jsonReader) throws IOException {
+    public static AFDDomainListResult fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            AfdOriginGroupListResult deserializedAfdOriginGroupListResult = new AfdOriginGroupListResult();
+            AFDDomainListResult deserializedAFDDomainListResult = new AFDDomainListResult();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("value".equals(fieldName)) {
-                    List<AfdOriginGroupInner> value
-                        = reader.readArray(reader1 -> AfdOriginGroupInner.fromJson(reader1));
-                    deserializedAfdOriginGroupListResult.value = value;
+                    List<AfdDomainInner> value = reader.readArray(reader1 -> AfdDomainInner.fromJson(reader1));
+                    deserializedAFDDomainListResult.value = value;
                 } else if ("nextLink".equals(fieldName)) {
-                    deserializedAfdOriginGroupListResult.nextLink = reader.getString();
+                    deserializedAFDDomainListResult.nextLink = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedAfdOriginGroupListResult;
+            return deserializedAFDDomainListResult;
         });
     }
 }

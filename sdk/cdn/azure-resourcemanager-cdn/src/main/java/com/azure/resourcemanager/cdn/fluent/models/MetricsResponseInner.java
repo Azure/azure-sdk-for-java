@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.models.MetricsGranularity;
 import com.azure.resourcemanager.cdn.models.MetricsResponseSeriesItem;
@@ -118,8 +119,12 @@ public final class MetricsResponseInner implements JsonSerializable<MetricsRespo
      * @throws IOException If an error occurs while reading the MetricsResponseInner.
      */
     public static MetricsResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MetricsResponseInner::new, (deserializedMetricsResponseInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MetricsResponseInner deserializedMetricsResponseInner = new MetricsResponseInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("dateTimeBegin".equals(fieldName)) {
                     deserializedMetricsResponseInner.dateTimeBegin = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -135,6 +140,9 @@ public final class MetricsResponseInner implements JsonSerializable<MetricsRespo
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMetricsResponseInner;
+        });
     }
 }

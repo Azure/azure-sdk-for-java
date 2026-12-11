@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,8 +105,12 @@ public final class MigrationErrorType implements JsonSerializable<MigrationError
      * @throws IOException If an error occurs while reading the MigrationErrorType.
      */
     public static MigrationErrorType fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MigrationErrorType::new, (deserializedMigrationErrorType, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MigrationErrorType deserializedMigrationErrorType = new MigrationErrorType();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("code".equals(fieldName)) {
                     deserializedMigrationErrorType.code = reader.getString();
                 } else if ("resourceName".equals(fieldName)) {
@@ -117,6 +122,9 @@ public final class MigrationErrorType implements JsonSerializable<MigrationError
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMigrationErrorType;
+        });
     }
 }

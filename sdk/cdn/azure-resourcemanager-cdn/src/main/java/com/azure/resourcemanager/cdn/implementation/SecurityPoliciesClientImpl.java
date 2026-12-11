@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.cdn.implementation;
 
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -27,11 +23,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cdn.fluent.SecurityPoliciesClient;
@@ -132,40 +130,46 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing security policy within a profile along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SecurityPolicyInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String securityPolicyName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicyName, "securityPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, securityPolicyName, APPLICATION_JSON,
-            context), () -> this.client.getContext());
+        if (securityPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter securityPolicyName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, securityPolicyName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -185,69 +189,133 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityPolicyInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String securityPolicyName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicyName, "securityPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
+        if (securityPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter securityPolicyName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, securityPolicyName, APPLICATION_JSON, context);
+            resourceGroupName, profileName, securityPolicyName, accept, context);
     }
 
-    @Override
+    /**
+     * Gets an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing security policy within a profile on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SecurityPolicyInner> getAsync(String resourceGroupName, String profileName, String securityPolicyName) {
         return getWithResponseAsync(resourceGroupName, profileName, securityPolicyName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing security policy within a profile along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecurityPolicyInner> getWithResponse(String resourceGroupName, String profileName,
         String securityPolicyName, Context context) {
         return getWithResponseAsync(resourceGroupName, profileName, securityPolicyName, context).block();
     }
 
-    @Override
+    /**
+     * Gets an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing security policy within a profile.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityPolicyInner get(String resourceGroupName, String profileName, String securityPolicyName) {
         return getWithResponse(resourceGroupName, profileName, securityPolicyName, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates a new security policy within the specified profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicy The security policy properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return securityPolicy association for AzureFrontDoor profile along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String securityPolicyName, SecurityPolicyInner securityPolicy) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicyName, "securityPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicy, "securityPolicy")) != null) {
-            return Mono.error(validationError);
+        if (securityPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter securityPolicyName is required and cannot be null."));
+        }
+        if (securityPolicy == null) {
+            return Mono.error(new IllegalArgumentException("Parameter securityPolicy is required and cannot be null."));
         } else {
             securityPolicy.validate();
         }
-        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, securityPolicyName, APPLICATION_JSON,
-            APPLICATION_JSON, securityPolicy, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, securityPolicyName, contentType,
+                accept, securityPolicy, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -268,31 +336,50 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String securityPolicyName, SecurityPolicyInner securityPolicy, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicyName, "securityPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicy, "securityPolicy")) != null) {
-            return Mono.error(validationError);
+        if (securityPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter securityPolicyName is required and cannot be null."));
+        }
+        if (securityPolicy == null) {
+            return Mono.error(new IllegalArgumentException("Parameter securityPolicy is required and cannot be null."));
         } else {
             securityPolicy.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, securityPolicyName, APPLICATION_JSON, APPLICATION_JSON, securityPolicy,
-            context);
+            resourceGroupName, profileName, securityPolicyName, contentType, accept, securityPolicy, context);
     }
 
-    @Override
+    /**
+     * Creates a new security policy within the specified profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicy The security policy properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of securityPolicy association for AzureFrontDoor profile.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<SecurityPolicyInner>, SecurityPolicyInner> beginCreateAsync(String resourceGroupName,
         String profileName, String securityPolicyName, SecurityPolicyInner securityPolicy) {
@@ -326,7 +413,19 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             SecurityPolicyInner.class, SecurityPolicyInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates a new security policy within the specified profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicy The security policy properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of securityPolicy association for AzureFrontDoor profile.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SecurityPolicyInner>, SecurityPolicyInner> beginCreate(String resourceGroupName,
         String profileName, String securityPolicyName, SecurityPolicyInner securityPolicy) {
@@ -334,7 +433,20 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a new security policy within the specified profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicy The security policy properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of securityPolicy association for AzureFrontDoor profile.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SecurityPolicyInner>, SecurityPolicyInner> beginCreate(String resourceGroupName,
         String profileName, String securityPolicyName, SecurityPolicyInner securityPolicy, Context context) {
@@ -342,7 +454,19 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a new security policy within the specified profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicy The security policy properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return securityPolicy association for AzureFrontDoor profile on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SecurityPolicyInner> createAsync(String resourceGroupName, String profileName,
         String securityPolicyName, SecurityPolicyInner securityPolicy) {
@@ -371,46 +495,94 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates a new security policy within the specified profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicy The security policy properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return securityPolicy association for AzureFrontDoor profile.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityPolicyInner create(String resourceGroupName, String profileName, String securityPolicyName,
         SecurityPolicyInner securityPolicy) {
         return createAsync(resourceGroupName, profileName, securityPolicyName, securityPolicy).block();
     }
 
-    @Override
+    /**
+     * Creates a new security policy within the specified profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicy The security policy properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return securityPolicy association for AzureFrontDoor profile.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityPolicyInner create(String resourceGroupName, String profileName, String securityPolicyName,
         SecurityPolicyInner securityPolicy, Context context) {
         return createAsync(resourceGroupName, profileName, securityPolicyName, securityPolicy, context).block();
     }
 
-    @Override
+    /**
+     * Updates an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicyUpdateProperties Security policy update properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return securityPolicy association for AzureFrontDoor profile along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> patchWithResponseAsync(String resourceGroupName, String profileName,
         String securityPolicyName, SecurityPolicyUpdateParameters securityPolicyUpdateProperties) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicyName, "securityPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicyUpdateProperties, "securityPolicyUpdateProperties"))
-            != null) {
-            return Mono.error(validationError);
+        if (securityPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter securityPolicyName is required and cannot be null."));
+        }
+        if (securityPolicyUpdateProperties == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter securityPolicyUpdateProperties is required and cannot be null."));
         } else {
             securityPolicyUpdateProperties.validate();
         }
-        return withContext(context -> service.patch(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, securityPolicyName, APPLICATION_JSON,
-            APPLICATION_JSON, securityPolicyUpdateProperties, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.patch(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, securityPolicyName, contentType,
+                accept, securityPolicyUpdateProperties, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -431,32 +603,52 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> patchWithResponseAsync(String resourceGroupName, String profileName,
         String securityPolicyName, SecurityPolicyUpdateParameters securityPolicyUpdateProperties, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicyName, "securityPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicyUpdateProperties, "securityPolicyUpdateProperties"))
-            != null) {
-            return Mono.error(validationError);
+        if (securityPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter securityPolicyName is required and cannot be null."));
+        }
+        if (securityPolicyUpdateProperties == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter securityPolicyUpdateProperties is required and cannot be null."));
         } else {
             securityPolicyUpdateProperties.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.patch(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, securityPolicyName, APPLICATION_JSON, APPLICATION_JSON,
-            securityPolicyUpdateProperties, context);
+            resourceGroupName, profileName, securityPolicyName, contentType, accept, securityPolicyUpdateProperties,
+            context);
     }
 
-    @Override
+    /**
+     * Updates an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicyUpdateProperties Security policy update properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of securityPolicy association for AzureFrontDoor profile.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<SecurityPolicyInner>, SecurityPolicyInner> beginPatchAsync(String resourceGroupName,
         String profileName, String securityPolicyName, SecurityPolicyUpdateParameters securityPolicyUpdateProperties) {
@@ -491,7 +683,19 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             SecurityPolicyInner.class, SecurityPolicyInner.class, context);
     }
 
-    @Override
+    /**
+     * Updates an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicyUpdateProperties Security policy update properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of securityPolicy association for AzureFrontDoor profile.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SecurityPolicyInner>, SecurityPolicyInner> beginPatch(String resourceGroupName,
         String profileName, String securityPolicyName, SecurityPolicyUpdateParameters securityPolicyUpdateProperties) {
@@ -499,7 +703,20 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Updates an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicyUpdateProperties Security policy update properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of securityPolicy association for AzureFrontDoor profile.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SecurityPolicyInner>, SecurityPolicyInner> beginPatch(String resourceGroupName,
         String profileName, String securityPolicyName, SecurityPolicyUpdateParameters securityPolicyUpdateProperties,
@@ -510,7 +727,19 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Updates an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicyUpdateProperties Security policy update properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return securityPolicy association for AzureFrontDoor profile on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SecurityPolicyInner> patchAsync(String resourceGroupName, String profileName, String securityPolicyName,
         SecurityPolicyUpdateParameters securityPolicyUpdateProperties) {
@@ -540,14 +769,39 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Updates an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicyUpdateProperties Security policy update properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return securityPolicy association for AzureFrontDoor profile.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityPolicyInner patch(String resourceGroupName, String profileName, String securityPolicyName,
         SecurityPolicyUpdateParameters securityPolicyUpdateProperties) {
         return patchAsync(resourceGroupName, profileName, securityPolicyName, securityPolicyUpdateProperties).block();
     }
 
-    @Override
+    /**
+     * Updates an existing security policy within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param securityPolicyUpdateProperties Security policy update properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return securityPolicy association for AzureFrontDoor profile.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityPolicyInner patch(String resourceGroupName, String profileName, String securityPolicyName,
         SecurityPolicyUpdateParameters securityPolicyUpdateProperties, Context context) {
@@ -555,27 +809,44 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             .block();
     }
 
-    @Override
+    /**
+     * Deletes an existing security policy within profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String securityPolicyName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicyName, "securityPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, securityPolicyName, context),
-            () -> this.client.getContext());
+        if (securityPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter securityPolicyName is required and cannot be null."));
+        }
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, securityPolicyName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -594,25 +865,42 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String securityPolicyName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(securityPolicyName, "securityPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        }
+        if (securityPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter securityPolicyName is required and cannot be null."));
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, profileName, securityPolicyName, context);
     }
 
-    @Override
+    /**
+     * Deletes an existing security policy within profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String profileName,
         String securityPolicyName) {
@@ -645,21 +933,55 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             context);
     }
 
-    @Override
+    /**
+     * Deletes an existing security policy within profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String profileName,
         String securityPolicyName) {
         return this.beginDeleteAsync(resourceGroupName, profileName, securityPolicyName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes an existing security policy within profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String profileName,
         String securityPolicyName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, profileName, securityPolicyName, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes an existing security policy within profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String profileName, String securityPolicyName) {
         return beginDeleteAsync(resourceGroupName, profileName, securityPolicyName).last()
@@ -686,13 +1008,34 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes an existing security policy within profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String profileName, String securityPolicyName) {
         deleteAsync(resourceGroupName, profileName, securityPolicyName).block();
     }
 
-    @Override
+    /**
+     * Deletes an existing security policy within profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param securityPolicyName Name of the security policy under the profile.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String profileName, String securityPolicyName, Context context) {
         deleteAsync(resourceGroupName, profileName, securityPolicyName, context).block();
@@ -713,22 +1056,28 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityPolicyInner>> listByProfileSinglePageAsync(String resourceGroupName,
         String profileName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByProfile(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    resourceGroupName, profileName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByProfile(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context))
+            .<PagedResponse<SecurityPolicyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -747,24 +1096,41 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityPolicyInner>> listByProfileSinglePageAsync(String resourceGroupName,
         String profileName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByProfile(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, profileName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, profileName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Lists security policies associated with the profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a SecurityPolicy list operation as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<SecurityPolicyInner> listByProfileAsync(String resourceGroupName, String profileName) {
         return new PagedFlux<>(() -> listByProfileSinglePageAsync(resourceGroupName, profileName),
@@ -790,13 +1156,34 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
             nextLink -> listByProfileNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Lists security policies associated with the profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a SecurityPolicy list operation as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityPolicyInner> listByProfile(String resourceGroupName, String profileName) {
         return new PagedIterable<>(listByProfileAsync(resourceGroupName, profileName));
     }
 
-    @Override
+    /**
+     * Lists security policies associated with the profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a SecurityPolicy list operation as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityPolicyInner> listByProfile(String resourceGroupName, String profileName,
         Context context) {
@@ -815,17 +1202,19 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityPolicyInner>> listByProfileNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listByProfileNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByProfileNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<SecurityPolicyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -842,15 +1231,17 @@ public final class SecurityPoliciesClientImpl implements SecurityPoliciesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityPolicyInner>> listByProfileNextSinglePageAsync(String nextLink,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByProfileNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByProfileNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

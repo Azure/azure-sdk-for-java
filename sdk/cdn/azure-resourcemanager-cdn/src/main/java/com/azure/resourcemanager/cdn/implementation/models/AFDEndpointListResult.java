@@ -18,7 +18,7 @@ import java.util.List;
  * The response of a AFDEndpoint list operation.
  */
 @Immutable
-public final class AfdEndpointListResult implements JsonSerializable<AfdEndpointListResult> {
+public final class AFDEndpointListResult implements JsonSerializable<AFDEndpointListResult> {
     /*
      * The AFDEndpoint items on this page
      */
@@ -30,9 +30,9 @@ public final class AfdEndpointListResult implements JsonSerializable<AfdEndpoint
     private String nextLink;
 
     /**
-     * Creates an instance of AfdEndpointListResult class.
+     * Creates an instance of AFDEndpointListResult class.
      */
-    private AfdEndpointListResult() {
+    private AFDEndpointListResult() {
     }
 
     /**
@@ -61,13 +61,13 @@ public final class AfdEndpointListResult implements JsonSerializable<AfdEndpoint
     public void validate() {
         if (value() == null) {
             throw LOGGER.atError()
-                .log(new IllegalArgumentException("Missing required property value in model AfdEndpointListResult"));
+                .log(new IllegalArgumentException("Missing required property value in model AFDEndpointListResult"));
         } else {
             value().forEach(e -> e.validate());
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(AfdEndpointListResult.class);
+    private static final ClientLogger LOGGER = new ClientLogger(AFDEndpointListResult.class);
 
     /**
      * {@inheritDoc}
@@ -81,32 +81,32 @@ public final class AfdEndpointListResult implements JsonSerializable<AfdEndpoint
     }
 
     /**
-     * Reads an instance of AfdEndpointListResult from the JsonReader.
+     * Reads an instance of AFDEndpointListResult from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of AfdEndpointListResult if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of AFDEndpointListResult if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the AfdEndpointListResult.
+     * @throws IOException If an error occurs while reading the AFDEndpointListResult.
      */
-    public static AfdEndpointListResult fromJson(JsonReader jsonReader) throws IOException {
+    public static AFDEndpointListResult fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            AfdEndpointListResult deserializedAfdEndpointListResult = new AfdEndpointListResult();
+            AFDEndpointListResult deserializedAFDEndpointListResult = new AFDEndpointListResult();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("value".equals(fieldName)) {
                     List<AfdEndpointInner> value = reader.readArray(reader1 -> AfdEndpointInner.fromJson(reader1));
-                    deserializedAfdEndpointListResult.value = value;
+                    deserializedAFDEndpointListResult.value = value;
                 } else if ("nextLink".equals(fieldName)) {
-                    deserializedAfdEndpointListResult.nextLink = reader.getString();
+                    deserializedAFDEndpointListResult.nextLink = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedAfdEndpointListResult;
+            return deserializedAFDEndpointListResult;
         });
     }
 }

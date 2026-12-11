@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -134,9 +135,13 @@ public final class SecurityPolicyWebApplicationFirewallAssociation
      * @throws IOException If an error occurs while reading the SecurityPolicyWebApplicationFirewallAssociation.
      */
     public static SecurityPolicyWebApplicationFirewallAssociation fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SecurityPolicyWebApplicationFirewallAssociation::new,
-            (deserializedSecurityPolicyWebApplicationFirewallAssociation, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SecurityPolicyWebApplicationFirewallAssociation deserializedSecurityPolicyWebApplicationFirewallAssociation
+                = new SecurityPolicyWebApplicationFirewallAssociation();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("domains".equals(fieldName)) {
                     List<ActivatedResourceReference> domains
                         = reader.readArray(reader1 -> ActivatedResourceReference.fromJson(reader1));
@@ -150,6 +155,9 @@ public final class SecurityPolicyWebApplicationFirewallAssociation
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSecurityPolicyWebApplicationFirewallAssociation;
+        });
     }
 }

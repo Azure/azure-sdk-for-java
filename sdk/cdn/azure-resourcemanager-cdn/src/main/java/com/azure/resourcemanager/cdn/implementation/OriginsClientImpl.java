@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.cdn.implementation;
 
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -27,11 +23,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cdn.fluent.OriginsClient;
@@ -131,43 +129,48 @@ public final class OriginsClientImpl implements OriginsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing origin within an endpoint along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<OriginInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String originName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(originName, "originName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, originName, APPLICATION_JSON,
-            context), () -> this.client.getContext());
+        if (originName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter originName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, originName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -188,28 +191,46 @@ public final class OriginsClientImpl implements OriginsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OriginInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String originName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(originName, "originName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
+        if (originName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter originName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, originName, APPLICATION_JSON, context);
+            resourceGroupName, profileName, endpointName, originName, accept, context);
     }
 
-    @Override
+    /**
+     * Gets an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing origin within an endpoint on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<OriginInner> getAsync(String resourceGroupName, String profileName, String endpointName,
         String originName) {
@@ -217,47 +238,95 @@ public final class OriginsClientImpl implements OriginsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing origin within an endpoint along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OriginInner> getWithResponse(String resourceGroupName, String profileName, String endpointName,
         String originName, Context context) {
         return getWithResponseAsync(resourceGroupName, profileName, endpointName, originName, context).block();
     }
 
-    @Override
+    /**
+     * Gets an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing origin within an endpoint.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OriginInner get(String resourceGroupName, String profileName, String endpointName, String originName) {
         return getWithResponse(resourceGroupName, profileName, endpointName, originName, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates a new origin within the specified endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param origin Origin properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return cDN origin is the source of the content being delivered via CDN along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String originName, OriginInner origin) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(originName, "originName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(origin, "origin")) != null) {
-            return Mono.error(validationError);
+        if (originName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter originName is required and cannot be null."));
+        }
+        if (origin == null) {
+            return Mono.error(new IllegalArgumentException("Parameter origin is required and cannot be null."));
         } else {
             origin.validate();
         }
-        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, originName, APPLICATION_JSON,
-            APPLICATION_JSON, origin, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, originName, contentType,
+                accept, origin, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -279,34 +348,53 @@ public final class OriginsClientImpl implements OriginsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String originName, OriginInner origin, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(originName, "originName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(origin, "origin")) != null) {
-            return Mono.error(validationError);
+        if (originName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter originName is required and cannot be null."));
+        }
+        if (origin == null) {
+            return Mono.error(new IllegalArgumentException("Parameter origin is required and cannot be null."));
         } else {
             origin.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, originName, APPLICATION_JSON, APPLICATION_JSON, origin,
-            context);
+            resourceGroupName, profileName, endpointName, originName, contentType, accept, origin, context);
     }
 
-    @Override
+    /**
+     * Creates a new origin within the specified endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param origin Origin properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of cDN origin is the source of the content being delivered via CDN.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<OriginInner>, OriginInner> beginCreateAsync(String resourceGroupName,
         String profileName, String endpointName, String originName, OriginInner origin) {
@@ -341,14 +429,41 @@ public final class OriginsClientImpl implements OriginsClient {
             OriginInner.class, OriginInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates a new origin within the specified endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param origin Origin properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of cDN origin is the source of the content being delivered via CDN.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OriginInner>, OriginInner> beginCreate(String resourceGroupName, String profileName,
         String endpointName, String originName, OriginInner origin) {
         return this.beginCreateAsync(resourceGroupName, profileName, endpointName, originName, origin).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a new origin within the specified endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param origin Origin properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of cDN origin is the source of the content being delivered via CDN.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OriginInner>, OriginInner> beginCreate(String resourceGroupName, String profileName,
         String endpointName, String originName, OriginInner origin, Context context) {
@@ -356,7 +471,20 @@ public final class OriginsClientImpl implements OriginsClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a new origin within the specified endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param origin Origin properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return cDN origin is the source of the content being delivered via CDN on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<OriginInner> createAsync(String resourceGroupName, String profileName, String endpointName,
         String originName, OriginInner origin) {
@@ -386,48 +514,99 @@ public final class OriginsClientImpl implements OriginsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates a new origin within the specified endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param origin Origin properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return cDN origin is the source of the content being delivered via CDN.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OriginInner create(String resourceGroupName, String profileName, String endpointName, String originName,
         OriginInner origin) {
         return createAsync(resourceGroupName, profileName, endpointName, originName, origin).block();
     }
 
-    @Override
+    /**
+     * Creates a new origin within the specified endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param origin Origin properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return cDN origin is the source of the content being delivered via CDN.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OriginInner create(String resourceGroupName, String profileName, String endpointName, String originName,
         OriginInner origin, Context context) {
         return createAsync(resourceGroupName, profileName, endpointName, originName, origin, context).block();
     }
 
-    @Override
+    /**
+     * Updates an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param originUpdateProperties Origin properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return cDN origin is the source of the content being delivered via CDN along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String originName, OriginUpdateParameters originUpdateProperties) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(originName, "originName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(originUpdateProperties, "originUpdateProperties")) != null) {
-            return Mono.error(validationError);
+        if (originName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter originName is required and cannot be null."));
+        }
+        if (originUpdateProperties == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter originUpdateProperties is required and cannot be null."));
         } else {
             originUpdateProperties.validate();
         }
-        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, originName, APPLICATION_JSON,
-            APPLICATION_JSON, originUpdateProperties, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, originName, contentType,
+                accept, originUpdateProperties, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -449,34 +628,55 @@ public final class OriginsClientImpl implements OriginsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String originName, OriginUpdateParameters originUpdateProperties, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(originName, "originName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(originUpdateProperties, "originUpdateProperties")) != null) {
-            return Mono.error(validationError);
+        if (originName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter originName is required and cannot be null."));
+        }
+        if (originUpdateProperties == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter originUpdateProperties is required and cannot be null."));
         } else {
             originUpdateProperties.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, originName, APPLICATION_JSON, APPLICATION_JSON,
-            originUpdateProperties, context);
+            resourceGroupName, profileName, endpointName, originName, contentType, accept, originUpdateProperties,
+            context);
     }
 
-    @Override
+    /**
+     * Updates an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param originUpdateProperties Origin properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of cDN origin is the source of the content being delivered via CDN.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<OriginInner>, OriginInner> beginUpdateAsync(String resourceGroupName,
         String profileName, String endpointName, String originName, OriginUpdateParameters originUpdateProperties) {
@@ -512,7 +712,20 @@ public final class OriginsClientImpl implements OriginsClient {
             OriginInner.class, OriginInner.class, context);
     }
 
-    @Override
+    /**
+     * Updates an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param originUpdateProperties Origin properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of cDN origin is the source of the content being delivered via CDN.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OriginInner>, OriginInner> beginUpdate(String resourceGroupName, String profileName,
         String endpointName, String originName, OriginUpdateParameters originUpdateProperties) {
@@ -520,7 +733,21 @@ public final class OriginsClientImpl implements OriginsClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Updates an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param originUpdateProperties Origin properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of cDN origin is the source of the content being delivered via CDN.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OriginInner>, OriginInner> beginUpdate(String resourceGroupName, String profileName,
         String endpointName, String originName, OriginUpdateParameters originUpdateProperties, Context context) {
@@ -529,7 +756,20 @@ public final class OriginsClientImpl implements OriginsClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Updates an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param originUpdateProperties Origin properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return cDN origin is the source of the content being delivered via CDN on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<OriginInner> updateAsync(String resourceGroupName, String profileName, String endpointName,
         String originName, OriginUpdateParameters originUpdateProperties) {
@@ -559,14 +799,41 @@ public final class OriginsClientImpl implements OriginsClient {
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Updates an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param originUpdateProperties Origin properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return cDN origin is the source of the content being delivered via CDN.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OriginInner update(String resourceGroupName, String profileName, String endpointName, String originName,
         OriginUpdateParameters originUpdateProperties) {
         return updateAsync(resourceGroupName, profileName, endpointName, originName, originUpdateProperties).block();
     }
 
-    @Override
+    /**
+     * Updates an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param originUpdateProperties Origin properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return cDN origin is the source of the content being delivered via CDN.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OriginInner update(String resourceGroupName, String profileName, String endpointName, String originName,
         OriginUpdateParameters originUpdateProperties, Context context) {
@@ -574,30 +841,47 @@ public final class OriginsClientImpl implements OriginsClient {
             .block();
     }
 
-    @Override
+    /**
+     * Deletes an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String originName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(originName, "originName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, originName, context),
-            () -> this.client.getContext());
+        if (originName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter originName is required and cannot be null."));
+        }
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, originName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -617,28 +901,45 @@ public final class OriginsClientImpl implements OriginsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String originName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(originName, "originName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        }
+        if (originName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter originName is required and cannot be null."));
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, profileName, endpointName, originName, context);
     }
 
-    @Override
+    /**
+     * Deletes an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String profileName,
         String endpointName, String originName) {
@@ -672,21 +973,58 @@ public final class OriginsClientImpl implements OriginsClient {
             context);
     }
 
-    @Override
+    /**
+     * Deletes an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String profileName,
         String endpointName, String originName) {
         return this.beginDeleteAsync(resourceGroupName, profileName, endpointName, originName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String profileName,
         String endpointName, String originName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, profileName, endpointName, originName, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String profileName, String endpointName,
         String originName) {
@@ -715,13 +1053,36 @@ public final class OriginsClientImpl implements OriginsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String profileName, String endpointName, String originName) {
         deleteAsync(resourceGroupName, profileName, endpointName, originName).block();
     }
 
-    @Override
+    /**
+     * Deletes an existing origin within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param originName Name of the origin which is unique within the endpoint.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String profileName, String endpointName, String originName,
         Context context) {
@@ -744,25 +1105,31 @@ public final class OriginsClientImpl implements OriginsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OriginInner>> listByEndpointSinglePageAsync(String resourceGroupName, String profileName,
         String endpointName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    resourceGroupName, profileName, endpointName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, accept, context))
+            .<PagedResponse<OriginInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -782,27 +1149,45 @@ public final class OriginsClientImpl implements OriginsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OriginInner>> listByEndpointSinglePageAsync(String resourceGroupName, String profileName,
         String endpointName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, profileName, endpointName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, profileName, endpointName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Lists all of the existing origins within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a Origin list operation as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<OriginInner> listByEndpointAsync(String resourceGroupName, String profileName,
         String endpointName) {
@@ -831,14 +1216,37 @@ public final class OriginsClientImpl implements OriginsClient {
             nextLink -> listByEndpointNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Lists all of the existing origins within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a Origin list operation as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OriginInner> listByEndpoint(String resourceGroupName, String profileName,
         String endpointName) {
         return new PagedIterable<>(listByEndpointAsync(resourceGroupName, profileName, endpointName));
     }
 
-    @Override
+    /**
+     * Lists all of the existing origins within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a Origin list operation as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OriginInner> listByEndpoint(String resourceGroupName, String profileName, String endpointName,
         Context context) {
@@ -857,17 +1265,19 @@ public final class OriginsClientImpl implements OriginsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OriginInner>> listByEndpointNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listByEndpointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByEndpointNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<OriginInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -883,15 +1293,17 @@ public final class OriginsClientImpl implements OriginsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OriginInner>> listByEndpointNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByEndpointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByEndpointNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

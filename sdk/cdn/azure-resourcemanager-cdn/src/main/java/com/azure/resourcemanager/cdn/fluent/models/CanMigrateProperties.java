@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.models.CanMigrateDefaultSku;
 import com.azure.resourcemanager.cdn.models.MigrationErrorType;
@@ -96,8 +97,12 @@ public final class CanMigrateProperties implements JsonSerializable<CanMigratePr
      * @throws IOException If an error occurs while reading the CanMigrateProperties.
      */
     public static CanMigrateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CanMigrateProperties::new, (deserializedCanMigrateProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CanMigrateProperties deserializedCanMigrateProperties = new CanMigrateProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("canMigrate".equals(fieldName)) {
                     deserializedCanMigrateProperties.canMigrate = reader.getNullable(JsonReader::getBoolean);
                 } else if ("defaultSku".equals(fieldName)) {
@@ -108,6 +113,9 @@ public final class CanMigrateProperties implements JsonSerializable<CanMigratePr
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCanMigrateProperties;
+        });
     }
 }

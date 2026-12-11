@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.cdn.implementation;
 
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -27,11 +23,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cdn.fluent.RoutesClient;
@@ -130,43 +128,49 @@ public final class RoutesClientImpl implements RoutesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets an existing route with the specified route name under the specified subscription, resource group, profile,
+     * and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RouteInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, routeName, APPLICATION_JSON,
-            context), () -> this.client.getContext());
+        if (routeName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, routeName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -188,28 +192,48 @@ public final class RoutesClientImpl implements RoutesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RouteInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
+        if (routeName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, routeName, APPLICATION_JSON, context);
+            resourceGroupName, profileName, endpointName, routeName, accept, context);
     }
 
-    @Override
+    /**
+     * Gets an existing route with the specified route name under the specified subscription, resource group, profile,
+     * and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RouteInner> getAsync(String resourceGroupName, String profileName, String endpointName,
         String routeName) {
@@ -217,47 +241,100 @@ public final class RoutesClientImpl implements RoutesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets an existing route with the specified route name under the specified subscription, resource group, profile,
+     * and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RouteInner> getWithResponse(String resourceGroupName, String profileName, String endpointName,
         String routeName, Context context) {
         return getWithResponseAsync(resourceGroupName, profileName, endpointName, routeName, context).block();
     }
 
-    @Override
+    /**
+     * Gets an existing route with the specified route name under the specified subscription, resource group, profile,
+     * and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RouteInner get(String resourceGroupName, String profileName, String endpointName, String routeName) {
         return getWithResponse(resourceGroupName, profileName, endpointName, routeName, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates a new route with the specified route name under the specified subscription, resource group, profile, and
+     * AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param route Route properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly Routes name mapping to the any Routes or secret related information along with {@link Response}
+     * on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName, RouteInner route) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(route, "route")) != null) {
-            return Mono.error(validationError);
+        if (routeName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
+        }
+        if (route == null) {
+            return Mono.error(new IllegalArgumentException("Parameter route is required and cannot be null."));
         } else {
             route.validate();
         }
-        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, routeName, APPLICATION_JSON,
-            APPLICATION_JSON, route, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, routeName, contentType,
+                accept, route, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -280,34 +357,55 @@ public final class RoutesClientImpl implements RoutesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName, RouteInner route, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(route, "route")) != null) {
-            return Mono.error(validationError);
+        if (routeName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
+        }
+        if (route == null) {
+            return Mono.error(new IllegalArgumentException("Parameter route is required and cannot be null."));
         } else {
             route.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, routeName, APPLICATION_JSON, APPLICATION_JSON, route,
-            context);
+            resourceGroupName, profileName, endpointName, routeName, contentType, accept, route, context);
     }
 
-    @Override
+    /**
+     * Creates a new route with the specified route name under the specified subscription, resource group, profile, and
+     * AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param route Route properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of friendly Routes name mapping to the any Routes or secret related
+     * information.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<RouteInner>, RouteInner> beginCreateAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName, RouteInner route) {
@@ -344,14 +442,45 @@ public final class RoutesClientImpl implements RoutesClient {
             RouteInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates a new route with the specified route name under the specified subscription, resource group, profile, and
+     * AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param route Route properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of friendly Routes name mapping to the any Routes or secret related
+     * information.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RouteInner>, RouteInner> beginCreate(String resourceGroupName, String profileName,
         String endpointName, String routeName, RouteInner route) {
         return this.beginCreateAsync(resourceGroupName, profileName, endpointName, routeName, route).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a new route with the specified route name under the specified subscription, resource group, profile, and
+     * AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param route Route properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of friendly Routes name mapping to the any Routes or secret related
+     * information.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RouteInner>, RouteInner> beginCreate(String resourceGroupName, String profileName,
         String endpointName, String routeName, RouteInner route, Context context) {
@@ -359,7 +488,22 @@ public final class RoutesClientImpl implements RoutesClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a new route with the specified route name under the specified subscription, resource group, profile, and
+     * AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param route Route properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly Routes name mapping to the any Routes or secret related information on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RouteInner> createAsync(String resourceGroupName, String profileName, String endpointName,
         String routeName, RouteInner route) {
@@ -391,48 +535,102 @@ public final class RoutesClientImpl implements RoutesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates a new route with the specified route name under the specified subscription, resource group, profile, and
+     * AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param route Route properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly Routes name mapping to the any Routes or secret related information.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RouteInner create(String resourceGroupName, String profileName, String endpointName, String routeName,
         RouteInner route) {
         return createAsync(resourceGroupName, profileName, endpointName, routeName, route).block();
     }
 
-    @Override
+    /**
+     * Creates a new route with the specified route name under the specified subscription, resource group, profile, and
+     * AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param route Route properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly Routes name mapping to the any Routes or secret related information.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RouteInner create(String resourceGroupName, String profileName, String endpointName, String routeName,
         RouteInner route, Context context) {
         return createAsync(resourceGroupName, profileName, endpointName, routeName, route, context).block();
     }
 
-    @Override
+    /**
+     * Updates an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param routeUpdateProperties Route update properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly Routes name mapping to the any Routes or secret related information along with {@link Response}
+     * on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName, RouteUpdateParameters routeUpdateProperties) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(routeUpdateProperties, "routeUpdateProperties")) != null) {
-            return Mono.error(validationError);
+        if (routeName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
+        }
+        if (routeUpdateProperties == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter routeUpdateProperties is required and cannot be null."));
         } else {
             routeUpdateProperties.validate();
         }
-        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, routeName, APPLICATION_JSON,
-            APPLICATION_JSON, routeUpdateProperties, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, routeName, contentType,
+                accept, routeUpdateProperties, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -455,34 +653,57 @@ public final class RoutesClientImpl implements RoutesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName, RouteUpdateParameters routeUpdateProperties, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(routeUpdateProperties, "routeUpdateProperties")) != null) {
-            return Mono.error(validationError);
+        if (routeName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
+        }
+        if (routeUpdateProperties == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter routeUpdateProperties is required and cannot be null."));
         } else {
             routeUpdateProperties.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, routeName, APPLICATION_JSON, APPLICATION_JSON,
-            routeUpdateProperties, context);
+            resourceGroupName, profileName, endpointName, routeName, contentType, accept, routeUpdateProperties,
+            context);
     }
 
-    @Override
+    /**
+     * Updates an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param routeUpdateProperties Route update properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of friendly Routes name mapping to the any Routes or secret related
+     * information.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<RouteInner>, RouteInner> beginUpdateAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName, RouteUpdateParameters routeUpdateProperties) {
@@ -520,7 +741,22 @@ public final class RoutesClientImpl implements RoutesClient {
             RouteInner.class, context);
     }
 
-    @Override
+    /**
+     * Updates an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param routeUpdateProperties Route update properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of friendly Routes name mapping to the any Routes or secret related
+     * information.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RouteInner>, RouteInner> beginUpdate(String resourceGroupName, String profileName,
         String endpointName, String routeName, RouteUpdateParameters routeUpdateProperties) {
@@ -528,7 +764,23 @@ public final class RoutesClientImpl implements RoutesClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Updates an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param routeUpdateProperties Route update properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of friendly Routes name mapping to the any Routes or secret related
+     * information.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RouteInner>, RouteInner> beginUpdate(String resourceGroupName, String profileName,
         String endpointName, String routeName, RouteUpdateParameters routeUpdateProperties, Context context) {
@@ -537,7 +789,22 @@ public final class RoutesClientImpl implements RoutesClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Updates an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param routeUpdateProperties Route update properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly Routes name mapping to the any Routes or secret related information on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RouteInner> updateAsync(String resourceGroupName, String profileName, String endpointName,
         String routeName, RouteUpdateParameters routeUpdateProperties) {
@@ -570,14 +837,43 @@ public final class RoutesClientImpl implements RoutesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Updates an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param routeUpdateProperties Route update properties.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly Routes name mapping to the any Routes or secret related information.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RouteInner update(String resourceGroupName, String profileName, String endpointName, String routeName,
         RouteUpdateParameters routeUpdateProperties) {
         return updateAsync(resourceGroupName, profileName, endpointName, routeName, routeUpdateProperties).block();
     }
 
-    @Override
+    /**
+     * Updates an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param routeUpdateProperties Route update properties.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly Routes name mapping to the any Routes or secret related information.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RouteInner update(String resourceGroupName, String profileName, String endpointName, String routeName,
         RouteUpdateParameters routeUpdateProperties, Context context) {
@@ -585,30 +881,48 @@ public final class RoutesClientImpl implements RoutesClient {
             .block();
     }
 
-    @Override
+    /**
+     * Deletes an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, routeName, context),
-            () -> this.client.getContext());
+        if (routeName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
+        }
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, routeName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -629,28 +943,46 @@ public final class RoutesClientImpl implements RoutesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        }
+        if (routeName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, profileName, endpointName, routeName, context);
     }
 
-    @Override
+    /**
+     * Deletes an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String profileName,
         String endpointName, String routeName) {
@@ -685,21 +1017,61 @@ public final class RoutesClientImpl implements RoutesClient {
             context);
     }
 
-    @Override
+    /**
+     * Deletes an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String profileName,
         String endpointName, String routeName) {
         return this.beginDeleteAsync(resourceGroupName, profileName, endpointName, routeName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String profileName,
         String endpointName, String routeName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, profileName, endpointName, routeName, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String profileName, String endpointName, String routeName) {
         return beginDeleteAsync(resourceGroupName, profileName, endpointName, routeName).last()
@@ -728,13 +1100,38 @@ public final class RoutesClientImpl implements RoutesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String profileName, String endpointName, String routeName) {
         deleteAsync(resourceGroupName, profileName, endpointName, routeName).block();
     }
 
-    @Override
+    /**
+     * Deletes an existing route with the specified route name under the specified subscription, resource group,
+     * profile, and AzureFrontDoor endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param routeName Name of the routing rule.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String profileName, String endpointName, String routeName,
         Context context) {
@@ -757,25 +1154,31 @@ public final class RoutesClientImpl implements RoutesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RouteInner>> listByEndpointSinglePageAsync(String resourceGroupName, String profileName,
         String endpointName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    resourceGroupName, profileName, endpointName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, accept, context))
+            .<PagedResponse<RouteInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -795,27 +1198,45 @@ public final class RoutesClientImpl implements RoutesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RouteInner>> listByEndpointSinglePageAsync(String resourceGroupName, String profileName,
         String endpointName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, profileName, endpointName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, profileName, endpointName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Lists all of the existing origins within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a Route list operation as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<RouteInner> listByEndpointAsync(String resourceGroupName, String profileName,
         String endpointName) {
@@ -844,13 +1265,36 @@ public final class RoutesClientImpl implements RoutesClient {
             nextLink -> listByEndpointNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Lists all of the existing origins within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a Route list operation as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RouteInner> listByEndpoint(String resourceGroupName, String profileName, String endpointName) {
         return new PagedIterable<>(listByEndpointAsync(resourceGroupName, profileName, endpointName));
     }
 
-    @Override
+    /**
+     * Lists all of the existing origins within a profile.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a Route list operation as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RouteInner> listByEndpoint(String resourceGroupName, String profileName, String endpointName,
         Context context) {
@@ -869,17 +1313,19 @@ public final class RoutesClientImpl implements RoutesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RouteInner>> listByEndpointNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listByEndpointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByEndpointNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<RouteInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -895,15 +1341,17 @@ public final class RoutesClientImpl implements RoutesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RouteInner>> listByEndpointNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByEndpointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByEndpointNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

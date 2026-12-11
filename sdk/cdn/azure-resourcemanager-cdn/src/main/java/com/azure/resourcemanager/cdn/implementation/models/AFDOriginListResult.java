@@ -18,7 +18,7 @@ import java.util.List;
  * The response of a AFDOrigin list operation.
  */
 @Immutable
-public final class AfdOriginListResult implements JsonSerializable<AfdOriginListResult> {
+public final class AFDOriginListResult implements JsonSerializable<AFDOriginListResult> {
     /*
      * The AFDOrigin items on this page
      */
@@ -30,9 +30,9 @@ public final class AfdOriginListResult implements JsonSerializable<AfdOriginList
     private String nextLink;
 
     /**
-     * Creates an instance of AfdOriginListResult class.
+     * Creates an instance of AFDOriginListResult class.
      */
-    private AfdOriginListResult() {
+    private AFDOriginListResult() {
     }
 
     /**
@@ -61,13 +61,13 @@ public final class AfdOriginListResult implements JsonSerializable<AfdOriginList
     public void validate() {
         if (value() == null) {
             throw LOGGER.atError()
-                .log(new IllegalArgumentException("Missing required property value in model AfdOriginListResult"));
+                .log(new IllegalArgumentException("Missing required property value in model AFDOriginListResult"));
         } else {
             value().forEach(e -> e.validate());
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(AfdOriginListResult.class);
+    private static final ClientLogger LOGGER = new ClientLogger(AFDOriginListResult.class);
 
     /**
      * {@inheritDoc}
@@ -81,32 +81,32 @@ public final class AfdOriginListResult implements JsonSerializable<AfdOriginList
     }
 
     /**
-     * Reads an instance of AfdOriginListResult from the JsonReader.
+     * Reads an instance of AFDOriginListResult from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of AfdOriginListResult if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of AFDOriginListResult if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the AfdOriginListResult.
+     * @throws IOException If an error occurs while reading the AFDOriginListResult.
      */
-    public static AfdOriginListResult fromJson(JsonReader jsonReader) throws IOException {
+    public static AFDOriginListResult fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            AfdOriginListResult deserializedAfdOriginListResult = new AfdOriginListResult();
+            AFDOriginListResult deserializedAFDOriginListResult = new AFDOriginListResult();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("value".equals(fieldName)) {
                     List<AfdOriginInner> value = reader.readArray(reader1 -> AfdOriginInner.fromJson(reader1));
-                    deserializedAfdOriginListResult.value = value;
+                    deserializedAFDOriginListResult.value = value;
                 } else if ("nextLink".equals(fieldName)) {
-                    deserializedAfdOriginListResult.nextLink = reader.getString();
+                    deserializedAFDOriginListResult.nextLink = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedAfdOriginListResult;
+            return deserializedAFDOriginListResult;
         });
     }
 }

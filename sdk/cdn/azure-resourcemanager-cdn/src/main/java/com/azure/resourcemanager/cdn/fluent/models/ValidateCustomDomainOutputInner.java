@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -89,8 +90,13 @@ public final class ValidateCustomDomainOutputInner implements JsonSerializable<V
      * @throws IOException If an error occurs while reading the ValidateCustomDomainOutputInner.
      */
     public static ValidateCustomDomainOutputInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ValidateCustomDomainOutputInner::new, (deserializedValidateCustomDomainOutputInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ValidateCustomDomainOutputInner deserializedValidateCustomDomainOutputInner
+                = new ValidateCustomDomainOutputInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("customDomainValidated".equals(fieldName)) {
                     deserializedValidateCustomDomainOutputInner.customDomainValidated
                         = reader.getNullable(JsonReader::getBoolean);
@@ -101,6 +107,9 @@ public final class ValidateCustomDomainOutputInner implements JsonSerializable<V
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedValidateCustomDomainOutputInner;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.fluent.models.CustomDomainPropertiesParameters;
 import java.io.IOException;
@@ -89,14 +90,21 @@ public final class CustomDomainParameters implements JsonSerializable<CustomDoma
      * @throws IOException If an error occurs while reading the CustomDomainParameters.
      */
     public static CustomDomainParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CustomDomainParameters::new, (deserializedCustomDomainParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CustomDomainParameters deserializedCustomDomainParameters = new CustomDomainParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("properties".equals(fieldName)) {
                     deserializedCustomDomainParameters.innerProperties
                         = CustomDomainPropertiesParameters.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCustomDomainParameters;
+        });
     }
 }

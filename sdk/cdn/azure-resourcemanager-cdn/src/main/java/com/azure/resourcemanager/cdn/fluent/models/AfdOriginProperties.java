@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.models.AfdProvisioningState;
 import com.azure.resourcemanager.cdn.models.CertificateNameCheckValidationMode;
@@ -446,8 +447,12 @@ public final class AfdOriginProperties implements JsonSerializable<AfdOriginProp
      * @throws IOException If an error occurs while reading the AfdOriginProperties.
      */
     public static AfdOriginProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AfdOriginProperties::new, (deserializedAfdOriginProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AfdOriginProperties deserializedAfdOriginProperties = new AfdOriginProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("originGroupName".equals(fieldName)) {
                     deserializedAfdOriginProperties.originGroupName = reader.getString();
                 } else if ("azureOrigin".equals(fieldName)) {
@@ -486,6 +491,9 @@ public final class AfdOriginProperties implements JsonSerializable<AfdOriginProp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAfdOriginProperties;
+        });
     }
 }

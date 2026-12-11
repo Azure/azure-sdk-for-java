@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -143,9 +144,13 @@ public final class ResponseBasedOriginErrorDetectionParameters
      * @throws IOException If an error occurs while reading the ResponseBasedOriginErrorDetectionParameters.
      */
     public static ResponseBasedOriginErrorDetectionParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ResponseBasedOriginErrorDetectionParameters::new,
-            (deserializedResponseBasedOriginErrorDetectionParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ResponseBasedOriginErrorDetectionParameters deserializedResponseBasedOriginErrorDetectionParameters
+                = new ResponseBasedOriginErrorDetectionParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("responseBasedDetectedErrorTypes".equals(fieldName)) {
                     deserializedResponseBasedOriginErrorDetectionParameters.responseBasedDetectedErrorTypes
                         = ResponseBasedDetectedErrorTypes.fromString(reader.getString());
@@ -159,6 +164,9 @@ public final class ResponseBasedOriginErrorDetectionParameters
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedResponseBasedOriginErrorDetectionParameters;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,8 +103,12 @@ public final class MigrationEndpointMapping implements JsonSerializable<Migratio
      * @throws IOException If an error occurs while reading the MigrationEndpointMapping.
      */
     public static MigrationEndpointMapping fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MigrationEndpointMapping::new, (deserializedMigrationEndpointMapping, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MigrationEndpointMapping deserializedMigrationEndpointMapping = new MigrationEndpointMapping();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("migratedFrom".equals(fieldName)) {
                     deserializedMigrationEndpointMapping.migratedFrom = reader.getString();
                 } else if ("migratedTo".equals(fieldName)) {
@@ -111,6 +116,9 @@ public final class MigrationEndpointMapping implements JsonSerializable<Migratio
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMigrationEndpointMapping;
+        });
     }
 }

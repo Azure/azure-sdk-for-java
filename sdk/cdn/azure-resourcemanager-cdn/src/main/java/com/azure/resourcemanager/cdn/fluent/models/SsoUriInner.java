@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -61,13 +62,20 @@ public final class SsoUriInner implements JsonSerializable<SsoUriInner> {
      * @throws IOException If an error occurs while reading the SsoUriInner.
      */
     public static SsoUriInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SsoUriInner::new, (deserializedSsoUriInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SsoUriInner deserializedSsoUriInner = new SsoUriInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("ssoUriValue".equals(fieldName)) {
                     deserializedSsoUriInner.ssoUriValue = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSsoUriInner;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,9 +79,13 @@ public final class WafMetricsResponseSeriesPropertiesItemsItem
      * @throws IOException If an error occurs while reading the WafMetricsResponseSeriesPropertiesItemsItem.
      */
     public static WafMetricsResponseSeriesPropertiesItemsItem fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            WafMetricsResponseSeriesPropertiesItemsItem::new,
-            (deserializedWafMetricsResponseSeriesPropertiesItemsItem, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            WafMetricsResponseSeriesPropertiesItemsItem deserializedWafMetricsResponseSeriesPropertiesItemsItem
+                = new WafMetricsResponseSeriesPropertiesItemsItem();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedWafMetricsResponseSeriesPropertiesItemsItem.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -88,6 +93,9 @@ public final class WafMetricsResponseSeriesPropertiesItemsItem
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedWafMetricsResponseSeriesPropertiesItemsItem;
+        });
     }
 }
