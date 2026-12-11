@@ -9,6 +9,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.Base64Url;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Instant;
@@ -176,8 +177,12 @@ public final class DeletedCertificateItem implements JsonSerializable<DeletedCer
      */
     @Generated
     public static DeletedCertificateItem fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader,
-            DeletedCertificateItem::new, (deserializedDeletedCertificateItem, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DeletedCertificateItem deserializedDeletedCertificateItem = new DeletedCertificateItem();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedDeletedCertificateItem.id = reader.getString();
                 } else if ("attributes".equals(fieldName)) {
@@ -197,6 +202,9 @@ public final class DeletedCertificateItem implements JsonSerializable<DeletedCer
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDeletedCertificateItem;
+        });
     }
 }

@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.security.keyvault.certificates.models.CertificateContact;
 import java.io.IOException;
@@ -90,8 +91,12 @@ public final class Contacts implements JsonSerializable<Contacts> {
      */
     @Generated
     public static Contacts fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader, Contacts::new,
-            (deserializedContacts, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Contacts deserializedContacts = new Contacts();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedContacts.id = reader.getString();
                 } else if ("contacts".equals(fieldName)) {
@@ -101,6 +106,9 @@ public final class Contacts implements JsonSerializable<Contacts> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedContacts;
+        });
     }
 }

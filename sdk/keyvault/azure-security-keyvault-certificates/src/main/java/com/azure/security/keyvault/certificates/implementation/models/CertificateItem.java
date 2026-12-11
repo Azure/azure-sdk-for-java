@@ -9,6 +9,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.Base64Url;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -117,8 +118,12 @@ public final class CertificateItem implements JsonSerializable<CertificateItem> 
      */
     @Generated
     public static CertificateItem fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader,
-            CertificateItem::new, (deserializedCertificateItem, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CertificateItem deserializedCertificateItem = new CertificateItem();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedCertificateItem.id = reader.getString();
                 } else if ("attributes".equals(fieldName)) {
@@ -132,6 +137,9 @@ public final class CertificateItem implements JsonSerializable<CertificateItem> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCertificateItem;
+        });
     }
 }
