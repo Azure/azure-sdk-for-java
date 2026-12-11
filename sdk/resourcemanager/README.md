@@ -130,7 +130,7 @@ Azure Management Libraries require a `TokenCredential` implementation for authen
 <dependency>
   <groupId>com.azure</groupId>
   <artifactId>azure-identity</artifactId>
-  <version>1.18.2</version>
+  <version>1.19.0</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
@@ -330,7 +330,7 @@ For example, here is sample maven dependency for Compute package.
 <dependency>
   <groupId>com.azure.resourcemanager</groupId>
   <artifactId>azure-resourcemanager-compute</artifactId>
-  <version>2.56.2</version>
+  <version>2.63.2</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})

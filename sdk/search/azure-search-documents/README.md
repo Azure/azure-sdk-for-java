@@ -112,7 +112,7 @@ add the direct dependency to your project as follows.
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-search-documents</artifactId>
-    <version>12.2.0</version>
+    <version>12.2.1</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})

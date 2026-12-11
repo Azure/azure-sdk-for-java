@@ -113,7 +113,7 @@ Authentication with Entra ID requires some initial setup:
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-identity</artifactId>
-    <version>1.18.2</version>
+    <version>1.19.0</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
