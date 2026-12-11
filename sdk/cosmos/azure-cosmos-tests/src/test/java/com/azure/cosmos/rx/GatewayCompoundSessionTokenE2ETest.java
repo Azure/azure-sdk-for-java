@@ -106,6 +106,7 @@ public class GatewayCompoundSessionTokenE2ETest {
 
     private boolean useThinClient;
     private String databaseId;
+    private boolean createdOwnDatabase;
     private String itemsContainerId;
     private String hpkContainerId;
     private List<String> regions = Collections.emptyList();
@@ -160,7 +161,15 @@ public class GatewayCompoundSessionTokenE2ETest {
                 builder.preferredRegions(regions);
             }
 
-            CosmosAsyncDatabase database = TestSuiteBase.createTestDatabase(writer, "compound-session");
+            String sharedDbId = TestSuiteBase.getSharedDatabaseId();
+            CosmosAsyncDatabase database;
+            if (sharedDbId != null) {
+                database = writer.getDatabase(sharedDbId);
+                createdOwnDatabase = false;
+            } else {
+                database = TestSuiteBase.createTestDatabase(writer, "compound-session");
+                createdOwnDatabase = true;
+            }
             databaseId = database.getId();
 
             itemsContainerId = "session-items-" + UUID.randomUUID();
@@ -596,24 +605,29 @@ public class GatewayCompoundSessionTokenE2ETest {
             try (CosmosAsyncClient cleanupClient =
                 TestSuiteBase.createGatewayHouseKeepingDocumentClient(true).buildAsyncClient()) {
                 CosmosAsyncDatabase database = cleanupClient.getDatabase(databaseId);
-                for (int attempt = 0; attempt < 3; attempt++) {
-                    TestSuiteBase.safeDeleteDatabase(database);
-                    try {
-                        database.read().block(Duration.ofSeconds(15));
-                    } catch (Exception e) {
-                        Throwable unwrapped = reactor.core.Exceptions.unwrap(e);
-                        CosmosException cosmosException = unwrapped instanceof CosmosException
-                            ? (CosmosException) unwrapped
-                            : (unwrapped.getCause() instanceof CosmosException
-                                ? (CosmosException) unwrapped.getCause()
-                                : null);
-                        if (cosmosException != null
-                            && cosmosException.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND) {
-                            return;
+                if (createdOwnDatabase) {
+                    for (int attempt = 0; attempt < 3; attempt++) {
+                        TestSuiteBase.safeDeleteDatabase(database);
+                        try {
+                            database.read().block(Duration.ofSeconds(15));
+                        } catch (Exception e) {
+                            Throwable unwrapped = reactor.core.Exceptions.unwrap(e);
+                            CosmosException cosmosException = unwrapped instanceof CosmosException
+                                ? (CosmosException) unwrapped
+                                : (unwrapped.getCause() instanceof CosmosException
+                                    ? (CosmosException) unwrapped.getCause()
+                                    : null);
+                            if (cosmosException != null
+                                && cosmosException.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND) {
+                                return;
+                            }
                         }
                     }
+                    TestSuiteBase.waitForDatabaseDeletion(cleanupClient, databaseId);
+                } else {
+                    TestSuiteBase.safeDeleteCollection(database, itemsContainerId);
+                    TestSuiteBase.safeDeleteCollection(database, hpkContainerId);
                 }
-                TestSuiteBase.waitForDatabaseDeletion(cleanupClient, databaseId);
             }
         }
     }
