@@ -12,18 +12,18 @@ public final class QueryNetworkSiblingSetRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QueryNetworkSiblingSetRequest model
-            = BinaryData.fromString("{\"networkSiblingSetId\":\"y\",\"subnetId\":\"es\"}")
+            = BinaryData.fromString("{\"networkSiblingSetId\":\"absnmfpp\",\"subnetId\":\"ojeevy\"}")
                 .toObject(QueryNetworkSiblingSetRequest.class);
-        Assertions.assertEquals("y", model.networkSiblingSetId());
-        Assertions.assertEquals("es", model.subnetId());
+        Assertions.assertEquals("absnmfpp", model.networkSiblingSetId());
+        Assertions.assertEquals("ojeevy", model.subnetId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         QueryNetworkSiblingSetRequest model
-            = new QueryNetworkSiblingSetRequest().withNetworkSiblingSetId("y").withSubnetId("es");
+            = new QueryNetworkSiblingSetRequest().withNetworkSiblingSetId("absnmfpp").withSubnetId("ojeevy");
         model = BinaryData.fromObject(model).toObject(QueryNetworkSiblingSetRequest.class);
-        Assertions.assertEquals("y", model.networkSiblingSetId());
-        Assertions.assertEquals("es", model.subnetId());
+        Assertions.assertEquals("absnmfpp", model.networkSiblingSetId());
+        Assertions.assertEquals("ojeevy", model.subnetId());
     }
 }

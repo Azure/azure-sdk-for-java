@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.VirtualNetworkGatewayNatRulesClient;
@@ -121,47 +123,42 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Retrieves the details of a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return virtualNetworkGatewayNatRule Resource along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualNetworkGatewayNatRuleInner>> getWithResponseAsync(String resourceGroupName,
         String virtualNetworkGatewayName, String natRuleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkGatewayName, "virtualNetworkGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(natRuleName, "natRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (natRuleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter natRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, virtualNetworkGatewayName, natRuleName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, natRuleName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -181,44 +178,26 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualNetworkGatewayNatRuleInner>> getWithResponseAsync(String resourceGroupName,
         String virtualNetworkGatewayName, String natRuleName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkGatewayName, "virtualNetworkGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(natRuleName, "natRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (natRuleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter natRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            virtualNetworkGatewayName, natRuleName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, natRuleName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Retrieves the details of a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return virtualNetworkGatewayNatRule Resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkGatewayNatRuleInner> getAsync(String resourceGroupName, String virtualNetworkGatewayName,
         String natRuleName) {
@@ -226,93 +205,46 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves the details of a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return virtualNetworkGatewayNatRule Resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualNetworkGatewayNatRuleInner> getWithResponse(String resourceGroupName,
         String virtualNetworkGatewayName, String natRuleName, Context context) {
         return getWithResponseAsync(resourceGroupName, virtualNetworkGatewayName, natRuleName, context).block();
     }
 
-    /**
-     * Retrieves the details of a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return virtualNetworkGatewayNatRule Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkGatewayNatRuleInner get(String resourceGroupName, String virtualNetworkGatewayName,
         String natRuleName) {
         return getWithResponse(resourceGroupName, virtualNetworkGatewayName, natRuleName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates a nat rule to a scalable virtual network gateway if it doesn't exist else updates the existing nat rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @param natRuleParameters Parameters supplied to create or Update a Nat Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return virtualNetworkGatewayNatRule Resource along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualNetworkGatewayName, String natRuleName, VirtualNetworkGatewayNatRuleInner natRuleParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkGatewayName, "virtualNetworkGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(natRuleName, "natRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (natRuleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter natRuleName is required and cannot be null."));
-        }
-        if (natRuleParameters == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter natRuleParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(natRuleParameters, "natRuleParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             natRuleParameters.validate();
         }
-        final String apiVersion = "2026-01-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, natRuleName, contentType,
-                accept, natRuleParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            virtualNetworkGatewayName, natRuleName, APPLICATION_JSON, APPLICATION_JSON, natRuleParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -334,52 +266,31 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualNetworkGatewayName, String natRuleName, VirtualNetworkGatewayNatRuleInner natRuleParameters,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkGatewayName, "virtualNetworkGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(natRuleName, "natRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (natRuleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter natRuleName is required and cannot be null."));
-        }
-        if (natRuleParameters == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter natRuleParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(natRuleParameters, "natRuleParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             natRuleParameters.validate();
         }
-        final String apiVersion = "2026-01-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, virtualNetworkGatewayName, natRuleName, contentType, accept, natRuleParameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, natRuleName,
+            APPLICATION_JSON, APPLICATION_JSON, natRuleParameters, context);
     }
 
-    /**
-     * Creates a nat rule to a scalable virtual network gateway if it doesn't exist else updates the existing nat rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @param natRuleParameters Parameters supplied to create or Update a Nat Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of virtualNetworkGatewayNatRule Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VirtualNetworkGatewayNatRuleInner>, VirtualNetworkGatewayNatRuleInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String virtualNetworkGatewayName, String natRuleName,
@@ -417,19 +328,7 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             VirtualNetworkGatewayNatRuleInner.class, context);
     }
 
-    /**
-     * Creates a nat rule to a scalable virtual network gateway if it doesn't exist else updates the existing nat rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @param natRuleParameters Parameters supplied to create or Update a Nat Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of virtualNetworkGatewayNatRule Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkGatewayNatRuleInner>, VirtualNetworkGatewayNatRuleInner>
         beginCreateOrUpdate(String resourceGroupName, String virtualNetworkGatewayName, String natRuleName,
@@ -439,20 +338,7 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             .getSyncPoller();
     }
 
-    /**
-     * Creates a nat rule to a scalable virtual network gateway if it doesn't exist else updates the existing nat rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @param natRuleParameters Parameters supplied to create or Update a Nat Rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of virtualNetworkGatewayNatRule Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkGatewayNatRuleInner>, VirtualNetworkGatewayNatRuleInner>
         beginCreateOrUpdate(String resourceGroupName, String virtualNetworkGatewayName, String natRuleName,
@@ -463,19 +349,7 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             .getSyncPoller();
     }
 
-    /**
-     * Creates a nat rule to a scalable virtual network gateway if it doesn't exist else updates the existing nat rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @param natRuleParameters Parameters supplied to create or Update a Nat Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return virtualNetworkGatewayNatRule Resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkGatewayNatRuleInner> createOrUpdateAsync(String resourceGroupName,
         String virtualNetworkGatewayName, String natRuleName, VirtualNetworkGatewayNatRuleInner natRuleParameters) {
@@ -506,19 +380,7 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates a nat rule to a scalable virtual network gateway if it doesn't exist else updates the existing nat rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @param natRuleParameters Parameters supplied to create or Update a Nat Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return virtualNetworkGatewayNatRule Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkGatewayNatRuleInner createOrUpdate(String resourceGroupName, String virtualNetworkGatewayName,
         String natRuleName, VirtualNetworkGatewayNatRuleInner natRuleParameters) {
@@ -526,20 +388,7 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             .block();
     }
 
-    /**
-     * Creates a nat rule to a scalable virtual network gateway if it doesn't exist else updates the existing nat rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @param natRuleParameters Parameters supplied to create or Update a Nat Rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return virtualNetworkGatewayNatRule Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkGatewayNatRuleInner createOrUpdate(String resourceGroupName, String virtualNetworkGatewayName,
         String natRuleName, VirtualNetworkGatewayNatRuleInner natRuleParameters, Context context) {
@@ -547,45 +396,27 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             context).block();
     }
 
-    /**
-     * Deletes a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String virtualNetworkGatewayName, String natRuleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkGatewayName, "virtualNetworkGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(natRuleName, "natRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (natRuleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter natRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, natRuleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, natRuleName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -604,43 +435,25 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String virtualNetworkGatewayName, String natRuleName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkGatewayName, "virtualNetworkGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(natRuleName, "natRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (natRuleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter natRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            virtualNetworkGatewayName, natRuleName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, natRuleName, context);
     }
 
-    /**
-     * Deletes a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName,
         String virtualNetworkGatewayName, String natRuleName) {
@@ -673,37 +486,14 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             context);
     }
 
-    /**
-     * Deletes a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualNetworkGatewayName,
         String natRuleName) {
         return this.beginDeleteAsync(resourceGroupName, virtualNetworkGatewayName, natRuleName).getSyncPoller();
     }
 
-    /**
-     * Deletes a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualNetworkGatewayName,
         String natRuleName, Context context) {
@@ -711,18 +501,7 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             .getSyncPoller();
     }
 
-    /**
-     * Deletes a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String virtualNetworkGatewayName, String natRuleName) {
         return beginDeleteAsync(resourceGroupName, virtualNetworkGatewayName, natRuleName).last()
@@ -749,34 +528,13 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualNetworkGatewayName, String natRuleName) {
         deleteAsync(resourceGroupName, virtualNetworkGatewayName, natRuleName).block();
     }
 
-    /**
-     * Deletes a nat rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param natRuleName The name of the resource that is unique within a resource group. This name can be used to
-     * access the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualNetworkGatewayName, String natRuleName,
         Context context) {
@@ -797,30 +555,23 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkGatewayNatRuleInner>>
         listByVirtualNetworkGatewaySinglePageAsync(String resourceGroupName, String virtualNetworkGatewayName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkGatewayName, "virtualNetworkGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByVirtualNetworkGateway(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, accept, context))
-            .<PagedResponse<VirtualNetworkGatewayNatRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByVirtualNetworkGateway(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -838,43 +589,23 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkGatewayNatRuleInner>> listByVirtualNetworkGatewaySinglePageAsync(
         String resourceGroupName, String virtualNetworkGatewayName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkGatewayName, "virtualNetworkGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service
-            .listByVirtualNetworkGateway(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, virtualNetworkGatewayName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByVirtualNetworkGateway(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkGatewayName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Retrieves all nat rules for a particular virtual network gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list all nat rules to a virtual network gateway as paginated response with
-     * {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<VirtualNetworkGatewayNatRuleInner> listByVirtualNetworkGatewayAsync(String resourceGroupName,
         String virtualNetworkGatewayName) {
@@ -903,35 +634,14 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
             nextLink -> listByVirtualNetworkGatewayNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Retrieves all nat rules for a particular virtual network gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list all nat rules to a virtual network gateway as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkGatewayNatRuleInner> listByVirtualNetworkGateway(String resourceGroupName,
         String virtualNetworkGatewayName) {
         return new PagedIterable<>(listByVirtualNetworkGatewayAsync(resourceGroupName, virtualNetworkGatewayName));
     }
 
-    /**
-     * Retrieves all nat rules for a particular virtual network gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkGatewayName The name of the virtual network gateway.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list all nat rules to a virtual network gateway as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkGatewayNatRuleInner> listByVirtualNetworkGateway(String resourceGroupName,
         String virtualNetworkGatewayName, Context context) {
@@ -952,19 +662,18 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkGatewayNatRuleInner>>
         listByVirtualNetworkGatewayNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listByVirtualNetworkGatewayNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<VirtualNetworkGatewayNatRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByVirtualNetworkGatewayNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -981,17 +690,15 @@ public final class VirtualNetworkGatewayNatRulesClientImpl implements VirtualNet
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkGatewayNatRuleInner>>
         listByVirtualNetworkGatewayNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByVirtualNetworkGatewayNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByVirtualNetworkGatewayNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

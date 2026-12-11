@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,7 +28,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectionContainersClient;
@@ -167,6 +168,8 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
             @QueryParam("$filter") String filter, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets details of the specific container registered to your Recovery Services Vault.
      * 
@@ -183,10 +186,9 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProtectionContainerResourceInner>> getWithResponseAsync(String vaultName,
         String resourceGroupName, String fabricName, String containerName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -209,39 +211,15 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets details of the specific container registered to your Recovery Services Vault.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of the specific container registered to your Recovery Services Vault along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProtectionContainerResourceInner> getWithResponse(String vaultName, String resourceGroupName,
         String fabricName, String containerName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, fabricName, containerName, accept, context);
+            resourceGroupName, vaultName, fabricName, containerName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets details of the specific container registered to your Recovery Services Vault.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of the specific container registered to your Recovery Services Vault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectionContainerResourceInner get(String vaultName, String resourceGroupName, String fabricName,
         String containerName) {
@@ -268,13 +246,9 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> registerWithResponseAsync(String vaultName, String resourceGroupName,
         String fabricName, String containerName, ProtectionContainerResourceInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.register(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, contentType,
-                accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.register(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -296,11 +270,7 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> registerWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String containerName, ProtectionContainerResourceInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.registerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, contentType,
-            accept, parameters, Context.NONE);
+        return registerWithResponse(vaultName, resourceGroupName, fabricName, containerName, parameters, Context.NONE);
     }
 
     /**
@@ -323,11 +293,9 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> registerWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String containerName, ProtectionContainerResourceInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.registerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, contentType,
-            accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -357,49 +325,15 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
             ProtectionContainerResourceInner.class, this.client.getContext());
     }
 
-    /**
-     * Registers the container with Recovery Services vault.
-     * This is an asynchronous operation. To track the operation status, use location header to call get latest status
-     * of
-     * the operation.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param parameters Request body for operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of base class for container with backup items.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProtectionContainerResourceInner>, ProtectionContainerResourceInner> beginRegister(
         String vaultName, String resourceGroupName, String fabricName, String containerName,
         ProtectionContainerResourceInner parameters) {
-        Response<BinaryData> response
-            = registerWithResponse(vaultName, resourceGroupName, fabricName, containerName, parameters);
-        return this.client.<ProtectionContainerResourceInner, ProtectionContainerResourceInner>getLroResult(response,
-            ProtectionContainerResourceInner.class, ProtectionContainerResourceInner.class, Context.NONE);
+        return beginRegister(vaultName, resourceGroupName, fabricName, containerName, parameters, Context.NONE);
     }
 
-    /**
-     * Registers the container with Recovery Services vault.
-     * This is an asynchronous operation. To track the operation status, use location header to call get latest status
-     * of
-     * the operation.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param parameters Request body for operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of base class for container with backup items.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProtectionContainerResourceInner>, ProtectionContainerResourceInner> beginRegister(
         String vaultName, String resourceGroupName, String fabricName, String containerName,
@@ -433,50 +367,19 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Registers the container with Recovery Services vault.
-     * This is an asynchronous operation. To track the operation status, use location header to call get latest status
-     * of
-     * the operation.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param parameters Request body for operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base class for container with backup items.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectionContainerResourceInner register(String vaultName, String resourceGroupName, String fabricName,
         String containerName, ProtectionContainerResourceInner parameters) {
-        return beginRegister(vaultName, resourceGroupName, fabricName, containerName, parameters).getFinalResult();
+        return register(vaultName, resourceGroupName, fabricName, containerName, parameters, Context.NONE);
     }
 
-    /**
-     * Registers the container with Recovery Services vault.
-     * This is an asynchronous operation. To track the operation status, use location header to call get latest status
-     * of
-     * the operation.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param parameters Request body for operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base class for container with backup items.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectionContainerResourceInner register(String vaultName, String resourceGroupName, String fabricName,
         String containerName, ProtectionContainerResourceInner parameters, Context context) {
-        return beginRegister(vaultName, resourceGroupName, fabricName, containerName, parameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginRegister(vaultName, resourceGroupName, fabricName, containerName, parameters, context));
     }
 
     /**
@@ -496,10 +399,10 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> unregisterWithResponseAsync(String vaultName, String resourceGroupName,
         String fabricName, String containerName) {
-        return FluxUtil
-            .withContext(context -> service.unregister(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.unregister(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -523,21 +426,7 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Unregisters the given container from your Recovery Services Vault. This is an asynchronous operation. To
-     * determine
-     * whether the backend service has finished processing the request, call Get Container Operation Result API.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> unregisterWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String containerName, Context context) {
@@ -545,19 +434,7 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
             this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, context);
     }
 
-    /**
-     * Unregisters the given container from your Recovery Services Vault. This is an asynchronous operation. To
-     * determine
-     * whether the backend service has finished processing the request, call Get Container Operation Result API.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void unregister(String vaultName, String resourceGroupName, String fabricName, String containerName) {
         unregisterWithResponse(vaultName, resourceGroupName, fabricName, containerName, Context.NONE);
@@ -579,9 +456,9 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> inquireWithResponseAsync(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String filter) {
-        return FluxUtil.withContext(context -> service.inquire(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, filter, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.inquire(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, filter, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -604,20 +481,7 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * This is an async operation and the results should be tracked using location header or Azure-async-url.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param filter OData filter options.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> inquireWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String filter, Context context) {
@@ -625,17 +489,7 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
             this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, filter, context);
     }
 
-    /**
-     * This is an async operation and the results should be tracked using location header or Azure-async-url.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void inquire(String vaultName, String resourceGroupName, String fabricName, String containerName) {
         final String filter = null;
@@ -658,10 +512,10 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> refreshWithResponseAsync(String vaultName, String resourceGroupName, String fabricName,
         String filter) {
-        return FluxUtil
-            .withContext(context -> service.refresh(this.client.getEndpoint(), this.client.getApiVersion(), vaultName,
-                resourceGroupName, this.client.getSubscriptionId(), fabricName, filter, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.refresh(this.client.getEndpoint(), this.client.getApiVersion(), vaultName,
+                resourceGroupName, this.client.getSubscriptionId(), fabricName, filter, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -683,20 +537,7 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Discovers all the containers in the subscription that can be backed up to Recovery Services Vault. This is an
-     * asynchronous operation. To know the status of the operation, call GetRefreshOperationResult API.
-     * 
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName Fabric name associated the container.
-     * @param filter OData filter options.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> refreshWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String filter, Context context) {
@@ -704,17 +545,7 @@ public final class ProtectionContainersClientImpl implements ProtectionContainer
             this.client.getSubscriptionId(), fabricName, filter, context);
     }
 
-    /**
-     * Discovers all the containers in the subscription that can be backed up to Recovery Services Vault. This is an
-     * asynchronous operation. To know the status of the operation, call GetRefreshOperationResult API.
-     * 
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName Fabric name associated the container.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void refresh(String vaultName, String resourceGroupName, String fabricName) {
         final String filter = null;

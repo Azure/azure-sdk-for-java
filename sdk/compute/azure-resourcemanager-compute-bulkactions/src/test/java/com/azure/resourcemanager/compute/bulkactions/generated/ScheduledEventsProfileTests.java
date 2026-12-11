@@ -14,25 +14,25 @@ public final class ScheduledEventsProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScheduledEventsProfile model = BinaryData.fromString(
-            "{\"terminateNotificationProfile\":{\"notBeforeTimeout\":\"sgsahmkycgr\",\"enable\":false},\"osImageNotificationProfile\":{\"notBeforeTimeout\":\"etaebu\",\"enable\":true}}")
+            "{\"terminateNotificationProfile\":{\"notBeforeTimeout\":\"qgsfraoyzkoow\",\"enable\":true},\"osImageNotificationProfile\":{\"notBeforeTimeout\":\"ux\",\"enable\":false}}")
             .toObject(ScheduledEventsProfile.class);
-        Assertions.assertEquals("sgsahmkycgr", model.terminateNotificationProfile().notBeforeTimeout());
-        Assertions.assertFalse(model.terminateNotificationProfile().enable());
-        Assertions.assertEquals("etaebu", model.osImageNotificationProfile().notBeforeTimeout());
-        Assertions.assertTrue(model.osImageNotificationProfile().enable());
+        Assertions.assertEquals("qgsfraoyzkoow", model.terminateNotificationProfile().notBeforeTimeout());
+        Assertions.assertTrue(model.terminateNotificationProfile().enable());
+        Assertions.assertEquals("ux", model.osImageNotificationProfile().notBeforeTimeout());
+        Assertions.assertFalse(model.osImageNotificationProfile().enable());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ScheduledEventsProfile model = new ScheduledEventsProfile()
             .withTerminateNotificationProfile(
-                new TerminateNotificationProfile().withNotBeforeTimeout("sgsahmkycgr").withEnable(false))
+                new TerminateNotificationProfile().withNotBeforeTimeout("qgsfraoyzkoow").withEnable(true))
             .withOsImageNotificationProfile(
-                new OSImageNotificationProfile().withNotBeforeTimeout("etaebu").withEnable(true));
+                new OSImageNotificationProfile().withNotBeforeTimeout("ux").withEnable(false));
         model = BinaryData.fromObject(model).toObject(ScheduledEventsProfile.class);
-        Assertions.assertEquals("sgsahmkycgr", model.terminateNotificationProfile().notBeforeTimeout());
-        Assertions.assertFalse(model.terminateNotificationProfile().enable());
-        Assertions.assertEquals("etaebu", model.osImageNotificationProfile().notBeforeTimeout());
-        Assertions.assertTrue(model.osImageNotificationProfile().enable());
+        Assertions.assertEquals("qgsfraoyzkoow", model.terminateNotificationProfile().notBeforeTimeout());
+        Assertions.assertTrue(model.terminateNotificationProfile().enable());
+        Assertions.assertEquals("ux", model.osImageNotificationProfile().notBeforeTimeout());
+        Assertions.assertFalse(model.osImageNotificationProfile().enable());
     }
 }

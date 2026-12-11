@@ -13,18 +13,18 @@ public final class HostEndpointSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HostEndpointSettings model
-            = BinaryData.fromString("{\"mode\":\"Enforce\",\"inVMAccessControlProfileReferenceId\":\"r\"}")
+            = BinaryData.fromString("{\"mode\":\"Audit\",\"inVMAccessControlProfileReferenceId\":\"ntoe\"}")
                 .toObject(HostEndpointSettings.class);
-        Assertions.assertEquals(Modes.ENFORCE, model.mode());
-        Assertions.assertEquals("r", model.inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals(Modes.AUDIT, model.mode());
+        Assertions.assertEquals("ntoe", model.inVMAccessControlProfileReferenceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         HostEndpointSettings model
-            = new HostEndpointSettings().withMode(Modes.ENFORCE).withInVMAccessControlProfileReferenceId("r");
+            = new HostEndpointSettings().withMode(Modes.AUDIT).withInVMAccessControlProfileReferenceId("ntoe");
         model = BinaryData.fromObject(model).toObject(HostEndpointSettings.class);
-        Assertions.assertEquals(Modes.ENFORCE, model.mode());
-        Assertions.assertEquals("r", model.inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals(Modes.AUDIT, model.mode());
+        Assertions.assertEquals("ntoe", model.inVMAccessControlProfileReferenceId());
     }
 }

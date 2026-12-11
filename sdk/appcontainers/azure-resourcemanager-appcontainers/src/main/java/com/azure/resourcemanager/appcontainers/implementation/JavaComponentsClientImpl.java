@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.JavaComponentsClient;
@@ -186,6 +187,8 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Java Component.
      * 
@@ -200,11 +203,10 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<JavaComponentInner>> getWithResponseAsync(String resourceGroupName, String environmentName,
         String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -224,37 +226,15 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Java Component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Java Component along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<JavaComponentInner> getWithResponse(String resourceGroupName, String environmentName, String name,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, environmentName, name, accept, context);
+            resourceGroupName, environmentName, name, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Java Component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Java Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public JavaComponentInner get(String resourceGroupName, String environmentName, String name) {
         return getWithResponse(resourceGroupName, environmentName, name, Context.NONE).getValue();
@@ -277,13 +257,9 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String environmentName, String name, JavaComponentInner javaComponentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-                javaComponentEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, APPLICATION_JSON,
+            APPLICATION_JSON, javaComponentEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -303,11 +279,8 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String environmentName,
         String name, JavaComponentInner javaComponentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-            javaComponentEnvelope, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, environmentName, name, javaComponentEnvelope,
+            Context.NONE);
     }
 
     /**
@@ -328,11 +301,9 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String environmentName,
         String name, JavaComponentInner javaComponentEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-            javaComponentEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, APPLICATION_JSON,
+            APPLICATION_JSON, javaComponentEnvelope, context);
     }
 
     /**
@@ -358,44 +329,14 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
             JavaComponentInner.class, JavaComponentInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates a Java Component.
-     * 
-     * Creates or updates a Java Component in a Managed Environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param javaComponentEnvelope Configuration details of the Java Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of java Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<JavaComponentInner>, JavaComponentInner> beginCreateOrUpdate(String resourceGroupName,
         String environmentName, String name, JavaComponentInner javaComponentEnvelope) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, environmentName, name, javaComponentEnvelope);
-        return this.client.<JavaComponentInner, JavaComponentInner>getLroResult(response, JavaComponentInner.class,
-            JavaComponentInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, environmentName, name, javaComponentEnvelope, Context.NONE);
     }
 
-    /**
-     * Creates or updates a Java Component.
-     * 
-     * Creates or updates a Java Component in a Managed Environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param javaComponentEnvelope Configuration details of the Java Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of java Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<JavaComponentInner>, JavaComponentInner> beginCreateOrUpdate(String resourceGroupName,
         String environmentName, String name, JavaComponentInner javaComponentEnvelope, Context context) {
@@ -426,46 +367,19 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a Java Component.
-     * 
-     * Creates or updates a Java Component in a Managed Environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param javaComponentEnvelope Configuration details of the Java Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return java Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public JavaComponentInner createOrUpdate(String resourceGroupName, String environmentName, String name,
         JavaComponentInner javaComponentEnvelope) {
-        return beginCreateOrUpdate(resourceGroupName, environmentName, name, javaComponentEnvelope).getFinalResult();
+        return createOrUpdate(resourceGroupName, environmentName, name, javaComponentEnvelope, Context.NONE);
     }
 
-    /**
-     * Creates or updates a Java Component.
-     * 
-     * Creates or updates a Java Component in a Managed Environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param javaComponentEnvelope Configuration details of the Java Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return java Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public JavaComponentInner createOrUpdate(String resourceGroupName, String environmentName, String name,
         JavaComponentInner javaComponentEnvelope, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, environmentName, name, javaComponentEnvelope, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, environmentName, name, javaComponentEnvelope, context));
     }
 
     /**
@@ -485,13 +399,9 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String environmentName,
         String name, JavaComponentInner javaComponentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-                javaComponentEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, APPLICATION_JSON,
+            APPLICATION_JSON, javaComponentEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -511,11 +421,7 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String environmentName, String name,
         JavaComponentInner javaComponentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-            javaComponentEnvelope, Context.NONE);
+        return updateWithResponse(resourceGroupName, environmentName, name, javaComponentEnvelope, Context.NONE);
     }
 
     /**
@@ -536,11 +442,9 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String environmentName, String name,
         JavaComponentInner javaComponentEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-            javaComponentEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, APPLICATION_JSON,
+            APPLICATION_JSON, javaComponentEnvelope, context);
     }
 
     /**
@@ -566,44 +470,14 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
             JavaComponentInner.class, JavaComponentInner.class, this.client.getContext());
     }
 
-    /**
-     * Update properties of a Java Component
-     * 
-     * Patches a Java Component using JSON Merge Patch.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param javaComponentEnvelope Configuration details of the Java Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of java Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<JavaComponentInner>, JavaComponentInner> beginUpdate(String resourceGroupName,
         String environmentName, String name, JavaComponentInner javaComponentEnvelope) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, environmentName, name, javaComponentEnvelope);
-        return this.client.<JavaComponentInner, JavaComponentInner>getLroResult(response, JavaComponentInner.class,
-            JavaComponentInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, environmentName, name, javaComponentEnvelope, Context.NONE);
     }
 
-    /**
-     * Update properties of a Java Component
-     * 
-     * Patches a Java Component using JSON Merge Patch.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param javaComponentEnvelope Configuration details of the Java Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of java Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<JavaComponentInner>, JavaComponentInner> beginUpdate(String resourceGroupName,
         String environmentName, String name, JavaComponentInner javaComponentEnvelope, Context context) {
@@ -634,45 +508,19 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update properties of a Java Component
-     * 
-     * Patches a Java Component using JSON Merge Patch.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param javaComponentEnvelope Configuration details of the Java Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return java Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public JavaComponentInner update(String resourceGroupName, String environmentName, String name,
         JavaComponentInner javaComponentEnvelope) {
-        return beginUpdate(resourceGroupName, environmentName, name, javaComponentEnvelope).getFinalResult();
+        return update(resourceGroupName, environmentName, name, javaComponentEnvelope, Context.NONE);
     }
 
-    /**
-     * Update properties of a Java Component
-     * 
-     * Patches a Java Component using JSON Merge Patch.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param javaComponentEnvelope Configuration details of the Java Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return java Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public JavaComponentInner update(String resourceGroupName, String environmentName, String name,
         JavaComponentInner javaComponentEnvelope, Context context) {
-        return beginUpdate(resourceGroupName, environmentName, name, javaComponentEnvelope, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, environmentName, name, javaComponentEnvelope, context));
     }
 
     /**
@@ -691,10 +539,10 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String environmentName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -712,8 +560,7 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String environmentName, String name) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, Context.NONE);
+        return deleteWithResponse(resourceGroupName, environmentName, name, Context.NONE);
     }
 
     /**
@@ -758,40 +605,14 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete.
-     * 
-     * Delete a Java Component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String environmentName,
         String name) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, environmentName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, environmentName, name, Context.NONE);
     }
 
-    /**
-     * Delete.
-     * 
-     * Delete a Java Component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String environmentName, String name,
         Context context) {
@@ -818,39 +639,16 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete.
-     * 
-     * Delete a Java Component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String environmentName, String name) {
-        beginDelete(resourceGroupName, environmentName, name).getFinalResult();
+        delete(resourceGroupName, environmentName, name, Context.NONE);
     }
 
-    /**
-     * Delete.
-     * 
-     * Delete a Java Component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the Java Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String environmentName, String name, Context context) {
-        beginDelete(resourceGroupName, environmentName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, environmentName, name, context));
     }
 
     /**
@@ -867,13 +665,12 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<JavaComponentInner>> listSinglePageAsync(String resourceGroupName,
         String environmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context))
-            .<PagedResponse<JavaComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, environmentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -897,26 +694,6 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param environmentName Name of the managed environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Java Components for a managed environment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<JavaComponentInner> listSinglePage(String resourceGroupName, String environmentName) {
-        final String accept = "application/json";
-        Response<JavaComponentsCollection> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, environmentName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get the Java Components for a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -926,41 +703,19 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<JavaComponentInner> listSinglePage(String resourceGroupName, String environmentName,
         Context context) {
-        final String accept = "application/json";
         Response<JavaComponentsCollection> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, environmentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, environmentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get the Java Components for a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Java Components for a managed environment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<JavaComponentInner> list(String resourceGroupName, String environmentName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, environmentName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, environmentName, Context.NONE);
     }
 
-    /**
-     * Get the Java Components for a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Java Components for a managed environment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<JavaComponentInner> list(String resourceGroupName, String environmentName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, environmentName, context),
@@ -981,11 +736,10 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<JavaComponentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<JavaComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1001,11 +755,7 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<JavaComponentInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<JavaComponentsCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1022,10 +772,8 @@ public final class JavaComponentsClientImpl implements JavaComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<JavaComponentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<JavaComponentsCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

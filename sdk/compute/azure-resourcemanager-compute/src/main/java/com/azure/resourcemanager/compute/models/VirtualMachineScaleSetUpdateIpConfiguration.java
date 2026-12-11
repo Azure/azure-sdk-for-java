@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.fluent.models.VirtualMachineScaleSetUpdateIPConfigurationProperties;
 import java.io.IOException;
@@ -165,6 +164,32 @@ public final class VirtualMachineScaleSetUpdateIpConfiguration
     }
 
     /**
+     * Get the privateIPAddressPrefixLength property: The private IP address prefix length. If specified and the
+     * allocation method is dynamic, the service will allocate a CIDR block instead of a single IP address.
+     * 
+     * @return the privateIPAddressPrefixLength value.
+     */
+    public Integer privateIPAddressPrefixLength() {
+        return this.innerProperties() == null ? null : this.innerProperties().privateIPAddressPrefixLength();
+    }
+
+    /**
+     * Set the privateIPAddressPrefixLength property: The private IP address prefix length. If specified and the
+     * allocation method is dynamic, the service will allocate a CIDR block instead of a single IP address.
+     * 
+     * @param privateIPAddressPrefixLength the privateIPAddressPrefixLength value to set.
+     * @return the VirtualMachineScaleSetUpdateIpConfiguration object itself.
+     */
+    public VirtualMachineScaleSetUpdateIpConfiguration
+        withPrivateIPAddressPrefixLength(Integer privateIPAddressPrefixLength) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new VirtualMachineScaleSetUpdateIPConfigurationProperties();
+        }
+        this.innerProperties().withPrivateIPAddressPrefixLength(privateIPAddressPrefixLength);
+        return this;
+    }
+
+    /**
      * Get the applicationGatewayBackendAddressPools property: The application gateway backend address pools.
      * 
      * @return the applicationGatewayBackendAddressPools value.
@@ -291,13 +316,9 @@ public final class VirtualMachineScaleSetUpdateIpConfiguration
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetUpdateIpConfiguration.
      */
     public static VirtualMachineScaleSetUpdateIpConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineScaleSetUpdateIpConfiguration deserializedVirtualMachineScaleSetUpdateIpConfiguration
-                = new VirtualMachineScaleSetUpdateIpConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineScaleSetUpdateIpConfiguration::new,
+            (deserializedVirtualMachineScaleSetUpdateIpConfiguration, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetUpdateIpConfiguration.name = reader.getString();
                 } else if ("properties".equals(fieldName)) {
@@ -306,9 +327,6 @@ public final class VirtualMachineScaleSetUpdateIpConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineScaleSetUpdateIpConfiguration;
-        });
+            });
     }
 }

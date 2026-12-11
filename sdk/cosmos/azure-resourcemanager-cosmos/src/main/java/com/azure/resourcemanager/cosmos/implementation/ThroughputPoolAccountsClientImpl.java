@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cosmos.implementation;
 
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +27,6 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cosmos.fluent.ThroughputPoolAccountsClient;
@@ -98,47 +100,36 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             @PathParam("throughputPoolAccountName") String throughputPoolAccountName, Context context);
     }
 
-    /**
-     * Retrieves the properties of an existing Azure Cosmos DB Throughput Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Throughputpool Account along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ThroughputPoolAccountResourceInner>> getWithResponseAsync(String resourceGroupName,
         String throughputPoolName, String throughputPoolAccountName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -157,43 +148,25 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ThroughputPoolAccountResourceInner>> getWithResponseAsync(String resourceGroupName,
         String throughputPoolName, String throughputPoolAccountName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, throughputPoolName, throughputPoolAccountName, accept, context);
+            resourceGroupName, throughputPoolName, throughputPoolAccountName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Retrieves the properties of an existing Azure Cosmos DB Throughput Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Throughputpool Account on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ThroughputPoolAccountResourceInner> getAsync(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName) {
@@ -201,35 +174,14 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves the properties of an existing Azure Cosmos DB Throughput Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Throughputpool Account along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ThroughputPoolAccountResourceInner> getWithResponse(String resourceGroupName,
         String throughputPoolName, String throughputPoolAccountName, Context context) {
         return getWithResponseAsync(resourceGroupName, throughputPoolName, throughputPoolAccountName, context).block();
     }
 
-    /**
-     * Retrieves the properties of an existing Azure Cosmos DB Throughput Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Throughputpool Account.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ThroughputPoolAccountResourceInner get(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName) {
@@ -237,55 +189,31 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             .getValue();
     }
 
-    /**
-     * Creates or updates an Azure Cosmos DB ThroughputPool account. The "Update" method is preferred when performing
-     * updates on an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @param body The parameters to provide for the current ThroughputPoolAccount.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Throughputpool Account along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName, ThroughputPoolAccountResourceInner body) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
-        }
-        if (body == null) {
-            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -307,51 +235,31 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String throughputPoolName, String throughputPoolAccountName, ThroughputPoolAccountResourceInner body,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
-        }
-        if (body == null) {
-            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, throughputPoolName, throughputPoolAccountName, contentType, accept, body, context);
+            resourceGroupName, throughputPoolName, throughputPoolAccountName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
-    /**
-     * Creates or updates an Azure Cosmos DB ThroughputPool account. The "Update" method is preferred when performing
-     * updates on an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @param body The parameters to provide for the current ThroughputPoolAccount.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of an Azure Cosmos DB Throughputpool Account.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<ThroughputPoolAccountResourceInner>, ThroughputPoolAccountResourceInner>
         beginCreateAsync(String resourceGroupName, String throughputPoolName, String throughputPoolAccountName,
@@ -389,19 +297,7 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             ThroughputPoolAccountResourceInner.class, context);
     }
 
-    /**
-     * Creates or updates an Azure Cosmos DB ThroughputPool account. The "Update" method is preferred when performing
-     * updates on an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @param body The parameters to provide for the current ThroughputPoolAccount.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an Azure Cosmos DB Throughputpool Account.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ThroughputPoolAccountResourceInner>, ThroughputPoolAccountResourceInner> beginCreate(
         String resourceGroupName, String throughputPoolName, String throughputPoolAccountName,
@@ -410,20 +306,7 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates an Azure Cosmos DB ThroughputPool account. The "Update" method is preferred when performing
-     * updates on an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @param body The parameters to provide for the current ThroughputPoolAccount.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an Azure Cosmos DB Throughputpool Account.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ThroughputPoolAccountResourceInner>, ThroughputPoolAccountResourceInner> beginCreate(
         String resourceGroupName, String throughputPoolName, String throughputPoolAccountName,
@@ -432,19 +315,7 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates an Azure Cosmos DB ThroughputPool account. The "Update" method is preferred when performing
-     * updates on an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @param body The parameters to provide for the current ThroughputPoolAccount.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Throughputpool Account on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ThroughputPoolAccountResourceInner> createAsync(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName, ThroughputPoolAccountResourceInner body) {
@@ -473,82 +344,40 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates an Azure Cosmos DB ThroughputPool account. The "Update" method is preferred when performing
-     * updates on an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @param body The parameters to provide for the current ThroughputPoolAccount.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Throughputpool Account.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ThroughputPoolAccountResourceInner create(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName, ThroughputPoolAccountResourceInner body) {
         return createAsync(resourceGroupName, throughputPoolName, throughputPoolAccountName, body).block();
     }
 
-    /**
-     * Creates or updates an Azure Cosmos DB ThroughputPool account. The "Update" method is preferred when performing
-     * updates on an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @param body The parameters to provide for the current ThroughputPoolAccount.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Throughputpool Account.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ThroughputPoolAccountResourceInner create(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName, ThroughputPoolAccountResourceInner body, Context context) {
         return createAsync(resourceGroupName, throughputPoolName, throughputPoolAccountName, body, context).block();
     }
 
-    /**
-     * Removes an existing Azure Cosmos DB database account from a throughput pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
-        }
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, throughputPoolName, throughputPoolAccountName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -566,42 +395,25 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String throughputPoolName, String throughputPoolAccountName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolName, "throughputPoolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (throughputPoolName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter throughputPoolName is required and cannot be null."));
-        }
-        if (throughputPoolAccountName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter throughputPoolAccountName is required and cannot be null."));
+        if ((validationError = validateNotNull(throughputPoolAccountName, "throughputPoolAccountName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, throughputPoolName, throughputPoolAccountName, context);
     }
 
-    /**
-     * Removes an existing Azure Cosmos DB database account from a throughput pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName) {
@@ -633,35 +445,14 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             context);
     }
 
-    /**
-     * Removes an existing Azure Cosmos DB database account from a throughput pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName) {
         return this.beginDeleteAsync(resourceGroupName, throughputPoolName, throughputPoolAccountName).getSyncPoller();
     }
 
-    /**
-     * Removes an existing Azure Cosmos DB database account from a throughput pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName, Context context) {
@@ -669,17 +460,7 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             .getSyncPoller();
     }
 
-    /**
-     * Removes an existing Azure Cosmos DB database account from a throughput pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String throughputPoolName,
         String throughputPoolAccountName) {
@@ -706,32 +487,13 @@ public final class ThroughputPoolAccountsClientImpl implements ThroughputPoolAcc
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Removes an existing Azure Cosmos DB database account from a throughput pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String throughputPoolName, String throughputPoolAccountName) {
         deleteAsync(resourceGroupName, throughputPoolName, throughputPoolAccountName).block();
     }
 
-    /**
-     * Removes an existing Azure Cosmos DB database account from a throughput pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param throughputPoolName Cosmos DB Throughput Pool name.
-     * @param throughputPoolAccountName Cosmos DB global database account in a Throughput Pool.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String throughputPoolName, String throughputPoolAccountName,
         Context context) {

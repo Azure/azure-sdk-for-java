@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshift.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,12 +105,8 @@ public final class IngressProfile implements JsonSerializable<IngressProfile> {
      * @throws IOException If an error occurs while reading the IngressProfile.
      */
     public static IngressProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IngressProfile deserializedIngressProfile = new IngressProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IngressProfile::new, (deserializedIngressProfile, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedIngressProfile.name = reader.getString();
                 } else if ("visibility".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class IngressProfile implements JsonSerializable<IngressProfile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIngressProfile;
-        });
+            });
     }
 }

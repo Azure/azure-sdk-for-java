@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.RoutesClient;
@@ -116,45 +118,42 @@ public final class RoutesClientImpl implements RoutesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified route from a route table along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RouteInner>> getWithResponseAsync(String resourceGroupName, String routeTableName,
         String routeName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeTableName, "routeTableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeTableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeTableName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, routeTableName, routeName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, routeTableName, routeName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -173,129 +172,69 @@ public final class RoutesClientImpl implements RoutesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RouteInner>> getWithResponseAsync(String resourceGroupName, String routeTableName,
         String routeName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeTableName, "routeTableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeTableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeTableName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            routeTableName, routeName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, routeTableName, routeName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified route from a route table on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RouteInner> getAsync(String resourceGroupName, String routeTableName, String routeName) {
         return getWithResponseAsync(resourceGroupName, routeTableName, routeName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified route from a route table along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RouteInner> getWithResponse(String resourceGroupName, String routeTableName, String routeName,
         Context context) {
         return getWithResponseAsync(resourceGroupName, routeTableName, routeName, context).block();
     }
 
-    /**
-     * Gets the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified route from a route table.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RouteInner get(String resourceGroupName, String routeTableName, String routeName) {
         return getWithResponse(resourceGroupName, routeTableName, routeName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates or updates a route in the specified route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @param routeParameters Parameters supplied to the create or update route operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return route resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String routeTableName, String routeName, RouteInner routeParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeTableName, "routeTableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeTableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeTableName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
-        }
-        if (routeParameters == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter routeParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(routeParameters, "routeParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             routeParameters.validate();
         }
-        final String apiVersion = "2026-01-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, routeTableName, routeName, contentType, accept,
-                routeParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, routeTableName,
+            routeName, APPLICATION_JSON, APPLICATION_JSON, routeParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -314,50 +253,31 @@ public final class RoutesClientImpl implements RoutesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String routeTableName, String routeName, RouteInner routeParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeTableName, "routeTableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeTableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeTableName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
-        }
-        if (routeParameters == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter routeParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(routeParameters, "routeParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             routeParameters.validate();
         }
-        final String apiVersion = "2026-01-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, routeTableName, routeName, contentType, accept, routeParameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, routeTableName, routeName, APPLICATION_JSON,
+            APPLICATION_JSON, routeParameters, context);
     }
 
-    /**
-     * Creates or updates a route in the specified route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @param routeParameters Parameters supplied to the create or update route operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of route resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<RouteInner>, RouteInner> beginCreateOrUpdateAsync(String resourceGroupName,
         String routeTableName, String routeName, RouteInner routeParameters) {
@@ -390,18 +310,7 @@ public final class RoutesClientImpl implements RoutesClient {
             RouteInner.class, context);
     }
 
-    /**
-     * Creates or updates a route in the specified route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @param routeParameters Parameters supplied to the create or update route operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of route resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RouteInner>, RouteInner> beginCreateOrUpdate(String resourceGroupName,
         String routeTableName, String routeName, RouteInner routeParameters) {
@@ -409,19 +318,7 @@ public final class RoutesClientImpl implements RoutesClient {
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a route in the specified route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @param routeParameters Parameters supplied to the create or update route operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of route resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RouteInner>, RouteInner> beginCreateOrUpdate(String resourceGroupName,
         String routeTableName, String routeName, RouteInner routeParameters, Context context) {
@@ -429,18 +326,7 @@ public final class RoutesClientImpl implements RoutesClient {
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a route in the specified route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @param routeParameters Parameters supplied to the create or update route operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return route resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RouteInner> createOrUpdateAsync(String resourceGroupName, String routeTableName, String routeName,
         RouteInner routeParameters) {
@@ -468,80 +354,41 @@ public final class RoutesClientImpl implements RoutesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a route in the specified route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @param routeParameters Parameters supplied to the create or update route operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return route resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RouteInner createOrUpdate(String resourceGroupName, String routeTableName, String routeName,
         RouteInner routeParameters) {
         return createOrUpdateAsync(resourceGroupName, routeTableName, routeName, routeParameters).block();
     }
 
-    /**
-     * Creates or updates a route in the specified route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @param routeParameters Parameters supplied to the create or update route operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return route resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RouteInner createOrUpdate(String resourceGroupName, String routeTableName, String routeName,
         RouteInner routeParameters, Context context) {
         return createOrUpdateAsync(resourceGroupName, routeTableName, routeName, routeParameters, context).block();
     }
 
-    /**
-     * Deletes the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String routeTableName,
         String routeName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeTableName, "routeTableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeTableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeTableName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, routeTableName, routeName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, routeTableName, routeName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -559,41 +406,25 @@ public final class RoutesClientImpl implements RoutesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String routeTableName,
         String routeName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeTableName, "routeTableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeTableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeTableName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeName, "routeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            routeTableName, routeName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, routeTableName, routeName, context);
     }
 
-    /**
-     * Deletes the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String routeTableName,
         String routeName) {
@@ -624,52 +455,21 @@ public final class RoutesClientImpl implements RoutesClient {
             context);
     }
 
-    /**
-     * Deletes the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String routeTableName,
         String routeName) {
         return this.beginDeleteAsync(resourceGroupName, routeTableName, routeName).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String routeTableName,
         String routeName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, routeTableName, routeName, context).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String routeTableName, String routeName) {
         return beginDeleteAsync(resourceGroupName, routeTableName, routeName).last()
@@ -694,32 +494,13 @@ public final class RoutesClientImpl implements RoutesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String routeTableName, String routeName) {
         deleteAsync(resourceGroupName, routeTableName, routeName).block();
     }
 
-    /**
-     * Deletes the specified route from a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param routeName The name of the route.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String routeTableName, String routeName, Context context) {
         deleteAsync(resourceGroupName, routeTableName, routeName, context).block();
@@ -737,29 +518,22 @@ public final class RoutesClientImpl implements RoutesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RouteInner>> listSinglePageAsync(String resourceGroupName, String routeTableName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeTableName, "routeTableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeTableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeTableName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, routeTableName, accept, context))
-            .<PagedResponse<RouteInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, routeTableName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -776,41 +550,24 @@ public final class RoutesClientImpl implements RoutesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RouteInner>> listSinglePageAsync(String resourceGroupName, String routeTableName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(routeTableName, "routeTableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routeTableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter routeTableName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                routeTableName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, routeTableName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets all routes in a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all routes in a route table as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<RouteInner> listAsync(String resourceGroupName, String routeTableName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, routeTableName),
@@ -834,32 +591,13 @@ public final class RoutesClientImpl implements RoutesClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets all routes in a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all routes in a route table as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RouteInner> list(String resourceGroupName, String routeTableName) {
         return new PagedIterable<>(listAsync(resourceGroupName, routeTableName));
     }
 
-    /**
-     * Gets all routes in a route table.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param routeTableName The name of the route table.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all routes in a route table as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RouteInner> list(String resourceGroupName, String routeTableName, Context context) {
         return new PagedIterable<>(listAsync(resourceGroupName, routeTableName, context));
@@ -876,18 +614,17 @@ public final class RoutesClientImpl implements RoutesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RouteInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RouteInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -902,17 +639,15 @@ public final class RoutesClientImpl implements RoutesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RouteInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

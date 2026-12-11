@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computelimit.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,12 +95,8 @@ public final class SharedLimitProperties implements JsonSerializable<SharedLimit
      * @throws IOException If an error occurs while reading the SharedLimitProperties.
      */
     public static SharedLimitProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SharedLimitProperties deserializedSharedLimitProperties = new SharedLimitProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SharedLimitProperties::new, (deserializedSharedLimitProperties, fieldName, reader) -> {
                 if ("resourceName".equals(fieldName)) {
                     deserializedSharedLimitProperties.resourceName = LimitName.fromJson(reader);
                 } else if ("limit".equals(fieldName)) {
@@ -114,9 +109,6 @@ public final class SharedLimitProperties implements JsonSerializable<SharedLimit
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSharedLimitProperties;
-        });
+            });
     }
 }

@@ -7,13 +7,12 @@ package com.azure.resourcemanager.storagecache.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.models.AutoExportJobAdminStatus;
 import java.io.IOException;
 
 /**
- * The AutoExportJobUpdateProperties model.
+ * Properties for updating an auto export job.
  */
 @Fluent
 public final class AutoExportJobUpdateProperties implements JsonSerializable<AutoExportJobUpdateProperties> {
@@ -72,22 +71,14 @@ public final class AutoExportJobUpdateProperties implements JsonSerializable<Aut
      * @throws IOException If an error occurs while reading the AutoExportJobUpdateProperties.
      */
     public static AutoExportJobUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoExportJobUpdateProperties deserializedAutoExportJobUpdateProperties
-                = new AutoExportJobUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoExportJobUpdateProperties::new, (deserializedAutoExportJobUpdateProperties, fieldName, reader) -> {
                 if ("adminStatus".equals(fieldName)) {
                     deserializedAutoExportJobUpdateProperties.adminStatus
                         = AutoExportJobAdminStatus.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoExportJobUpdateProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.commerce.implementation;
 
+import static com.azure.resourcemanager.commerce.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.commerce.fluent.RateCardsClient;
 import com.azure.resourcemanager.commerce.fluent.models.ResourceRateCardInfoInner;
 import reactor.core.publisher.Mono;
@@ -74,6 +75,8 @@ public final class RateCardsClientImpl implements RateCardsClient {
             @QueryParam("$filter") String filter, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Enables you to query for the resource/meter metadata and related prices used in a given subscription by Offer ID,
      * Currency, Locale and Region. The metadata associated with the billing meters, including but not limited to
@@ -93,11 +96,8 @@ public final class RateCardsClientImpl implements RateCardsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceRateCardInfoInner>> getWithResponseAsync(String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), filter, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), filter, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -121,46 +121,14 @@ public final class RateCardsClientImpl implements RateCardsClient {
         return getWithResponseAsync(filter).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Enables you to query for the resource/meter metadata and related prices used in a given subscription by Offer ID,
-     * Currency, Locale and Region. The metadata associated with the billing meters, including but not limited to
-     * service names, types, resources, units of measure, and regions, is subject to change at any time and without
-     * notice. If you intend to use this billing data in an automated fashion, please use the billing meter GUID to
-     * uniquely identify each billable item. If the billing meter GUID is scheduled to change due to a new billing
-     * model, you will be notified in advance of the change.
-     * 
-     * @param filter The filter to apply on the operation. It ONLY supports the 'eq' and 'and' logical operators at this
-     * time. All the 4 query parameters 'OfferDurableId', 'Currency', 'Locale', 'Region' are required to be a part of
-     * the $filter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return price and Metadata information for resources along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceRateCardInfoInner> getWithResponse(String filter, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            filter, accept, context);
+            filter, APPLICATION_JSON, context);
     }
 
-    /**
-     * Enables you to query for the resource/meter metadata and related prices used in a given subscription by Offer ID,
-     * Currency, Locale and Region. The metadata associated with the billing meters, including but not limited to
-     * service names, types, resources, units of measure, and regions, is subject to change at any time and without
-     * notice. If you intend to use this billing data in an automated fashion, please use the billing meter GUID to
-     * uniquely identify each billable item. If the billing meter GUID is scheduled to change due to a new billing
-     * model, you will be notified in advance of the change.
-     * 
-     * @param filter The filter to apply on the operation. It ONLY supports the 'eq' and 'and' logical operators at this
-     * time. All the 4 query parameters 'OfferDurableId', 'Currency', 'Locale', 'Region' are required to be a part of
-     * the $filter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return price and Metadata information for resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceRateCardInfoInner get(String filter) {
         return getWithResponse(filter, Context.NONE).getValue();

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,12 +94,8 @@ public final class AssociatedIdentity implements JsonSerializable<AssociatedIden
      * @throws IOException If an error occurs while reading the AssociatedIdentity.
      */
     public static AssociatedIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AssociatedIdentity deserializedAssociatedIdentity = new AssociatedIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AssociatedIdentity::new, (deserializedAssociatedIdentity, fieldName, reader) -> {
                 if ("operationIdentityType".equals(fieldName)) {
                     deserializedAssociatedIdentity.operationIdentityType = IdentityType.fromString(reader.getString());
                 } else if ("userAssignedIdentity".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class AssociatedIdentity implements JsonSerializable<AssociatedIden
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAssociatedIdentity;
-        });
+            });
     }
 }

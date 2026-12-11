@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class BootDiagnosticsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BootDiagnostics model = BinaryData.fromString("{\"enabled\":true,\"storageUri\":\"nqvsaznqnto\"}")
-            .toObject(BootDiagnostics.class);
-        Assertions.assertTrue(model.enabled());
-        Assertions.assertEquals("nqvsaznqnto", model.storageUri());
+        BootDiagnostics model
+            = BinaryData.fromString("{\"enabled\":false,\"storageUri\":\"cmrvexzt\"}").toObject(BootDiagnostics.class);
+        Assertions.assertFalse(model.enabled());
+        Assertions.assertEquals("cmrvexzt", model.storageUri());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BootDiagnostics model = new BootDiagnostics().withEnabled(true).withStorageUri("nqvsaznqnto");
+        BootDiagnostics model = new BootDiagnostics().withEnabled(false).withStorageUri("cmrvexzt");
         model = BinaryData.fromObject(model).toObject(BootDiagnostics.class);
-        Assertions.assertTrue(model.enabled());
-        Assertions.assertEquals("nqvsaznqnto", model.storageUri());
+        Assertions.assertFalse(model.enabled());
+        Assertions.assertEquals("cmrvexzt", model.storageUri());
     }
 }

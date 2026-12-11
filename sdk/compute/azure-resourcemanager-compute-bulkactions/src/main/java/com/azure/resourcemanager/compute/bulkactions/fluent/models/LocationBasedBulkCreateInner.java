@@ -11,11 +11,12 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.bulkactions.models.BulkCreateProperties;
+import com.azure.resourcemanager.compute.bulkactions.models.ExtendedLocation;
 import com.azure.resourcemanager.compute.bulkactions.models.ManagedServiceIdentity;
+import com.azure.resourcemanager.compute.bulkactions.models.Placement;
 import com.azure.resourcemanager.compute.bulkactions.models.Plan;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Location based BulkCreate resource. The location is part of the resource path.
@@ -33,9 +34,14 @@ public final class LocationBasedBulkCreateInner extends ProxyResource {
     private List<String> zones;
 
     /*
-     * Resource tags.
+     * The extended location of the virtual machines created by the BulkCreate operation.
      */
-    private Map<String, String> tags;
+    private ExtendedLocation extendedLocation;
+
+    /*
+     * The availability zone placement constraints applied to the virtual machines created by the BulkCreate operation.
+     */
+    private Placement placement;
 
     /*
      * The managed service identities assigned to this resource.
@@ -114,22 +120,46 @@ public final class LocationBasedBulkCreateInner extends ProxyResource {
     }
 
     /**
-     * Get the tags property: Resource tags.
+     * Get the extendedLocation property: The extended location of the virtual machines created by the BulkCreate
+     * operation.
      * 
-     * @return the tags value.
+     * @return the extendedLocation value.
      */
-    public Map<String, String> tags() {
-        return this.tags;
+    public ExtendedLocation extendedLocation() {
+        return this.extendedLocation;
     }
 
     /**
-     * Set the tags property: Resource tags.
+     * Set the extendedLocation property: The extended location of the virtual machines created by the BulkCreate
+     * operation.
      * 
-     * @param tags the tags value to set.
+     * @param extendedLocation the extendedLocation value to set.
      * @return the LocationBasedBulkCreateInner object itself.
      */
-    public LocationBasedBulkCreateInner withTags(Map<String, String> tags) {
-        this.tags = tags;
+    public LocationBasedBulkCreateInner withExtendedLocation(ExtendedLocation extendedLocation) {
+        this.extendedLocation = extendedLocation;
+        return this;
+    }
+
+    /**
+     * Get the placement property: The availability zone placement constraints applied to the virtual machines created
+     * by the BulkCreate operation.
+     * 
+     * @return the placement value.
+     */
+    public Placement placement() {
+        return this.placement;
+    }
+
+    /**
+     * Set the placement property: The availability zone placement constraints applied to the virtual machines created
+     * by the BulkCreate operation.
+     * 
+     * @param placement the placement value to set.
+     * @return the LocationBasedBulkCreateInner object itself.
+     */
+    public LocationBasedBulkCreateInner withPlacement(Placement placement) {
+        this.placement = placement;
         return this;
     }
 
@@ -220,7 +250,8 @@ public final class LocationBasedBulkCreateInner extends ProxyResource {
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("properties", this.properties);
         jsonWriter.writeArrayField("zones", this.zones, (writer, element) -> writer.writeString(element));
-        jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
+        jsonWriter.writeJsonField("extendedLocation", this.extendedLocation);
+        jsonWriter.writeJsonField("placement", this.placement);
         jsonWriter.writeJsonField("identity", this.identity);
         jsonWriter.writeJsonField("plan", this.plan);
         return jsonWriter.writeEndObject();
@@ -253,9 +284,10 @@ public final class LocationBasedBulkCreateInner extends ProxyResource {
                 } else if ("zones".equals(fieldName)) {
                     List<String> zones = reader.readArray(reader1 -> reader1.getString());
                     deserializedLocationBasedBulkCreateInner.zones = zones;
-                } else if ("tags".equals(fieldName)) {
-                    Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedLocationBasedBulkCreateInner.tags = tags;
+                } else if ("extendedLocation".equals(fieldName)) {
+                    deserializedLocationBasedBulkCreateInner.extendedLocation = ExtendedLocation.fromJson(reader);
+                } else if ("placement".equals(fieldName)) {
+                    deserializedLocationBasedBulkCreateInner.placement = Placement.fromJson(reader);
                 } else if ("identity".equals(fieldName)) {
                     deserializedLocationBasedBulkCreateInner.identity = ManagedServiceIdentity.fromJson(reader);
                 } else if ("plan".equals(fieldName)) {

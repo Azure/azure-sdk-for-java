@@ -64,11 +64,6 @@ function Find-GenerationInformation {
     Write-Host "Skipping TypeSpec regeneration for v2 library: $LibraryFolder"
     return
   }
-  if ($LibraryFolder.Contains("azure-ai-anomalydetector")) {
-    # Skip azure-ai-anomalydetector for TypeSpec regeneration as it is has errors that need to be fixed.
-    Write-Host "Skipping TypeSpec regeneration for azure-ai-anomalydetector: $LibraryFolder"
-    return
-  }
   if ($LibraryFolder.Contains("azure-ai-vision-face")) {
     # Skip azure-ai-vision-face for TypeSpec regeneration as it is has errors that need to be fixed.
     Write-Host "Skipping TypeSpec regeneration for azure-ai-vision-face: $LibraryFolder"
@@ -137,6 +132,20 @@ if ($generationInformations.Count -eq 0) {
   exit 0
 }
 
+$tspClientCommand = 'npx'
+$tspClientArguments = @('--no', '--prefix', $tspClientFolder, 'tsp-client', 'update')
+if ($env:TYPESPEC_JAVA_HOME) {
+  $javaHome = $env:TYPESPEC_JAVA_HOME
+  if (-not (Test-Path -LiteralPath (Join-Path $javaHome 'bin/java') -PathType Leaf)) {
+    throw "TypeSpec generation cannot find Java under TYPESPEC_JAVA_HOME: $javaHome"
+  }
+
+  # Set the emitter's JDK without changing the environment for the Maven snippet update.
+  $javaBin = Join-Path $javaHome 'bin'
+  $tspClientArguments = @("JAVA_HOME=$javaHome", "PATH=${javaBin}:$env:PATH", $tspClientCommand) + $tspClientArguments
+  $tspClientCommand = 'env'
+}
+
 $output = (& npm --prefix "$tspClientFolder" ci 2>&1)
 if ($LASTEXITCODE -ne 0) {
   Write-Error "Error installing @azure-tools/typespec-client-generator-cli`n$output"
@@ -151,7 +160,8 @@ $generateScript = {
     Push-Location $directory
     try {
       try {
-        $generateOutput = (& npx --no --prefix "$using:tspClientFolder" tsp-client update 2>&1)
+        $arguments = $using:tspClientArguments
+        $generateOutput = (& $using:tspClientCommand @arguments 2>&1)
         if ($LastExitCode -ne 0) {
           Write-Host "$separatorBar`nError running TypeSpec regeneration in directory $directory`n$([String]::Join("`n", $generateOutput))`n$separatorBar"
           throw
@@ -181,7 +191,7 @@ $generateScript = {
     }
 
     # prevent warning related to EOL differences which triggers an exception for some reason
-    (& git -c core.safecrlf=false diff --ignore-space-at-eol --exit-code -- "$directory/*.java" ":(exclude)**/src/test/**" ":(exclude)**/src/samples/**" ":(exclude)**/src/main/**/implementation/**") | Out-Null
+    (& git -c core.safecrlf=false diff --ignore-space-at-eol --exit-code -- "$directory/*.java" ":(exclude)**/src/test/**" ":(exclude)**/src/samples/**") | Out-Null
 
     if ($LastExitCode -ne 0) {
       $status = (git status -s "$directory" | Out-String)

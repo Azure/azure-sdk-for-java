@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -122,12 +121,8 @@ public final class CapturedLogProperties implements JsonSerializable<CapturedLog
      * @throws IOException If an error occurs while reading the CapturedLogProperties.
      */
     public static CapturedLogProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapturedLogProperties deserializedCapturedLogProperties = new CapturedLogProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, CapturedLogProperties::new, (deserializedCapturedLogProperties, fieldName, reader) -> {
                 if ("createdTime".equals(fieldName)) {
                     deserializedCapturedLogProperties.createdTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -143,9 +138,6 @@ public final class CapturedLogProperties implements JsonSerializable<CapturedLog
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapturedLogProperties;
-        });
+            });
     }
 }

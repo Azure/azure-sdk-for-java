@@ -12,30 +12,30 @@ public final class VMGalleryApplicationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VMGalleryApplication model = BinaryData.fromString(
-            "{\"tags\":\"bon\",\"order\":959916144,\"packageReferenceId\":\"toego\",\"configurationReference\":\"wbw\",\"treatFailureAsDeploymentFailure\":true,\"enableAutomaticUpgrade\":true}")
+            "{\"tags\":\"scywuggwoluhc\",\"order\":600880906,\"packageReferenceId\":\"emh\",\"configurationReference\":\"rsbrgzdwm\",\"treatFailureAsDeploymentFailure\":true,\"enableAutomaticUpgrade\":false}")
             .toObject(VMGalleryApplication.class);
-        Assertions.assertEquals("bon", model.tags());
-        Assertions.assertEquals(959916144, model.order());
-        Assertions.assertEquals("toego", model.packageReferenceId());
-        Assertions.assertEquals("wbw", model.configurationReference());
+        Assertions.assertEquals("scywuggwoluhc", model.tags());
+        Assertions.assertEquals(600880906, model.order());
+        Assertions.assertEquals("emh", model.packageReferenceId());
+        Assertions.assertEquals("rsbrgzdwm", model.configurationReference());
         Assertions.assertTrue(model.treatFailureAsDeploymentFailure());
-        Assertions.assertTrue(model.enableAutomaticUpgrade());
+        Assertions.assertFalse(model.enableAutomaticUpgrade());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VMGalleryApplication model = new VMGalleryApplication().withTags("bon")
-            .withOrder(959916144)
-            .withPackageReferenceId("toego")
-            .withConfigurationReference("wbw")
+        VMGalleryApplication model = new VMGalleryApplication().withTags("scywuggwoluhc")
+            .withOrder(600880906)
+            .withPackageReferenceId("emh")
+            .withConfigurationReference("rsbrgzdwm")
             .withTreatFailureAsDeploymentFailure(true)
-            .withEnableAutomaticUpgrade(true);
+            .withEnableAutomaticUpgrade(false);
         model = BinaryData.fromObject(model).toObject(VMGalleryApplication.class);
-        Assertions.assertEquals("bon", model.tags());
-        Assertions.assertEquals(959916144, model.order());
-        Assertions.assertEquals("toego", model.packageReferenceId());
-        Assertions.assertEquals("wbw", model.configurationReference());
+        Assertions.assertEquals("scywuggwoluhc", model.tags());
+        Assertions.assertEquals(600880906, model.order());
+        Assertions.assertEquals("emh", model.packageReferenceId());
+        Assertions.assertEquals("rsbrgzdwm", model.configurationReference());
         Assertions.assertTrue(model.treatFailureAsDeploymentFailure());
-        Assertions.assertTrue(model.enableAutomaticUpgrade());
+        Assertions.assertFalse(model.enableAutomaticUpgrade());
     }
 }

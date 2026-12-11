@@ -7,7 +7,6 @@ package com.azure.resourcemanager.durabletask.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -26,6 +25,11 @@ public final class SchedulerUpdate implements JsonSerializable<SchedulerUpdate> 
      * Resource tags.
      */
     private Map<String, String> tags;
+
+    /*
+     * The managed service identities assigned to this resource.
+     */
+    private ManagedServiceIdentity identity;
 
     /**
      * Creates an instance of SchedulerUpdate class.
@@ -74,6 +78,26 @@ public final class SchedulerUpdate implements JsonSerializable<SchedulerUpdate> 
     }
 
     /**
+     * Get the identity property: The managed service identities assigned to this resource.
+     * 
+     * @return the identity value.
+     */
+    public ManagedServiceIdentity identity() {
+        return this.identity;
+    }
+
+    /**
+     * Set the identity property: The managed service identities assigned to this resource.
+     * 
+     * @param identity the identity value to set.
+     * @return the SchedulerUpdate object itself.
+     */
+    public SchedulerUpdate withIdentity(ManagedServiceIdentity identity) {
+        this.identity = identity;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -81,6 +105,7 @@ public final class SchedulerUpdate implements JsonSerializable<SchedulerUpdate> 
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("properties", this.properties);
         jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
+        jsonWriter.writeJsonField("identity", this.identity);
         return jsonWriter.writeEndObject();
     }
 
@@ -93,23 +118,18 @@ public final class SchedulerUpdate implements JsonSerializable<SchedulerUpdate> 
      * @throws IOException If an error occurs while reading the SchedulerUpdate.
      */
     public static SchedulerUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SchedulerUpdate deserializedSchedulerUpdate = new SchedulerUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SchedulerUpdate::new, (deserializedSchedulerUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedSchedulerUpdate.properties = SchedulerPropertiesUpdate.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedSchedulerUpdate.tags = tags;
+                } else if ("identity".equals(fieldName)) {
+                    deserializedSchedulerUpdate.identity = ManagedServiceIdentity.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSchedulerUpdate;
-        });
+            });
     }
 }

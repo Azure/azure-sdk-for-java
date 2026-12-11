@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.Headers;
@@ -19,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.BackupOperationResultsClient;
 import reactor.core.publisher.Mono;
 
@@ -91,10 +92,8 @@ public final class BackupOperationResultsClientImpl implements BackupOperationRe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> getWithResponseAsync(String vaultName, String resourceGroupName, String operationId) {
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), vaultName,
-                resourceGroupName, this.client.getSubscriptionId(), operationId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), vaultName,
+            resourceGroupName, this.client.getSubscriptionId(), operationId, context), () -> this.client.getContext());
     }
 
     /**
@@ -117,22 +116,7 @@ public final class BackupOperationResultsClientImpl implements BackupOperationRe
         return getWithResponseAsync(vaultName, resourceGroupName, operationId).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Provides the status of the delete operations such as deleting backed up item. Once the operation has started, the
-     * status code in the response would be Accepted. It will continue to be in this state till it reaches completion.
-     * On
-     * successful completion, the status code will be OK. This method expects OperationID as an argument. OperationID is
-     * part of the Location header of the operation response.
-     * 
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param operationId OperationID which represents the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> getWithResponse(String vaultName, String resourceGroupName, String operationId,
         Context context) {
@@ -140,20 +124,7 @@ public final class BackupOperationResultsClientImpl implements BackupOperationRe
             this.client.getSubscriptionId(), operationId, context);
     }
 
-    /**
-     * Provides the status of the delete operations such as deleting backed up item. Once the operation has started, the
-     * status code in the response would be Accepted. It will continue to be in this state till it reaches completion.
-     * On
-     * successful completion, the status code will be OK. This method expects OperationID as an argument. OperationID is
-     * part of the Location header of the operation response.
-     * 
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param operationId OperationID which represents the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void get(String vaultName, String resourceGroupName, String operationId) {
         getWithResponse(vaultName, resourceGroupName, operationId, Context.NONE);

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,13 +106,9 @@ public final class MigrationWebApplicationFirewallMapping
      * @throws IOException If an error occurs while reading the MigrationWebApplicationFirewallMapping.
      */
     public static MigrationWebApplicationFirewallMapping fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MigrationWebApplicationFirewallMapping deserializedMigrationWebApplicationFirewallMapping
-                = new MigrationWebApplicationFirewallMapping();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MigrationWebApplicationFirewallMapping::new,
+            (deserializedMigrationWebApplicationFirewallMapping, fieldName, reader) -> {
                 if ("migratedFrom".equals(fieldName)) {
                     deserializedMigrationWebApplicationFirewallMapping.migratedFrom
                         = ResourceReference.fromJson(reader);
@@ -122,9 +117,6 @@ public final class MigrationWebApplicationFirewallMapping
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMigrationWebApplicationFirewallMapping;
-        });
+            });
     }
 }

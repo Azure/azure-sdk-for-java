@@ -24,6 +24,7 @@
   },
   "variables": {
     "azureServiceBusNamespaceName": "[concat(parameters('baseName'),'-test-servicebus')]",
+    "sdkProcessorQueueName": "sdk_processor_queue",
     "azureServiceBusDataOwnerRoleId": "/subscriptions/[parameters('subscriptionId')]/providers/Microsoft.Authorization/roleDefinitions/090c5cfd-751d-490a-894a-3ce6f1109419",
     "azureServiceBusNamespaceName_1": "[concat(parameters('baseName'), '-test-servicebus-1')]",
     "azureServiceBusNamespaceName_2": "[concat(parameters('baseName'), '-test-servicebus-2')]",
@@ -67,6 +68,31 @@
       "type": "Microsoft.ServiceBus/namespaces/queues",
       "apiVersion": "2022-01-01-preview",
       "name": "[concat(variables('azureServiceBusNamespaceName'), '/sdk_clients_queue')]",
+      "location": "[variables('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ServiceBus/namespaces', variables('azureServiceBusNamespaceName'))]"
+      ],
+      "properties": {
+        "maxMessageSizeInKilobytes": 256,
+        "lockDuration": "PT30S",
+        "maxSizeInMegabytes": 1024,
+        "requiresDuplicateDetection": false,
+        "requiresSession": false,
+        "defaultMessageTimeToLive": "P14D",
+        "deadLetteringOnMessageExpiration": false,
+        "enableBatchedOperations": true,
+        "duplicateDetectionHistoryTimeWindow": "PT10M",
+        "maxDeliveryCount": 10,
+        "status": "Active",
+        "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+        "enablePartitioning": false,
+        "enableExpress": false
+      }
+    },
+    {
+      "type": "Microsoft.ServiceBus/namespaces/queues",
+      "apiVersion": "2022-01-01-preview",
+      "name": "[concat(variables('azureServiceBusNamespaceName'), '/', variables('sdkProcessorQueueName'))]",
       "location": "[variables('location')]",
       "dependsOn": [
         "[resourceId('Microsoft.ServiceBus/namespaces', variables('azureServiceBusNamespaceName'))]"
@@ -629,6 +655,10 @@
     "AZURE_SERVICE_BUS_ENTITY_NAME": {
       "type": "string",
       "value": "sdk_clients_queue"
+    },
+    "AZURE_SERVICE_BUS_PROCESSOR_QUEUE_NAME": {
+      "type": "string",
+      "value": "[variables('sdkProcessorQueueName')]"
     },
     "AZURE_SERVICE_BUS_ENTITY_TYPE": {
       "type": "string",

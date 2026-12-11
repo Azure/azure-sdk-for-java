@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -153,12 +152,8 @@ public final class HealthProbeParameters implements JsonSerializable<HealthProbe
      * @throws IOException If an error occurs while reading the HealthProbeParameters.
      */
     public static HealthProbeParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HealthProbeParameters deserializedHealthProbeParameters = new HealthProbeParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HealthProbeParameters::new, (deserializedHealthProbeParameters, fieldName, reader) -> {
                 if ("probePath".equals(fieldName)) {
                     deserializedHealthProbeParameters.probePath = reader.getString();
                 } else if ("probeRequestType".equals(fieldName)) {
@@ -171,9 +166,6 @@ public final class HealthProbeParameters implements JsonSerializable<HealthProbe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHealthProbeParameters;
-        });
+            });
     }
 }

@@ -11,19 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class VaultCertificateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VaultCertificate model
-            = BinaryData.fromString("{\"certificateUrl\":\"aln\",\"certificateStore\":\"xisxyawjoyaqcsl\"}")
-                .toObject(VaultCertificate.class);
-        Assertions.assertEquals("aln", model.certificateUrl());
-        Assertions.assertEquals("xisxyawjoyaqcsl", model.certificateStore());
+        VaultCertificate model = BinaryData.fromString("{\"certificateUrl\":\"rjaw\",\"certificateStore\":\"wgxhn\"}")
+            .toObject(VaultCertificate.class);
+        Assertions.assertEquals("rjaw", model.certificateUrl());
+        Assertions.assertEquals("wgxhn", model.certificateStore());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VaultCertificate model
-            = new VaultCertificate().withCertificateUrl("aln").withCertificateStore("xisxyawjoyaqcsl");
+        VaultCertificate model = new VaultCertificate().withCertificateUrl("rjaw").withCertificateStore("wgxhn");
         model = BinaryData.fromObject(model).toObject(VaultCertificate.class);
-        Assertions.assertEquals("aln", model.certificateUrl());
-        Assertions.assertEquals("xisxyawjoyaqcsl", model.certificateStore());
+        Assertions.assertEquals("rjaw", model.certificateUrl());
+        Assertions.assertEquals("wgxhn", model.certificateStore());
     }
 }

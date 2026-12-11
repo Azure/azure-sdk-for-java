@@ -7,7 +7,6 @@ package com.azure.resourcemanager.enclave.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -93,12 +92,8 @@ public final class DedicatedHubPatchModel implements JsonSerializable<DedicatedH
      * @throws IOException If an error occurs while reading the DedicatedHubPatchModel.
      */
     public static DedicatedHubPatchModel fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DedicatedHubPatchModel deserializedDedicatedHubPatchModel = new DedicatedHubPatchModel();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DedicatedHubPatchModel::new, (deserializedDedicatedHubPatchModel, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedDedicatedHubPatchModel.properties = DedicatedHubPatchProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class DedicatedHubPatchModel implements JsonSerializable<DedicatedH
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDedicatedHubPatchModel;
-        });
+            });
     }
 }

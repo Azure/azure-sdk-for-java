@@ -22,12 +22,14 @@ import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.AsyncPollResponse;
 import com.azure.core.util.polling.LongRunningOperationStatus;
+import com.azure.core.util.polling.PollResponse;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.CertificateObjectGlobalRulestacksClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.CertificateObjectLocalRulestacksClient;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.CustomCaptureConfigurationsFirewallResourcesClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.FirewallStatusClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.FirewallsClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.FqdnListGlobalRulestacksClient;
@@ -35,6 +37,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.FqdnListLocalRules
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.GlobalRulestacksClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.LocalRulesClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.LocalRulestacksClient;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.LogIngestionSettingsResourcesClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.MetricsObjectFirewallsClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.OperationsClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.PaloAltoNetworksCloudngfwOperationsClient;
@@ -153,6 +156,34 @@ public final class PaloAltoNetworksNgfwManagementClientImpl implements PaloAltoN
      */
     public OperationsClient getOperations() {
         return this.operations;
+    }
+
+    /**
+     * The CustomCaptureConfigurationsFirewallResourcesClient object to access its operations.
+     */
+    private final CustomCaptureConfigurationsFirewallResourcesClient customCaptureConfigurationsFirewallResources;
+
+    /**
+     * Gets the CustomCaptureConfigurationsFirewallResourcesClient object to access its operations.
+     * 
+     * @return the CustomCaptureConfigurationsFirewallResourcesClient object.
+     */
+    public CustomCaptureConfigurationsFirewallResourcesClient getCustomCaptureConfigurationsFirewallResources() {
+        return this.customCaptureConfigurationsFirewallResources;
+    }
+
+    /**
+     * The LogIngestionSettingsResourcesClient object to access its operations.
+     */
+    private final LogIngestionSettingsResourcesClient logIngestionSettingsResources;
+
+    /**
+     * Gets the LogIngestionSettingsResourcesClient object to access its operations.
+     * 
+     * @return the LogIngestionSettingsResourcesClient object.
+     */
+    public LogIngestionSettingsResourcesClient getLogIngestionSettingsResources() {
+        return this.logIngestionSettingsResources;
     }
 
     /**
@@ -382,8 +413,11 @@ public final class PaloAltoNetworksNgfwManagementClientImpl implements PaloAltoN
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2025-10-08";
+        this.apiVersion = "2026-07-29-preview";
         this.operations = new OperationsClientImpl(this);
+        this.customCaptureConfigurationsFirewallResources
+            = new CustomCaptureConfigurationsFirewallResourcesClientImpl(this);
+        this.logIngestionSettingsResources = new LogIngestionSettingsResourcesClientImpl(this);
         this.globalRulestacks = new GlobalRulestacksClientImpl(this);
         this.certificateObjectGlobalRulestacks = new CertificateObjectGlobalRulestacksClientImpl(this);
         this.fqdnListGlobalRulestacks = new FqdnListGlobalRulestacksClientImpl(this);
@@ -456,6 +490,24 @@ public final class PaloAltoNetworksNgfwManagementClientImpl implements PaloAltoN
     }
 
     /**
+     * Waits for completion and gets the final result, or throws an error.
+     * 
+     * @param poller the synchronous poller.
+     * @param <T> type of poll result.
+     * @param <U> type of final result.
+     * @return the final result.
+     * @throws ManagementException if the long running operation fails.
+     */
+    public <T, U> U getLroFinalResultOrError(SyncPoller<PollResult<T>, U> poller) {
+        PollResponse<PollResult<T>> response = poller.waitForCompletion();
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            throw exception;
+        }
+        return poller.getFinalResult();
+    }
+
+    /**
      * Gets the final result, or an error, based on last async poll response.
      * 
      * @param response the last async poll response.
@@ -464,17 +516,25 @@ public final class PaloAltoNetworksNgfwManagementClientImpl implements PaloAltoN
      * @return the final result, or an error.
      */
     public <T, U> Mono<U> getLroFinalResultOrError(AsyncPollResponse<PollResult<T>, U> response) {
-        if (response.getStatus() != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED) {
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            return Mono.error(exception);
+        }
+        return response.getFinalResult();
+    }
+
+    private ManagementException getLroException(LongRunningOperationStatus status, PollResult<?> result) {
+        PollResult.Error lroError = result == null ? null : result.getError();
+        if (status != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED || lroError != null) {
             String errorMessage;
             ManagementError managementError = null;
             HttpResponse errorResponse = null;
-            PollResult.Error lroError = response.getValue().getError();
             if (lroError != null) {
                 errorResponse = new HttpResponseImpl(lroError.getResponseStatusCode(), lroError.getResponseHeaders(),
                     lroError.getResponseBody());
 
-                errorMessage = response.getValue().getError().getMessage();
-                String errorBody = response.getValue().getError().getResponseBody();
+                errorMessage = lroError.getMessage();
+                String errorBody = lroError.getResponseBody();
                 if (errorBody != null) {
                     // try to deserialize error body to ManagementError
                     try {
@@ -493,12 +553,11 @@ public final class PaloAltoNetworksNgfwManagementClientImpl implements PaloAltoN
             }
             if (managementError == null) {
                 // fallback to default ManagementError
-                managementError = new ManagementError(response.getStatus().toString(), errorMessage);
+                managementError = new ManagementError(status.toString(), errorMessage);
             }
-            return Mono.error(new ManagementException(errorMessage, errorResponse, managementError));
-        } else {
-            return response.getFinalResult();
+            return new ManagementException(errorMessage, errorResponse, managementError);
         }
+        return null;
     }
 
     private static final class HttpResponseImpl extends HttpResponse {

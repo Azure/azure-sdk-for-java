@@ -12,11 +12,11 @@ public final class VolumeBackupsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeBackups model = BinaryData.fromString(
-            "{\"volumeName\":\"dsyuuximerqfob\",\"volumeResourceId\":\"znkbykutwpfhpagm\",\"backupsCount\":1165571898,\"policyEnabled\":true}")
+            "{\"volumeName\":\"qatmtdhtmdvy\",\"volumeResourceId\":\"ikdgszywkbir\",\"backupsCount\":574847492,\"policyEnabled\":true}")
             .toObject(VolumeBackups.class);
-        Assertions.assertEquals("dsyuuximerqfob", model.volumeName());
-        Assertions.assertEquals("znkbykutwpfhpagm", model.volumeResourceId());
-        Assertions.assertEquals(1165571898, model.backupsCount());
+        Assertions.assertEquals("qatmtdhtmdvy", model.volumeName());
+        Assertions.assertEquals("ikdgszywkbir", model.volumeResourceId());
+        Assertions.assertEquals(574847492, model.backupsCount());
         Assertions.assertTrue(model.policyEnabled());
     }
 }

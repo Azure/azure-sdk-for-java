@@ -12,18 +12,18 @@ public final class TerminateNotificationProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TerminateNotificationProfile model
-            = BinaryData.fromString("{\"notBeforeTimeout\":\"movsmzlxwabmqoe\",\"enable\":false}")
+            = BinaryData.fromString("{\"notBeforeTimeout\":\"ldsyuuximerqfob\",\"enable\":true}")
                 .toObject(TerminateNotificationProfile.class);
-        Assertions.assertEquals("movsmzlxwabmqoe", model.notBeforeTimeout());
-        Assertions.assertFalse(model.enable());
+        Assertions.assertEquals("ldsyuuximerqfob", model.notBeforeTimeout());
+        Assertions.assertTrue(model.enable());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         TerminateNotificationProfile model
-            = new TerminateNotificationProfile().withNotBeforeTimeout("movsmzlxwabmqoe").withEnable(false);
+            = new TerminateNotificationProfile().withNotBeforeTimeout("ldsyuuximerqfob").withEnable(true);
         model = BinaryData.fromObject(model).toObject(TerminateNotificationProfile.class);
-        Assertions.assertEquals("movsmzlxwabmqoe", model.notBeforeTimeout());
-        Assertions.assertFalse(model.enable());
+        Assertions.assertEquals("ldsyuuximerqfob", model.notBeforeTimeout());
+        Assertions.assertTrue(model.enable());
     }
 }

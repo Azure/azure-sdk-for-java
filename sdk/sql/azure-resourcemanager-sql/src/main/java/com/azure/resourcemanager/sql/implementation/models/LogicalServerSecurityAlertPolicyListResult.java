@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.fluent.models.ServerSecurityAlertPolicyInner;
 import java.io.IOException;
@@ -82,13 +81,9 @@ public final class LogicalServerSecurityAlertPolicyListResult
      * @throws IOException If an error occurs while reading the LogicalServerSecurityAlertPolicyListResult.
      */
     public static LogicalServerSecurityAlertPolicyListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LogicalServerSecurityAlertPolicyListResult deserializedLogicalServerSecurityAlertPolicyListResult
-                = new LogicalServerSecurityAlertPolicyListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LogicalServerSecurityAlertPolicyListResult::new,
+            (deserializedLogicalServerSecurityAlertPolicyListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ServerSecurityAlertPolicyInner> value
                         = reader.readArray(reader1 -> ServerSecurityAlertPolicyInner.fromJson(reader1));
@@ -98,9 +93,6 @@ public final class LogicalServerSecurityAlertPolicyListResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLogicalServerSecurityAlertPolicyListResult;
-        });
+            });
     }
 }

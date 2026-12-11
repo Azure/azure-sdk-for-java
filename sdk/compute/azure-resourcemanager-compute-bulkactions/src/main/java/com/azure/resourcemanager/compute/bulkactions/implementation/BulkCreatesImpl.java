@@ -12,7 +12,6 @@ import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.compute.bulkactions.fluent.BulkCreatesClient;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.LocationBasedBulkCreateInner;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.compute.bulkactions.fluent.models.ResourceOperationInner;
 import com.azure.resourcemanager.compute.bulkactions.models.BulkCreates;
 import com.azure.resourcemanager.compute.bulkactions.models.LocationBasedBulkCreate;
 import com.azure.resourcemanager.compute.bulkactions.models.OperationStatusResult;
@@ -65,41 +64,18 @@ public final class BulkCreatesImpl implements BulkCreates {
         }
     }
 
-    public void delete(String resourceGroupName, String location, String name) {
-        this.serviceClient().delete(resourceGroupName, location, name);
-    }
-
-    public void delete(String resourceGroupName, String location, String name, Boolean deleteInstances,
-        Context context) {
-        this.serviceClient().delete(resourceGroupName, location, name, deleteInstances, context);
-    }
-
-    public void cancel(String resourceGroupName, String location, String name) {
-        this.serviceClient().cancel(resourceGroupName, location, name);
-    }
-
-    public void cancel(String resourceGroupName, String location, String name, Context context) {
-        this.serviceClient().cancel(resourceGroupName, location, name, context);
-    }
-
     public PagedIterable<ResourceOperation> virtualMachinesGetOperationStatus(String resourceGroupName, String location,
         String name) {
-        PagedIterable<ResourceOperationInner> inner
-            = this.serviceClient().virtualMachinesGetOperationStatus(resourceGroupName, location, name);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ResourceOperationImpl(inner1, this.manager()));
+        return this.virtualMachinesGetOperationStatus(resourceGroupName, location, name, Context.NONE);
     }
 
     public PagedIterable<ResourceOperation> virtualMachinesGetOperationStatus(String resourceGroupName, String location,
         String name, Context context) {
-        PagedIterable<ResourceOperationInner> inner
-            = this.serviceClient().virtualMachinesGetOperationStatus(resourceGroupName, location, name, context);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ResourceOperationImpl(inner1, this.manager()));
+        return this.serviceClient().virtualMachinesGetOperationStatus(resourceGroupName, location, name, context);
     }
 
     public PagedIterable<LocationBasedBulkCreate> listByResourceGroup(String resourceGroupName, String location) {
-        PagedIterable<LocationBasedBulkCreateInner> inner
-            = this.serviceClient().listByResourceGroup(resourceGroupName, location);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new LocationBasedBulkCreateImpl(inner1, this.manager()));
+        return this.listByResourceGroup(resourceGroupName, location, Context.NONE);
     }
 
     public PagedIterable<LocationBasedBulkCreate> listByResourceGroup(String resourceGroupName, String location,
@@ -110,8 +86,7 @@ public final class BulkCreatesImpl implements BulkCreates {
     }
 
     public PagedIterable<LocationBasedBulkCreate> listBySubscription(String location) {
-        PagedIterable<LocationBasedBulkCreateInner> inner = this.serviceClient().listBySubscription(location);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new LocationBasedBulkCreateImpl(inner1, this.manager()));
+        return this.listBySubscription(location, Context.NONE);
     }
 
     public PagedIterable<LocationBasedBulkCreate> listBySubscription(String location, Context context) {
@@ -120,80 +95,20 @@ public final class BulkCreatesImpl implements BulkCreates {
     }
 
     public LocationBasedBulkCreate getById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String location = ResourceManagerUtils.getValueFromIdByName(id, "locations");
-        if (location == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'locations'.", id)));
-        }
-        String name = ResourceManagerUtils.getValueFromIdByName(id, "bulkCreate");
-        if (name == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'bulkCreate'.", id)));
-        }
-        return this.getWithResponse(resourceGroupName, location, name, Context.NONE).getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<LocationBasedBulkCreate> getByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String location = ResourceManagerUtils.getValueFromIdByName(id, "locations");
-        if (location == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'locations'.", id)));
-        }
-        String name = ResourceManagerUtils.getValueFromIdByName(id, "bulkCreate");
-        if (name == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'bulkCreate'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/locations/{location}/bulkCreate/{name}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String location = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/locations/{location}/bulkCreate/{name}",
+            "location", "locations", LOGGER);
+        String name = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/locations/{location}/bulkCreate/{name}",
+            "name", "bulkCreate", LOGGER);
         return this.getWithResponse(resourceGroupName, location, name, context);
-    }
-
-    public void deleteById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String location = ResourceManagerUtils.getValueFromIdByName(id, "locations");
-        if (location == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'locations'.", id)));
-        }
-        String name = ResourceManagerUtils.getValueFromIdByName(id, "bulkCreate");
-        if (name == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'bulkCreate'.", id)));
-        }
-        Boolean localDeleteInstances = null;
-        this.delete(resourceGroupName, location, name, localDeleteInstances, Context.NONE);
-    }
-
-    public void deleteByIdWithResponse(String id, Boolean deleteInstances, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String location = ResourceManagerUtils.getValueFromIdByName(id, "locations");
-        if (location == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'locations'.", id)));
-        }
-        String name = ResourceManagerUtils.getValueFromIdByName(id, "bulkCreate");
-        if (name == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'bulkCreate'.", id)));
-        }
-        this.delete(resourceGroupName, location, name, deleteInstances, context);
     }
 
     private BulkCreatesClient serviceClient() {

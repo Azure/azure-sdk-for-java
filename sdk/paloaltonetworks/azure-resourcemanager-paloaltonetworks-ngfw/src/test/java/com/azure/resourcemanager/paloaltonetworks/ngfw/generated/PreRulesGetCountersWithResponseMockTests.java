@@ -21,7 +21,7 @@ public final class PreRulesGetCountersWithResponseMockTests {
     @Test
     public void testGetCountersWithResponse() throws Exception {
         String responseStr
-            = "{\"priority\":\"req\",\"ruleStackName\":\"kceysfaqegplw\",\"ruleListName\":\"shwddkvbxgk\",\"firewallName\":\"sybwptdaca\",\"ruleName\":\"vvlfntymtp\",\"hitCount\":1309536765,\"appSeen\":{\"count\":662572464,\"appSeenList\":[{\"title\":\"zerohzrsqalsxk\",\"category\":\"nwqapfgsdpcvess\",\"subCategory\":\"zhhkuuipldqqc\",\"risk\":\"ekvalblhtjq\",\"tag\":\"qyv\",\"technology\":\"eh\",\"standardPorts\":\"a\"},{\"title\":\"mxhzzysevus\",\"category\":\"ivzrrryveimipsk\",\"subCategory\":\"yzatvfuzkaft\",\"risk\":\"vvruxwi\",\"tag\":\"syeipqd\",\"technology\":\"mjtgrqg\",\"standardPorts\":\"gkkileplkcsmkn\"},{\"title\":\"wtbbaedorvvmqf\",\"category\":\"oygbdgwumgxd\",\"subCategory\":\"dhp\",\"risk\":\"bgd\",\"tag\":\"xjd\",\"technology\":\"vjsaqwotm\",\"standardPorts\":\"wllcolsr\"}]},\"timestamp\":\"2021-09-17T20:00:17Z\",\"requestTimestamp\":\"2021-04-26T14:25:13Z\",\"lastUpdatedTimestamp\":\"2021-05-30T01:29:06Z\"}";
+            = "{\"priority\":\"vcqguefzh\",\"ruleStackName\":\"p\",\"ruleListName\":\"qdurelyujlfyoum\",\"firewallName\":\"kyeclcdigpta\",\"ruleName\":\"brzmqxucycijoclx\",\"hitCount\":1282494344,\"appSeen\":{\"count\":387452116,\"appSeenList\":[{\"title\":\"yzyzjd\",\"category\":\"r\",\"subCategory\":\"jb\",\"risk\":\"xjeaoqaqbzgyh\",\"tag\":\"w\",\"technology\":\"v\",\"standardPorts\":\"atbwbqam\"},{\"title\":\"e\",\"category\":\"liys\",\"subCategory\":\"pkcvmwf\",\"risk\":\"uxx\",\"tag\":\"pmywbormcq\",\"technology\":\"iciijqpkzfbojx\",\"standardPorts\":\"mcsmyqwixvcp\"},{\"title\":\"nkwywzwofa\",\"category\":\"ickduoiqta\",\"subCategory\":\"t\",\"risk\":\"vsknxrwzawnv\",\"tag\":\"bcfhzagxnv\",\"technology\":\"ycvdimw\",\"standardPorts\":\"zregzgyufutrwpw\"},{\"title\":\"ryekzkd\",\"category\":\"meottawj\",\"subCategory\":\"osxw\",\"risk\":\"hnhjtfvpndpmi\",\"tag\":\"jpnwynudql\",\"technology\":\"zsauzp\",\"standardPorts\":\"lxeehuxiq\"}]},\"timestamp\":\"2021-09-26T01:12:29Z\",\"requestTimestamp\":\"2021-09-14T14:04:45Z\",\"lastUpdatedTimestamp\":\"2021-10-28T06:21:40Z\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,25 +31,25 @@ public final class PreRulesGetCountersWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RuleCounter response = manager.preRules()
-            .getCountersWithResponse("puvjmvqmtd", "ckygroejnndljdju", "kb", com.azure.core.util.Context.NONE)
+            .getCountersWithResponse("jiuazjc", "mxitpfinzcpd", "tkrlgjmtbd", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("req", response.priority());
-        Assertions.assertEquals("kceysfaqegplw", response.ruleStackName());
-        Assertions.assertEquals("shwddkvbxgk", response.ruleListName());
-        Assertions.assertEquals("sybwptdaca", response.firewallName());
-        Assertions.assertEquals("vvlfntymtp", response.ruleName());
-        Assertions.assertEquals(1309536765, response.hitCount());
-        Assertions.assertEquals(662572464, response.appSeen().count());
-        Assertions.assertEquals("zerohzrsqalsxk", response.appSeen().appSeenList().get(0).title());
-        Assertions.assertEquals("nwqapfgsdpcvess", response.appSeen().appSeenList().get(0).category());
-        Assertions.assertEquals("zhhkuuipldqqc", response.appSeen().appSeenList().get(0).subCategory());
-        Assertions.assertEquals("ekvalblhtjq", response.appSeen().appSeenList().get(0).risk());
-        Assertions.assertEquals("qyv", response.appSeen().appSeenList().get(0).tag());
-        Assertions.assertEquals("eh", response.appSeen().appSeenList().get(0).technology());
-        Assertions.assertEquals("a", response.appSeen().appSeenList().get(0).standardPorts());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-17T20:00:17Z"), response.timestamp());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-26T14:25:13Z"), response.requestTimestamp());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-30T01:29:06Z"), response.lastUpdatedTimestamp());
+        Assertions.assertEquals("vcqguefzh", response.priority());
+        Assertions.assertEquals("p", response.ruleStackName());
+        Assertions.assertEquals("qdurelyujlfyoum", response.ruleListName());
+        Assertions.assertEquals("kyeclcdigpta", response.firewallName());
+        Assertions.assertEquals("brzmqxucycijoclx", response.ruleName());
+        Assertions.assertEquals(1282494344, response.hitCount());
+        Assertions.assertEquals(387452116, response.appSeen().count());
+        Assertions.assertEquals("yzyzjd", response.appSeen().appSeenList().get(0).title());
+        Assertions.assertEquals("r", response.appSeen().appSeenList().get(0).category());
+        Assertions.assertEquals("jb", response.appSeen().appSeenList().get(0).subCategory());
+        Assertions.assertEquals("xjeaoqaqbzgyh", response.appSeen().appSeenList().get(0).risk());
+        Assertions.assertEquals("w", response.appSeen().appSeenList().get(0).tag());
+        Assertions.assertEquals("v", response.appSeen().appSeenList().get(0).technology());
+        Assertions.assertEquals("atbwbqam", response.appSeen().appSeenList().get(0).standardPorts());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-26T01:12:29Z"), response.timestamp());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-14T14:04:45Z"), response.requestTimestamp());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-28T06:21:40Z"), response.lastUpdatedTimestamp());
     }
 }

@@ -12,9 +12,9 @@ public final class SelfManagedVersionsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SelfManagedVersions model = BinaryData.fromString(
-            "{\"versions\":[{\"version\":\"yav\",\"upgrades\":[\"heun\",\"mqhgyxzkonocuk\",\"klyaxuconu\"]},{\"version\":\"szfkbe\",\"upgrades\":[\"ewrmjmwvvjektc\"]},{\"version\":\"senhwlrs\",\"upgrades\":[\"rzpwvlqdqgbiq\",\"lihkaetcktvfc\",\"vf\"]},{\"version\":\"nkymuctqhjfbebrj\",\"upgrades\":[\"erfuwuttt\"]}]}")
+            "{\"versions\":[{\"version\":\"uwutttxfvjrbi\",\"upgrades\":[\"hxepcyvahfnlj\",\"yq\",\"j\"]},{\"version\":\"uujqgidokgjljyo\",\"upgrades\":[\"vcltbgsncgh\"]},{\"version\":\"jeszzhbijhtxfv\",\"upgrades\":[\"bfs\"]}]}")
             .toObject(SelfManagedVersions.class);
-        Assertions.assertEquals("yav", model.versions().get(0).version());
-        Assertions.assertEquals("heun", model.versions().get(0).upgrades().get(0));
+        Assertions.assertEquals("uwutttxfvjrbi", model.versions().get(0).version());
+        Assertions.assertEquals("hxepcyvahfnlj", model.versions().get(0).upgrades().get(0));
     }
 }

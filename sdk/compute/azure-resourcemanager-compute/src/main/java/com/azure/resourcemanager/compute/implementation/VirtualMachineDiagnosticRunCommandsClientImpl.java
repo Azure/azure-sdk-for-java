@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.VirtualMachineDiagnosticRunCommandsClient;
@@ -131,46 +133,42 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * The operation to get the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param expand The expand expression to apply on the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine diagnostic run command along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE = "2026-04-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualMachineDiagnosticRunCommandInner>> getByVirtualMachineWithResponseAsync(
         String resourceGroupName, String vmName, String runCommandName, String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommandName, "runCommandName")) != null) {
+            return Mono.error(validationError);
         }
-        if (runCommandName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommandName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByVirtualMachine(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, vmName, runCommandName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByVirtualMachine(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, vmName,
+            runCommandName, expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -190,42 +188,26 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualMachineDiagnosticRunCommandInner>> getByVirtualMachineWithResponseAsync(
         String resourceGroupName, String vmName, String runCommandName, String expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommandName, "runCommandName")) != null) {
+            return Mono.error(validationError);
         }
-        if (runCommandName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommandName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByVirtualMachine(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, vmName, runCommandName, expand, accept, context);
+        return service.getByVirtualMachine(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, runCommandName, expand, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * The operation to get the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine diagnostic run command on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualMachineDiagnosticRunCommandInner> getByVirtualMachineAsync(String resourceGroupName,
         String vmName, String runCommandName) {
@@ -234,36 +216,14 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The operation to get the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param expand The expand expression to apply on the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine diagnostic run command along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualMachineDiagnosticRunCommandInner> getByVirtualMachineWithResponse(String resourceGroupName,
         String vmName, String runCommandName, String expand, Context context) {
         return getByVirtualMachineWithResponseAsync(resourceGroupName, vmName, runCommandName, expand, context).block();
     }
 
-    /**
-     * The operation to get the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine diagnostic run command.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualMachineDiagnosticRunCommandInner getByVirtualMachine(String resourceGroupName, String vmName,
         String runCommandName) {
@@ -272,53 +232,31 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             .getValue();
     }
 
-    /**
-     * The operation to create or update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Create Virtual Machine Diagnostic RunCommand operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine diagnostic run command along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String vmName,
         String runCommandName, VirtualMachineDiagnosticRunCommandInner runCommand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommandName, "runCommandName")) != null) {
+            return Mono.error(validationError);
         }
-        if (runCommandName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommandName is required and cannot be null."));
-        }
-        if (runCommand == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommand is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommand, "runCommand")) != null) {
+            return Mono.error(validationError);
         } else {
             runCommand.validate();
         }
-        final String apiVersion = "2026-04-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, vmName, runCommandName, contentType, accept,
-                runCommand, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, vmName,
+            runCommandName, APPLICATION_JSON, APPLICATION_JSON, runCommand, context), () -> this.client.getContext());
     }
 
     /**
@@ -338,49 +276,31 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String vmName,
         String runCommandName, VirtualMachineDiagnosticRunCommandInner runCommand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommandName, "runCommandName")) != null) {
+            return Mono.error(validationError);
         }
-        if (runCommandName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommandName is required and cannot be null."));
-        }
-        if (runCommand == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommand is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommand, "runCommand")) != null) {
+            return Mono.error(validationError);
         } else {
             runCommand.validate();
         }
-        final String apiVersion = "2026-04-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, vmName, runCommandName, contentType, accept, runCommand, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, runCommandName, APPLICATION_JSON,
+            APPLICATION_JSON, runCommand, context);
     }
 
-    /**
-     * The operation to create or update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Create Virtual Machine Diagnostic RunCommand operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of describes a Virtual Machine diagnostic run command.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginCreateOrUpdateAsync(String resourceGroupName, String vmName,
         String runCommandName, VirtualMachineDiagnosticRunCommandInner runCommand) {
@@ -413,37 +333,14 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             context);
     }
 
-    /**
-     * The operation to create or update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Create Virtual Machine Diagnostic RunCommand operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Virtual Machine diagnostic run command.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginCreateOrUpdate(String resourceGroupName, String vmName,
         String runCommandName, VirtualMachineDiagnosticRunCommandInner runCommand) {
         return this.beginCreateOrUpdateAsync(resourceGroupName, vmName, runCommandName, runCommand).getSyncPoller();
     }
 
-    /**
-     * The operation to create or update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Create Virtual Machine Diagnostic RunCommand operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Virtual Machine diagnostic run command.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginCreateOrUpdate(String resourceGroupName, String vmName,
         String runCommandName, VirtualMachineDiagnosticRunCommandInner runCommand, Context context) {
@@ -451,18 +348,7 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             .getSyncPoller();
     }
 
-    /**
-     * The operation to create or update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Create Virtual Machine Diagnostic RunCommand operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine diagnostic run command on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> createOrUpdateAsync(String resourceGroupName, String vmName, String runCommandName,
         VirtualMachineDiagnosticRunCommandInner runCommand) {
@@ -490,88 +376,45 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to create or update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Create Virtual Machine Diagnostic RunCommand operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void createOrUpdate(String resourceGroupName, String vmName, String runCommandName,
         VirtualMachineDiagnosticRunCommandInner runCommand) {
         createOrUpdateAsync(resourceGroupName, vmName, runCommandName, runCommand).block();
     }
 
-    /**
-     * The operation to create or update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Create Virtual Machine Diagnostic RunCommand operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void createOrUpdate(String resourceGroupName, String vmName, String runCommandName,
         VirtualMachineDiagnosticRunCommandInner runCommand, Context context) {
         createOrUpdateAsync(resourceGroupName, vmName, runCommandName, runCommand, context).block();
     }
 
-    /**
-     * The operation to update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Update Virtual Machine Diagnostic RunCommand operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine diagnostic run command along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String vmName,
         String runCommandName, VirtualMachineRunCommandUpdate runCommand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommandName, "runCommandName")) != null) {
+            return Mono.error(validationError);
         }
-        if (runCommandName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommandName is required and cannot be null."));
-        }
-        if (runCommand == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommand is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommand, "runCommand")) != null) {
+            return Mono.error(validationError);
         } else {
             runCommand.validate();
         }
-        final String apiVersion = "2026-04-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, vmName, runCommandName, contentType, accept, runCommand, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, runCommandName, APPLICATION_JSON,
+            APPLICATION_JSON, runCommand, context), () -> this.client.getContext());
     }
 
     /**
@@ -591,49 +434,31 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String vmName,
         String runCommandName, VirtualMachineRunCommandUpdate runCommand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommandName, "runCommandName")) != null) {
+            return Mono.error(validationError);
         }
-        if (runCommandName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommandName is required and cannot be null."));
-        }
-        if (runCommand == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommand is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommand, "runCommand")) != null) {
+            return Mono.error(validationError);
         } else {
             runCommand.validate();
         }
-        final String apiVersion = "2026-04-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            vmName, runCommandName, contentType, accept, runCommand, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, runCommandName, APPLICATION_JSON,
+            APPLICATION_JSON, runCommand, context);
     }
 
-    /**
-     * The operation to update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Update Virtual Machine Diagnostic RunCommand operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of describes a Virtual Machine diagnostic run command.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginUpdateAsync(String resourceGroupName, String vmName,
         String runCommandName, VirtualMachineRunCommandUpdate runCommand) {
@@ -666,55 +491,21 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             context);
     }
 
-    /**
-     * The operation to update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Update Virtual Machine Diagnostic RunCommand operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Virtual Machine diagnostic run command.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String vmName,
         String runCommandName, VirtualMachineRunCommandUpdate runCommand) {
         return this.beginUpdateAsync(resourceGroupName, vmName, runCommandName, runCommand).getSyncPoller();
     }
 
-    /**
-     * The operation to update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Update Virtual Machine Diagnostic RunCommand operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Virtual Machine diagnostic run command.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String vmName,
         String runCommandName, VirtualMachineRunCommandUpdate runCommand, Context context) {
         return this.beginUpdateAsync(resourceGroupName, vmName, runCommandName, runCommand, context).getSyncPoller();
     }
 
-    /**
-     * The operation to update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Update Virtual Machine Diagnostic RunCommand operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Virtual Machine diagnostic run command on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> updateAsync(String resourceGroupName, String vmName, String runCommandName,
         VirtualMachineRunCommandUpdate runCommand) {
@@ -742,78 +533,41 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Update Virtual Machine Diagnostic RunCommand operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String resourceGroupName, String vmName, String runCommandName,
         VirtualMachineRunCommandUpdate runCommand) {
         updateAsync(resourceGroupName, vmName, runCommandName, runCommand).block();
     }
 
-    /**
-     * The operation to update the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param runCommand Parameters supplied to the Update Virtual Machine Diagnostic RunCommand operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String resourceGroupName, String vmName, String runCommandName,
         VirtualMachineRunCommandUpdate runCommand, Context context) {
         updateAsync(resourceGroupName, vmName, runCommandName, runCommand, context).block();
     }
 
-    /**
-     * The operation to delete the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String vmName,
         String runCommandName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommandName, "runCommandName")) != null) {
+            return Mono.error(validationError);
         }
-        if (runCommandName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommandName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, vmName, runCommandName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, vmName, runCommandName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -831,41 +585,25 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String vmName,
         String runCommandName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
+        if ((validationError = validateNotNull(runCommandName, "runCommandName")) != null) {
+            return Mono.error(validationError);
         }
-        if (runCommandName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter runCommandName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            vmName, runCommandName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, vmName, runCommandName, context);
     }
 
-    /**
-     * The operation to delete the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String vmName,
         String runCommandName) {
@@ -896,52 +634,21 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             context);
     }
 
-    /**
-     * The operation to delete the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String vmName,
         String runCommandName) {
         return this.beginDeleteAsync(resourceGroupName, vmName, runCommandName).getSyncPoller();
     }
 
-    /**
-     * The operation to delete the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String vmName,
         String runCommandName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, vmName, runCommandName, context).getSyncPoller();
     }
 
-    /**
-     * The operation to delete the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String vmName, String runCommandName) {
         return beginDeleteAsync(resourceGroupName, vmName, runCommandName).last()
@@ -966,32 +673,13 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to delete the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String vmName, String runCommandName) {
         deleteAsync(resourceGroupName, vmName, runCommandName).block();
     }
 
-    /**
-     * The operation to delete the diagnostic run command.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param runCommandName The name of the VirtualMachineDiagnosticRunCommand.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String vmName, String runCommandName, Context context) {
         deleteAsync(resourceGroupName, vmName, runCommandName, context).block();
@@ -1012,30 +700,22 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualMachineDiagnosticRunCommandInner>>
         diagnosticListByVirtualMachineSinglePageAsync(String resourceGroupName, String vmName, String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.diagnosticListByVirtualMachine(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, vmName, expand, accept, context))
-            .<PagedResponse<VirtualMachineDiagnosticRunCommandInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .diagnosticListByVirtualMachine(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, vmName, expand, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1054,42 +734,24 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualMachineDiagnosticRunCommandInner>> diagnosticListByVirtualMachineSinglePageAsync(
         String resourceGroupName, String vmName, String expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(vmName, "vmName")) != null) {
+            return Mono.error(validationError);
         }
-        if (vmName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter vmName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .diagnosticListByVirtualMachine(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, vmName, expand, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .diagnosticListByVirtualMachine(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, vmName, expand, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * The operation to get all diagnostic run commands of a Virtual Machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param expand The expand expression to apply on the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List diagnostic run command operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<VirtualMachineDiagnosticRunCommandInner>
         diagnosticListByVirtualMachineAsync(String resourceGroupName, String vmName, String expand) {
@@ -1097,16 +759,7 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             nextLink -> diagnosticListByVirtualMachineNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * The operation to get all diagnostic run commands of a Virtual Machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List diagnostic run command operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<VirtualMachineDiagnosticRunCommandInner>
         diagnosticListByVirtualMachineAsync(String resourceGroupName, String vmName) {
@@ -1135,16 +788,7 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
             nextLink -> diagnosticListByVirtualMachineNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * The operation to get all diagnostic run commands of a Virtual Machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List diagnostic run command operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualMachineDiagnosticRunCommandInner>
         diagnosticListByVirtualMachine(String resourceGroupName, String vmName) {
@@ -1152,18 +796,7 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
         return new PagedIterable<>(diagnosticListByVirtualMachineAsync(resourceGroupName, vmName, expand));
     }
 
-    /**
-     * The operation to get all diagnostic run commands of a Virtual Machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vmName The name of the VirtualMachine.
-     * @param expand The expand expression to apply on the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List diagnostic run command operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualMachineDiagnosticRunCommandInner>
         diagnosticListByVirtualMachine(String resourceGroupName, String vmName, String expand, Context context) {
@@ -1183,20 +816,18 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualMachineDiagnosticRunCommandInner>>
         diagnosticListByVirtualMachineNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.diagnosticListByVirtualMachineNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<VirtualMachineDiagnosticRunCommandInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .diagnosticListByVirtualMachineNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1213,17 +844,16 @@ public final class VirtualMachineDiagnosticRunCommandsClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualMachineDiagnosticRunCommandInner>>
         diagnosticListByVirtualMachineNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.diagnosticListByVirtualMachineNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .diagnosticListByVirtualMachineNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

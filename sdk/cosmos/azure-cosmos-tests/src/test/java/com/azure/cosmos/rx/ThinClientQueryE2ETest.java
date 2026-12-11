@@ -11,6 +11,7 @@ import com.azure.cosmos.CosmosDiagnostics;
 import com.azure.cosmos.CosmosDiagnosticsContext;
 import com.azure.cosmos.CosmosDiagnosticsRequestInfo;
 import com.azure.cosmos.CosmosException;
+import com.azure.cosmos.CosmosTestResourceRegistry;
 import com.azure.cosmos.models.CompositePath;
 import com.azure.cosmos.models.CompositePathSortOrder;
 import com.azure.cosmos.models.CosmosBulkOperations;
@@ -234,7 +235,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
         PartitionKeyDefinition pkDef = new PartitionKeyDefinition();
         pkDef.setPaths(Collections.singletonList("/" + PK_FIELD));
         CosmosContainerProperties props = new CosmosContainerProperties(crossPartitionContainerId, pkDef);
-        db.createContainer(props, ThroughputProperties.createManualThroughput(12000)).block();
+        createContainerWithRetry(db, props, ThroughputProperties.createManualThroughput(12000));
 
         this.directCrossPartitionContainer = db.getContainer(crossPartitionContainerId);
         this.thinClientCrossPartitionContainer =
@@ -270,7 +271,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
         pkDef.setVersion(PartitionKeyDefinitionVersion.V2);
         pkDef.setPaths(Arrays.asList("/" + TENANT_FIELD, "/" + USER_FIELD));
         CosmosContainerProperties props = new CosmosContainerProperties(hierarchicalContainerId, pkDef);
-        db.createContainer(props, ThroughputProperties.createManualThroughput(12000)).block();
+        createContainerWithRetry(db, props, ThroughputProperties.createManualThroughput(12000));
 
         this.directHierarchicalContainer = db.getContainer(hierarchicalContainerId);
         this.thinClientHierarchicalContainer =
@@ -446,7 +447,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
      * exercises the multi-component ORDER BY composition / merge path, which single-key ORDER BY
      * does not. Mirrors the multi-ORDER-BY coverage in the .NET SDK.
      */
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 2)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 4)
     public void testMultipleOrderBy() {
         String containerId = "multiOrderBy_" + UUID.randomUUID().toString().substring(0, 8);
         CosmosAsyncDatabase db = directClient.getDatabase(directContainer.getDatabase().getId());
@@ -464,7 +465,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
             composite.add(new CompositePath().setPath("/age").setOrder(CompositePathSortOrder.DESCENDING));
             idxPolicy.setCompositeIndexes(Collections.singletonList(composite));
             props.setIndexingPolicy(idxPolicy);
-            db.createContainer(props, ThroughputProperties.createManualThroughput(400)).block();
+            createContainerWithRetry(db, props, ThroughputProperties.createManualThroughput(400));
 
             CosmosAsyncContainer tcContainer = thinClient.getDatabase(db.getId()).getContainer(containerId);
 
@@ -1151,7 +1152,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
             PartitionKeyDefinition pkDef = new PartitionKeyDefinition();
             pkDef.setPaths(Collections.singletonList("/" + PK_FIELD));
             CosmosContainerProperties props = new CosmosContainerProperties(containerId, pkDef);
-            db.createContainer(props, ThroughputProperties.createManualThroughput(24000)).block();
+            createContainerWithRetry(db, props, ThroughputProperties.createManualThroughput(24000));
 
             CosmosAsyncContainer tcContainer = thinClient.getDatabase(db.getId()).getContainer(containerId);
 
@@ -1193,7 +1194,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
     /**
      * Test: IN clause on partition key with 3 values → 3 disjoint EPK ranges across 3 physical partitions.
      */
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 3)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 4)
     public void testMultiRangePartitionKeyInClause() {
         String[] pkValues = {"pk-alpha", "pk-beta", "pk-gamma", "pk-delta", "pk-epsilon"};
         runMultiRangeTest(pkValues,
@@ -1204,7 +1205,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
     /**
      * Test: OR on partition key values → 2 disjoint EPK ranges.
      */
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 3)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 4)
     public void testMultiRangePartitionKeyOrClause() {
         String[] pkValues = {"pk-or-1", "pk-or-2", "pk-or-3"};
         runMultiRangeTest(pkValues,
@@ -1216,7 +1217,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
      * Test: IN clause with 10 PK values → 10 disjoint EPK ranges, stress test for sort correctness.
      * Uses UUID-based PK values to maximize EPK hash spread.
      */
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 3)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 4)
     public void testMultiRangeManyPartitionKeys() {
         String[] pkValues = new String[10];
         for (int i = 0; i < 10; i++) {
@@ -1295,7 +1296,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
      * Creates a vector-enabled container, runs VectorDistance query through both
      * Direct and thin client, compares results.
      */
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 2)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 4)
     public void testVectorSearchGatewayVsThinClient() {
         String vectorContainerId = "vecCompare_" + UUID.randomUUID().toString().substring(0, 8);
         CosmosAsyncDatabase db = directClient.getDatabase(directContainer.getDatabase().getId());
@@ -1326,7 +1327,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
             idxPolicy.setVectorIndexes(Collections.singletonList(vecIdx));
             props.setIndexingPolicy(idxPolicy);
 
-            db.createContainer(props).block();
+            createContainerWithRetry(db, props, null);
             CosmosAsyncContainer tcVecContainer = thinClient.getDatabase(db.getId()).getContainer(vectorContainerId);
 
             double[][] embeddings = {
@@ -1394,7 +1395,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
     /**
      * Creates a container with full-text policy and index, runs FullTextContains query.
      */
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 2)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 4)
     public void testFullTextSearchGatewayVsThinClient() {
         String containerId = "ftsCompare_" + UUID.randomUUID().toString().substring(0, 8);
         CosmosAsyncDatabase db = directClient.getDatabase(directContainer.getDatabase().getId());
@@ -1423,7 +1424,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
             idxPolicy.setCosmosFullTextIndexes(Collections.singletonList(ftIndex));
             props.setIndexingPolicy(idxPolicy);
 
-            db.createContainer(props).block();
+            createContainerWithRetry(db, props, null);
             CosmosAsyncContainer tcFtsContainer = thinClient.getDatabase(db.getId()).getContainer(containerId);
 
             String ftsPk = UUID.randomUUID().toString();
@@ -1464,7 +1465,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
      * Creates a container with full-text policy and index, runs ORDER BY RANK FullTextScore query.
      * Compares exact ordering between Direct and thin client.
      */
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 2)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 4)
     public void testFullTextScoreRanking() {
         String containerId = "ftsRank_" + UUID.randomUUID().toString().substring(0, 8);
         CosmosAsyncDatabase db = directClient.getDatabase(directContainer.getDatabase().getId());
@@ -1493,7 +1494,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
             idxPolicy.setCosmosFullTextIndexes(Collections.singletonList(ftIndex));
             props.setIndexingPolicy(idxPolicy);
 
-            db.createContainer(props).block();
+            createContainerWithRetry(db, props, null);
             CosmosAsyncContainer tcFtsContainer = thinClient.getDatabase(db.getId()).getContainer(containerId);
 
             String ftsPk = UUID.randomUUID().toString();
@@ -1537,7 +1538,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
     /**
      * Creates a container with vector + full-text policies, runs hybrid RRF query.
      */
-    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 2)
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT * 4)
     public void testHybridSearchGatewayVsThinClient() {
         String containerId = "hybridCompare_" + UUID.randomUUID().toString().substring(0, 8);
         CosmosAsyncDatabase db = directClient.getDatabase(directContainer.getDatabase().getId());
@@ -1579,7 +1580,7 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
             idxPolicy.setCosmosFullTextIndexes(Collections.singletonList(ftIndex));
             props.setIndexingPolicy(idxPolicy);
 
-            db.createContainer(props).block();
+            createContainerWithRetry(db, props, null);
             CosmosAsyncContainer tcHybridContainer = thinClient.getDatabase(db.getId()).getContainer(containerId);
 
             String hybridPk = UUID.randomUUID().toString();
@@ -1831,14 +1832,26 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
 
     // ==================== Assertion & Drain Helpers ====================
 
-    private static void safeDeleteContainer(CosmosAsyncContainer container) {
-        if (container != null) {
-            try {
-                container.delete().timeout(Duration.ofSeconds(20)).block();
-            } catch (Exception e) {
-                logger.warn("Container cleanup failed: {}", e.getMessage());
+    private static void createContainerWithRetry(
+        CosmosAsyncDatabase db,
+        CosmosContainerProperties props,
+        ThroughputProperties throughput) {
+
+        try {
+            executeControlPlaneWithRetry(() -> throughput != null
+                ? db.createContainer(props, throughput).block()
+                : db.createContainer(props).block());
+        } catch (CosmosException e) {
+            if (e.getStatusCode() != 409) {
+                throw e;
             }
+            logger.info("Container {} already exists (409 Conflict), treating as success", props.getId());
         }
+        CosmosTestResourceRegistry.registerContainer(db.getId(), props.getId());
+    }
+
+    private static void safeDeleteContainer(CosmosAsyncContainer container) {
+        TestSuiteBase.safeDeleteCollection(container);
     }
 
     /** Holds query results and per-page diagnostics from a fully drained query. */

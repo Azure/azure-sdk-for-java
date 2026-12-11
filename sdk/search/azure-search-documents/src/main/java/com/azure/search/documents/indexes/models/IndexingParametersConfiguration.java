@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -656,6 +655,7 @@ public final class IndexingParametersConfiguration implements JsonSerializable<I
         jsonWriter.writeStringField("executionEnvironment",
             this.executionEnvironment == null ? null : this.executionEnvironment.toString());
         jsonWriter.writeStringField("queryTimeout", this.queryTimeout);
+        jsonWriter.writeBooleanField("refreshAllAcls", this.refreshAllAcls);
         if (additionalProperties != null) {
             for (Map.Entry<String, Object> additionalProperty : additionalProperties.entrySet()) {
                 jsonWriter.writeUntypedField(additionalProperty.getKey(), additionalProperty.getValue());
@@ -674,13 +674,8 @@ public final class IndexingParametersConfiguration implements JsonSerializable<I
      */
     @Generated
     public static IndexingParametersConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IndexingParametersConfiguration deserializedIndexingParametersConfiguration
-                = new IndexingParametersConfiguration();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            IndexingParametersConfiguration::new, (deserializedIndexingParametersConfiguration, fieldName, reader) -> {
                 if ("parsingMode".equals(fieldName)) {
                     deserializedIndexingParametersConfiguration.parsingMode
                         = BlobIndexerParsingMode.fromString(reader.getString());
@@ -729,15 +724,55 @@ public final class IndexingParametersConfiguration implements JsonSerializable<I
                         = IndexerExecutionEnvironment.fromString(reader.getString());
                 } else if ("queryTimeout".equals(fieldName)) {
                     deserializedIndexingParametersConfiguration.queryTimeout = reader.getString();
+                } else if ("refreshAllAcls".equals(fieldName)) {
+                    deserializedIndexingParametersConfiguration.refreshAllAcls
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedIndexingParametersConfiguration.additionalProperties == null) {
+                        deserializedIndexingParametersConfiguration.additionalProperties = new LinkedHashMap<>();
                     }
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedIndexingParametersConfiguration.additionalProperties.put(fieldName,
+                        reader.readUntyped());
                 }
-            }
-            deserializedIndexingParametersConfiguration.additionalProperties = additionalProperties;
-            return deserializedIndexingParametersConfiguration;
-        });
+            });
+    }
+
+    /*
+     * For ADLS Gen2 data sources that ingest permissions, indicates whether the indexer refreshes the access control
+     * lists of documents whose content has not changed. Changing a file's permissions does not change its last-modified
+     * time, so without this the index keeps serving stale permissions. The refresh runs at most once every 24 hours,
+     * and only updates permission metadata: content and enriched fields are left as they are. Set to false to disable.
+     */
+    @Generated
+    private Boolean refreshAllAcls;
+
+    /**
+     * Get the refreshAllAcls property: For ADLS Gen2 data sources that ingest permissions, indicates whether the
+     * indexer refreshes the access control lists of documents whose content has not changed. Changing a file's
+     * permissions does not change its last-modified time, so without this the index keeps serving stale permissions.
+     * The refresh runs at most once every 24 hours, and only updates permission metadata: content and enriched fields
+     * are left as they are. Set to false to disable.
+     *
+     * @return the refreshAllAcls value.
+     */
+    @Generated
+    public Boolean isRefreshAllAcls() {
+        return this.refreshAllAcls;
+    }
+
+    /**
+     * Set the refreshAllAcls property: For ADLS Gen2 data sources that ingest permissions, indicates whether the
+     * indexer refreshes the access control lists of documents whose content has not changed. Changing a file's
+     * permissions does not change its last-modified time, so without this the index keeps serving stale permissions.
+     * The refresh runs at most once every 24 hours, and only updates permission metadata: content and enriched fields
+     * are left as they are. Set to false to disable.
+     *
+     * @param refreshAllAcls the refreshAllAcls value to set.
+     * @return the IndexingParametersConfiguration object itself.
+     */
+    @Generated
+    public IndexingParametersConfiguration setRefreshAllAcls(Boolean refreshAllAcls) {
+        this.refreshAllAcls = refreshAllAcls;
+        return this;
     }
 }

@@ -8,10 +8,10 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventhubs.models.Encryption;
 import com.azure.resourcemanager.eventhubs.models.GeoDataReplicationProperties;
+import com.azure.resourcemanager.eventhubs.models.IpAddressType;
 import com.azure.resourcemanager.eventhubs.models.PlatformCapabilities;
 import com.azure.resourcemanager.eventhubs.models.PublicNetworkAccess;
 import com.azure.resourcemanager.eventhubs.models.TlsVersion;
@@ -119,6 +119,12 @@ public final class EHNamespaceProperties implements JsonSerializable<EHNamespace
      * Geo Data Replication settings for the namespace
      */
     private GeoDataReplicationProperties geoDataReplication;
+
+    /*
+     * The IP address type for the namespace. Determines whether the namespace supports IPv4 only or both IPv4 and IPv6
+     * (dual stack).
+     */
+    private IpAddressType ipAddressType;
 
     /**
      * Creates an instance of EHNamespaceProperties class.
@@ -450,6 +456,28 @@ public final class EHNamespaceProperties implements JsonSerializable<EHNamespace
     }
 
     /**
+     * Get the ipAddressType property: The IP address type for the namespace. Determines whether the namespace supports
+     * IPv4 only or both IPv4 and IPv6 (dual stack).
+     * 
+     * @return the ipAddressType value.
+     */
+    public IpAddressType ipAddressType() {
+        return this.ipAddressType;
+    }
+
+    /**
+     * Set the ipAddressType property: The IP address type for the namespace. Determines whether the namespace supports
+     * IPv4 only or both IPv4 and IPv6 (dual stack).
+     * 
+     * @param ipAddressType the ipAddressType value to set.
+     * @return the EHNamespaceProperties object itself.
+     */
+    public EHNamespaceProperties withIpAddressType(IpAddressType ipAddressType) {
+        this.ipAddressType = ipAddressType;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -491,6 +519,7 @@ public final class EHNamespaceProperties implements JsonSerializable<EHNamespace
         jsonWriter.writeStringField("alternateName", this.alternateName);
         jsonWriter.writeJsonField("platformCapabilities", this.platformCapabilities);
         jsonWriter.writeJsonField("geoDataReplication", this.geoDataReplication);
+        jsonWriter.writeStringField("ipAddressType", this.ipAddressType == null ? null : this.ipAddressType.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -503,12 +532,8 @@ public final class EHNamespaceProperties implements JsonSerializable<EHNamespace
      * @throws IOException If an error occurs while reading the EHNamespaceProperties.
      */
     public static EHNamespaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EHNamespaceProperties deserializedEHNamespaceProperties = new EHNamespaceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EHNamespaceProperties::new, (deserializedEHNamespaceProperties, fieldName, reader) -> {
                 if ("minimumTlsVersion".equals(fieldName)) {
                     deserializedEHNamespaceProperties.minimumTlsVersion = TlsVersion.fromString(reader.getString());
                 } else if ("provisioningState".equals(fieldName)) {
@@ -553,12 +578,11 @@ public final class EHNamespaceProperties implements JsonSerializable<EHNamespace
                 } else if ("geoDataReplication".equals(fieldName)) {
                     deserializedEHNamespaceProperties.geoDataReplication
                         = GeoDataReplicationProperties.fromJson(reader);
+                } else if ("ipAddressType".equals(fieldName)) {
+                    deserializedEHNamespaceProperties.ipAddressType = IpAddressType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEHNamespaceProperties;
-        });
+            });
     }
 }

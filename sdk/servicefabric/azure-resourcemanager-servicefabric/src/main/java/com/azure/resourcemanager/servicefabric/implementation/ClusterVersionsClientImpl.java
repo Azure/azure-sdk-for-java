@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.servicefabric.implementation;
 
+import static com.azure.resourcemanager.servicefabric.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.servicefabric.fluent.ClusterVersionsClient;
 import com.azure.resourcemanager.servicefabric.fluent.models.ClusterCodeVersionsListResultInner;
 import com.azure.resourcemanager.servicefabric.models.ClusterVersionsEnvironment;
@@ -129,6 +130,8 @@ public final class ClusterVersionsClientImpl implements ClusterVersionsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets information about a Service Fabric cluster code version available in the specified location.
      * 
@@ -147,11 +150,10 @@ public final class ClusterVersionsClientImpl implements ClusterVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ClusterCodeVersionsListResultInner>> getWithResponseAsync(String location,
         String clusterVersion) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, clusterVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, clusterVersion, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -173,43 +175,15 @@ public final class ClusterVersionsClientImpl implements ClusterVersionsClient {
         return getWithResponseAsync(location, clusterVersion).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets information about a Service Fabric cluster code version available in the specified location.
-     * 
-     * Gets information about an available Service Fabric cluster code version.
-     * 
-     * @param location The name of the Azure region.
-     * @param clusterVersion The cluster code version.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a Service Fabric cluster code version available in the specified location.
-     * 
-     * Gets information about an available Service Fabric cluster code version along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ClusterCodeVersionsListResultInner> getWithResponse(String location, String clusterVersion,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, clusterVersion, accept, context);
+            location, clusterVersion, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets information about a Service Fabric cluster code version available in the specified location.
-     * 
-     * Gets information about an available Service Fabric cluster code version.
-     * 
-     * @param location The name of the Azure region.
-     * @param clusterVersion The cluster code version.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a Service Fabric cluster code version available in the specified location.
-     * 
-     * Gets information about an available Service Fabric cluster code version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterCodeVersionsListResultInner get(String location, String clusterVersion) {
         return getWithResponse(location, clusterVersion, Context.NONE).getValue();
@@ -234,11 +208,10 @@ public final class ClusterVersionsClientImpl implements ClusterVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ClusterCodeVersionsListResultInner>> getByEnvironmentWithResponseAsync(String location,
         ClusterVersionsEnvironment environment, String clusterVersion) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByEnvironment(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, environment, clusterVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByEnvironment(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, environment, clusterVersion, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -264,46 +237,15 @@ public final class ClusterVersionsClientImpl implements ClusterVersionsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets information about a Service Fabric cluster code version available for the specified environment.
-     * 
-     * Gets information about an available Service Fabric cluster code version by environment.
-     * 
-     * @param location The name of the Azure region.
-     * @param environment The operating system of the cluster. The default means all.
-     * @param clusterVersion The cluster code version.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a Service Fabric cluster code version available for the specified environment.
-     * 
-     * Gets information about an available Service Fabric cluster code version by environment along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ClusterCodeVersionsListResultInner> getByEnvironmentWithResponse(String location,
         ClusterVersionsEnvironment environment, String clusterVersion, Context context) {
-        final String accept = "application/json";
         return service.getByEnvironmentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, environment, clusterVersion, accept, context);
+            this.client.getSubscriptionId(), location, environment, clusterVersion, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets information about a Service Fabric cluster code version available for the specified environment.
-     * 
-     * Gets information about an available Service Fabric cluster code version by environment.
-     * 
-     * @param location The name of the Azure region.
-     * @param environment The operating system of the cluster. The default means all.
-     * @param clusterVersion The cluster code version.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a Service Fabric cluster code version available for the specified environment.
-     * 
-     * Gets information about an available Service Fabric cluster code version by environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterCodeVersionsListResultInner getByEnvironment(String location, ClusterVersionsEnvironment environment,
         String clusterVersion) {
@@ -326,11 +268,8 @@ public final class ClusterVersionsClientImpl implements ClusterVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ClusterCodeVersionsListResultInner>> listWithResponseAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -352,40 +291,14 @@ public final class ClusterVersionsClientImpl implements ClusterVersionsClient {
         return listWithResponseAsync(location).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the list of Service Fabric cluster code versions available for the specified location.
-     * 
-     * Gets all available code versions for Service Fabric cluster resources by location.
-     * 
-     * @param location The location name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of Service Fabric cluster code versions available for the specified location.
-     * 
-     * Gets all available code versions for Service Fabric cluster resources by location along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ClusterCodeVersionsListResultInner> listWithResponse(String location, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, accept, context);
+            location, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the list of Service Fabric cluster code versions available for the specified location.
-     * 
-     * Gets all available code versions for Service Fabric cluster resources by location.
-     * 
-     * @param location The location name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of Service Fabric cluster code versions available for the specified location.
-     * 
-     * Gets all available code versions for Service Fabric cluster resources by location.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterCodeVersionsListResultInner list(String location) {
         return listWithResponse(location, Context.NONE).getValue();
@@ -409,11 +322,10 @@ public final class ClusterVersionsClientImpl implements ClusterVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ClusterCodeVersionsListResultInner>> listByEnvironmentWithResponseAsync(String location,
         ClusterVersionsEnvironment environment) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEnvironment(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, environment, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByEnvironment(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, environment, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -438,43 +350,15 @@ public final class ClusterVersionsClientImpl implements ClusterVersionsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the list of Service Fabric cluster code versions available for the specified environment.
-     * 
-     * Gets all available code versions for Service Fabric cluster resources by environment.
-     * 
-     * @param location The location name.
-     * @param environment The operating system of the cluster. The default means all.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of Service Fabric cluster code versions available for the specified environment.
-     * 
-     * Gets all available code versions for Service Fabric cluster resources by environment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ClusterCodeVersionsListResultInner> listByEnvironmentWithResponse(String location,
         ClusterVersionsEnvironment environment, Context context) {
-        final String accept = "application/json";
         return service.listByEnvironmentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, environment, accept, context);
+            this.client.getSubscriptionId(), location, environment, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the list of Service Fabric cluster code versions available for the specified environment.
-     * 
-     * Gets all available code versions for Service Fabric cluster resources by environment.
-     * 
-     * @param location The location name.
-     * @param environment The operating system of the cluster. The default means all.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of Service Fabric cluster code versions available for the specified environment.
-     * 
-     * Gets all available code versions for Service Fabric cluster resources by environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterCodeVersionsListResultInner listByEnvironment(String location,
         ClusterVersionsEnvironment environment) {

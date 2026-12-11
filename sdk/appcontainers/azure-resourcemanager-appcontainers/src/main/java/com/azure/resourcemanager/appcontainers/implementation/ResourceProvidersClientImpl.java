@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.ResourceProvidersClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.JobExecutionInner;
 import com.azure.resourcemanager.appcontainers.models.DefaultErrorResponseErrorException;
@@ -95,6 +96,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the verification id of a subscription used for verifying custom domains.
      * 
@@ -105,11 +108,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<String>> getCustomDomainVerificationIdWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCustomDomainVerificationId(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCustomDomainVerificationId(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -125,29 +126,14 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         return getCustomDomainVerificationIdWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the verification id of a subscription used for verifying custom domains.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the verification id of a subscription used for verifying custom domains along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<String> getCustomDomainVerificationIdWithResponse(Context context) {
-        final String accept = "application/json";
         return service.getCustomDomainVerificationIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the verification id of a subscription used for verifying custom domains.
-     * 
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the verification id of a subscription used for verifying custom domains.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public String getCustomDomainVerificationId() {
         return getCustomDomainVerificationIdWithResponse(Context.NONE).getValue();
@@ -167,11 +153,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<JobExecutionInner>> jobExecutionWithResponseAsync(String resourceGroupName, String jobName,
         String jobExecutionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.jobExecution(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, jobName, jobExecutionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.jobExecution(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, jobName, jobExecutionName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -192,37 +176,15 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get details of a single job execution.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param jobName Job Name.
-     * @param jobExecutionName Job execution name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of a single job execution along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<JobExecutionInner> jobExecutionWithResponse(String resourceGroupName, String jobName,
         String jobExecutionName, Context context) {
-        final String accept = "application/json";
         return service.jobExecutionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, jobName, jobExecutionName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, jobName, jobExecutionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get details of a single job execution.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param jobName Job Name.
-     * @param jobExecutionName Job execution name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of a single job execution.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public JobExecutionInner jobExecution(String resourceGroupName, String jobName, String jobExecutionName) {
         return jobExecutionWithResponse(resourceGroupName, jobName, jobExecutionName, Context.NONE).getValue();

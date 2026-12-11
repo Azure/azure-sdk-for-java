@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cosmos.implementation;
 
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +25,6 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cosmos.fluent.SoftDeletedSqlContainersClient;
@@ -108,55 +110,42 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             @QueryParam("softDeleteActionKind") SoftDeleteActionKind softDeleteActionKind, Context context);
     }
 
-    /**
-     * Retrieves the properties of a soft-deleted Azure Cosmos DB SQL container. This call requires
-     * 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/softDeletedSqlContainers/read'
-     * permission.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB soft-deleted SQL container along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SoftDeletedSqlContainerGetResultInner>> getWithResponseAsync(String resourceGroupName,
         String location, String accountName, String databaseName, String containerName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
+            return Mono.error(validationError);
         }
-        if (databaseName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerName, "containerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter containerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, accountName, databaseName, containerName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, location, accountName, databaseName, containerName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -179,51 +168,31 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SoftDeletedSqlContainerGetResultInner>> getWithResponseAsync(String resourceGroupName,
         String location, String accountName, String databaseName, String containerName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
+            return Mono.error(validationError);
         }
-        if (databaseName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerName, "containerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter containerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, location, accountName, databaseName, containerName, accept, context);
+            resourceGroupName, location, accountName, databaseName, containerName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Retrieves the properties of a soft-deleted Azure Cosmos DB SQL container. This call requires
-     * 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/softDeletedSqlContainers/read'
-     * permission.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB soft-deleted SQL container on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SoftDeletedSqlContainerGetResultInner> getAsync(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName) {
@@ -231,22 +200,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves the properties of a soft-deleted Azure Cosmos DB SQL container. This call requires
-     * 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/softDeletedSqlContainers/read'
-     * permission.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB soft-deleted SQL container along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SoftDeletedSqlContainerGetResultInner> getWithResponse(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName, Context context) {
@@ -254,21 +208,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             .block();
     }
 
-    /**
-     * Retrieves the properties of a soft-deleted Azure Cosmos DB SQL container. This call requires
-     * 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/softDeletedSqlContainers/read'
-     * permission.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB soft-deleted SQL container.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SoftDeletedSqlContainerGetResultInner get(String resourceGroupName, String location, String accountName,
         String databaseName, String containerName) {
@@ -276,49 +216,29 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             .getValue();
     }
 
-    /**
-     * Lists all the soft-deleted Azure Cosmos DB SQL containers under a soft-deleted SQL database. This call requires
-     * 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/softDeletedSqlContainers/read'
-     * permission.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List operation response, that contains the soft-deleted SQL containers and their properties along
-     * with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SoftDeletedSqlContainersListResultInner>> listWithResponseAsync(String resourceGroupName,
         String location, String accountName, String databaseName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
+            return Mono.error(validationError);
         }
-        if (databaseName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, accountName, databaseName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, location, accountName, databaseName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -340,48 +260,28 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SoftDeletedSqlContainersListResultInner>> listWithResponseAsync(String resourceGroupName,
         String location, String accountName, String databaseName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
+            return Mono.error(validationError);
         }
-        if (databaseName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, location, accountName, databaseName, accept, context);
+            resourceGroupName, location, accountName, databaseName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Lists all the soft-deleted Azure Cosmos DB SQL containers under a soft-deleted SQL database. This call requires
-     * 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/softDeletedSqlContainers/read'
-     * permission.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List operation response, that contains the soft-deleted SQL containers and their properties on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SoftDeletedSqlContainersListResultInner> listAsync(String resourceGroupName, String location,
         String accountName, String databaseName) {
@@ -389,94 +289,46 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists all the soft-deleted Azure Cosmos DB SQL containers under a soft-deleted SQL database. This call requires
-     * 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/softDeletedSqlContainers/read'
-     * permission.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List operation response, that contains the soft-deleted SQL containers and their properties along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SoftDeletedSqlContainersListResultInner> listWithResponse(String resourceGroupName, String location,
         String accountName, String databaseName, Context context) {
         return listWithResponseAsync(resourceGroupName, location, accountName, databaseName, context).block();
     }
 
-    /**
-     * Lists all the soft-deleted Azure Cosmos DB SQL containers under a soft-deleted SQL database. This call requires
-     * 'Microsoft.DocumentDB/locations/softDeletedDatabaseAccounts/softDeletedSqlDatabases/softDeletedSqlContainers/read'
-     * permission.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List operation response, that contains the soft-deleted SQL containers and their properties.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SoftDeletedSqlContainersListResultInner list(String resourceGroupName, String location, String accountName,
         String databaseName) {
         return listWithResponse(resourceGroupName, location, accountName, databaseName, Context.NONE).getValue();
     }
 
-    /**
-     * Restores a soft-deleted Azure Cosmos DB SQL container to active state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param softDeleteActionKind The kind of soft delete action to perform.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> restoreWithResponseAsync(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName, SoftDeleteActionKind softDeleteActionKind) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
+            return Mono.error(validationError);
         }
-        if (databaseName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerName, "containerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter containerName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.restore(this.client.getEndpoint(), this.client.getSubscriptionId(),
-                resourceGroupName, location, accountName, databaseName, containerName, this.client.getApiVersion(),
-                softDeleteActionKind, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.restore(this.client.getEndpoint(), this.client.getSubscriptionId(),
+            resourceGroupName, location, accountName, databaseName, containerName, this.client.getApiVersion(),
+            softDeleteActionKind, context), () -> this.client.getContext());
     }
 
     /**
@@ -498,49 +350,31 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
     private Mono<Response<Flux<ByteBuffer>>> restoreWithResponseAsync(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName, SoftDeleteActionKind softDeleteActionKind,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
+            return Mono.error(validationError);
         }
-        if (databaseName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
-        }
-        if (containerName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter containerName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerName, "containerName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.restore(this.client.getEndpoint(), this.client.getSubscriptionId(), resourceGroupName, location,
             accountName, databaseName, containerName, this.client.getApiVersion(), softDeleteActionKind, context);
     }
 
-    /**
-     * Restores a soft-deleted Azure Cosmos DB SQL container to active state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param softDeleteActionKind The kind of soft delete action to perform.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginRestoreAsync(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName, SoftDeleteActionKind softDeleteActionKind) {
@@ -550,19 +384,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             this.client.getContext());
     }
 
-    /**
-     * Restores a soft-deleted Azure Cosmos DB SQL container to active state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginRestoreAsync(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName) {
@@ -599,19 +421,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             context);
     }
 
-    /**
-     * Restores a soft-deleted Azure Cosmos DB SQL container to active state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestore(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName) {
@@ -622,21 +432,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             .getSyncPoller();
     }
 
-    /**
-     * Restores a soft-deleted Azure Cosmos DB SQL container to active state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param softDeleteActionKind The kind of soft delete action to perform.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestore(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName, SoftDeleteActionKind softDeleteActionKind,
@@ -647,20 +443,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             .getSyncPoller();
     }
 
-    /**
-     * Restores a soft-deleted Azure Cosmos DB SQL container to active state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param softDeleteActionKind The kind of soft delete action to perform.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> restoreAsync(String resourceGroupName, String location, String accountName, String databaseName,
         String containerName, SoftDeleteActionKind softDeleteActionKind) {
@@ -668,19 +451,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             softDeleteActionKind).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restores a soft-deleted Azure Cosmos DB SQL container to active state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> restoreAsync(String resourceGroupName, String location, String accountName, String databaseName,
         String containerName) {
@@ -711,18 +482,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             softDeleteActionKind, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restores a soft-deleted Azure Cosmos DB SQL container to active state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restore(String resourceGroupName, String location, String accountName, String databaseName,
         String containerName) {
@@ -731,20 +491,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             .block();
     }
 
-    /**
-     * Restores a soft-deleted Azure Cosmos DB SQL container to active state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param softDeleteActionKind The kind of soft delete action to perform.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restore(String resourceGroupName, String location, String accountName, String databaseName,
         String containerName, SoftDeleteActionKind softDeleteActionKind, Context context) {
@@ -752,52 +499,32 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             context).block();
     }
 
-    /**
-     * Permanently deletes a soft-deleted Azure Cosmos DB SQL container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param softDeleteActionKind The kind of soft delete action to perform.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> purgeWithResponseAsync(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName, SoftDeleteActionKind softDeleteActionKind) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
+            return Mono.error(validationError);
         }
-        if (databaseName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerName, "containerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter containerName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.purge(this.client.getEndpoint(), this.client.getSubscriptionId(),
-                resourceGroupName, location, accountName, databaseName, containerName, this.client.getApiVersion(),
-                softDeleteActionKind, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.purge(this.client.getEndpoint(), this.client.getSubscriptionId(),
+            resourceGroupName, location, accountName, databaseName, containerName, this.client.getApiVersion(),
+            softDeleteActionKind, context), () -> this.client.getContext());
     }
 
     /**
@@ -819,49 +546,31 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
     private Mono<Response<Flux<ByteBuffer>>> purgeWithResponseAsync(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName, SoftDeleteActionKind softDeleteActionKind,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
+            return Mono.error(validationError);
         }
-        if (databaseName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
-        }
-        if (containerName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter containerName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerName, "containerName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.purge(this.client.getEndpoint(), this.client.getSubscriptionId(), resourceGroupName, location,
             accountName, databaseName, containerName, this.client.getApiVersion(), softDeleteActionKind, context);
     }
 
-    /**
-     * Permanently deletes a soft-deleted Azure Cosmos DB SQL container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param softDeleteActionKind The kind of soft delete action to perform.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginPurgeAsync(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName, SoftDeleteActionKind softDeleteActionKind) {
@@ -871,19 +580,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             this.client.getContext());
     }
 
-    /**
-     * Permanently deletes a soft-deleted Azure Cosmos DB SQL container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginPurgeAsync(String resourceGroupName, String location,
         String accountName, String databaseName, String containerName) {
@@ -920,19 +617,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             context);
     }
 
-    /**
-     * Permanently deletes a soft-deleted Azure Cosmos DB SQL container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginPurge(String resourceGroupName, String location, String accountName,
         String databaseName, String containerName) {
@@ -943,21 +628,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             .getSyncPoller();
     }
 
-    /**
-     * Permanently deletes a soft-deleted Azure Cosmos DB SQL container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param softDeleteActionKind The kind of soft delete action to perform.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginPurge(String resourceGroupName, String location, String accountName,
         String databaseName, String containerName, SoftDeleteActionKind softDeleteActionKind, Context context) {
@@ -967,20 +638,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             .getSyncPoller();
     }
 
-    /**
-     * Permanently deletes a soft-deleted Azure Cosmos DB SQL container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param softDeleteActionKind The kind of soft delete action to perform.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> purgeAsync(String resourceGroupName, String location, String accountName, String databaseName,
         String containerName, SoftDeleteActionKind softDeleteActionKind) {
@@ -988,19 +646,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             softDeleteActionKind).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Permanently deletes a soft-deleted Azure Cosmos DB SQL container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> purgeAsync(String resourceGroupName, String location, String accountName, String databaseName,
         String containerName) {
@@ -1031,18 +677,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
             softDeleteActionKind, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Permanently deletes a soft-deleted Azure Cosmos DB SQL container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void purge(String resourceGroupName, String location, String accountName, String databaseName,
         String containerName) {
@@ -1050,20 +685,7 @@ public final class SoftDeletedSqlContainersClientImpl implements SoftDeletedSqlC
         purgeAsync(resourceGroupName, location, accountName, databaseName, containerName, softDeleteActionKind).block();
     }
 
-    /**
-     * Permanently deletes a soft-deleted Azure Cosmos DB SQL container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param accountName Cosmos DB database account name.
-     * @param databaseName Cosmos DB SQL database name.
-     * @param containerName Cosmos DB SQL container name.
-     * @param softDeleteActionKind The kind of soft delete action to perform.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void purge(String resourceGroupName, String location, String accountName, String databaseName,
         String containerName, SoftDeleteActionKind softDeleteActionKind, Context context) {

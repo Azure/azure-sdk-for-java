@@ -12,14 +12,14 @@ public final class BackupPoliciesListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupPoliciesList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"backupPolicyId\":\"gzd\",\"provisioningState\":\"swe\",\"dailyBackupsToKeep\":151812446,\"weeklyBackupsToKeep\":2076786264,\"monthlyBackupsToKeep\":840450646,\"volumesAssigned\":1308163389,\"enabled\":true,\"volumeBackups\":[{\"volumeName\":\"qhuexm\",\"volumeResourceId\":\"tlstvlzywem\",\"backupsCount\":218184123,\"policyEnabled\":true}]},\"etag\":\"dtclusiypb\",\"location\":\"gytguslfead\",\"tags\":{\"xgfpelolppv\":\"qukyhejhzi\"},\"id\":\"srp\",\"name\":\"vu\",\"type\":\"zraehtwd\"}],\"nextLink\":\"ftswibyrcdlbhsh\"}")
+            "{\"value\":[{\"properties\":{\"backupPolicyId\":\"vfelfktgplcrpwj\",\"provisioningState\":\"znoigbrn\",\"dailyBackupsToKeep\":509080980,\"weeklyBackupsToKeep\":820542416,\"monthlyBackupsToKeep\":1312335759,\"volumesAssigned\":650056423,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"oqkag\",\"volumeResourceId\":\"sxtta\",\"backupsCount\":1689987065,\"policyEnabled\":true},{\"volumeName\":\"aa\",\"volumeResourceId\":\"xdtnkdmkqjjlw\",\"backupsCount\":953269937,\"policyEnabled\":true}]},\"etag\":\"pyouaibrebqaays\",\"location\":\"ixqtn\",\"tags\":{\"fffiak\":\"ezl\",\"tmmjihyeozph\":\"jpqqmted\"},\"id\":\"wau\",\"name\":\"qncygupkvi\",\"type\":\"mdscwxqupev\"}],\"nextLink\":\"f\"}")
             .toObject(BackupPoliciesList.class);
-        Assertions.assertEquals("gytguslfead", model.value().get(0).location());
-        Assertions.assertEquals("qukyhejhzi", model.value().get(0).tags().get("xgfpelolppv"));
-        Assertions.assertEquals(151812446, model.value().get(0).dailyBackupsToKeep());
-        Assertions.assertEquals(2076786264, model.value().get(0).weeklyBackupsToKeep());
-        Assertions.assertEquals(840450646, model.value().get(0).monthlyBackupsToKeep());
-        Assertions.assertTrue(model.value().get(0).enabled());
-        Assertions.assertEquals("ftswibyrcdlbhsh", model.nextLink());
+        Assertions.assertEquals("ixqtn", model.value().get(0).location());
+        Assertions.assertEquals("ezl", model.value().get(0).tags().get("fffiak"));
+        Assertions.assertEquals(509080980, model.value().get(0).dailyBackupsToKeep());
+        Assertions.assertEquals(820542416, model.value().get(0).weeklyBackupsToKeep());
+        Assertions.assertEquals(1312335759, model.value().get(0).monthlyBackupsToKeep());
+        Assertions.assertFalse(model.value().get(0).enabled());
+        Assertions.assertEquals("f", model.nextLink());
     }
 }

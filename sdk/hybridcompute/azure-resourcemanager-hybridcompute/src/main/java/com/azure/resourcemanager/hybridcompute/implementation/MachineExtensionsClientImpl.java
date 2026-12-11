@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hybridcompute.implementation;
 
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hybridcompute.fluent.MachineExtensionsClient;
@@ -184,6 +185,8 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * The operation to get the extension.
      * 
@@ -198,11 +201,9 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MachineExtensionInner>> getWithResponseAsync(String resourceGroupName, String machineName,
         String extensionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -222,37 +223,15 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The operation to get the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Machine Extension along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MachineExtensionInner> getWithResponse(String resourceGroupName, String machineName,
         String extensionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, machineName, extensionName, accept, context);
+            resourceGroupName, machineName, extensionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * The operation to get the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineExtensionInner get(String resourceGroupName, String machineName, String extensionName) {
         return getWithResponse(resourceGroupName, machineName, extensionName, Context.NONE).getValue();
@@ -273,13 +252,9 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String machineName, String extensionName, MachineExtensionInner extensionParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, contentType, accept,
-                extensionParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, APPLICATION_JSON,
+            APPLICATION_JSON, extensionParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -297,11 +272,8 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String machineName,
         String extensionName, MachineExtensionInner extensionParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, contentType, accept,
-            extensionParameters, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, machineName, extensionName, extensionParameters,
+            Context.NONE);
     }
 
     /**
@@ -320,11 +292,9 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String machineName,
         String extensionName, MachineExtensionInner extensionParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, contentType, accept,
-            extensionParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, APPLICATION_JSON,
+            APPLICATION_JSON, extensionParameters, context);
     }
 
     /**
@@ -349,40 +319,14 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
             this.client.getContext());
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param extensionParameters Parameters supplied to the Create Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MachineExtensionInner>, MachineExtensionInner> beginCreateOrUpdate(
         String resourceGroupName, String machineName, String extensionName, MachineExtensionInner extensionParameters) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, machineName, extensionName, extensionParameters);
-        return this.client.<MachineExtensionInner, MachineExtensionInner>getLroResult(response,
-            MachineExtensionInner.class, MachineExtensionInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, machineName, extensionName, extensionParameters, Context.NONE);
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param extensionParameters Parameters supplied to the Create Machine Extension operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MachineExtensionInner>, MachineExtensionInner> beginCreateOrUpdate(
         String resourceGroupName, String machineName, String extensionName, MachineExtensionInner extensionParameters,
@@ -412,42 +356,19 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param extensionParameters Parameters supplied to the Create Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineExtensionInner createOrUpdate(String resourceGroupName, String machineName, String extensionName,
         MachineExtensionInner extensionParameters) {
-        return beginCreateOrUpdate(resourceGroupName, machineName, extensionName, extensionParameters).getFinalResult();
+        return createOrUpdate(resourceGroupName, machineName, extensionName, extensionParameters, Context.NONE);
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param extensionParameters Parameters supplied to the Create Machine Extension operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineExtensionInner createOrUpdate(String resourceGroupName, String machineName, String extensionName,
         MachineExtensionInner extensionParameters, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, machineName, extensionName, extensionParameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, machineName, extensionName, extensionParameters, context));
     }
 
     /**
@@ -465,13 +386,9 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String machineName,
         String extensionName, MachineExtensionUpdate extensionParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, contentType, accept,
-                extensionParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, APPLICATION_JSON,
+            APPLICATION_JSON, extensionParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -489,11 +406,7 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String machineName, String extensionName,
         MachineExtensionUpdate extensionParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, contentType, accept,
-            extensionParameters, Context.NONE);
+        return updateWithResponse(resourceGroupName, machineName, extensionName, extensionParameters, Context.NONE);
     }
 
     /**
@@ -512,11 +425,9 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String machineName, String extensionName,
         MachineExtensionUpdate extensionParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, contentType, accept,
-            extensionParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, APPLICATION_JSON,
+            APPLICATION_JSON, extensionParameters, context);
     }
 
     /**
@@ -542,40 +453,14 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
             this.client.getContext());
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param extensionParameters Parameters supplied to the Create Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MachineExtensionInner>, MachineExtensionInner> beginUpdate(String resourceGroupName,
         String machineName, String extensionName, MachineExtensionUpdate extensionParameters) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, machineName, extensionName, extensionParameters);
-        return this.client.<MachineExtensionInner, MachineExtensionInner>getLroResult(response,
-            MachineExtensionInner.class, MachineExtensionInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, machineName, extensionName, extensionParameters, Context.NONE);
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param extensionParameters Parameters supplied to the Create Machine Extension operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MachineExtensionInner>, MachineExtensionInner> beginUpdate(String resourceGroupName,
         String machineName, String extensionName, MachineExtensionUpdate extensionParameters, Context context) {
@@ -604,42 +489,19 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param extensionParameters Parameters supplied to the Create Machine Extension operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineExtensionInner update(String resourceGroupName, String machineName, String extensionName,
         MachineExtensionUpdate extensionParameters) {
-        return beginUpdate(resourceGroupName, machineName, extensionName, extensionParameters).getFinalResult();
+        return update(resourceGroupName, machineName, extensionName, extensionParameters, Context.NONE);
     }
 
-    /**
-     * The operation to create or update the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param extensionParameters Parameters supplied to the Create Machine Extension operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Machine Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineExtensionInner update(String resourceGroupName, String machineName, String extensionName,
         MachineExtensionUpdate extensionParameters, Context context) {
-        return beginUpdate(resourceGroupName, machineName, extensionName, extensionParameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, machineName, extensionName, extensionParameters, context));
     }
 
     /**
@@ -656,10 +518,10 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String machineName,
         String extensionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -676,8 +538,7 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String machineName,
         String extensionName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, extensionName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, machineName, extensionName, Context.NONE);
     }
 
     /**
@@ -718,36 +579,14 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
             this.client.getContext());
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String machineName,
         String extensionName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, machineName, extensionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, machineName, extensionName, Context.NONE);
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String machineName,
         String extensionName, Context context) {
@@ -772,35 +611,16 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String machineName, String extensionName) {
-        beginDelete(resourceGroupName, machineName, extensionName).getFinalResult();
+        delete(resourceGroupName, machineName, extensionName, Context.NONE);
     }
 
-    /**
-     * The operation to delete the extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionName The name of the machine extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String machineName, String extensionName, Context context) {
-        beginDelete(resourceGroupName, machineName, extensionName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, machineName, extensionName, context));
     }
 
     /**
@@ -818,13 +638,12 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MachineExtensionInner>> listSinglePageAsync(String resourceGroupName, String machineName,
         String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, expand, accept, context))
-            .<PagedResponse<MachineExtensionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, machineName, expand, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -867,28 +686,6 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param machineName The name of the hybrid machine.
      * @param expand The expand expression to apply on the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of MachineExtension items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MachineExtensionInner> listSinglePage(String resourceGroupName, String machineName,
-        String expand) {
-        final String accept = "application/json";
-        Response<MachineExtensionsListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, machineName, expand, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * The operation to get all extensions of a non-Azure machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param expand The expand expression to apply on the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -898,43 +695,20 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MachineExtensionInner> listSinglePage(String resourceGroupName, String machineName,
         String expand, Context context) {
-        final String accept = "application/json";
         Response<MachineExtensionsListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, machineName, expand, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, machineName, expand, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * The operation to get all extensions of a non-Azure machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of MachineExtension items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MachineExtensionInner> list(String resourceGroupName, String machineName) {
         final String expand = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, machineName, expand),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, machineName, expand, Context.NONE);
     }
 
-    /**
-     * The operation to get all extensions of a non-Azure machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param expand The expand expression to apply on the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of MachineExtension items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MachineExtensionInner> list(String resourceGroupName, String machineName, String expand,
         Context context) {
@@ -954,11 +728,10 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MachineExtensionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MachineExtensionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -972,11 +745,7 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MachineExtensionInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<MachineExtensionsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -991,10 +760,8 @@ public final class MachineExtensionsClientImpl implements MachineExtensionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MachineExtensionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MachineExtensionsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -174,12 +173,8 @@ public final class CostThresholdProperties implements JsonSerializable<CostThres
      * @throws IOException If an error occurs while reading the CostThresholdProperties.
      */
     public static CostThresholdProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CostThresholdProperties deserializedCostThresholdProperties = new CostThresholdProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CostThresholdProperties::new, (deserializedCostThresholdProperties, fieldName, reader) -> {
                 if ("thresholdId".equals(fieldName)) {
                     deserializedCostThresholdProperties.thresholdId = reader.getString();
                 } else if ("percentageThreshold".equals(fieldName)) {
@@ -196,9 +191,6 @@ public final class CostThresholdProperties implements JsonSerializable<CostThres
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCostThresholdProperties;
-        });
+            });
     }
 }

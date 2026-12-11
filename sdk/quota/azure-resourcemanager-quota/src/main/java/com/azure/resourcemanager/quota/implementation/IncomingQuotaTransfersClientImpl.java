@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.quota.implementation;
 
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,7 +24,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
@@ -30,7 +32,6 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.DateTimeRfc1123;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.quota.fluent.IncomingQuotaTransfersClient;
@@ -212,6 +213,8 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get an incoming quota transfer.
      * 
@@ -227,11 +230,10 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IncomingQuotaTransferInner>> getWithResponseAsync(String targetProvider, String region,
         String transferId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), targetProvider, region, transferId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), targetProvider, region, transferId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -252,39 +254,15 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get an incoming quota transfer.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @param transferId Server-generated identifier of the transfer (matches `properties.transferId`).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an incoming quota transfer along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IncomingQuotaTransferInner> getWithResponse(String targetProvider, String region, String transferId,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            targetProvider, region, transferId, accept, context);
+            targetProvider, region, transferId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get an incoming quota transfer.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @param transferId Server-generated identifier of the transfer (matches `properties.transferId`).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an incoming quota transfer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IncomingQuotaTransferInner get(String targetProvider, String region, String transferId) {
         return getWithResponse(targetProvider, region, transferId, Context.NONE).getValue();
@@ -304,13 +282,12 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IncomingQuotaTransferInner>> listSinglePageAsync(String targetProvider, String region) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), targetProvider, region, accept, context))
-            .<PagedResponse<IncomingQuotaTransferInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    targetProvider, region, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -336,26 +313,6 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
      * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
      * `Microsoft.Compute`).
      * @param region The Azure region the quota transfer applies to.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a IncomingQuotaTransfer list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<IncomingQuotaTransferInner> listSinglePage(String targetProvider, String region) {
-        final String accept = "application/json";
-        Response<IncomingQuotaTransferListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), targetProvider, region, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List incoming quota transfers at the (subscription, targetProvider, region) scope.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -365,42 +322,19 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncomingQuotaTransferInner> listSinglePage(String targetProvider, String region,
         Context context) {
-        final String accept = "application/json";
-        Response<IncomingQuotaTransferListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), targetProvider, region, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<IncomingQuotaTransferListResult> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                targetProvider, region, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List incoming quota transfers at the (subscription, targetProvider, region) scope.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a IncomingQuotaTransfer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IncomingQuotaTransferInner> list(String targetProvider, String region) {
-        return new PagedIterable<>(() -> listSinglePage(targetProvider, region),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(targetProvider, region, Context.NONE);
     }
 
-    /**
-     * List incoming quota transfers at the (subscription, targetProvider, region) scope.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a IncomingQuotaTransfer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IncomingQuotaTransferInner> list(String targetProvider, String region, Context context) {
         return new PagedIterable<>(() -> listSinglePage(targetProvider, region, context),
@@ -418,13 +352,12 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IncomingQuotaTransferInner>> listBySubscriptionSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<IncomingQuotaTransferInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -445,23 +378,6 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
      * List incoming quota transfers across every targetProvider and region for the
      * subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a IncomingQuotaTransfer list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<IncomingQuotaTransferInner> listBySubscriptionSinglePage() {
-        final String accept = "application/json";
-        Response<IncomingQuotaTransferListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List incoming quota transfers across every targetProvider and region for the
-     * subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -470,37 +386,18 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncomingQuotaTransferInner> listBySubscriptionSinglePage(Context context) {
-        final String accept = "application/json";
         Response<IncomingQuotaTransferListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List incoming quota transfers across every targetProvider and region for the
-     * subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a IncomingQuotaTransfer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IncomingQuotaTransferInner> listBySubscription() {
-        return new PagedIterable<>(() -> listBySubscriptionSinglePage(),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return listBySubscription(Context.NONE);
     }
 
-    /**
-     * List incoming quota transfers across every targetProvider and region for the
-     * subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a IncomingQuotaTransfer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IncomingQuotaTransferInner> listBySubscription(Context context) {
         return new PagedIterable<>(() -> listBySubscriptionSinglePage(context),
@@ -528,12 +425,11 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> approveWithResponseAsync(String targetProvider, String region,
         String transferId, String ifMatch, IncomingQuotaTransferApproveRequest body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.approve(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), targetProvider, region, transferId, ifMatch, accept, body,
-                CoreUtils.randomUuid().toString(), DateTimeRfc1123.toRfc1123String(OffsetDateTime.now()), context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.approve(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), targetProvider, region, transferId, ifMatch, APPLICATION_JSON, body,
+                CoreUtils.randomUuid().toString(), DateTimeRfc1123.toRfc1123String(OffsetDateTime.now()), context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -556,10 +452,7 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> approveWithResponse(String targetProvider, String region, String transferId,
         String ifMatch, IncomingQuotaTransferApproveRequest body) {
-        final String accept = "application/json";
-        return service.approveSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), targetProvider, region, transferId, ifMatch, accept, body,
-            CoreUtils.randomUuid().toString(), DateTimeRfc1123.toRfc1123String(OffsetDateTime.now()), Context.NONE);
+        return approveWithResponse(targetProvider, region, transferId, ifMatch, body, Context.NONE);
     }
 
     /**
@@ -583,9 +476,8 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> approveWithResponse(String targetProvider, String region, String transferId,
         String ifMatch, IncomingQuotaTransferApproveRequest body, Context context) {
-        final String accept = "application/json";
         return service.approveSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), targetProvider, region, transferId, ifMatch, accept, body,
+            this.client.getSubscriptionId(), targetProvider, region, transferId, ifMatch, APPLICATION_JSON, body,
             CoreUtils.randomUuid().toString(), DateTimeRfc1123.toRfc1123String(OffsetDateTime.now()), context);
     }
 
@@ -644,75 +536,15 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
             this.client.getContext());
     }
 
-    /**
-     * Approve a Pending incoming quota transfer. Long-running. The `If-Match` header value
-     * must equal `properties.sourceEtag` returned on a prior GET; a stale value yields
-     * 412 SourceResourceModified.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @param transferId Server-generated identifier of the transfer (matches `properties.transferId`).
-     * @param ifMatch Optimistic-concurrency precondition. Must equal `properties.sourceEtag` from a
-     * prior GET on the incoming transfer.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of recipient-side projection of a quota transfer.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<IncomingQuotaTransferInner>, IncomingQuotaTransferInner> beginApprove(
-        String targetProvider, String region, String transferId, String ifMatch,
-        IncomingQuotaTransferApproveRequest body) {
-        Response<BinaryData> response = approveWithResponse(targetProvider, region, transferId, ifMatch, body);
-        return this.client.<IncomingQuotaTransferInner, IncomingQuotaTransferInner>getLroResult(response,
-            IncomingQuotaTransferInner.class, IncomingQuotaTransferInner.class, Context.NONE);
-    }
-
-    /**
-     * Approve a Pending incoming quota transfer. Long-running. The `If-Match` header value
-     * must equal `properties.sourceEtag` returned on a prior GET; a stale value yields
-     * 412 SourceResourceModified.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @param transferId Server-generated identifier of the transfer (matches `properties.transferId`).
-     * @param ifMatch Optimistic-concurrency precondition. Must equal `properties.sourceEtag` from a
-     * prior GET on the incoming transfer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of recipient-side projection of a quota transfer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<IncomingQuotaTransferInner>, IncomingQuotaTransferInner>
         beginApprove(String targetProvider, String region, String transferId, String ifMatch) {
         final IncomingQuotaTransferApproveRequest body = null;
-        Response<BinaryData> response = approveWithResponse(targetProvider, region, transferId, ifMatch, body);
-        return this.client.<IncomingQuotaTransferInner, IncomingQuotaTransferInner>getLroResult(response,
-            IncomingQuotaTransferInner.class, IncomingQuotaTransferInner.class, Context.NONE);
+        return beginApprove(targetProvider, region, transferId, ifMatch, body, Context.NONE);
     }
 
-    /**
-     * Approve a Pending incoming quota transfer. Long-running. The `If-Match` header value
-     * must equal `properties.sourceEtag` returned on a prior GET; a stale value yields
-     * 412 SourceResourceModified.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @param transferId Server-generated identifier of the transfer (matches `properties.transferId`).
-     * @param ifMatch Optimistic-concurrency precondition. Must equal `properties.sourceEtag` from a
-     * prior GET on the incoming transfer.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of recipient-side projection of a quota transfer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<IncomingQuotaTransferInner>, IncomingQuotaTransferInner> beginApprove(
         String targetProvider, String region, String transferId, String ifMatch,
@@ -770,50 +602,19 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Approve a Pending incoming quota transfer. Long-running. The `If-Match` header value
-     * must equal `properties.sourceEtag` returned on a prior GET; a stale value yields
-     * 412 SourceResourceModified.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @param transferId Server-generated identifier of the transfer (matches `properties.transferId`).
-     * @param ifMatch Optimistic-concurrency precondition. Must equal `properties.sourceEtag` from a
-     * prior GET on the incoming transfer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return recipient-side projection of a quota transfer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IncomingQuotaTransferInner approve(String targetProvider, String region, String transferId, String ifMatch) {
         final IncomingQuotaTransferApproveRequest body = null;
-        return beginApprove(targetProvider, region, transferId, ifMatch, body).getFinalResult();
+        return approve(targetProvider, region, transferId, ifMatch, body, Context.NONE);
     }
 
-    /**
-     * Approve a Pending incoming quota transfer. Long-running. The `If-Match` header value
-     * must equal `properties.sourceEtag` returned on a prior GET; a stale value yields
-     * 412 SourceResourceModified.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @param transferId Server-generated identifier of the transfer (matches `properties.transferId`).
-     * @param ifMatch Optimistic-concurrency precondition. Must equal `properties.sourceEtag` from a
-     * prior GET on the incoming transfer.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return recipient-side projection of a quota transfer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IncomingQuotaTransferInner approve(String targetProvider, String region, String transferId, String ifMatch,
         IncomingQuotaTransferApproveRequest body, Context context) {
-        return beginApprove(targetProvider, region, transferId, ifMatch, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginApprove(targetProvider, region, transferId, ifMatch, body, context));
     }
 
     /**
@@ -836,12 +637,11 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IncomingQuotaTransferInner>> rejectWithResponseAsync(String targetProvider, String region,
         String transferId, String ifMatch, IncomingQuotaTransferRejectRequest body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reject(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), targetProvider, region, transferId, ifMatch, accept, body,
-                CoreUtils.randomUuid().toString(), DateTimeRfc1123.toRfc1123String(OffsetDateTime.now()), context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.reject(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), targetProvider, region, transferId, ifMatch, APPLICATION_JSON, body,
+                CoreUtils.randomUuid().toString(), DateTimeRfc1123.toRfc1123String(OffsetDateTime.now()), context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -867,47 +667,16 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Reject a Pending incoming quota transfer. Synchronous. The `If-Match` header value
-     * must equal `properties.sourceEtag` returned on a prior GET.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @param transferId Server-generated identifier of the transfer (matches `properties.transferId`).
-     * @param ifMatch Optimistic-concurrency precondition. Must equal `properties.sourceEtag` from a
-     * prior GET on the incoming transfer.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return recipient-side projection of a quota transfer along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IncomingQuotaTransferInner> rejectWithResponse(String targetProvider, String region,
         String transferId, String ifMatch, IncomingQuotaTransferRejectRequest body, Context context) {
-        final String accept = "application/json";
         return service.rejectSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), targetProvider, region, transferId, ifMatch, accept, body,
+            this.client.getSubscriptionId(), targetProvider, region, transferId, ifMatch, APPLICATION_JSON, body,
             CoreUtils.randomUuid().toString(), DateTimeRfc1123.toRfc1123String(OffsetDateTime.now()), context);
     }
 
-    /**
-     * Reject a Pending incoming quota transfer. Synchronous. The `If-Match` header value
-     * must equal `properties.sourceEtag` returned on a prior GET.
-     * 
-     * @param targetProvider The ARM provider namespace whose quota is being transferred (for example,
-     * `Microsoft.Compute`).
-     * @param region The Azure region the quota transfer applies to.
-     * @param transferId Server-generated identifier of the transfer (matches `properties.transferId`).
-     * @param ifMatch Optimistic-concurrency precondition. Must equal `properties.sourceEtag` from a
-     * prior GET on the incoming transfer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return recipient-side projection of a quota transfer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IncomingQuotaTransferInner reject(String targetProvider, String region, String transferId, String ifMatch) {
         final IncomingQuotaTransferRejectRequest body = null;
@@ -926,11 +695,10 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IncomingQuotaTransferInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IncomingQuotaTransferInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -944,11 +712,7 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncomingQuotaTransferInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<IncomingQuotaTransferListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -963,11 +727,9 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncomingQuotaTransferInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<IncomingQuotaTransferListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -982,13 +744,10 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IncomingQuotaTransferInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IncomingQuotaTransferInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1002,11 +761,7 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncomingQuotaTransferInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<IncomingQuotaTransferListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1022,10 +777,8 @@ public final class IncomingQuotaTransfersClientImpl implements IncomingQuotaTran
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncomingQuotaTransferInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<IncomingQuotaTransferListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

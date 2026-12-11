@@ -12,27 +12,27 @@ public final class MonthlyScheduleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonthlySchedule model = BinaryData.fromString(
-            "{\"snapshotsToKeep\":931393503,\"daysOfMonth\":\"fsynljphuop\",\"hour\":1015065537,\"minute\":596393327,\"usedBytes\":2347535510676514797}")
+            "{\"snapshotsToKeep\":1895789611,\"daysOfMonth\":\"ntoe\",\"hour\":510651029,\"minute\":541688375,\"usedBytes\":8840780603115522856}")
             .toObject(MonthlySchedule.class);
-        Assertions.assertEquals(931393503, model.snapshotsToKeep());
-        Assertions.assertEquals("fsynljphuop", model.daysOfMonth());
-        Assertions.assertEquals(1015065537, model.hour());
-        Assertions.assertEquals(596393327, model.minute());
-        Assertions.assertEquals(2347535510676514797L, model.usedBytes());
+        Assertions.assertEquals(1895789611, model.snapshotsToKeep());
+        Assertions.assertEquals("ntoe", model.daysOfMonth());
+        Assertions.assertEquals(510651029, model.hour());
+        Assertions.assertEquals(541688375, model.minute());
+        Assertions.assertEquals(8840780603115522856L, model.usedBytes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MonthlySchedule model = new MonthlySchedule().withSnapshotsToKeep(931393503)
-            .withDaysOfMonth("fsynljphuop")
-            .withHour(1015065537)
-            .withMinute(596393327)
-            .withUsedBytes(2347535510676514797L);
+        MonthlySchedule model = new MonthlySchedule().withSnapshotsToKeep(1895789611)
+            .withDaysOfMonth("ntoe")
+            .withHour(510651029)
+            .withMinute(541688375)
+            .withUsedBytes(8840780603115522856L);
         model = BinaryData.fromObject(model).toObject(MonthlySchedule.class);
-        Assertions.assertEquals(931393503, model.snapshotsToKeep());
-        Assertions.assertEquals("fsynljphuop", model.daysOfMonth());
-        Assertions.assertEquals(1015065537, model.hour());
-        Assertions.assertEquals(596393327, model.minute());
-        Assertions.assertEquals(2347535510676514797L, model.usedBytes());
+        Assertions.assertEquals(1895789611, model.snapshotsToKeep());
+        Assertions.assertEquals("ntoe", model.daysOfMonth());
+        Assertions.assertEquals(510651029, model.hour());
+        Assertions.assertEquals(541688375, model.minute());
+        Assertions.assertEquals(8840780603115522856L, model.usedBytes());
     }
 }

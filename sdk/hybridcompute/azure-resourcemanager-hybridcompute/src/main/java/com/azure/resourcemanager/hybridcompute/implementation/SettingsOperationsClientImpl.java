@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.hybridcompute.implementation;
 
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.hybridcompute.fluent.SettingsOperationsClient;
 import com.azure.resourcemanager.hybridcompute.fluent.models.SettingsInner;
 import reactor.core.publisher.Mono;
@@ -133,6 +134,8 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
             @BodyParam("application/json") SettingsInner parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns the base Settings for the target resource.
      * 
@@ -150,12 +153,9 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SettingsInner>> getWithResponseAsync(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
-                settingsResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
+            settingsResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -179,42 +179,16 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
             settingsResourceName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns the base Settings for the target resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param baseProvider The name of the base Resource Provider.
-     * @param baseResourceType The name of the base Resource Type.
-     * @param baseResourceName The name of the base resource.
-     * @param settingsResourceName The name of the settings resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SettingsInner> getWithResponse(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, baseProvider, baseResourceType, baseResourceName, settingsResourceName, accept, context);
+            resourceGroupName, baseProvider, baseResourceType, baseResourceName, settingsResourceName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Returns the base Settings for the target resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param baseProvider The name of the base Resource Provider.
-     * @param baseResourceType The name of the base Resource Type.
-     * @param baseResourceName The name of the base resource.
-     * @param settingsResourceName The name of the settings resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SettingsInner get(String resourceGroupName, String baseProvider, String baseResourceType,
         String baseResourceName, String settingsResourceName) {
@@ -240,13 +214,11 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SettingsInner>> updateWithResponseAsync(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName, SettingsInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
-                settingsResourceName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                settingsResourceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -271,47 +243,17 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
             settingsResourceName, parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates the base Settings of the target resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param baseProvider The name of the base Resource Provider.
-     * @param baseResourceType The name of the base Resource Type.
-     * @param baseResourceName The name of the base resource.
-     * @param settingsResourceName The name of the settings resource.
-     * @param parameters Settings details.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SettingsInner> updateWithResponse(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName, SettingsInner parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
-            settingsResourceName, contentType, accept, parameters, context);
+            settingsResourceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Updates the base Settings of the target resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param baseProvider The name of the base Resource Provider.
-     * @param baseResourceType The name of the base Resource Type.
-     * @param baseResourceName The name of the base resource.
-     * @param settingsResourceName The name of the settings resource.
-     * @param parameters Settings details.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SettingsInner update(String resourceGroupName, String baseProvider, String baseResourceType,
         String baseResourceName, String settingsResourceName, SettingsInner parameters) {
@@ -337,13 +279,11 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SettingsInner>> patchWithResponseAsync(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName, SettingsInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.patch(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.patch(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
-                settingsResourceName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                settingsResourceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -368,47 +308,17 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
             settingsResourceName, parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update the base Settings of the target resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param baseProvider The name of the base Resource Provider.
-     * @param baseResourceType The name of the base Resource Type.
-     * @param baseResourceName The name of the base resource.
-     * @param settingsResourceName The name of the settings resource.
-     * @param parameters Settings details.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SettingsInner> patchWithResponse(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName, SettingsInner parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.patchSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
-            settingsResourceName, contentType, accept, parameters, context);
+            settingsResourceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Update the base Settings of the target resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param baseProvider The name of the base Resource Provider.
-     * @param baseResourceType The name of the base Resource Type.
-     * @param baseResourceName The name of the base resource.
-     * @param settingsResourceName The name of the settings resource.
-     * @param parameters Settings details.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SettingsInner patch(String resourceGroupName, String baseProvider, String baseResourceType,
         String baseResourceName, String settingsResourceName, SettingsInner parameters) {

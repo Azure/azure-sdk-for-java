@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.devtestlabs.implementation;
 
+import static com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.devtestlabs.fluent.ServiceFabricSchedulesClient;
@@ -217,6 +218,8 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get schedule.
      * 
@@ -234,12 +237,9 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduleInner>> getWithResponseAsync(String resourceGroupName, String labName,
         String userName, String serviceFabricName, String name, String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name, expand,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name, expand,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -263,42 +263,15 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get schedule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @param expand Specify the $expand query. Example: 'properties($select=status)'.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return schedule along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduleInner> getWithResponse(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String name, String expand, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, labName, userName, serviceFabricName, name, expand, accept, context);
+            resourceGroupName, labName, userName, serviceFabricName, name, expand, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get schedule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return schedule.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduleInner get(String resourceGroupName, String labName, String userName, String serviceFabricName,
         String name) {
@@ -324,13 +297,9 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduleInner>> createOrUpdateWithResponseAsync(String resourceGroupName, String labName,
         String userName, String serviceFabricName, String name, ScheduleInner schedule) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name,
-                contentType, accept, schedule, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name,
+            APPLICATION_JSON, APPLICATION_JSON, schedule, context), () -> this.client.getContext());
     }
 
     /**
@@ -354,45 +323,16 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or replace an existing schedule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @param schedule A schedule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a schedule along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduleInner> createOrUpdateWithResponse(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String name, ScheduleInner schedule, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name, contentType,
-            accept, schedule, context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name,
+            APPLICATION_JSON, APPLICATION_JSON, schedule, context);
     }
 
-    /**
-     * Create or replace an existing schedule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @param schedule A schedule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a schedule.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduleInner createOrUpdate(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String name, ScheduleInner schedule) {
@@ -417,13 +357,9 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduleInner>> updateWithResponseAsync(String resourceGroupName, String labName,
         String userName, String serviceFabricName, String name, ScheduleFragment schedule) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name,
-                contentType, accept, schedule, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name,
+            APPLICATION_JSON, APPLICATION_JSON, schedule, context), () -> this.client.getContext());
     }
 
     /**
@@ -447,45 +383,16 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Allows modifying tags of schedules. All other properties will be ignored.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @param schedule A schedule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a schedule along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduleInner> updateWithResponse(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String name, ScheduleFragment schedule, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name, contentType,
-            accept, schedule, context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name,
+            APPLICATION_JSON, APPLICATION_JSON, schedule, context);
     }
 
-    /**
-     * Allows modifying tags of schedules. All other properties will be ignored.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @param schedule A schedule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a schedule.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduleInner update(String resourceGroupName, String labName, String userName, String serviceFabricName,
         String name, ScheduleFragment schedule) {
@@ -509,9 +416,9 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String name) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -534,20 +441,7 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete schedule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String name, Context context) {
@@ -555,18 +449,7 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
             this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name, context);
     }
 
-    /**
-     * Delete schedule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String labName, String userName, String serviceFabricName,
         String name) {
@@ -593,14 +476,13 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduleInner>> listSinglePageAsync(String resourceGroupName, String labName,
         String userName, String serviceFabricName, String expand, String filter, Integer top, String orderby) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, expand,
-                filter, top, orderby, accept, context))
-            .<PagedResponse<ScheduleInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, labName, userName, serviceFabricName, expand, filter, top, orderby,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -647,33 +529,6 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
         final String orderby = null;
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, labName, userName, serviceFabricName,
             expand, filter, top, orderby), nextLink -> listNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * List schedules in a given service fabric.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param expand Specify the $expand query. Example: 'properties($select=status)'.
-     * @param filter The filter to apply to the operation. Example: '$filter=contains(name,'myName').
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param orderby The ordering expression for the results, using OData notation. Example: '$orderby=name desc'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScheduleInner> listSinglePage(String resourceGroupName, String labName, String userName,
-        String serviceFabricName, String expand, String filter, Integer top, String orderby) {
-        final String accept = "application/json";
-        Response<ScheduleList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, expand, filter,
-            top, orderby, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -696,26 +551,13 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduleInner> listSinglePage(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String expand, String filter, Integer top, String orderby, Context context) {
-        final String accept = "application/json";
-        Response<ScheduleList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, labName, userName, serviceFabricName, expand, filter, top, orderby, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ScheduleList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, expand, filter,
+            top, orderby, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List schedules in a given service fabric.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduleInner> list(String resourceGroupName, String labName, String userName,
         String serviceFabricName) {
@@ -723,28 +565,11 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
         final String filter = null;
         final Integer top = null;
         final String orderby = null;
-        return new PagedIterable<>(
-            () -> listSinglePage(resourceGroupName, labName, userName, serviceFabricName, expand, filter, top, orderby),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, labName, userName, serviceFabricName, expand, filter, top, orderby,
+            Context.NONE);
     }
 
-    /**
-     * List schedules in a given service fabric.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param expand Specify the $expand query. Example: 'properties($select=status)'.
-     * @param filter The filter to apply to the operation. Example: '$filter=contains(name,'myName').
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param orderby The ordering expression for the results, using OData notation. Example: '$orderby=name desc'.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduleInner> list(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String expand, String filter, Integer top, String orderby, Context context) {
@@ -768,9 +593,9 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> executeWithResponseAsync(String resourceGroupName, String labName,
         String userName, String serviceFabricName, String name) {
-        return FluxUtil.withContext(context -> service.execute(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.execute(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -789,9 +614,7 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> executeWithResponse(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String name) {
-        return service.executeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, serviceFabricName, name,
-            Context.NONE);
+        return executeWithResponse(resourceGroupName, labName, userName, serviceFabricName, name, Context.NONE);
     }
 
     /**
@@ -837,41 +660,14 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
             this.client.getContext());
     }
 
-    /**
-     * Execute a schedule. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginExecute(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String name) {
-        Response<BinaryData> response
-            = executeWithResponse(resourceGroupName, labName, userName, serviceFabricName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginExecute(resourceGroupName, labName, userName, serviceFabricName, name, Context.NONE);
     }
 
-    /**
-     * Execute a schedule. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginExecute(String resourceGroupName, String labName, String userName,
         String serviceFabricName, String name, Context context) {
@@ -900,41 +696,19 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Execute a schedule. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void execute(String resourceGroupName, String labName, String userName, String serviceFabricName,
         String name) {
-        beginExecute(resourceGroupName, labName, userName, serviceFabricName, name).getFinalResult();
+        execute(resourceGroupName, labName, userName, serviceFabricName, name, Context.NONE);
     }
 
-    /**
-     * Execute a schedule. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName labs.
-     * @param userName users.
-     * @param serviceFabricName servicefabrics.
-     * @param name The name of the Schedule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void execute(String resourceGroupName, String labName, String userName, String serviceFabricName,
         String name, Context context) {
-        beginExecute(resourceGroupName, labName, userName, serviceFabricName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginExecute(resourceGroupName, labName, userName, serviceFabricName, name, context));
     }
 
     /**
@@ -949,11 +723,10 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduleInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScheduleInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -967,10 +740,7 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduleInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ScheduleList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -985,9 +755,8 @@ public final class ServiceFabricSchedulesClientImpl implements ServiceFabricSche
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduleInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<ScheduleList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ScheduleList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

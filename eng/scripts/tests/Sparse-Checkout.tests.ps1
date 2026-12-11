@@ -1,10 +1,40 @@
 BeforeAll {
+    $script:EngineeringRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+    . "$script:EngineeringRoot/common/scripts/Helpers/PSModule-Helpers.ps1"
+    Install-ModuleIfNotInstalled 'powershell-yaml' '0.4.7' | Import-Module
+
     $script:CheckoutScript = Join-Path $PSScriptRoot '../../pipelines/scripts/Invoke-Sparse-Checkout.ps1'
 
-    function Invoke-TestGit {
-        param([string]$RepositoryPath, [string[]]$Arguments)
+    function Get-SparseCheckout {
+        param($Node, [string]$JobName)
 
-        $output = git -C $RepositoryPath @Arguments 2>&1
+        if ($Node -is [System.Collections.IDictionary]) {
+            if ($Node.job) {
+                $JobName = $Node.job
+            }
+            if ($Node.checkout -eq 'self' -and $Node.fetchFilter -eq 'tree:0') {
+                return @{ JobName = $JobName; Step = $Node }
+            }
+            foreach ($value in $Node.Values) {
+                Get-SparseCheckout -Node $value -JobName $JobName
+            }
+        }
+        elseif ($Node -is [System.Collections.IList]) {
+            foreach ($item in $Node) {
+                Get-SparseCheckout -Node $item -JobName $JobName
+            }
+        }
+    }
+
+    function Invoke-TestGit {
+        param([string]$RepositoryPath, [string[]]$Arguments, [string[]]$InputLines)
+
+        $output = if ($PSBoundParameters.ContainsKey('InputLines')) {
+            $InputLines | git -C $RepositoryPath @Arguments 2>&1
+        }
+        else {
+            git -C $RepositoryPath @Arguments 2>&1
+        }
         if ($LASTEXITCODE -ne 0) {
             throw "Git command failed ($Arguments): $output"
         }
@@ -15,7 +45,10 @@ BeforeAll {
         param([string]$RepositoryPath)
 
         Invoke-TestGit $RepositoryPath @('sparse-checkout', 'init', '--no-cone') | Out-Null
-        Invoke-TestGit $RepositoryPath @('sparse-checkout', 'set', '/*', '!/*/', '/eng', '/.config', '**/*.xml') | Out-Null
+        # Keep Git's wildcard patterns out of Unix native argument expansion.
+        Invoke-TestGit $RepositoryPath @('sparse-checkout', 'set', '--stdin') -InputLines @(
+            '/*', '!/*/', '/eng', '/.config', '**/*.xml'
+        ) | Out-Null
     }
 
     function Invoke-CheckoutPreparation {
@@ -85,8 +118,13 @@ Describe 'Native sparse checkout expansion' -Tag 'UnitTest' {
             'eng/build.ps1'
             '.config/settings.yml'
             '.config/data.bin'
+            'sdk/parents/azure-client-sdk-parent/pom.xml'
+            'sdk/selected/pom.xml'
             'sdk/selected/src/Main.java'
+            'sdk/unselected/pom.xml'
             'sdk/unselected/src/Other.java'
+            'sdk/unselected/perf-tests.yml'
+            'sdk/unselected/nested/perf-tests.yaml'
             'sdk/space directory/src/Space.java'
             "sdk/quoted'service/src/Quoted.java"
             'sdk/percent%service/src/Percent.java'
@@ -106,6 +144,60 @@ Describe 'Native sparse checkout expansion' -Tag 'UnitTest' {
             'commit', '--quiet', '--message', 'Sparse checkout fixture'
         ) | Out-Null
         $script:SourceVersion = Invoke-TestGit $repositoryPath @('rev-parse', 'HEAD')
+    }
+
+    It 'checks out signing sources and Maven parents without unrelated services' {
+        $release = Get-Content (
+            Join-Path $PSScriptRoot '../../pipelines/templates/stages/archetype-java-release-batch.yml'
+        ) -Raw | ConvertFrom-Yaml -Ordered
+        $signing = $release.stages | Where-Object { $_.stage -eq 'Signing' }
+        $signJob = $signing.jobs | Where-Object { $_.job -eq 'SignPackage' }
+        $checkouts = @($signJob.steps | Where-Object { $_.checkout -eq 'self' })
+        $checkouts.Count | Should -Be 1
+        $patterns = $checkouts[0].sparseCheckoutPatterns.Replace(
+            '${{ parameters.ServiceDirectory }}', 'selected'
+        ) -split '\s+'
+
+        Invoke-TestGit $repositoryPath @('sparse-checkout', 'init', '--no-cone') | Out-Null
+        Invoke-TestGit $repositoryPath @('sparse-checkout', 'set', '--stdin') -InputLines $patterns | Out-Null
+
+        foreach ($file in @(
+            'pom.xml'
+            'eng/build.ps1'
+            '.config/settings.yml'
+            'sdk/parents/azure-client-sdk-parent/pom.xml'
+            'sdk/selected/pom.xml'
+            'sdk/selected/src/Main.java'
+        )) {
+            Test-Path (Join-Path $repositoryPath $file) | Should -BeTrue -Because "$file is needed for signing and SBOM generation"
+        }
+        Test-Path (Join-Path $repositoryPath 'sdk/unselected') | Should -BeFalse
+    }
+
+    It 'checks out cross-service perf configurations for the version update job in <File>' -TestCases @(
+        @{ File = 'archetype-java-release-batch.yml'; ServiceDirectory = 'selected' }
+        @{ File = 'archetype-java-auto-release-batch.yml'; ServiceDirectory = 'selected' }
+        @{ File = 'archetype-java-release-patch.yml'; ServiceDirectory = 'selected' }
+    ) {
+        param($File, $ServiceDirectory)
+
+        $text = Get-Content (
+            Join-Path $script:EngineeringRoot "pipelines/templates/stages/$File"
+        ) -Raw
+        $yaml = $text | ConvertFrom-Yaml -Ordered
+        $text | Should -Match '--include-perf-tests'
+        $text | Should -Match '--perf-tests-ga-only'
+        $checkout = @(Get-SparseCheckout -Node $yaml | Where-Object JobName -eq 'UpdatePackageVersion')
+        $checkout.Count | Should -Be 1
+        $patterns = $checkout[0].Step.sparseCheckoutPatterns.Replace(
+            '${{ parameters.ServiceDirectory }}', $ServiceDirectory
+        ) -split '\s+'
+        Invoke-TestGit $repositoryPath @('sparse-checkout', 'init', '--no-cone') | Out-Null
+        Invoke-TestGit $repositoryPath @('sparse-checkout', 'set', '--stdin') -InputLines $patterns | Out-Null
+
+        Test-Path (Join-Path $repositoryPath 'sdk/unselected/perf-tests.yml') | Should -BeTrue
+        Test-Path (Join-Path $repositoryPath 'sdk/unselected/nested/perf-tests.yaml') | Should -BeTrue
+        Test-Path (Join-Path $repositoryPath 'sdk/unselected/src/Other.java') | Should -BeFalse
     }
 
     It 'restores POM edits and retains generated files after a forced native checkout' {
@@ -287,38 +379,11 @@ Describe 'Native sparse checkout expansion' -Tag 'UnitTest' {
 }
 
 Describe 'Native sparse checkout settings' -Tag 'UnitTest' {
-    BeforeAll {
-        $script:EngineeringRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-        . "$script:EngineeringRoot/common/scripts/Helpers/PSModule-Helpers.ps1"
-        Install-ModuleIfNotInstalled 'powershell-yaml' '0.4.7' | Import-Module
-
-        function Get-SparseCheckout {
-            param($Node, [string]$JobName)
-
-            if ($Node -is [System.Collections.IDictionary]) {
-                if ($Node.job) {
-                    $JobName = $Node.job
-                }
-                if ($Node.checkout -eq 'self' -and $Node.fetchFilter -eq 'tree:0') {
-                    return @{ JobName = $JobName; Step = $Node }
-                }
-                foreach ($value in $Node.Values) {
-                    Get-SparseCheckout -Node $value -JobName $JobName
-                }
-            }
-            elseif ($Node -is [System.Collections.IList]) {
-                foreach ($item in $Node) {
-                    Get-SparseCheckout -Node $item -JobName $JobName
-                }
-            }
-        }
-    }
-
     It 'uses quiet checkout and only fetches tags for test-versioning in <File>' -TestCases @(
         @{ File = 'pipelines/templates/jobs/ci.yml'; Count = 2; TagJobs = @('Build', 'Analyze') }
         @{ File = 'pipelines/templates/jobs/build-validate-pom.yml'; Count = 1; TagJobs = @() }
         @{ File = 'pipelines/templates/stages/archetype-sdk-client-patch.yml'; Count = 2; TagJobs = @('Build', 'AnalyzeAndVerify') }
-        @{ File = 'pipelines/templates/stages/archetype-java-release-batch.yml'; Count = 7; TagJobs = @('VerifyReleaseVersion') }
+        @{ File = 'pipelines/templates/stages/archetype-java-release-batch.yml'; Count = 9; TagJobs = @('SignPackage', 'VerifyReleaseVersion') }
         @{ File = 'pipelines/templates/stages/archetype-java-auto-release-batch.yml'; Count = 6; TagJobs = @('VerifyReleaseVersion') }
         @{ File = 'pipelines/templates/stages/archetype-java-release-patch.yml'; Count = 5; TagJobs = @() }
         @{ File = 'pipelines/templates/stages/archetype-java-release-pom-only.yml'; Count = 2; TagJobs = @() }

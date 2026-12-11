@@ -12,22 +12,21 @@ import org.junit.jupiter.api.Assertions;
 public final class HardwareProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        HardwareProfile model = BinaryData
-            .fromString(
-                "{\"vmSize\":\"xnrj\",\"vmSizeProperties\":{\"vCpusAvailable\":520558729,\"vCpusPerCore\":1621003688}}")
+        HardwareProfile model = BinaryData.fromString(
+            "{\"vmSize\":\"ceoveilovno\",\"vmSizeProperties\":{\"vCpusAvailable\":1073138726,\"vCpusPerCore\":1045744686}}")
             .toObject(HardwareProfile.class);
-        Assertions.assertEquals("xnrj", model.vmSize());
-        Assertions.assertEquals(520558729, model.vmSizeProperties().vCpusAvailable());
-        Assertions.assertEquals(1621003688, model.vmSizeProperties().vCpusPerCore());
+        Assertions.assertEquals("ceoveilovno", model.vmSize());
+        Assertions.assertEquals(1073138726, model.vmSizeProperties().vCpusAvailable());
+        Assertions.assertEquals(1045744686, model.vmSizeProperties().vCpusPerCore());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        HardwareProfile model = new HardwareProfile().withVmSize("xnrj")
-            .withVmSizeProperties(new VmSizeProperties().withVCpusAvailable(520558729).withVCpusPerCore(1621003688));
+        HardwareProfile model = new HardwareProfile().withVmSize("ceoveilovno")
+            .withVmSizeProperties(new VmSizeProperties().withVCpusAvailable(1073138726).withVCpusPerCore(1045744686));
         model = BinaryData.fromObject(model).toObject(HardwareProfile.class);
-        Assertions.assertEquals("xnrj", model.vmSize());
-        Assertions.assertEquals(520558729, model.vmSizeProperties().vCpusAvailable());
-        Assertions.assertEquals(1621003688, model.vmSizeProperties().vCpusPerCore());
+        Assertions.assertEquals("ceoveilovno", model.vmSize());
+        Assertions.assertEquals(1073138726, model.vmSizeProperties().vCpusAvailable());
+        Assertions.assertEquals(1045744686, model.vmSizeProperties().vCpusPerCore());
     }
 }

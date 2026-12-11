@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resources.policy.implementation;
 
+import static com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resources.policy.fluent.PolicyDefinitionVersionsClient;
 import com.azure.resourcemanager.resources.policy.fluent.models.PolicyDefinitionVersionInner;
 import com.azure.resourcemanager.resources.policy.fluent.models.PolicyDefinitionVersionListResultInner;
@@ -355,6 +356,8 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * This operation retrieves the policy definition version in the given subscription with the given name.
      * 
@@ -370,11 +373,9 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionVersionInner>> getWithResponseAsync(String policyDefinitionName,
         String policyDefinitionVersion) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), policyDefinitionName, policyDefinitionVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), policyDefinitionName, policyDefinitionVersion, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -394,37 +395,15 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This operation retrieves the policy definition version in the given subscription with the given name.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ID of the policy definition version along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionVersionInner> getWithResponse(String policyDefinitionName,
         String policyDefinitionVersion, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            policyDefinitionName, policyDefinitionVersion, accept, context);
+            policyDefinitionName, policyDefinitionVersion, APPLICATION_JSON, context);
     }
 
-    /**
-     * This operation retrieves the policy definition version in the given subscription with the given name.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ID of the policy definition version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PolicyDefinitionVersionInner get(String policyDefinitionName, String policyDefinitionVersion) {
         return getWithResponse(policyDefinitionName, policyDefinitionVersion, Context.NONE).getValue();
@@ -446,13 +425,9 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionVersionInner>> createOrUpdateWithResponseAsync(String policyDefinitionName,
         String policyDefinitionVersion, PolicyDefinitionVersionInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), policyDefinitionName, policyDefinitionVersion, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), policyDefinitionName, policyDefinitionVersion, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -474,41 +449,16 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This operation creates or updates a policy definition in the given subscription with the given name.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @param parameters The policy definition properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ID of the policy definition version along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionVersionInner> createOrUpdateWithResponse(String policyDefinitionName,
         String policyDefinitionVersion, PolicyDefinitionVersionInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), policyDefinitionName, policyDefinitionVersion, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), policyDefinitionName, policyDefinitionVersion, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * This operation creates or updates a policy definition in the given subscription with the given name.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @param parameters The policy definition properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ID of the policy definition version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PolicyDefinitionVersionInner createOrUpdate(String policyDefinitionName, String policyDefinitionVersion,
         PolicyDefinitionVersionInner parameters) {
@@ -529,10 +479,10 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String policyDefinitionName, String policyDefinitionVersion) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), policyDefinitionName, policyDefinitionVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), policyDefinitionName, policyDefinitionVersion, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -551,18 +501,7 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
         return deleteWithResponseAsync(policyDefinitionName, policyDefinitionVersion).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * This operation deletes the policy definition version in the given subscription with the given name.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String policyDefinitionName, String policyDefinitionVersion,
         Context context) {
@@ -570,16 +509,7 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
             this.client.getSubscriptionId(), policyDefinitionName, policyDefinitionVersion, context);
     }
 
-    /**
-     * This operation deletes the policy definition version in the given subscription with the given name.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String policyDefinitionName, String policyDefinitionVersion) {
         deleteWithResponse(policyDefinitionName, policyDefinitionVersion, Context.NONE);
@@ -599,13 +529,12 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionVersionInner>> listSinglePageAsync(String policyDefinitionName,
         Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), policyDefinitionName, top, accept, context))
-            .<PagedResponse<PolicyDefinitionVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    policyDefinitionName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -645,26 +574,6 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      * 
      * @param policyDefinitionName The name of the policy definition.
      * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PolicyDefinitionVersionInner> listSinglePage(String policyDefinitionName, Integer top) {
-        final String accept = "application/json";
-        Response<PolicyDefinitionVersionListResultInner> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                policyDefinitionName, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * This operation retrieves a list of all the policy definition versions for the given policy definition.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -674,42 +583,20 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionVersionInner> listSinglePage(String policyDefinitionName, Integer top,
         Context context) {
-        final String accept = "application/json";
-        Response<PolicyDefinitionVersionListResultInner> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), policyDefinitionName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<PolicyDefinitionVersionListResultInner> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                policyDefinitionName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * This operation retrieves a list of all the policy definition versions for the given policy definition.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PolicyDefinitionVersionInner> list(String policyDefinitionName) {
         final Integer top = null;
-        return new PagedIterable<>(() -> listSinglePage(policyDefinitionName, top),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(policyDefinitionName, top, Context.NONE);
     }
 
-    /**
-     * This operation retrieves a list of all the policy definition versions for the given policy definition.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PolicyDefinitionVersionInner> list(String policyDefinitionName, Integer top, Context context) {
         return new PagedIterable<>(() -> listSinglePage(policyDefinitionName, top, context),
@@ -731,11 +618,8 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionVersionInner>> getBuiltInWithResponseAsync(String policyDefinitionName,
         String policyDefinitionVersion) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBuiltIn(this.client.getEndpoint(), this.client.getApiVersion(),
-                policyDefinitionName, policyDefinitionVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getBuiltIn(this.client.getEndpoint(), this.client.getApiVersion(),
+            policyDefinitionName, policyDefinitionVersion, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -756,37 +640,15 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This operation retrieves the built-in policy definition version with the given name.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ID of the policy definition version along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionVersionInner> getBuiltInWithResponse(String policyDefinitionName,
         String policyDefinitionVersion, Context context) {
-        final String accept = "application/json";
         return service.getBuiltInSync(this.client.getEndpoint(), this.client.getApiVersion(), policyDefinitionName,
-            policyDefinitionVersion, accept, context);
+            policyDefinitionVersion, APPLICATION_JSON, context);
     }
 
-    /**
-     * This operation retrieves the built-in policy definition version with the given name.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ID of the policy definition version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PolicyDefinitionVersionInner getBuiltIn(String policyDefinitionName, String policyDefinitionVersion) {
         return getBuiltInWithResponse(policyDefinitionName, policyDefinitionVersion, Context.NONE).getValue();
@@ -806,13 +668,12 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionVersionInner>> listBuiltInSinglePageAsync(String policyDefinitionName,
         Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBuiltIn(this.client.getEndpoint(), this.client.getApiVersion(),
-                policyDefinitionName, top, accept, context))
-            .<PagedResponse<PolicyDefinitionVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBuiltIn(this.client.getEndpoint(), this.client.getApiVersion(), policyDefinitionName, top,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -852,26 +713,6 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      * 
      * @param policyDefinitionName The name of the policy definition.
      * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PolicyDefinitionVersionInner> listBuiltInSinglePage(String policyDefinitionName,
-        Integer top) {
-        final String accept = "application/json";
-        Response<PolicyDefinitionVersionListResultInner> res = service.listBuiltInSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), policyDefinitionName, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * This operation retrieves a list of all the built-in policy definition versions for the given policy definition.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -881,42 +722,19 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionVersionInner> listBuiltInSinglePage(String policyDefinitionName, Integer top,
         Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionVersionListResultInner> res = service.listBuiltInSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), policyDefinitionName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), policyDefinitionName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * This operation retrieves a list of all the built-in policy definition versions for the given policy definition.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PolicyDefinitionVersionInner> listBuiltIn(String policyDefinitionName) {
         final Integer top = null;
-        return new PagedIterable<>(() -> listBuiltInSinglePage(policyDefinitionName, top),
-            nextLink -> listBuiltInNextSinglePage(nextLink));
+        return listBuiltIn(policyDefinitionName, top, Context.NONE);
     }
 
-    /**
-     * This operation retrieves a list of all the built-in policy definition versions for the given policy definition.
-     * 
-     * @param policyDefinitionName The name of the policy definition.
-     * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PolicyDefinitionVersionInner> listBuiltIn(String policyDefinitionName, Integer top,
         Context context) {
@@ -940,11 +758,10 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionVersionInner>> getAtManagementGroupWithResponseAsync(
         String managementGroupName, String policyDefinitionName, String policyDefinitionVersion) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAtManagementGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupName, policyDefinitionName, policyDefinitionVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getAtManagementGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                managementGroupName, policyDefinitionName, policyDefinitionVersion, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -966,39 +783,15 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This operation retrieves the policy definition version in the given management group with the given name.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ID of the policy definition version along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionVersionInner> getAtManagementGroupWithResponse(String managementGroupName,
         String policyDefinitionName, String policyDefinitionVersion, Context context) {
-        final String accept = "application/json";
         return service.getAtManagementGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            managementGroupName, policyDefinitionName, policyDefinitionVersion, accept, context);
+            managementGroupName, policyDefinitionName, policyDefinitionVersion, APPLICATION_JSON, context);
     }
 
-    /**
-     * This operation retrieves the policy definition version in the given management group with the given name.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ID of the policy definition version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PolicyDefinitionVersionInner getAtManagementGroup(String managementGroupName, String policyDefinitionName,
         String policyDefinitionVersion) {
@@ -1024,13 +817,9 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     private Mono<Response<PolicyDefinitionVersionInner>> createOrUpdateAtManagementGroupWithResponseAsync(
         String managementGroupName, String policyDefinitionName, String policyDefinitionVersion,
         PolicyDefinitionVersionInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateAtManagementGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), managementGroupName, policyDefinitionName, policyDefinitionVersion,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateAtManagementGroup(this.client.getEndpoint(),
+            this.client.getApiVersion(), managementGroupName, policyDefinitionName, policyDefinitionVersion,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1053,44 +842,17 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
             policyDefinitionVersion, parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This operation creates or updates a policy definition version in the given management group with the given name.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @param parameters The policy definition properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ID of the policy definition version along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionVersionInner> createOrUpdateAtManagementGroupWithResponse(
         String managementGroupName, String policyDefinitionName, String policyDefinitionVersion,
         PolicyDefinitionVersionInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateAtManagementGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            managementGroupName, policyDefinitionName, policyDefinitionVersion, contentType, accept, parameters,
-            context);
+            managementGroupName, policyDefinitionName, policyDefinitionVersion, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * This operation creates or updates a policy definition version in the given management group with the given name.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @param parameters The policy definition properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ID of the policy definition version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PolicyDefinitionVersionInner createOrUpdateAtManagementGroup(String managementGroupName,
         String policyDefinitionName, String policyDefinitionVersion, PolicyDefinitionVersionInner parameters) {
@@ -1113,11 +875,10 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteAtManagementGroupWithResponseAsync(String managementGroupName,
         String policyDefinitionName, String policyDefinitionVersion) {
-        return FluxUtil
-            .withContext(
-                context -> service.deleteAtManagementGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                    managementGroupName, policyDefinitionName, policyDefinitionVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deleteAtManagementGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                managementGroupName, policyDefinitionName, policyDefinitionVersion, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1139,19 +900,7 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
             policyDefinitionVersion).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * This operation deletes the policy definition in the given management group with the given name.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteAtManagementGroupWithResponse(String managementGroupName, String policyDefinitionName,
         String policyDefinitionVersion, Context context) {
@@ -1159,17 +908,7 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
             managementGroupName, policyDefinitionName, policyDefinitionVersion, context);
     }
 
-    /**
-     * This operation deletes the policy definition in the given management group with the given name.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param policyDefinitionName The name of the policy definition.
-     * @param policyDefinitionVersion The policy definition version. The format is x.y.z where x is the major version
-     * number, y is the minor version number, and z is the patch number.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteAtManagementGroup(String managementGroupName, String policyDefinitionName,
         String policyDefinitionVersion) {
@@ -1193,13 +932,12 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionVersionInner>>
         listByManagementGroupSinglePageAsync(String managementGroupName, String policyDefinitionName, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByManagementGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), managementGroupName, policyDefinitionName, top, accept, context))
-            .<PagedResponse<PolicyDefinitionVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByManagementGroup(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupName,
+                    policyDefinitionName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1240,29 +978,6 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
         return new PagedFlux<>(
             () -> listByManagementGroupSinglePageAsync(managementGroupName, policyDefinitionName, top),
             nextLink -> listByManagementGroupNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * This operation retrieves a list of all the policy definition versions for the given policy definition in the
-     * given management group.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param policyDefinitionName The name of the policy definition.
-     * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PolicyDefinitionVersionInner> listByManagementGroupSinglePage(String managementGroupName,
-        String policyDefinitionName, Integer top) {
-        final String accept = "application/json";
-        Response<PolicyDefinitionVersionListResultInner> res
-            = service.listByManagementGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupName, policyDefinitionName, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -1281,49 +996,21 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionVersionInner> listByManagementGroupSinglePage(String managementGroupName,
         String policyDefinitionName, Integer top, Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionVersionListResultInner> res
             = service.listByManagementGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupName, policyDefinitionName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                managementGroupName, policyDefinitionName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * This operation retrieves a list of all the policy definition versions for the given policy definition in the
-     * given management group.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param policyDefinitionName The name of the policy definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PolicyDefinitionVersionInner> listByManagementGroup(String managementGroupName,
         String policyDefinitionName) {
         final Integer top = null;
-        return new PagedIterable<>(
-            () -> listByManagementGroupSinglePage(managementGroupName, policyDefinitionName, top),
-            nextLink -> listByManagementGroupNextSinglePage(nextLink));
+        return listByManagementGroup(managementGroupName, policyDefinitionName, top, Context.NONE);
     }
 
-    /**
-     * This operation retrieves a list of all the policy definition versions for the given policy definition in the
-     * given management group.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param policyDefinitionName The name of the policy definition.
-     * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PolicyDefinitionVersionInner> listByManagementGroup(String managementGroupName,
         String policyDefinitionName, Integer top, Context context) {
@@ -1344,10 +1031,8 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionVersionListResultInner>> listAllBuiltinsWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listAllBuiltins(this.client.getEndpoint(), this.client.getApiVersion(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAllBuiltins(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1364,32 +1049,14 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
         return listAllBuiltinsWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists all built-in policy definition versions.
-     * 
-     * This operation lists all the built-in policy definition versions for all built-in policy definitions.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionVersionListResultInner> listAllBuiltinsWithResponse(Context context) {
-        final String accept = "application/json";
-        return service.listAllBuiltinsSync(this.client.getEndpoint(), this.client.getApiVersion(), accept, context);
+        return service.listAllBuiltinsSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Lists all built-in policy definition versions.
-     * 
-     * This operation lists all the built-in policy definition versions for all built-in policy definitions.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PolicyDefinitionVersionListResultInner listAllBuiltins() {
         return listAllBuiltinsWithResponse(Context.NONE).getValue();
@@ -1410,11 +1077,8 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionVersionListResultInner>>
         listAllAtManagementGroupWithResponseAsync(String managementGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAllAtManagementGroup(this.client.getEndpoint(), managementGroupName,
-                this.client.getApiVersion(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAllAtManagementGroup(this.client.getEndpoint(), managementGroupName,
+            this.client.getApiVersion(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1434,37 +1098,15 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists all policy definition versions at management group scope.
-     * 
-     * This operation lists all the policy definition versions for all policy definitions at the management group scope.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionVersionListResultInner>
         listAllAtManagementGroupWithResponse(String managementGroupName, Context context) {
-        final String accept = "application/json";
         return service.listAllAtManagementGroupSync(this.client.getEndpoint(), managementGroupName,
-            this.client.getApiVersion(), accept, context);
+            this.client.getApiVersion(), APPLICATION_JSON, context);
     }
 
-    /**
-     * Lists all policy definition versions at management group scope.
-     * 
-     * This operation lists all the policy definition versions for all policy definitions at the management group scope.
-     * 
-     * @param managementGroupName The name of the management group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PolicyDefinitionVersionListResultInner listAllAtManagementGroup(String managementGroupName) {
         return listAllAtManagementGroupWithResponse(managementGroupName, Context.NONE).getValue();
@@ -1482,11 +1124,8 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionVersionListResultInner>> listAllWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAll(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAll(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1503,33 +1142,14 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
         return listAllWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists all policy definition versions within a subscription.
-     * 
-     * This operation lists all the policy definition versions for all policy definitions within a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionVersionListResultInner> listAllWithResponse(Context context) {
-        final String accept = "application/json";
         return service.listAllSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
-    /**
-     * Lists all policy definition versions within a subscription.
-     * 
-     * This operation lists all the policy definition versions for all policy definitions within a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinitionVersion list operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PolicyDefinitionVersionListResultInner listAll() {
         return listAllWithResponse(Context.NONE).getValue();
@@ -1547,11 +1167,10 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionVersionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PolicyDefinitionVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1565,11 +1184,7 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionVersionInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PolicyDefinitionVersionListResultInner> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1584,11 +1199,9 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionVersionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionVersionListResultInner> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1603,12 +1216,10 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionVersionInner>> listBuiltInNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBuiltInNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PolicyDefinitionVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBuiltInNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1622,11 +1233,7 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionVersionInner> listBuiltInNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PolicyDefinitionVersionListResultInner> res
-            = service.listBuiltInNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBuiltInNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1641,11 +1248,9 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionVersionInner> listBuiltInNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionVersionListResultInner> res
-            = service.listBuiltInNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBuiltInNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1661,13 +1266,10 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionVersionInner>>
         listByManagementGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByManagementGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PolicyDefinitionVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByManagementGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1681,11 +1283,7 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionVersionInner> listByManagementGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PolicyDefinitionVersionListResultInner> res
-            = service.listByManagementGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByManagementGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1701,10 +1299,8 @@ public final class PolicyDefinitionVersionsClientImpl implements PolicyDefinitio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionVersionInner> listByManagementGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionVersionListResultInner> res
-            = service.listByManagementGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByManagementGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

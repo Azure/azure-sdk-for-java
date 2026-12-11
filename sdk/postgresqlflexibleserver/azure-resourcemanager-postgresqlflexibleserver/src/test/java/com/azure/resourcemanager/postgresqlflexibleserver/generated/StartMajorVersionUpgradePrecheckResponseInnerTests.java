@@ -14,10 +14,10 @@ public final class StartMajorVersionUpgradePrecheckResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StartMajorVersionUpgradePrecheckResponseInner model = BinaryData
-            .fromString("{\"name\":\"semwabnet\",\"createTime\":\"2021-07-19T10:32:31Z\",\"status\":\"Failed\"}")
+            .fromString("{\"name\":\"ruoujmk\",\"createTime\":\"2021-02-27T15:26:59Z\",\"status\":\"Canceled\"}")
             .toObject(StartMajorVersionUpgradePrecheckResponseInner.class);
-        Assertions.assertEquals("semwabnet", model.name());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-19T10:32:31Z"), model.createTime());
-        Assertions.assertEquals(MajorVersionUpgradePrecheckStatus.FAILED, model.status());
+        Assertions.assertEquals("ruoujmk", model.name());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-27T15:26:59Z"), model.createTime());
+        Assertions.assertEquals(MajorVersionUpgradePrecheckStatus.CANCELED, model.status());
     }
 }

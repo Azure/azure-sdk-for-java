@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -94,13 +93,8 @@ public final class AutomationRuleBooleanCondition implements JsonSerializable<Au
      * @throws IOException If an error occurs while reading the AutomationRuleBooleanCondition.
      */
     public static AutomationRuleBooleanCondition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutomationRuleBooleanCondition deserializedAutomationRuleBooleanCondition
-                = new AutomationRuleBooleanCondition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutomationRuleBooleanCondition::new, (deserializedAutomationRuleBooleanCondition, fieldName, reader) -> {
                 if ("operator".equals(fieldName)) {
                     deserializedAutomationRuleBooleanCondition.operator
                         = AutomationRuleBooleanConditionSupportedOperator.fromString(reader.getString());
@@ -111,9 +105,6 @@ public final class AutomationRuleBooleanCondition implements JsonSerializable<Au
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutomationRuleBooleanCondition;
-        });
+            });
     }
 }

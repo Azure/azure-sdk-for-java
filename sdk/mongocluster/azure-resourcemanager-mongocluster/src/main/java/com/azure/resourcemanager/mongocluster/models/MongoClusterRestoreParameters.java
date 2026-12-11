@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -20,7 +19,7 @@ import java.time.format.DateTimeFormatter;
 @Fluent
 public final class MongoClusterRestoreParameters implements JsonSerializable<MongoClusterRestoreParameters> {
     /*
-     * UTC point in time to restore a mongo cluster
+     * UTC point in time to restore a DocumentDB cluster
      */
     private OffsetDateTime pointInTimeUTC;
 
@@ -36,7 +35,7 @@ public final class MongoClusterRestoreParameters implements JsonSerializable<Mon
     }
 
     /**
-     * Get the pointInTimeUTC property: UTC point in time to restore a mongo cluster.
+     * Get the pointInTimeUTC property: UTC point in time to restore a DocumentDB cluster.
      * 
      * @return the pointInTimeUTC value.
      */
@@ -45,7 +44,7 @@ public final class MongoClusterRestoreParameters implements JsonSerializable<Mon
     }
 
     /**
-     * Set the pointInTimeUTC property: UTC point in time to restore a mongo cluster.
+     * Set the pointInTimeUTC property: UTC point in time to restore a DocumentDB cluster.
      * 
      * @param pointInTimeUTC the pointInTimeUTC value to set.
      * @return the MongoClusterRestoreParameters object itself.
@@ -96,13 +95,8 @@ public final class MongoClusterRestoreParameters implements JsonSerializable<Mon
      * @throws IOException If an error occurs while reading the MongoClusterRestoreParameters.
      */
     public static MongoClusterRestoreParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MongoClusterRestoreParameters deserializedMongoClusterRestoreParameters
-                = new MongoClusterRestoreParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.mongocluster.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MongoClusterRestoreParameters::new, (deserializedMongoClusterRestoreParameters, fieldName, reader) -> {
                 if ("pointInTimeUTC".equals(fieldName)) {
                     deserializedMongoClusterRestoreParameters.pointInTimeUTC = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -111,9 +105,6 @@ public final class MongoClusterRestoreParameters implements JsonSerializable<Mon
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMongoClusterRestoreParameters;
-        });
+            });
     }
 }

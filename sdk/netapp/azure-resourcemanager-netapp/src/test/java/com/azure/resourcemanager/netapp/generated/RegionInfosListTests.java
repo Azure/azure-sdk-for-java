@@ -13,11 +13,13 @@ public final class RegionInfosListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegionInfosList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"storageToNetworkProximity\":\"T2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"spodaqax\",\"isAvailable\":false},{\"availabilityZone\":\"etgbebjfulb\",\"isAvailable\":false}]},\"id\":\"h\",\"name\":\"lpnfpubntnb\",\"type\":\"tzviqsowsaaelcat\"}],\"nextLink\":\"ju\"}")
+            "{\"value\":[{\"properties\":{\"storageToNetworkProximity\":\"T1AndAcrossT2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"ohyuemslynsq\",\"isAvailable\":false}]},\"id\":\"oobrlttyms\",\"name\":\"nygq\",\"type\":\"nfwqzdzgtilaxhn\"},{\"properties\":{\"storageToNetworkProximity\":\"T1AndT2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"jouw\",\"isAvailable\":true}]},\"id\":\"oyzunbixxr\",\"name\":\"ikvcpwp\",\"type\":\"clrcivtsox\"}],\"nextLink\":\"kenx\"}")
             .toObject(RegionInfosList.class);
-        Assertions.assertEquals(RegionStorageToNetworkProximity.T2, model.value().get(0).storageToNetworkProximity());
-        Assertions.assertEquals("spodaqax", model.value().get(0).availabilityZoneMappings().get(0).availabilityZone());
+        Assertions.assertEquals(RegionStorageToNetworkProximity.T1AND_ACROSS_T2,
+            model.value().get(0).storageToNetworkProximity());
+        Assertions.assertEquals("ohyuemslynsq",
+            model.value().get(0).availabilityZoneMappings().get(0).availabilityZone());
         Assertions.assertFalse(model.value().get(0).availabilityZoneMappings().get(0).isAvailable());
-        Assertions.assertEquals("ju", model.nextLink());
+        Assertions.assertEquals("kenx", model.nextLink());
     }
 }
