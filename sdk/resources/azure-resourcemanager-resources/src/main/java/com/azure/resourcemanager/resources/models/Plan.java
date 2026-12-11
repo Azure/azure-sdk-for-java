@@ -7,6 +7,7 @@ package com.azure.resourcemanager.resources.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -177,8 +178,12 @@ public final class Plan implements JsonSerializable<Plan> {
      * @throws IOException If an error occurs while reading the Plan.
      */
     public static Plan fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.readObject(jsonReader, Plan::new,
-            (deserializedPlan, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Plan deserializedPlan = new Plan();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedPlan.name = reader.getString();
                 } else if ("publisher".equals(fieldName)) {
@@ -192,6 +197,9 @@ public final class Plan implements JsonSerializable<Plan> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPlan;
+        });
     }
 }

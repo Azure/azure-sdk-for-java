@@ -7,6 +7,7 @@ package com.azure.resourcemanager.resources.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,9 +77,13 @@ public final class IdentityUserAssignedIdentitiesValue
      * @throws IOException If an error occurs while reading the IdentityUserAssignedIdentitiesValue.
      */
     public static IdentityUserAssignedIdentitiesValue fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.readObject(jsonReader,
-            IdentityUserAssignedIdentitiesValue::new,
-            (deserializedIdentityUserAssignedIdentitiesValue, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            IdentityUserAssignedIdentitiesValue deserializedIdentityUserAssignedIdentitiesValue
+                = new IdentityUserAssignedIdentitiesValue();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("principalId".equals(fieldName)) {
                     deserializedIdentityUserAssignedIdentitiesValue.principalId = reader.getString();
                 } else if ("clientId".equals(fieldName)) {
@@ -86,6 +91,9 @@ public final class IdentityUserAssignedIdentitiesValue
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedIdentityUserAssignedIdentitiesValue;
+        });
     }
 }

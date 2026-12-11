@@ -7,6 +7,7 @@ package com.azure.resourcemanager.resources.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -133,8 +134,12 @@ public final class ExportTemplateRequest implements JsonSerializable<ExportTempl
      * @throws IOException If an error occurs while reading the ExportTemplateRequest.
      */
     public static ExportTemplateRequest fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExportTemplateRequest::new, (deserializedExportTemplateRequest, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExportTemplateRequest deserializedExportTemplateRequest = new ExportTemplateRequest();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("resources".equals(fieldName)) {
                     List<String> resources = reader.readArray(reader1 -> reader1.getString());
                     deserializedExportTemplateRequest.resources = resources;
@@ -146,6 +151,9 @@ public final class ExportTemplateRequest implements JsonSerializable<ExportTempl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExportTemplateRequest;
+        });
     }
 }

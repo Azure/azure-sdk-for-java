@@ -7,6 +7,7 @@ package com.azure.resourcemanager.resources.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resources.models.TagCount;
 import java.io.IOException;
@@ -95,8 +96,12 @@ public final class TagValueInner implements JsonSerializable<TagValueInner> {
      * @throws IOException If an error occurs while reading the TagValueInner.
      */
     public static TagValueInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TagValueInner::new, (deserializedTagValueInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TagValueInner deserializedTagValueInner = new TagValueInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedTagValueInner.id = reader.getString();
                 } else if ("tagValue".equals(fieldName)) {
@@ -106,6 +111,9 @@ public final class TagValueInner implements JsonSerializable<TagValueInner> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTagValueInner;
+        });
     }
 }

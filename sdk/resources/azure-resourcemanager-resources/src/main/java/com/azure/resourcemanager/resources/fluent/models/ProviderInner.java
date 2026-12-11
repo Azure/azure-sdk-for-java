@@ -7,6 +7,7 @@ package com.azure.resourcemanager.resources.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resources.models.ProviderAuthorizationConsentState;
 import com.azure.resourcemanager.resources.models.ProviderResourceType;
@@ -140,8 +141,12 @@ public final class ProviderInner implements JsonSerializable<ProviderInner> {
      * @throws IOException If an error occurs while reading the ProviderInner.
      */
     public static ProviderInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ProviderInner::new, (deserializedProviderInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ProviderInner deserializedProviderInner = new ProviderInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedProviderInner.id = reader.getString();
                 } else if ("namespace".equals(fieldName)) {
@@ -160,6 +165,9 @@ public final class ProviderInner implements JsonSerializable<ProviderInner> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedProviderInner;
+        });
     }
 }

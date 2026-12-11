@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.resources.implementation;
 
-import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -27,11 +23,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resources.fluent.TagOperationsClient;
@@ -158,36 +156,30 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties3() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    @Override
+    /**
+     * Gets the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the entire set of tags on a resource or subscription along with {@link Response} on successful completion
+     * of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<TagsResourceInner>> getAtScopeWithResponseAsync(String scope) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(scope, "scope")) != null) {
-            return Mono.error(validationError);
+        if (scope == null) {
+            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
         }
-        return withContext(context -> service.getAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            APPLICATION_JSON, context), () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.getAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+                accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -203,55 +195,96 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TagsResourceInner>> getAtScopeWithResponseAsync(String scope, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(scope, "scope")) != null) {
-            return Mono.error(validationError);
+        if (scope == null) {
+            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, APPLICATION_JSON,
-            context);
+        return service.getAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, accept, context);
     }
 
-    @Override
+    /**
+     * Gets the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the entire set of tags on a resource or subscription on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TagsResourceInner> getAtScopeAsync(String scope) {
         return getAtScopeWithResponseAsync(scope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the entire set of tags on a resource or subscription along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TagsResourceInner> getAtScopeWithResponse(String scope, Context context) {
         return getAtScopeWithResponseAsync(scope, context).block();
     }
 
-    @Override
+    /**
+     * Gets the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the entire set of tags on a resource or subscription.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TagsResourceInner getAtScope(String scope) {
         return getAtScopeWithResponse(scope, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates or updates the entire set of tags on a resource or subscription.
+     * 
+     * This operation allows adding or replacing the entire set of tags on the specified resource or subscription. The
+     * specified entity can have a maximum of 50 tags.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return wrapper resource for tags API requests and responses along with {@link Response} on successful completion
+     * of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateAtScopeWithResponseAsync(String scope,
         TagsResourceInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(scope, "scope")) != null) {
-            return Mono.error(validationError);
+        if (scope == null) {
+            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.createOrUpdateAtScope(this.client.getEndpoint(),
-            this.client.getApiVersion(), scope, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
-            () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdateAtScope(this.client.getEndpoint(),
+                this.client.getApiVersion(), scope, contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -272,24 +305,38 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateAtScopeWithResponseAsync(String scope,
         TagsResourceInner parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(scope, "scope")) != null) {
-            return Mono.error(validationError);
+        if (scope == null) {
+            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdateAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+        return service.createOrUpdateAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, contentType,
+            accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Creates or updates the entire set of tags on a resource or subscription.
+     * 
+     * This operation allows adding or replacing the entire set of tags on the specified resource or subscription. The
+     * specified entity can have a maximum of 50 tags.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of wrapper resource for tags API requests and responses.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<TagsResourceInner>, TagsResourceInner> beginCreateOrUpdateAtScopeAsync(String scope,
         TagsResourceInner parameters) {
@@ -321,21 +368,58 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
             TagsResourceInner.class, TagsResourceInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates or updates the entire set of tags on a resource or subscription.
+     * 
+     * This operation allows adding or replacing the entire set of tags on the specified resource or subscription. The
+     * specified entity can have a maximum of 50 tags.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of wrapper resource for tags API requests and responses.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TagsResourceInner>, TagsResourceInner> beginCreateOrUpdateAtScope(String scope,
         TagsResourceInner parameters) {
         return this.beginCreateOrUpdateAtScopeAsync(scope, parameters).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates the entire set of tags on a resource or subscription.
+     * 
+     * This operation allows adding or replacing the entire set of tags on the specified resource or subscription. The
+     * specified entity can have a maximum of 50 tags.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of wrapper resource for tags API requests and responses.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TagsResourceInner>, TagsResourceInner> beginCreateOrUpdateAtScope(String scope,
         TagsResourceInner parameters, Context context) {
         return this.beginCreateOrUpdateAtScopeAsync(scope, parameters, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates the entire set of tags on a resource or subscription.
+     * 
+     * This operation allows adding or replacing the entire set of tags on the specified resource or subscription. The
+     * specified entity can have a maximum of 50 tags.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return wrapper resource for tags API requests and responses on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TagsResourceInner> createOrUpdateAtScopeAsync(String scope, TagsResourceInner parameters) {
         return beginCreateOrUpdateAtScopeAsync(scope, parameters).last().flatMap(this.client::getLroFinalResultOrError);
@@ -362,35 +446,80 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates or updates the entire set of tags on a resource or subscription.
+     * 
+     * This operation allows adding or replacing the entire set of tags on the specified resource or subscription. The
+     * specified entity can have a maximum of 50 tags.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return wrapper resource for tags API requests and responses.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TagsResourceInner createOrUpdateAtScope(String scope, TagsResourceInner parameters) {
         return createOrUpdateAtScopeAsync(scope, parameters).block();
     }
 
-    @Override
+    /**
+     * Creates or updates the entire set of tags on a resource or subscription.
+     * 
+     * This operation allows adding or replacing the entire set of tags on the specified resource or subscription. The
+     * specified entity can have a maximum of 50 tags.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return wrapper resource for tags API requests and responses.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TagsResourceInner createOrUpdateAtScope(String scope, TagsResourceInner parameters, Context context) {
         return createOrUpdateAtScopeAsync(scope, parameters, context).block();
     }
 
-    @Override
+    /**
+     * Selectively updates the set of tags on a resource or subscription.
+     * 
+     * This operation allows replacing, merging or selectively deleting tags on the specified resource or subscription.
+     * The specified entity can have a maximum of 50 tags at the end of the operation. The 'replace' option replaces the
+     * entire set of existing tags with a new set. The 'merge' option allows adding tags with new names and updating the
+     * values of tags with existing names. The 'delete' option allows selectively deleting tags based on given names or
+     * name/value pairs.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return wrapper resource for tags API requests and responses along with {@link Response} on successful completion
+     * of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateAtScopeWithResponseAsync(String scope, TagsPatchResource parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(scope, "scope")) != null) {
-            return Mono.error(validationError);
+        if (scope == null) {
+            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.updateAtScope(this.client.getEndpoint(), this.client.getApiVersion(),
-            scope, APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.updateAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+                contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -414,24 +543,41 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateAtScopeWithResponseAsync(String scope, TagsPatchResource parameters,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(scope, "scope")) != null) {
-            return Mono.error(validationError);
+        if (scope == null) {
+            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.updateAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, APPLICATION_JSON,
-            APPLICATION_JSON, parameters, context);
+        return service.updateAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, contentType, accept,
+            parameters, context);
     }
 
-    @Override
+    /**
+     * Selectively updates the set of tags on a resource or subscription.
+     * 
+     * This operation allows replacing, merging or selectively deleting tags on the specified resource or subscription.
+     * The specified entity can have a maximum of 50 tags at the end of the operation. The 'replace' option replaces the
+     * entire set of existing tags with a new set. The 'merge' option allows adding tags with new names and updating the
+     * values of tags with existing names. The 'delete' option allows selectively deleting tags based on given names or
+     * name/value pairs.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of wrapper resource for tags API requests and responses.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<TagsResourceInner>, TagsResourceInner> beginUpdateAtScopeAsync(String scope,
         TagsPatchResource parameters) {
@@ -466,21 +612,67 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
             TagsResourceInner.class, TagsResourceInner.class, context);
     }
 
-    @Override
+    /**
+     * Selectively updates the set of tags on a resource or subscription.
+     * 
+     * This operation allows replacing, merging or selectively deleting tags on the specified resource or subscription.
+     * The specified entity can have a maximum of 50 tags at the end of the operation. The 'replace' option replaces the
+     * entire set of existing tags with a new set. The 'merge' option allows adding tags with new names and updating the
+     * values of tags with existing names. The 'delete' option allows selectively deleting tags based on given names or
+     * name/value pairs.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of wrapper resource for tags API requests and responses.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TagsResourceInner>, TagsResourceInner> beginUpdateAtScope(String scope,
         TagsPatchResource parameters) {
         return this.beginUpdateAtScopeAsync(scope, parameters).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Selectively updates the set of tags on a resource or subscription.
+     * 
+     * This operation allows replacing, merging or selectively deleting tags on the specified resource or subscription.
+     * The specified entity can have a maximum of 50 tags at the end of the operation. The 'replace' option replaces the
+     * entire set of existing tags with a new set. The 'merge' option allows adding tags with new names and updating the
+     * values of tags with existing names. The 'delete' option allows selectively deleting tags based on given names or
+     * name/value pairs.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of wrapper resource for tags API requests and responses.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TagsResourceInner>, TagsResourceInner> beginUpdateAtScope(String scope,
         TagsPatchResource parameters, Context context) {
         return this.beginUpdateAtScopeAsync(scope, parameters, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Selectively updates the set of tags on a resource or subscription.
+     * 
+     * This operation allows replacing, merging or selectively deleting tags on the specified resource or subscription.
+     * The specified entity can have a maximum of 50 tags at the end of the operation. The 'replace' option replaces the
+     * entire set of existing tags with a new set. The 'merge' option allows adding tags with new names and updating the
+     * values of tags with existing names. The 'delete' option allows selectively deleting tags based on given names or
+     * name/value pairs.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return wrapper resource for tags API requests and responses on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TagsResourceInner> updateAtScopeAsync(String scope, TagsPatchResource parameters) {
         return beginUpdateAtScopeAsync(scope, parameters).last().flatMap(this.client::getLroFinalResultOrError);
@@ -509,31 +701,70 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Selectively updates the set of tags on a resource or subscription.
+     * 
+     * This operation allows replacing, merging or selectively deleting tags on the specified resource or subscription.
+     * The specified entity can have a maximum of 50 tags at the end of the operation. The 'replace' option replaces the
+     * entire set of existing tags with a new set. The 'merge' option allows adding tags with new names and updating the
+     * values of tags with existing names. The 'delete' option allows selectively deleting tags based on given names or
+     * name/value pairs.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return wrapper resource for tags API requests and responses.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TagsResourceInner updateAtScope(String scope, TagsPatchResource parameters) {
         return updateAtScopeAsync(scope, parameters).block();
     }
 
-    @Override
+    /**
+     * Selectively updates the set of tags on a resource or subscription.
+     * 
+     * This operation allows replacing, merging or selectively deleting tags on the specified resource or subscription.
+     * The specified entity can have a maximum of 50 tags at the end of the operation. The 'replace' option replaces the
+     * entire set of existing tags with a new set. The 'merge' option allows adding tags with new names and updating the
+     * values of tags with existing names. The 'delete' option allows selectively deleting tags based on given names or
+     * name/value pairs.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param parameters The parameters parameter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return wrapper resource for tags API requests and responses.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TagsResourceInner updateAtScope(String scope, TagsPatchResource parameters, Context context) {
         return updateAtScopeAsync(scope, parameters, context).block();
     }
 
-    @Override
+    /**
+     * Deletes the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteAtScopeWithResponseAsync(String scope) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(scope, "scope")) != null) {
-            return Mono.error(validationError);
+        if (scope == null) {
+            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
         }
-        return withContext(
-            context -> service.deleteAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, context),
-            () -> this.client.getContext());
+        return FluxUtil.withContext(
+            context -> service.deleteAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -548,18 +779,26 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteAtScopeWithResponseAsync(String scope, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(scope, "scope")) != null) {
-            return Mono.error(validationError);
+        if (scope == null) {
+            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
         }
         context = this.client.mergeContext(context);
         return service.deleteAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, context);
     }
 
-    @Override
+    /**
+     * Deletes the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAtScopeAsync(String scope) {
         Mono<Response<Flux<ByteBuffer>>> mono = deleteAtScopeWithResponseAsync(scope);
@@ -585,19 +824,44 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
             context);
     }
 
-    @Override
+    /**
+     * Deletes the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeleteAtScope(String scope) {
         return this.beginDeleteAtScopeAsync(scope).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeleteAtScope(String scope, Context context) {
         return this.beginDeleteAtScopeAsync(scope, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAtScopeAsync(String scope) {
         return beginDeleteAtScopeAsync(scope).last().flatMap(this.client::getLroFinalResultOrError);
@@ -618,36 +882,66 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
         return beginDeleteAtScopeAsync(scope, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteAtScope(String scope) {
         deleteAtScopeAsync(scope).block();
     }
 
-    @Override
+    /**
+     * Deletes the entire set of tags on a resource or subscription.
+     * 
+     * @param scope The fully qualified Azure Resource manager identifier of the resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteAtScope(String scope, Context context) {
         deleteAtScopeAsync(scope, context).block();
     }
 
-    @Override
+    /**
+     * Deletes a predefined tag value for a predefined tag name.
+     * 
+     * This operation allows deleting a value from the list of predefined values for an existing predefined tag name.
+     * The value being deleted must not be in use as a tag value for the given tag name for any resource.
+     * 
+     * @param tagName The name of the tag.
+     * @param tagValue The value of the tag to delete.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteValueWithResponseAsync(String tagName, String tagValue) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagName, "tagName")) != null) {
-            return Mono.error(validationError);
+        if (tagName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagValue, "tagValue")) != null) {
-            return Mono.error(validationError);
+        if (tagValue == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagValue is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        return withContext(context -> service.deleteValue(this.client.getEndpoint(), this.client.getApiVersion(),
-            tagName, tagValue, this.client.getSubscriptionId(), context), () -> this.client.getContext());
+        return FluxUtil
+            .withContext(context -> service.deleteValue(this.client.getEndpoint(), this.client.getApiVersion(), tagName,
+                tagValue, this.client.getSubscriptionId(), context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -666,61 +960,113 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteValueWithResponseAsync(String tagName, String tagValue, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagName, "tagName")) != null) {
-            return Mono.error(validationError);
+        if (tagName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagValue, "tagValue")) != null) {
-            return Mono.error(validationError);
+        if (tagValue == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagValue is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
         context = this.client.mergeContext(context);
         return service.deleteValue(this.client.getEndpoint(), this.client.getApiVersion(), tagName, tagValue,
             this.client.getSubscriptionId(), context);
     }
 
-    @Override
+    /**
+     * Deletes a predefined tag value for a predefined tag name.
+     * 
+     * This operation allows deleting a value from the list of predefined values for an existing predefined tag name.
+     * The value being deleted must not be in use as a tag value for the given tag name for any resource.
+     * 
+     * @param tagName The name of the tag.
+     * @param tagValue The value of the tag to delete.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteValueAsync(String tagName, String tagValue) {
         return deleteValueWithResponseAsync(tagName, tagValue).flatMap(ignored -> Mono.empty());
     }
 
-    @Override
+    /**
+     * Deletes a predefined tag value for a predefined tag name.
+     * 
+     * This operation allows deleting a value from the list of predefined values for an existing predefined tag name.
+     * The value being deleted must not be in use as a tag value for the given tag name for any resource.
+     * 
+     * @param tagName The name of the tag.
+     * @param tagValue The value of the tag to delete.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteValueWithResponse(String tagName, String tagValue, Context context) {
         return deleteValueWithResponseAsync(tagName, tagValue, context).block();
     }
 
-    @Override
+    /**
+     * Deletes a predefined tag value for a predefined tag name.
+     * 
+     * This operation allows deleting a value from the list of predefined values for an existing predefined tag name.
+     * The value being deleted must not be in use as a tag value for the given tag name for any resource.
+     * 
+     * @param tagName The name of the tag.
+     * @param tagValue The value of the tag to delete.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteValue(String tagName, String tagValue) {
         deleteValueWithResponse(tagName, tagValue, Context.NONE);
     }
 
-    @Override
+    /**
+     * Creates a predefined value for a predefined tag name.
+     * 
+     * This operation allows adding a value to the list of predefined values for an existing predefined tag name. A tag
+     * value can have a maximum of 256 characters.
+     * 
+     * @param tagName The name of the tag.
+     * @param tagValue The value of the tag to create.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return tag information along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<TagValueInner>> createOrUpdateValueWithResponseAsync(String tagName, String tagValue) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagName, "tagName")) != null) {
-            return Mono.error(validationError);
+        if (tagName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagValue, "tagValue")) != null) {
-            return Mono.error(validationError);
+        if (tagValue == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagValue is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        return withContext(context -> service.createOrUpdateValue(this.client.getEndpoint(),
-            this.client.getApiVersion(), tagName, tagValue, this.client.getSubscriptionId(), APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdateValue(this.client.getEndpoint(), this.client.getApiVersion(),
+                tagName, tagValue, this.client.getSubscriptionId(), accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -740,57 +1086,112 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TagValueInner>> createOrUpdateValueWithResponseAsync(String tagName, String tagValue,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagName, "tagName")) != null) {
-            return Mono.error(validationError);
+        if (tagName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagValue, "tagValue")) != null) {
-            return Mono.error(validationError);
+        if (tagValue == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagValue is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdateValue(this.client.getEndpoint(), this.client.getApiVersion(), tagName, tagValue,
-            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+            this.client.getSubscriptionId(), accept, context);
     }
 
-    @Override
+    /**
+     * Creates a predefined value for a predefined tag name.
+     * 
+     * This operation allows adding a value to the list of predefined values for an existing predefined tag name. A tag
+     * value can have a maximum of 256 characters.
+     * 
+     * @param tagName The name of the tag.
+     * @param tagValue The value of the tag to create.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return tag information on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TagValueInner> createOrUpdateValueAsync(String tagName, String tagValue) {
         return createOrUpdateValueWithResponseAsync(tagName, tagValue).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Creates a predefined value for a predefined tag name.
+     * 
+     * This operation allows adding a value to the list of predefined values for an existing predefined tag name. A tag
+     * value can have a maximum of 256 characters.
+     * 
+     * @param tagName The name of the tag.
+     * @param tagValue The value of the tag to create.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return tag information along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TagValueInner> createOrUpdateValueWithResponse(String tagName, String tagValue, Context context) {
         return createOrUpdateValueWithResponseAsync(tagName, tagValue, context).block();
     }
 
-    @Override
+    /**
+     * Creates a predefined value for a predefined tag name.
+     * 
+     * This operation allows adding a value to the list of predefined values for an existing predefined tag name. A tag
+     * value can have a maximum of 256 characters.
+     * 
+     * @param tagName The name of the tag.
+     * @param tagValue The value of the tag to create.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return tag information.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TagValueInner createOrUpdateValue(String tagName, String tagValue) {
         return createOrUpdateValueWithResponse(tagName, tagValue, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates a predefined tag name.
+     * 
+     * This operation allows adding a name to the list of predefined tag names for the given subscription. A tag name
+     * can have a maximum of 512 characters and is case-insensitive. Tag names cannot have the following prefixes which
+     * are reserved for Azure use: 'microsoft', 'azure', 'windows'.
+     * 
+     * @param tagName The name of the tag to create.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return tag details along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<TagDetailsInner>> createOrUpdateWithResponseAsync(String tagName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagName, "tagName")) != null) {
-            return Mono.error(validationError);
+        if (tagName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagName is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            tagName, this.client.getSubscriptionId(), APPLICATION_JSON, context), () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                tagName, this.client.getSubscriptionId(), accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -809,54 +1210,108 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TagDetailsInner>> createOrUpdateWithResponseAsync(String tagName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagName, "tagName")) != null) {
-            return Mono.error(validationError);
+        if (tagName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagName is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(), tagName,
-            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+            this.client.getSubscriptionId(), accept, context);
     }
 
-    @Override
+    /**
+     * Creates a predefined tag name.
+     * 
+     * This operation allows adding a name to the list of predefined tag names for the given subscription. A tag name
+     * can have a maximum of 512 characters and is case-insensitive. Tag names cannot have the following prefixes which
+     * are reserved for Azure use: 'microsoft', 'azure', 'windows'.
+     * 
+     * @param tagName The name of the tag to create.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return tag details on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TagDetailsInner> createOrUpdateAsync(String tagName) {
         return createOrUpdateWithResponseAsync(tagName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Creates a predefined tag name.
+     * 
+     * This operation allows adding a name to the list of predefined tag names for the given subscription. A tag name
+     * can have a maximum of 512 characters and is case-insensitive. Tag names cannot have the following prefixes which
+     * are reserved for Azure use: 'microsoft', 'azure', 'windows'.
+     * 
+     * @param tagName The name of the tag to create.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return tag details along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TagDetailsInner> createOrUpdateWithResponse(String tagName, Context context) {
         return createOrUpdateWithResponseAsync(tagName, context).block();
     }
 
-    @Override
+    /**
+     * Creates a predefined tag name.
+     * 
+     * This operation allows adding a name to the list of predefined tag names for the given subscription. A tag name
+     * can have a maximum of 512 characters and is case-insensitive. Tag names cannot have the following prefixes which
+     * are reserved for Azure use: 'microsoft', 'azure', 'windows'.
+     * 
+     * @param tagName The name of the tag to create.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return tag details.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TagDetailsInner createOrUpdate(String tagName) {
         return createOrUpdateWithResponse(tagName, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Deletes a predefined tag name.
+     * 
+     * This operation allows deleting a name from the list of predefined tag names for the given subscription. The name
+     * being deleted must not be in use as a tag name for any resource. All predefined values for the given name must
+     * have already been deleted.
+     * 
+     * @param tagName The name of the tag.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String tagName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagName, "tagName")) != null) {
-            return Mono.error(validationError);
+        if (tagName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagName is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), tagName,
-            this.client.getSubscriptionId(), context), () -> this.client.getContext());
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), tagName,
+                this.client.getSubscriptionId(), context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -875,34 +1330,71 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String tagName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(tagName, "tagName")) != null) {
-            return Mono.error(validationError);
+        if (tagName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter tagName is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), tagName,
             this.client.getSubscriptionId(), context);
     }
 
-    @Override
+    /**
+     * Deletes a predefined tag name.
+     * 
+     * This operation allows deleting a name from the list of predefined tag names for the given subscription. The name
+     * being deleted must not be in use as a tag name for any resource. All predefined values for the given name must
+     * have already been deleted.
+     * 
+     * @param tagName The name of the tag.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String tagName) {
         return deleteWithResponseAsync(tagName).flatMap(ignored -> Mono.empty());
     }
 
-    @Override
+    /**
+     * Deletes a predefined tag name.
+     * 
+     * This operation allows deleting a name from the list of predefined tag names for the given subscription. The name
+     * being deleted must not be in use as a tag name for any resource. All predefined values for the given name must
+     * have already been deleted.
+     * 
+     * @param tagName The name of the tag.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String tagName, Context context) {
         return deleteWithResponseAsync(tagName, context).block();
     }
 
-    @Override
+    /**
+     * Deletes a predefined tag name.
+     * 
+     * This operation allows deleting a name from the list of predefined tag names for the given subscription. The name
+     * being deleted must not be in use as a tag name for any resource. All predefined values for the given name must
+     * have already been deleted.
+     * 
+     * @param tagName The name of the tag.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String tagName) {
         deleteWithResponse(tagName, Context.NONE);
@@ -925,16 +1417,21 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TagDetailsInner>> listSinglePageAsync() {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties3()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), accept, context))
+            .<PagedResponse<TagDetailsInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -956,18 +1453,38 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TagDetailsInner>> listSinglePageAsync(Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties3()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), accept,
+                context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets a summary of tag usage under the subscription.
+     * 
+     * This operation performs a union of predefined tags, resource tags, resource group tags and subscription tags, and
+     * returns a summary of usage for each tag name and value under the given subscription. In case of a large number of
+     * tags, this operation may return a previously cached result.
+     * 
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a summary of tag usage under the subscription.
+     * 
+     * This operation performs a union of predefined tags, resource tags, resource group tags and subscription tags, and
+     * returns a summary of usage for each tag name and value under the given subscription as paginated response with
+     * {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<TagDetailsInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listNextSinglePageAsync(nextLink));
@@ -996,13 +1513,43 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets a summary of tag usage under the subscription.
+     * 
+     * This operation performs a union of predefined tags, resource tags, resource group tags and subscription tags, and
+     * returns a summary of usage for each tag name and value under the given subscription. In case of a large number of
+     * tags, this operation may return a previously cached result.
+     * 
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a summary of tag usage under the subscription.
+     * 
+     * This operation performs a union of predefined tags, resource tags, resource group tags and subscription tags, and
+     * returns a summary of usage for each tag name and value under the given subscription as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TagDetailsInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    @Override
+    /**
+     * Gets a summary of tag usage under the subscription.
+     * 
+     * This operation performs a union of predefined tags, resource tags, resource group tags and subscription tags, and
+     * returns a summary of usage for each tag name and value under the given subscription. In case of a large number of
+     * tags, this operation may return a previously cached result.
+     * 
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a summary of tag usage under the subscription.
+     * 
+     * This operation performs a union of predefined tags, resource tags, resource group tags and subscription tags, and
+     * returns a summary of usage for each tag name and value under the given subscription as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TagDetailsInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -1025,17 +1572,18 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TagDetailsInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<TagDetailsInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -1056,15 +1604,17 @@ public final class TagOperationsClientImpl implements TagOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TagDetailsInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

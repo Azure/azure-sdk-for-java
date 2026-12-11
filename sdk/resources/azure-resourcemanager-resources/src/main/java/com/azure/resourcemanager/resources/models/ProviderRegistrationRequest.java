@@ -7,6 +7,7 @@ package com.azure.resourcemanager.resources.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,14 +78,21 @@ public final class ProviderRegistrationRequest implements JsonSerializable<Provi
      * @throws IOException If an error occurs while reading the ProviderRegistrationRequest.
      */
     public static ProviderRegistrationRequest fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ProviderRegistrationRequest::new, (deserializedProviderRegistrationRequest, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ProviderRegistrationRequest deserializedProviderRegistrationRequest = new ProviderRegistrationRequest();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("thirdPartyProviderConsent".equals(fieldName)) {
                     deserializedProviderRegistrationRequest.thirdPartyProviderConsent
                         = ProviderConsentDefinition.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedProviderRegistrationRequest;
+        });
     }
 }
