@@ -1,9 +1,4 @@
 parameters:
-  - name: Operation
-    type: string
-    values:
-      - CheckPackageApproval
-      - MarkPackagesReleased
   - name: Artifacts
     type: object
     default: []
@@ -12,16 +7,11 @@ parameters:
     default: false
 
 jobs:
-  - job: ${{ parameters.Operation }}
-    ${{ if eq(parameters.Operation, 'MarkPackagesReleased') }}:
-      displayName: Record published packages in API Review Hub
-      dependsOn: PublishDevFeedPackage
-      # Optional release-plan updates can warn after publication succeeds.
-      condition: and(succeeded(), in(dependencies.PublishDevFeedPackage.result, 'Succeeded', 'SucceededWithIssues'))
-    ${{ else }}:
-      displayName: Check release package approval
-      ${{ if parameters.AutoRelease }}:
-        dependsOn: PrepareAutoReleasePackages
+  - job: MarkPackagesReleased
+    displayName: Record published packages in API Review Hub
+    dependsOn: PublishDevFeedPackage
+    # Optional release-plan updates can warn after publication succeeds.
+    condition: and(succeeded(), in(dependencies.PublishDevFeedPackage.result, 'Succeeded', 'SucceededWithIssues'))
     pool:
       name: $(LINUXPOOL)
       image: $(LINUXVMIMAGE)
@@ -47,28 +37,17 @@ jobs:
       - ${{ if parameters.AutoRelease }}:
         # The auto-release artifact contains only the packages selected at runtime.
         - task: AzureCLI@2
-          ${{ if eq(parameters.Operation, 'CheckPackageApproval') }}:
-            displayName: Check Package Approval Status
-            condition: and(succeeded(), not(and(eq(variables['Skip.CheckPackageApproval'], 'true'), eq(variables['IsRequesterAuthorizedToSkipApiReview'], 'true'))))
-          ${{ else }}:
-            displayName: Mark Packages Released
-            condition: and(succeeded(), not(and(eq(variables['Skip.MarkPackageReleased'], 'true'), eq(variables['IsRequesterAuthorizedToSkipApiReview'], 'true'))))
+          displayName: Mark Packages Released
+          condition: and(succeeded(), not(and(eq(variables['Skip.MarkPackageReleased'], 'true'), eq(variables['IsRequesterAuthorizedToSkipApiReview'], 'true'))))
           inputs:
             azureSubscription: ADO to ARH Service Connection
             scriptType: pscore
             scriptLocation: scriptPath
             scriptPath: $(Build.SourcesDirectory)/eng/pipelines/scripts/Invoke-AutoReleasePackageStatus.ps1
             arguments: >
-              -Operation '${{ parameters.Operation }}'
               -PackageInfoDirectory '$(Pipeline.Workspace)/packages-signed-auto-release/PackageInfo'
               -AzSdkExePath '$(AZSDK)'
             workingDirectory: $(Pipeline.Workspace)
-      - ${{ elseif eq(parameters.Operation, 'CheckPackageApproval') }}:
-        - template: /eng/common/pipelines/templates/steps/get-package-approval-status.yml
-          parameters:
-            PackageInfoFiles:
-              - ${{ each artifact in parameters.Artifacts }}:
-                - $(Pipeline.Workspace)/packages-signed/PackageInfo/${{ artifact.name }}.json
       - ${{ else }}:
         - template: /eng/common/pipelines/templates/steps/mark-package-released.yml
           parameters:

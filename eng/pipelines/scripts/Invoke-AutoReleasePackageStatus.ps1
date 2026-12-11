@@ -4,7 +4,6 @@
 
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('CheckPackageApproval', 'MarkPackagesReleased')][string] $Operation,
     [Parameter(Mandatory)][string] $PackageInfoDirectory,
     [Parameter(Mandatory)][string] $AzSdkExePath
 )
@@ -18,6 +17,5 @@ if ($packageInfoFiles.Count -eq 0) {
     throw "No auto-release package info files found in '$PackageInfoDirectory'."
 }
 
-$scriptName = if ($Operation -eq 'CheckPackageApproval') { 'Get-PackageApprovalStatus.ps1' } else { 'Mark-PackageReleased.ps1' }
-$scriptPath = Join-Path $PSScriptRoot '..' '..' 'common' 'scripts' $scriptName
+$scriptPath = Join-Path $PSScriptRoot '..' '..' 'common' 'scripts' 'Mark-PackageReleased.ps1'
 & $scriptPath -PackageInfoFiles $packageInfoFiles -AzSdkExePath $AzSdkExePath

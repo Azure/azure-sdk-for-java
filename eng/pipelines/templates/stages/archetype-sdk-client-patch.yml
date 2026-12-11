@@ -205,6 +205,15 @@ extends:
                     - ${{ each artifact in parameters.Artifacts }}:
                       - $(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json
 
+              # Patch releases do not gate on API approval today. Confirm policy for
+              # minor version bumps in patch pipelines before enabling this check.
+              # - template: /eng/common/pipelines/templates/steps/install-azsdk-cli.yml
+              # - template: /eng/common/pipelines/templates/steps/get-package-approval-status.yml
+              #   parameters:
+              #     PackageInfoFiles:
+              #       - ${{ each artifact in parameters.Artifacts }}:
+              #         - $(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json
+
             - template: /eng/common/pipelines/templates/steps/publish-1es-artifact.yml
               parameters:
                 ArtifactPath: '$(Build.ArtifactStagingDirectory)/_manifest'

@@ -125,7 +125,7 @@ Describe 'Java manual release-plan ID forwarding' -Tag 'UnitTest' {
         $autoCompletion.inputs.scriptType | Should -BeExactly 'pscore'
         $autoCompletion.inputs.workingDirectory | Should -BeExactly '$(Pipeline.Workspace)'
         $autoPublish.condition | Should -Match ([regex]::Escape("ne(variables['Skip.PublishPackage'], 'true')"))
-        $autoPublish.condition | Should -Match ([regex]::Escape("eq(dependencies.CheckPackageApproval.result, 'Succeeded')"))
+        $autoPublish.condition | Should -Match ([regex]::Escape("eq(dependencies.PublishESRPPackage.result, 'Succeeded')"))
         $autoStage.condition | Should -Match 'ResolveAutoReleasePackages.resolve.HasAutoReleaseArtifacts'
         $autoStage.condition | Should -Match "ne\(variables\['Skip.Release'\], 'true'\)"
     }
@@ -136,10 +136,36 @@ Describe 'Java manual release-plan ID forwarding' -Tag 'UnitTest' {
         $manualDeployment.environment | Should -BeExactly '${{ parameters.PublicPublishEnvironment }}'
         $autoDeployment.environment | Should -BeExactly 'none'
         foreach ($deployment in @($manualDeployment, $autoDeployment)) {
-            $deployment.dependsOn | Should -Be @('TagRepository', 'CheckPackageApproval')
-            $deployment.condition | Should -BeExactly 'and(succeeded(), eq(dependencies.CheckPackageApproval.result, ''Succeeded''), ne(variables[''Skip.PublishPackage''], ''true''))'
+            $deployment.dependsOn | Should -BeExactly 'TagRepository'
+            $deployment.condition | Should -BeExactly 'and(succeeded(), ne(variables[''Skip.PublishPackage''], ''true''))'
         }
         @(Find-YamlMap $manual stage Signing)[0].dependsOn | Should -BeExactly '${{parameters.DependsOn}}'
+    }
+
+    It 'checks approval in Build after hashing artifacts and creating APIView revisions, not in Release or patch Build' {
+        $ci = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/jobs/ci.yml') -Raw)
+        $patch = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/stages/archetype-sdk-client-patch.yml') -Raw)
+        $build = @(Find-YamlMap $ci job Build)[0]
+        $approval = '/eng/common/pipelines/templates/steps/get-package-approval-status.yml'
+        $order = @(
+            foreach ($step in $build.steps) {
+                foreach ($name in 'save-package-api-hash', 'create-apiview-revision', 'install-azsdk-cli', 'get-package-approval-status') {
+                    if (@(Find-YamlMap $step template "/eng/common/pipelines/templates/steps/$name.yml").Count -gt 0 -or
+                        @(Find-YamlMap $step template "/eng/pipelines/templates/steps/$name.yml").Count -gt 0) {
+                        $name
+                    }
+                }
+            }
+        )
+        $order | Should -Be @('save-package-api-hash', 'create-apiview-revision', 'install-azsdk-cli', 'get-package-approval-status')
+        $gate = @(Find-YamlMap $build template $approval)
+        $gate.Count | Should -Be 1
+        $gate[0].parameters.PackageInfoFiles[0]['${{ each artifact in parameters.ReleaseArtifacts }}'][0] |
+            Should -BeExactly '$(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json'
+        foreach ($document in @($manual, $auto, $patch)) {
+            @(Find-YamlMap $document template $approval).Count | Should -Be 0
+            @(Find-YamlMap $document Operation CheckPackageApproval).Count | Should -Be 0
+        }
     }
 
     It 'records a successful publication even if the optional release-plan update warns' {

@@ -94,11 +94,6 @@ stages:
               ArtifactPath: '$(Pipeline.Workspace)/packages-esrp-flattened-auto-release'
               ArtifactName: 'packages-esrp-flattened-auto-release'
 
-      - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
-        parameters:
-          Operation: CheckPackageApproval
-          AutoRelease: true
-
       - job: VerifyReleaseVersion
         displayName: Verify auto-release versions
         dependsOn: PrepareAutoReleasePackages
@@ -202,9 +197,7 @@ stages:
       - job: TagRepository
         displayName: Create auto-release tags
         condition: and(succeeded(), ne(variables['Skip.TagRepository'], 'true'))
-        dependsOn:
-          - VerifyReleaseVersion
-          - CheckPackageApproval
+        dependsOn: VerifyReleaseVersion
         pool:
           name: $(WINDOWSPOOL)
           image: $(WINDOWSVMIMAGE)
@@ -246,13 +239,11 @@ stages:
       - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
         - deployment: PublishESRPPackage
           displayName: Publish auto-release packages to Maven Central via ESRP
-          condition: and(succeeded(), eq(dependencies.CheckPackageApproval.result, 'Succeeded'), ne(variables['Skip.PublishPackage'], 'true'))
+          condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
           timeoutInMinutes: 120
           # Auto-release is post-merge automation, so use an environment with no approval checks.
           environment: none
-          dependsOn:
-            - TagRepository
-            - CheckPackageApproval
+          dependsOn: TagRepository
           templateContext:
             type: releaseJob
             isProduction: true
@@ -277,13 +268,11 @@ stages:
         condition: >-
           and(
             succeeded(),
-            eq(dependencies.CheckPackageApproval.result, 'Succeeded'),
             or(ne('${{ parameters.PublicFeedUrl }}', 'maven.org'), eq(dependencies.PublishESRPPackage.result, 'Succeeded')),
             ne(variables['Skip.PublishPackage'], 'true')
           )
         timeoutInMinutes: 120
         dependsOn:
-          - CheckPackageApproval
           - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
             - PublishESRPPackage
           - ${{ else }}:
@@ -368,7 +357,6 @@ stages:
 
       - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
         parameters:
-          Operation: MarkPackagesReleased
           AutoRelease: true
 
       - job: UpdatePackageVersion

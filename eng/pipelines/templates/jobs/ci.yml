@@ -310,6 +310,14 @@ jobs:
               - ${{ each artifact in parameters.ReleaseArtifacts }}:
                 - $(Build.ArtifactStagingDirectory)/PackageInfo/${{artifact.name}}.json
 
+      - ${{ if and(gt(length(parameters.ReleaseArtifacts), 0), eq(variables['System.TeamProject'], 'internal'), or(in(variables['Build.Reason'], 'Manual', ''), and(eq(variables['Build.Reason'], 'IndividualCI'), eq(variables['Build.SourceBranch'], 'refs/heads/main')))) }}:
+        - template: /eng/common/pipelines/templates/steps/install-azsdk-cli.yml
+        - template: /eng/common/pipelines/templates/steps/get-package-approval-status.yml
+          parameters:
+            PackageInfoFiles:
+              - ${{ each artifact in parameters.ReleaseArtifacts }}:
+                - $(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json
+
       - template: /eng/common/pipelines/templates/steps/detect-api-changes.yml
 
       - template: /eng/common/pipelines/templates/steps/validate-all-packages.yml

@@ -118,11 +118,6 @@ stages:
         - name: ArtifactsJson
           value: '${{ convertToJson(parameters.Artifacts) }}'
       jobs:
-        - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
-          parameters:
-            Operation: CheckPackageApproval
-            Artifacts: ${{ parameters.Artifacts }}
-
         - job: VerifyReleaseVersion
           displayName: "Verify release versions"
           condition: ne(variables['Skip.VersionVerification'], 'true')
@@ -208,9 +203,7 @@ stages:
         - job: TagRepository
           displayName: "Create release tag"
           condition: and(succeeded(), ne(variables['Skip.TagRepository'], 'true'))
-          dependsOn:
-            - VerifyReleaseVersion
-            - CheckPackageApproval
+          dependsOn: VerifyReleaseVersion
           pool:
             name: $(WINDOWSPOOL)
             image: $(WINDOWSVMIMAGE)
@@ -239,14 +232,12 @@ stages:
         - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
           - deployment: PublishESRPPackage
             displayName: "Publish to Maven Central via ESRP"
-            condition: and(succeeded(), eq(dependencies.CheckPackageApproval.result, 'Succeeded'), ne(variables['Skip.PublishPackage'], 'true'))
+            condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
             # This timeout shouldn't be necessary once we're able to parallelize better. Right now,
             # this is here to ensure larger areas (30+) libraries don't time out.
             timeoutInMinutes: 120
             environment: ${{ parameters.PublicPublishEnvironment }}
-            dependsOn:
-              - TagRepository
-              - CheckPackageApproval
+            dependsOn: TagRepository
 
             templateContext:
               type: releaseJob
@@ -272,7 +263,6 @@ stages:
           condition: >-
             and(
               succeeded(),
-              eq(dependencies.CheckPackageApproval.result, 'Succeeded'),
               or(ne('${{ parameters.PublicFeedUrl }}', 'maven.org'), eq(dependencies.PublishESRPPackage.result, 'Succeeded')),
               ne(variables['Skip.PublishPackage'], 'true')
             )
@@ -280,7 +270,6 @@ stages:
           # this is here to ensure larger areas (30+) libraries don't time out.
           timeoutInMinutes: 120
           dependsOn:
-            - CheckPackageApproval
             - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
               - PublishESRPPackage
             - ${{ else }}:
@@ -331,7 +320,6 @@ stages:
 
         - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
           parameters:
-            Operation: MarkPackagesReleased
             Artifacts: ${{ parameters.Artifacts }}
 
         - job: UpdatePackageVersion
