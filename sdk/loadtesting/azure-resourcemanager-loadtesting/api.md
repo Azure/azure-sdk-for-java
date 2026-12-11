@@ -1,7 +1,7 @@
 ```java
 maven {
     parent : com.azure:azure-client-sdk-parent:1.7.0
-    properties : com.azure.resourcemanager:azure-resourcemanager-loadtesting:1.1.0
+    properties : com.azure.resourcemanager:azure-resourcemanager-loadtesting:1.2.0-beta.1
     configuration {
         jacoco {
             min-line-coverage : 0.0
@@ -12,8 +12,8 @@ maven {
     description : This package contains Microsoft Azure SDK for LoadTest Management SDK. For documentation on how to use this package, please see https://aka.ms/azsdk/java/mgmt. LoadTest client provides access to LoadTest Resource and it's status operations. Package tag package-2022-12-01.
     dependencies {
         // compile scope
-        com.azure:azure-core 1.54.1
-        com.azure:azure-core-management 1.15.6
+        com.azure:azure-core 1.62.0
+        com.azure:azure-core-management 1.20.1
     }
 }
 module com.azure.resourcemanager.loadtesting {
@@ -28,6 +28,7 @@ module com.azure.resourcemanager.loadtesting {
 package com.azure.resourcemanager.loadtesting {
     public final class LoadTestManager {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
+        public String apiReviewSmokeTest()
         public static LoadTestManager authenticate(TokenCredential credential, AzureProfile profile)
         public static LoadTestManager authenticate(HttpPipeline httpPipeline, AzureProfile profile)
         public static Configurable configure()
