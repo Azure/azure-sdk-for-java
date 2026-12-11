@@ -1,5 +1,18 @@
 # Release History
 
+## 2.57.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-dns` from `2.53.12` to version `2.54.2`.
+- Upgraded `azure-resourcemanager-msi` from `2.54.3` to version `2.55.2`.
+- Upgraded `azure-resourcemanager-keyvault` from `2.56.0` to version `2.57.2`.
+- Upgraded `azure-resourcemanager-resources` from `2.55.0` to version `2.56.2`.
+- Upgraded `azure-resourcemanager-storage` from `2.59.0` to version `2.60.2`.
+
+
 ## 2.57.1 (2026-11-02)
 
 ### Other Changes
