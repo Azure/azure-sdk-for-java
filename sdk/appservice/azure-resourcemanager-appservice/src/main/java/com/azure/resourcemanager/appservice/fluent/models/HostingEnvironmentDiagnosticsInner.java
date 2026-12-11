@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,9 +78,13 @@ public final class HostingEnvironmentDiagnosticsInner implements JsonSerializabl
      * @throws IOException If an error occurs while reading the HostingEnvironmentDiagnosticsInner.
      */
     public static HostingEnvironmentDiagnosticsInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            HostingEnvironmentDiagnosticsInner::new,
-            (deserializedHostingEnvironmentDiagnosticsInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            HostingEnvironmentDiagnosticsInner deserializedHostingEnvironmentDiagnosticsInner
+                = new HostingEnvironmentDiagnosticsInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedHostingEnvironmentDiagnosticsInner.name = reader.getString();
                 } else if ("diagnosticsOutput".equals(fieldName)) {
@@ -87,6 +92,9 @@ public final class HostingEnvironmentDiagnosticsInner implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedHostingEnvironmentDiagnosticsInner;
+        });
     }
 }

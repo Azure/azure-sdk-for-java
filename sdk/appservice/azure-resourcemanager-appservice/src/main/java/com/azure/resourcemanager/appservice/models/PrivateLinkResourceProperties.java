@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -90,8 +91,13 @@ public final class PrivateLinkResourceProperties implements JsonSerializable<Pri
      * @throws IOException If an error occurs while reading the PrivateLinkResourceProperties.
      */
     public static PrivateLinkResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PrivateLinkResourceProperties::new, (deserializedPrivateLinkResourceProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PrivateLinkResourceProperties deserializedPrivateLinkResourceProperties
+                = new PrivateLinkResourceProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("groupId".equals(fieldName)) {
                     deserializedPrivateLinkResourceProperties.groupId = reader.getString();
                 } else if ("requiredMembers".equals(fieldName)) {
@@ -103,6 +109,9 @@ public final class PrivateLinkResourceProperties implements JsonSerializable<Pri
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPrivateLinkResourceProperties;
+        });
     }
 }

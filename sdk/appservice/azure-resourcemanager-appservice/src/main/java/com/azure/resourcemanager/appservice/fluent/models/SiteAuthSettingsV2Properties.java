@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.AuthPlatform;
 import com.azure.resourcemanager.appservice.models.GlobalValidation;
@@ -210,8 +211,12 @@ public final class SiteAuthSettingsV2Properties implements JsonSerializable<Site
      * @throws IOException If an error occurs while reading the SiteAuthSettingsV2Properties.
      */
     public static SiteAuthSettingsV2Properties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SiteAuthSettingsV2Properties::new, (deserializedSiteAuthSettingsV2Properties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SiteAuthSettingsV2Properties deserializedSiteAuthSettingsV2Properties = new SiteAuthSettingsV2Properties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("platform".equals(fieldName)) {
                     deserializedSiteAuthSettingsV2Properties.platform = AuthPlatform.fromJson(reader);
                 } else if ("globalValidation".equals(fieldName)) {
@@ -225,6 +230,9 @@ public final class SiteAuthSettingsV2Properties implements JsonSerializable<Site
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSiteAuthSettingsV2Properties;
+        });
     }
 }

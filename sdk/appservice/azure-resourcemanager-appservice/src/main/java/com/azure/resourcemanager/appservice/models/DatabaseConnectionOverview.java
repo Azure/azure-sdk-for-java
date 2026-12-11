@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -126,8 +127,12 @@ public final class DatabaseConnectionOverview implements JsonSerializable<Databa
      * @throws IOException If an error occurs while reading the DatabaseConnectionOverview.
      */
     public static DatabaseConnectionOverview fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DatabaseConnectionOverview::new, (deserializedDatabaseConnectionOverview, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DatabaseConnectionOverview deserializedDatabaseConnectionOverview = new DatabaseConnectionOverview();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("resourceId".equals(fieldName)) {
                     deserializedDatabaseConnectionOverview.resourceId = reader.getString();
                 } else if ("connectionIdentity".equals(fieldName)) {
@@ -143,6 +148,9 @@ public final class DatabaseConnectionOverview implements JsonSerializable<Databa
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDatabaseConnectionOverview;
+        });
     }
 }

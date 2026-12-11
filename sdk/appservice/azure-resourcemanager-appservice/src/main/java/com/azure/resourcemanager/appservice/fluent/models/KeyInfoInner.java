@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,8 +100,12 @@ public final class KeyInfoInner implements JsonSerializable<KeyInfoInner> {
      * @throws IOException If an error occurs while reading the KeyInfoInner.
      */
     public static KeyInfoInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            KeyInfoInner::new, (deserializedKeyInfoInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KeyInfoInner deserializedKeyInfoInner = new KeyInfoInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedKeyInfoInner.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -108,6 +113,9 @@ public final class KeyInfoInner implements JsonSerializable<KeyInfoInner> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedKeyInfoInner;
+        });
     }
 }

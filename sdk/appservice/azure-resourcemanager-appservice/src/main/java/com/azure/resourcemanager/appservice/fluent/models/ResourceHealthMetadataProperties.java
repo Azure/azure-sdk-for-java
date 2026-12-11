@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,9 +78,13 @@ public final class ResourceHealthMetadataProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the ResourceHealthMetadataProperties.
      */
     public static ResourceHealthMetadataProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ResourceHealthMetadataProperties::new,
-            (deserializedResourceHealthMetadataProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ResourceHealthMetadataProperties deserializedResourceHealthMetadataProperties
+                = new ResourceHealthMetadataProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("category".equals(fieldName)) {
                     deserializedResourceHealthMetadataProperties.category = reader.getString();
                 } else if ("signalAvailability".equals(fieldName)) {
@@ -88,6 +93,9 @@ public final class ResourceHealthMetadataProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedResourceHealthMetadataProperties;
+        });
     }
 }

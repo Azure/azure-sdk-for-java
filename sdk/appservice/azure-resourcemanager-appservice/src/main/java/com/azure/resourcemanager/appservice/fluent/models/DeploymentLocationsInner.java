@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.HostingEnvironmentDeploymentInfo;
 import java.io.IOException;
@@ -107,8 +108,12 @@ public final class DeploymentLocationsInner implements JsonSerializable<Deployme
      * @throws IOException If an error occurs while reading the DeploymentLocationsInner.
      */
     public static DeploymentLocationsInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DeploymentLocationsInner::new, (deserializedDeploymentLocationsInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DeploymentLocationsInner deserializedDeploymentLocationsInner = new DeploymentLocationsInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("locations".equals(fieldName)) {
                     List<GeoRegionInner> locations = reader.readArray(reader1 -> GeoRegionInner.fromJson(reader1));
                     deserializedDeploymentLocationsInner.locations = locations;
@@ -124,6 +129,9 @@ public final class DeploymentLocationsInner implements JsonSerializable<Deployme
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDeploymentLocationsInner;
+        });
     }
 }

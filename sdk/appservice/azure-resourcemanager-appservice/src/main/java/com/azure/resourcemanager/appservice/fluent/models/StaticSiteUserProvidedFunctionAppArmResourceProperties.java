@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -118,9 +119,13 @@ public final class StaticSiteUserProvidedFunctionAppArmResourceProperties
      */
     public static StaticSiteUserProvidedFunctionAppArmResourceProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StaticSiteUserProvidedFunctionAppArmResourceProperties::new,
-            (deserializedStaticSiteUserProvidedFunctionAppArmResourceProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StaticSiteUserProvidedFunctionAppArmResourceProperties deserializedStaticSiteUserProvidedFunctionAppArmResourceProperties
+                = new StaticSiteUserProvidedFunctionAppArmResourceProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("functionAppResourceId".equals(fieldName)) {
                     deserializedStaticSiteUserProvidedFunctionAppArmResourceProperties.functionAppResourceId
                         = reader.getString();
@@ -133,6 +138,9 @@ public final class StaticSiteUserProvidedFunctionAppArmResourceProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStaticSiteUserProvidedFunctionAppArmResourceProperties;
+        });
     }
 }

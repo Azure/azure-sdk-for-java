@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -125,8 +126,12 @@ public final class SiteLimits implements JsonSerializable<SiteLimits> {
      * @throws IOException If an error occurs while reading the SiteLimits.
      */
     public static SiteLimits fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SiteLimits::new, (deserializedSiteLimits, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SiteLimits deserializedSiteLimits = new SiteLimits();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("maxPercentageCpu".equals(fieldName)) {
                     deserializedSiteLimits.maxPercentageCpu = reader.getNullable(JsonReader::getDouble);
                 } else if ("maxMemoryInMb".equals(fieldName)) {
@@ -136,6 +141,9 @@ public final class SiteLimits implements JsonSerializable<SiteLimits> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSiteLimits;
+        });
     }
 }

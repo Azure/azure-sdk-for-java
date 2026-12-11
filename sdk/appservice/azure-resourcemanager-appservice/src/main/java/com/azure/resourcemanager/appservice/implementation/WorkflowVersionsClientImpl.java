@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.appservice.implementation;
 
-import static com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -23,10 +19,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appservice.fluent.WorkflowVersionsClient;
 import com.azure.resourcemanager.appservice.fluent.models.WorkflowVersionInner;
 import com.azure.resourcemanager.appservice.implementation.models.WorkflowVersionListResult;
@@ -93,43 +91,47 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets a workflow version.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param name Site name.
+     * @param workflowName The workflow name.
+     * @param versionId The workflow versionId.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a workflow version along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<WorkflowVersionInner>> getWithResponseAsync(String resourceGroupName, String name,
         String workflowName, String versionId) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(name, "name")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workflowName, "workflowName")) != null) {
-            return Mono.error(validationError);
+        if (name == null) {
+            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(versionId, "versionId")) != null) {
-            return Mono.error(validationError);
+        if (workflowName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workflowName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, name, workflowName, versionId, APPLICATION_JSON,
-            context), () -> this.client.getContext());
+        if (versionId == null) {
+            return Mono.error(new IllegalArgumentException("Parameter versionId is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, name, workflowName, versionId, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -148,28 +150,45 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkflowVersionInner>> getWithResponseAsync(String resourceGroupName, String name,
         String workflowName, String versionId, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(name, "name")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workflowName, "workflowName")) != null) {
-            return Mono.error(validationError);
+        if (name == null) {
+            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(versionId, "versionId")) != null) {
-            return Mono.error(validationError);
+        if (workflowName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workflowName is required and cannot be null."));
         }
+        if (versionId == null) {
+            return Mono.error(new IllegalArgumentException("Parameter versionId is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, name, workflowName, versionId, APPLICATION_JSON, context);
+            resourceGroupName, name, workflowName, versionId, accept, context);
     }
 
-    @Override
+    /**
+     * Gets a workflow version.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param name Site name.
+     * @param workflowName The workflow name.
+     * @param versionId The workflow versionId.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a workflow version on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<WorkflowVersionInner> getAsync(String resourceGroupName, String name, String workflowName,
         String versionId) {
@@ -177,14 +196,37 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets a workflow version.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param name Site name.
+     * @param workflowName The workflow name.
+     * @param versionId The workflow versionId.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a workflow version along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkflowVersionInner> getWithResponse(String resourceGroupName, String name, String workflowName,
         String versionId, Context context) {
         return getWithResponseAsync(resourceGroupName, name, workflowName, versionId, context).block();
     }
 
-    @Override
+    /**
+     * Gets a workflow version.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param name Site name.
+     * @param workflowName The workflow name.
+     * @param versionId The workflow versionId.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a workflow version.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkflowVersionInner get(String resourceGroupName, String name, String workflowName, String versionId) {
         return getWithResponse(resourceGroupName, name, workflowName, versionId, Context.NONE).getValue();
@@ -205,25 +247,31 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkflowVersionInner>> listSinglePageAsync(String resourceGroupName, String name,
         String workflowName, Integer top) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(name, "name")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workflowName, "workflowName")) != null) {
-            return Mono.error(validationError);
+        if (name == null) {
+            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    resourceGroupName, name, workflowName, top, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (workflowName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workflowName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, name, workflowName, top, accept, context))
+            .<PagedResponse<WorkflowVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -242,27 +290,45 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkflowVersionInner>> listSinglePageAsync(String resourceGroupName, String name,
         String workflowName, Integer top, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(name, "name")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workflowName, "workflowName")) != null) {
-            return Mono.error(validationError);
+        if (name == null) {
+            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
         }
+        if (workflowName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workflowName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, name, workflowName, top, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, name, workflowName, top, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets a list of workflow versions.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param name Site name.
+     * @param workflowName The workflow name.
+     * @param top The number of items to be included in the result.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of workflow versions as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<WorkflowVersionInner> listAsync(String resourceGroupName, String name, String workflowName,
         Integer top) {
@@ -270,7 +336,17 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    @Override
+    /**
+     * Gets a list of workflow versions.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param name Site name.
+     * @param workflowName The workflow name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of workflow versions as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<WorkflowVersionInner> listAsync(String resourceGroupName, String name, String workflowName) {
         final Integer top = null;
@@ -298,14 +374,36 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets a list of workflow versions.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param name Site name.
+     * @param workflowName The workflow name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of workflow versions as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkflowVersionInner> list(String resourceGroupName, String name, String workflowName) {
         final Integer top = null;
         return new PagedIterable<>(listAsync(resourceGroupName, name, workflowName, top));
     }
 
-    @Override
+    /**
+     * Gets a list of workflow versions.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param name Site name.
+     * @param workflowName The workflow name.
+     * @param top The number of items to be included in the result.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of workflow versions as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkflowVersionInner> list(String resourceGroupName, String name, String workflowName,
         Integer top, Context context) {
@@ -323,17 +421,18 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkflowVersionInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<WorkflowVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -348,15 +447,17 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkflowVersionInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -89,8 +90,12 @@ public final class GeoRegionProperties implements JsonSerializable<GeoRegionProp
      * @throws IOException If an error occurs while reading the GeoRegionProperties.
      */
     public static GeoRegionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            GeoRegionProperties::new, (deserializedGeoRegionProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            GeoRegionProperties deserializedGeoRegionProperties = new GeoRegionProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("description".equals(fieldName)) {
                     deserializedGeoRegionProperties.description = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -100,6 +105,9 @@ public final class GeoRegionProperties implements JsonSerializable<GeoRegionProp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedGeoRegionProperties;
+        });
     }
 }

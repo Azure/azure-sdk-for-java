@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -180,8 +181,12 @@ public final class DetectorAbnormalTimePeriod implements JsonSerializable<Detect
      * @throws IOException If an error occurs while reading the DetectorAbnormalTimePeriod.
      */
     public static DetectorAbnormalTimePeriod fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DetectorAbnormalTimePeriod::new, (deserializedDetectorAbnormalTimePeriod, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DetectorAbnormalTimePeriod deserializedDetectorAbnormalTimePeriod = new DetectorAbnormalTimePeriod();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("startTime".equals(fieldName)) {
                     deserializedDetectorAbnormalTimePeriod.startTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -206,6 +211,9 @@ public final class DetectorAbnormalTimePeriod implements JsonSerializable<Detect
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDetectorAbnormalTimePeriod;
+        });
     }
 }

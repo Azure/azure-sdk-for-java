@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.FlowAccessControlConfiguration;
 import com.azure.resourcemanager.appservice.models.FlowEndpointsConfiguration;
@@ -374,8 +375,12 @@ public final class WorkflowProperties implements JsonSerializable<WorkflowProper
      * @throws IOException If an error occurs while reading the WorkflowProperties.
      */
     public static WorkflowProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            WorkflowProperties::new, (deserializedWorkflowProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            WorkflowProperties deserializedWorkflowProperties = new WorkflowProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("provisioningState".equals(fieldName)) {
                     deserializedWorkflowProperties.provisioningState
                         = WorkflowProvisioningState.fromString(reader.getString());
@@ -412,6 +417,9 @@ public final class WorkflowProperties implements JsonSerializable<WorkflowProper
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedWorkflowProperties;
+        });
     }
 }

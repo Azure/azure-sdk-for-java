@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.InAvailabilityReasonType;
 import java.io.IOException;
@@ -102,8 +103,13 @@ public final class ResourceNameAvailabilityInner implements JsonSerializable<Res
      * @throws IOException If an error occurs while reading the ResourceNameAvailabilityInner.
      */
     public static ResourceNameAvailabilityInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ResourceNameAvailabilityInner::new, (deserializedResourceNameAvailabilityInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ResourceNameAvailabilityInner deserializedResourceNameAvailabilityInner
+                = new ResourceNameAvailabilityInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("nameAvailable".equals(fieldName)) {
                     deserializedResourceNameAvailabilityInner.nameAvailable
                         = reader.getNullable(JsonReader::getBoolean);
@@ -115,6 +121,9 @@ public final class ResourceNameAvailabilityInner implements JsonSerializable<Res
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedResourceNameAvailabilityInner;
+        });
     }
 }

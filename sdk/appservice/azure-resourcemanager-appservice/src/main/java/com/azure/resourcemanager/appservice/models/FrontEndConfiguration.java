@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,13 +74,20 @@ public final class FrontEndConfiguration implements JsonSerializable<FrontEndCon
      * @throws IOException If an error occurs while reading the FrontEndConfiguration.
      */
     public static FrontEndConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FrontEndConfiguration::new, (deserializedFrontEndConfiguration, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FrontEndConfiguration deserializedFrontEndConfiguration = new FrontEndConfiguration();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("kind".equals(fieldName)) {
                     deserializedFrontEndConfiguration.kind = FrontEndServiceType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFrontEndConfiguration;
+        });
     }
 }

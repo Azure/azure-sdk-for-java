@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -128,8 +129,12 @@ public final class RecurrenceSchedule implements JsonSerializable<RecurrenceSche
      * @throws IOException If an error occurs while reading the RecurrenceSchedule.
      */
     public static RecurrenceSchedule fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RecurrenceSchedule::new, (deserializedRecurrenceSchedule, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RecurrenceSchedule deserializedRecurrenceSchedule = new RecurrenceSchedule();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("minutes".equals(fieldName)) {
                     List<Integer> minutes = reader.readArray(reader1 -> reader1.getInt());
                     deserializedRecurrenceSchedule.minutes = minutes;
@@ -149,6 +154,9 @@ public final class RecurrenceSchedule implements JsonSerializable<RecurrenceSche
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRecurrenceSchedule;
+        });
     }
 }

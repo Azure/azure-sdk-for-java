@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -263,8 +264,12 @@ public final class FunctionAppRuntimeSettings implements JsonSerializable<Functi
      * @throws IOException If an error occurs while reading the FunctionAppRuntimeSettings.
      */
     public static FunctionAppRuntimeSettings fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FunctionAppRuntimeSettings::new, (deserializedFunctionAppRuntimeSettings, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FunctionAppRuntimeSettings deserializedFunctionAppRuntimeSettings = new FunctionAppRuntimeSettings();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("runtimeVersion".equals(fieldName)) {
                     deserializedFunctionAppRuntimeSettings.runtimeVersion = reader.getString();
                 } else if ("remoteDebuggingSupported".equals(fieldName)) {
@@ -304,6 +309,9 @@ public final class FunctionAppRuntimeSettings implements JsonSerializable<Functi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFunctionAppRuntimeSettings;
+        });
     }
 }

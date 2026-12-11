@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -80,8 +81,12 @@ public final class QueryUtterancesResult implements JsonSerializable<QueryUttera
      * @throws IOException If an error occurs while reading the QueryUtterancesResult.
      */
     public static QueryUtterancesResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            QueryUtterancesResult::new, (deserializedQueryUtterancesResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            QueryUtterancesResult deserializedQueryUtterancesResult = new QueryUtterancesResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sampleUtterance".equals(fieldName)) {
                     deserializedQueryUtterancesResult.sampleUtterance = SampleUtterance.fromJson(reader);
                 } else if ("score".equals(fieldName)) {
@@ -89,6 +94,9 @@ public final class QueryUtterancesResult implements JsonSerializable<QueryUttera
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedQueryUtterancesResult;
+        });
     }
 }

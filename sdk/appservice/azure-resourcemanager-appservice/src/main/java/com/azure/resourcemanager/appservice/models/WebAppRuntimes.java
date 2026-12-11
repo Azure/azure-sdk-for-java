@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -117,8 +118,12 @@ public final class WebAppRuntimes implements JsonSerializable<WebAppRuntimes> {
      * @throws IOException If an error occurs while reading the WebAppRuntimes.
      */
     public static WebAppRuntimes fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            WebAppRuntimes::new, (deserializedWebAppRuntimes, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            WebAppRuntimes deserializedWebAppRuntimes = new WebAppRuntimes();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("linuxRuntimeSettings".equals(fieldName)) {
                     deserializedWebAppRuntimes.linuxRuntimeSettings = WebAppRuntimeSettings.fromJson(reader);
                 } else if ("windowsRuntimeSettings".equals(fieldName)) {
@@ -130,6 +135,9 @@ public final class WebAppRuntimes implements JsonSerializable<WebAppRuntimes> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedWebAppRuntimes;
+        });
     }
 }

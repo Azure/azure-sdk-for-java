@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -61,13 +62,20 @@ public final class ArmIdWrapper implements JsonSerializable<ArmIdWrapper> {
      * @throws IOException If an error occurs while reading the ArmIdWrapper.
      */
     public static ArmIdWrapper fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ArmIdWrapper::new, (deserializedArmIdWrapper, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ArmIdWrapper deserializedArmIdWrapper = new ArmIdWrapper();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedArmIdWrapper.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedArmIdWrapper;
+        });
     }
 }

@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.Channels;
 import com.azure.resourcemanager.appservice.models.NotificationLevel;
@@ -415,8 +416,12 @@ public final class RecommendationProperties implements JsonSerializable<Recommen
      * @throws IOException If an error occurs while reading the RecommendationProperties.
      */
     public static RecommendationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RecommendationProperties::new, (deserializedRecommendationProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RecommendationProperties deserializedRecommendationProperties = new RecommendationProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("creationTime".equals(fieldName)) {
                     deserializedRecommendationProperties.creationTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -476,6 +481,9 @@ public final class RecommendationProperties implements JsonSerializable<Recommen
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRecommendationProperties;
+        });
     }
 }

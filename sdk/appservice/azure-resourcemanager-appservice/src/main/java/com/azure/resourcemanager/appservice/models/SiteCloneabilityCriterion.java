@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,8 +78,12 @@ public final class SiteCloneabilityCriterion implements JsonSerializable<SiteClo
      * @throws IOException If an error occurs while reading the SiteCloneabilityCriterion.
      */
     public static SiteCloneabilityCriterion fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SiteCloneabilityCriterion::new, (deserializedSiteCloneabilityCriterion, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SiteCloneabilityCriterion deserializedSiteCloneabilityCriterion = new SiteCloneabilityCriterion();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedSiteCloneabilityCriterion.name = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -86,6 +91,9 @@ public final class SiteCloneabilityCriterion implements JsonSerializable<SiteClo
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSiteCloneabilityCriterion;
+        });
     }
 }

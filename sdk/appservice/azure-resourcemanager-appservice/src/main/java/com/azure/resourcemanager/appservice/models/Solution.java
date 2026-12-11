@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -161,8 +162,12 @@ public final class Solution implements JsonSerializable<Solution> {
      * @throws IOException If an error occurs while reading the Solution.
      */
     public static Solution fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            Solution::new, (deserializedSolution, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Solution deserializedSolution = new Solution();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedSolution.id = reader.getNullable(JsonReader::getDouble);
                 } else if ("displayName".equals(fieldName)) {
@@ -184,6 +189,9 @@ public final class Solution implements JsonSerializable<Solution> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSolution;
+        });
     }
 }

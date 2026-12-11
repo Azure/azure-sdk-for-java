@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -65,13 +66,20 @@ public final class ResponseMetadata implements JsonSerializable<ResponseMetadata
      * @throws IOException If an error occurs while reading the ResponseMetadata.
      */
     public static ResponseMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ResponseMetadata::new, (deserializedResponseMetadata, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ResponseMetadata deserializedResponseMetadata = new ResponseMetadata();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("dataSource".equals(fieldName)) {
                     deserializedResponseMetadata.dataSource = DataSource.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedResponseMetadata;
+        });
     }
 }

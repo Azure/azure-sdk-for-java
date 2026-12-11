@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -188,8 +189,12 @@ public final class OutboundVnetRouting implements JsonSerializable<OutboundVnetR
      * @throws IOException If an error occurs while reading the OutboundVnetRouting.
      */
     public static OutboundVnetRouting fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            OutboundVnetRouting::new, (deserializedOutboundVnetRouting, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            OutboundVnetRouting deserializedOutboundVnetRouting = new OutboundVnetRouting();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("allTraffic".equals(fieldName)) {
                     deserializedOutboundVnetRouting.allTraffic = reader.getNullable(JsonReader::getBoolean);
                 } else if ("applicationTraffic".equals(fieldName)) {
@@ -203,6 +208,9 @@ public final class OutboundVnetRouting implements JsonSerializable<OutboundVnetR
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedOutboundVnetRouting;
+        });
     }
 }

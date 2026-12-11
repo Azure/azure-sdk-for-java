@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,8 +93,12 @@ public final class ContainerMemoryStatistics implements JsonSerializable<Contain
      * @throws IOException If an error occurs while reading the ContainerMemoryStatistics.
      */
     public static ContainerMemoryStatistics fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ContainerMemoryStatistics::new, (deserializedContainerMemoryStatistics, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ContainerMemoryStatistics deserializedContainerMemoryStatistics = new ContainerMemoryStatistics();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("usage".equals(fieldName)) {
                     deserializedContainerMemoryStatistics.usage = reader.getNullable(JsonReader::getLong);
                 } else if ("maxUsage".equals(fieldName)) {
@@ -103,6 +108,9 @@ public final class ContainerMemoryStatistics implements JsonSerializable<Contain
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedContainerMemoryStatistics;
+        });
     }
 }

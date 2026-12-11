@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,8 +103,12 @@ public final class AppLogsConfiguration implements JsonSerializable<AppLogsConfi
      * @throws IOException If an error occurs while reading the AppLogsConfiguration.
      */
     public static AppLogsConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AppLogsConfiguration::new, (deserializedAppLogsConfiguration, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AppLogsConfiguration deserializedAppLogsConfiguration = new AppLogsConfiguration();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("destination".equals(fieldName)) {
                     deserializedAppLogsConfiguration.destination = reader.getString();
                 } else if ("logAnalyticsConfiguration".equals(fieldName)) {
@@ -112,6 +117,9 @@ public final class AppLogsConfiguration implements JsonSerializable<AppLogsConfi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAppLogsConfiguration;
+        });
     }
 }

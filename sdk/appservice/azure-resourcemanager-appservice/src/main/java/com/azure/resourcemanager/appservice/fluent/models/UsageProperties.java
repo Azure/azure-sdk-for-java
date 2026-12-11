@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.ComputeModeOptions;
 import java.io.IOException;
@@ -162,8 +163,12 @@ public final class UsageProperties implements JsonSerializable<UsageProperties> 
      * @throws IOException If an error occurs while reading the UsageProperties.
      */
     public static UsageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            UsageProperties::new, (deserializedUsageProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            UsageProperties deserializedUsageProperties = new UsageProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("displayName".equals(fieldName)) {
                     deserializedUsageProperties.displayName = reader.getString();
                 } else if ("resourceName".equals(fieldName)) {
@@ -184,6 +189,9 @@ public final class UsageProperties implements JsonSerializable<UsageProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedUsageProperties;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.AppLogsConfiguration;
 import com.azure.resourcemanager.appservice.models.ArcConfiguration;
@@ -302,8 +303,12 @@ public final class KubeEnvironmentProperties implements JsonSerializable<KubeEnv
      * @throws IOException If an error occurs while reading the KubeEnvironmentProperties.
      */
     public static KubeEnvironmentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            KubeEnvironmentProperties::new, (deserializedKubeEnvironmentProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KubeEnvironmentProperties deserializedKubeEnvironmentProperties = new KubeEnvironmentProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("provisioningState".equals(fieldName)) {
                     deserializedKubeEnvironmentProperties.provisioningState
                         = KubeEnvironmentProvisioningState.fromString(reader.getString());
@@ -330,6 +335,9 @@ public final class KubeEnvironmentProperties implements JsonSerializable<KubeEnv
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedKubeEnvironmentProperties;
+        });
     }
 }

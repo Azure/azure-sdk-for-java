@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.ErrorEntity;
 import com.azure.resourcemanager.appservice.models.OperationStatus;
@@ -181,8 +182,12 @@ public final class OperationInner implements JsonSerializable<OperationInner> {
      * @throws IOException If an error occurs while reading the OperationInner.
      */
     public static OperationInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            OperationInner::new, (deserializedOperationInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            OperationInner deserializedOperationInner = new OperationInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedOperationInner.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -207,6 +212,9 @@ public final class OperationInner implements JsonSerializable<OperationInner> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedOperationInner;
+        });
     }
 }

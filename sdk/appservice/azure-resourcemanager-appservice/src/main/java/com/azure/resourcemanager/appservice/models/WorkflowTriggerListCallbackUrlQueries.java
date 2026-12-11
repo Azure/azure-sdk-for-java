@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -123,9 +124,13 @@ public final class WorkflowTriggerListCallbackUrlQueries
      * @throws IOException If an error occurs while reading the WorkflowTriggerListCallbackUrlQueries.
      */
     public static WorkflowTriggerListCallbackUrlQueries fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            WorkflowTriggerListCallbackUrlQueries::new,
-            (deserializedWorkflowTriggerListCallbackUrlQueries, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            WorkflowTriggerListCallbackUrlQueries deserializedWorkflowTriggerListCallbackUrlQueries
+                = new WorkflowTriggerListCallbackUrlQueries();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("api-version".equals(fieldName)) {
                     deserializedWorkflowTriggerListCallbackUrlQueries.apiVersion = reader.getString();
                 } else if ("sp".equals(fieldName)) {
@@ -139,6 +144,9 @@ public final class WorkflowTriggerListCallbackUrlQueries
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedWorkflowTriggerListCallbackUrlQueries;
+        });
     }
 }

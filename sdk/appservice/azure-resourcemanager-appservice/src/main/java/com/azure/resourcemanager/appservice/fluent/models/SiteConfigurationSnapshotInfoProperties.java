@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -78,9 +79,13 @@ public final class SiteConfigurationSnapshotInfoProperties
      * @throws IOException If an error occurs while reading the SiteConfigurationSnapshotInfoProperties.
      */
     public static SiteConfigurationSnapshotInfoProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SiteConfigurationSnapshotInfoProperties::new,
-            (deserializedSiteConfigurationSnapshotInfoProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SiteConfigurationSnapshotInfoProperties deserializedSiteConfigurationSnapshotInfoProperties
+                = new SiteConfigurationSnapshotInfoProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("time".equals(fieldName)) {
                     deserializedSiteConfigurationSnapshotInfoProperties.time = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -90,6 +95,9 @@ public final class SiteConfigurationSnapshotInfoProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSiteConfigurationSnapshotInfoProperties;
+        });
     }
 }

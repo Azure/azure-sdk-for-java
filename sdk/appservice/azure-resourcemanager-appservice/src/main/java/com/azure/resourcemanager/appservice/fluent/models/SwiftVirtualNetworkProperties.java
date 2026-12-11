@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,8 +105,13 @@ public final class SwiftVirtualNetworkProperties implements JsonSerializable<Swi
      * @throws IOException If an error occurs while reading the SwiftVirtualNetworkProperties.
      */
     public static SwiftVirtualNetworkProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SwiftVirtualNetworkProperties::new, (deserializedSwiftVirtualNetworkProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SwiftVirtualNetworkProperties deserializedSwiftVirtualNetworkProperties
+                = new SwiftVirtualNetworkProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("subnetResourceId".equals(fieldName)) {
                     deserializedSwiftVirtualNetworkProperties.subnetResourceId = reader.getString();
                 } else if ("swiftSupported".equals(fieldName)) {
@@ -114,6 +120,9 @@ public final class SwiftVirtualNetworkProperties implements JsonSerializable<Swi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSwiftVirtualNetworkProperties;
+        });
     }
 }

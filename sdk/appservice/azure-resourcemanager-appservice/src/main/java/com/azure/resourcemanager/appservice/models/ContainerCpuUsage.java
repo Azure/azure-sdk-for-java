@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -108,8 +109,12 @@ public final class ContainerCpuUsage implements JsonSerializable<ContainerCpuUsa
      * @throws IOException If an error occurs while reading the ContainerCpuUsage.
      */
     public static ContainerCpuUsage fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ContainerCpuUsage::new, (deserializedContainerCpuUsage, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ContainerCpuUsage deserializedContainerCpuUsage = new ContainerCpuUsage();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("totalUsage".equals(fieldName)) {
                     deserializedContainerCpuUsage.totalUsage = reader.getNullable(JsonReader::getLong);
                 } else if ("perCpuUsage".equals(fieldName)) {
@@ -122,6 +127,9 @@ public final class ContainerCpuUsage implements JsonSerializable<ContainerCpuUsa
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedContainerCpuUsage;
+        });
     }
 }

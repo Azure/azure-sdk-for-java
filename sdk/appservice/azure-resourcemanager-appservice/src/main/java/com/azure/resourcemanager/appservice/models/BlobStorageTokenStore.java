@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,13 +76,20 @@ public final class BlobStorageTokenStore implements JsonSerializable<BlobStorage
      * @throws IOException If an error occurs while reading the BlobStorageTokenStore.
      */
     public static BlobStorageTokenStore fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BlobStorageTokenStore::new, (deserializedBlobStorageTokenStore, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BlobStorageTokenStore deserializedBlobStorageTokenStore = new BlobStorageTokenStore();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sasUrlSettingName".equals(fieldName)) {
                     deserializedBlobStorageTokenStore.sasUrlSettingName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBlobStorageTokenStore;
+        });
     }
 }

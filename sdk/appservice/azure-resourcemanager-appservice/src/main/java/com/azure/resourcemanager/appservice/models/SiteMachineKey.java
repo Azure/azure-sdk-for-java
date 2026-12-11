@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,8 +108,12 @@ public final class SiteMachineKey implements JsonSerializable<SiteMachineKey> {
      * @throws IOException If an error occurs while reading the SiteMachineKey.
      */
     public static SiteMachineKey fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SiteMachineKey::new, (deserializedSiteMachineKey, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SiteMachineKey deserializedSiteMachineKey = new SiteMachineKey();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("validation".equals(fieldName)) {
                     deserializedSiteMachineKey.validation = reader.getString();
                 } else if ("validationKey".equals(fieldName)) {
@@ -120,6 +125,9 @@ public final class SiteMachineKey implements JsonSerializable<SiteMachineKey> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSiteMachineKey;
+        });
     }
 }
