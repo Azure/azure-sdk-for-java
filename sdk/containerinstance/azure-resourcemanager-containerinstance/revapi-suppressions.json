@@ -6,6 +6,11 @@
       "ignore": true,
       "differences": [
         {
+          "code": "java.method.removed",
+          "old": "method java.lang.String com.azure.resourcemanager.containerinstance.models.AzureFileVolume::userAssignedIdentityClientId()",
+          "justification": "Renamed to userManagedIdentityClientId() to match the only wire property the service ever supported."
+        },
+        {
           "code": "java.method.visibilityReduced",
           "old": {
             "matcher": "regex",
