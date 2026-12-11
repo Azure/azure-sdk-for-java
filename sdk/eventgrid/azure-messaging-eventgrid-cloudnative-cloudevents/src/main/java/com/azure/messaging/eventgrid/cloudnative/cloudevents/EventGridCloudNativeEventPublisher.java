@@ -207,4 +207,13 @@ public final class EventGridCloudNativeEventPublisher {
             .forEach(name -> cloudEvent.addExtensionAttribute(name, event.getAttribute(name)));
         return cloudEvent;
     }
+
+    /**
+     * Exposes a mock API for the API Review Hub artifact smoke test.
+     *
+     * @return the fixture identifier
+     */
+    public static String apiReviewSmokeTest() {
+        return "cloudevents";
+    }
 }
