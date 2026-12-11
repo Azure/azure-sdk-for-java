@@ -14,6 +14,10 @@ Identify the target PR/head, Java module, exact generation input revision,
 affected operation, HTTP method, response status, wire header, expected schema,
 and expected generated Java header getter/type. Read the actual operation:
 do not infer its HTTP method or operation ID from another Storage service.
+For a handwritten Swagger port, also identify the source TypeSpec PR, its base
+and head revisions, and the emitted contract for the consumed API version.
+A .NET SDK PR or the latest TypeSpec file alone is not the source-delta evidence.
+Record whether the TypeSpec PR is merged, open, or closed without merging.
 
 ## Steps
 
@@ -22,12 +26,34 @@ do not infer its HTTP method or operation ID from another Storage service.
    latest input. Record the source revision and local contract path.
    For a public-property rename, distinguish the public name from the wire name.
 
-2. Verify the header on the **specific operation and response**, including type,
+2. **Reconcile the complete Swagger feature delta with the TypeSpec PR delta.**
+   Compare added, changed, and removed contract elements, not just whether the
+   desired header appears somewhere in the final files. Use the feature PR's
+   baseline after any separate version-copy work.
+
+   Every manual Swagger change must map to the source TypeSpec PR's model,
+   operation, or emitted OpenAPI change. Verify in-scope TypeSpec changes were
+   not omitted, while leaving unrelated operations and unconsumed API versions
+   alone. Record a table of Swagger changes, source PR hunks/contract nodes,
+   and any justified translation.
+
+   Compare wire semantics: resolved operation/route, HTTP method, response,
+   wire name, optionality, type, encoding, constraints, version applicability,
+   and documentation. Emitters can represent endpoints, references, or
+   overload paths differently. Do not equate literal JSON-pointer differences
+   with wire differences, or ignore them without resolving their meaning.
+   Explicitly justify generator naming/encoding adaptations; do not silently
+   normalize unrelated differences.
+
+   An untraced Swagger change or an omitted in-scope source change blocks
+   readiness. Closed/unmerged source work is not evidence of approval.
+
+3. Verify the header on the **specific operation and response**, including type,
    format, and relevant documentation. Finding the name elsewhere in the spec
    is insufficient. Determine whether the contract needs changing before
    writing any model field, accessor, mapper, or test implementation.
 
-3. For AutoRest Java response headers backed by Swagger 2 JSON, run the checker
+4. For AutoRest Java response headers backed by Swagger 2 JSON, run the checker
    from this skill's `scripts` directory:
 
    ```powershell
@@ -43,8 +69,9 @@ do not infer its HTTP method or operation ID from another Storage service.
    It only reads files and emits JSON evidence, including content hashes.
    Exit `0` means both structural checks passed; exit `2` means blocked.
    Invalid input or malformed JSON is an error, never a successful gate.
+   This helper checks structure, not the TypeSpec-to-Swagger delta audit above.
 
-4. Follow the result:
+5. After the source-delta audit passes, follow the checker result:
 
    - `specificationReady: false`: resolve the missing or incorrect contract.
      Use [the Swagger workflow](../azure-storage-swagger-feature-branch/SKILL.md)
@@ -56,14 +83,16 @@ do not infer its HTTP method or operation ID from another Storage service.
      schema and generated accessor, record the evidence, and allow handwritten
      implementation. Structural readiness does not replace behavior tests.
 
-5. Unsupported formats or unresolved references are **blocked**, not an excuse
+6. Unsupported formats or unresolved references are **blocked**, not an excuse
    to skip the check. Obtain a resolved Swagger contract through existing
    tooling or identify the additional check needed. Do not claim this helper
    validates all TypeSpec/OpenAPI shapes.
 
 ## Done signal
 
-Save the gate result in the session store with the source revision and decision.
+Save both the source-delta audit and checker result in the session store with
+the source PR/base/head, consumed revision, and decision. A successful structural
+check does not replace source parity evidence.
 Re-run it before implementation if the spec or generated source changes.
 For changes unrelated to response headers, record why this particular gate does
 not apply and follow the existing generation checks.

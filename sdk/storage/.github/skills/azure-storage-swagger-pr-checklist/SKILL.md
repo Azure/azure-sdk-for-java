@@ -19,6 +19,7 @@ accepted by someone authorized to approve it.
 - **PR number** in `Azure/azure-rest-api-specs`. Ask if not given.
 - **Local clone** of `azure-rest-api-specs` (usually a sibling of the current repo).
   If there are several, ask which one.
+- **Source TypeSpec PR and pinned base/head**, not only the consuming .NET PR.
 
 ## Gather the facts first
 
@@ -46,6 +47,22 @@ Never mark an item as passing without evidence.
       directories moved, the PR must follow the new layout.
 
 **Example:** `specification/storage/data-plane/FileStorage/stable/{api-version}/file.json`
+
+### TypeSpec-to-Swagger parity
+
+- [ ] Every added, changed, or removed Swagger contract element is traced to the
+      actual TypeSpec PR delta at the consumed API version.
+- [ ] Wire names, operation/route, HTTP method, response, optionality, types,
+      encoding, version applicability, and documentation agree.
+- [ ] Any endpoint/overload representation or generator naming/encoding
+      adaptation is explicitly explained rather than silently ignored.
+- [ ] No unrelated Swagger changes were introduced and no in-scope source
+      changes were omitted.
+- [ ] Source PR status and immutable revisions are recorded; a closed/unmerged
+      source PR is not treated as approved merely because validation passes.
+
+Use the [spec-readiness audit](../azure-storage-spec-readiness/SKILL.md).
+Header-presence checks and successful regeneration do not establish this parity.
 
 ## 2. README and Avocado validation
 
@@ -109,6 +126,7 @@ example, pre-existing violations in the copied handwritten file rather than new 
 - [ ] cspell passes.
 - [ ] Protected Files passes.
 - [ ] Directory structure and API version are correct.
+- [ ] TypeSpec-to-Swagger delta parity is verified with source evidence.
 - [ ] TypeSpec exception is approved.
 - [ ] Remaining CI exceptions are explicitly approved.
 - [ ] Authorized approval is received before merging.

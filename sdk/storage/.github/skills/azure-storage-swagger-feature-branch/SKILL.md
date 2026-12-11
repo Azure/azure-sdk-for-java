@@ -126,6 +126,12 @@ Then report the branch name, its base, and the file to edit:
 
 ## Making the feature changes (when asked)
 
+- Identify the actual TypeSpec PR and pin its base/head before editing. Compare
+  the whole manual Swagger feature diff with that source delta, using the
+  consumed version's emitted contract where available. Follow the
+  [spec-readiness audit](../azure-storage-spec-readiness/SKILL.md) and record
+  evidence for every changed Swagger element, including naming/encoding
+  translations. A .NET SDK diff alone is not sufficient.
 - Compare the TypeSpec PR's `models.tsp`, `routes.tsp` and `client.tsp` changes (and its `generated_<service>.json`
   diff, if present) with the handwritten file, and make the equivalent change in the handwritten file's existing style:
   - New response header: add it under each relevant `responses.<status>.headers`.
