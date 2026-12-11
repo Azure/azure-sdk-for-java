@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.appconfiguration.config.implementation;
 
+import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.EMPTY_LABEL;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.E_TAG;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.FEATURE_FLAG_CONTENT_TYPE;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.FEATURE_FLAG_REFERENCE;
@@ -14,6 +15,7 @@ import static com.azure.spring.cloud.appconfiguration.config.implementation.Test
 import static com.azure.spring.cloud.appconfiguration.config.implementation.TestConstants.TEST_E_TAG;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.TestConstants.USERS;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.TestUtils.createItemFeatureFlag;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -53,6 +55,7 @@ import com.azure.spring.cloud.appconfiguration.config.implementation.feature.ent
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Feature;
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Variant;
 import com.azure.spring.cloud.appconfiguration.config.implementation.http.policy.FeatureFlagTracing;
+import com.azure.spring.cloud.appconfiguration.config.implementation.properties.FeatureFlagKeyValueSelector;
 
 public class FeatureFlagClientTest {
 
@@ -134,6 +137,40 @@ public class FeatureFlagClientTest {
             featureFlagsList.get(0).getConfigurationSettings().get(0).getKey());
         assertEquals(".appconfig.featureflag/Beta", featureFlagsList.get(0).getConfigurationSettings().get(1).getKey());
         assertEquals(2, featureFlagClient.getFeatureFlags().size());
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+        "dev,prod|true|dev,prod",
+        ",prod|true|NO_LABEL,prod",
+        "prod,|false|prod,NO_LABEL",
+        "dev,prod,dev|false|dev,prod,dev",
+        "prod,dev,prod|true|prod,dev,prod",
+        "null|true|dev,prod",
+        "''|false|NO_LABEL"
+    }, delimiter = '|', nullValues = "null")
+    public void lastConfiguredLabelWins(String labelFilter, boolean expectedEnabled, String expectedLoadOrder) {
+        String[] labels = new FeatureFlagKeyValueSelector().setLabelFilter(labelFilter)
+            .getLabelFilter(List.of("dev", "prod"));
+        when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any(Context.class))).thenAnswer(invocation -> {
+            SettingSelector selector = invocation.getArgument(0);
+            String label = selector.getLabelFilter();
+            List<ConfigurationSetting> settings = List.of(
+                new FeatureFlagConfigurationSetting("Alpha", "prod".equals(label)).setLabel(label));
+            return new WatchedConfigurationSettings(null, settings);
+        });
+
+        featureFlagClient.loadFeatureFlags(clientMock, null, labels, null, context);
+
+        assertEquals(1, featureFlagClient.getFeatureFlags().size());
+        assertEquals(expectedEnabled, featureFlagClient.getFeatureFlags().get(0).isEnabled());
+
+        String[] expectedLabels = expectedLoadOrder.replace("NO_LABEL", EMPTY_LABEL).split(",");
+        ArgumentCaptor<SettingSelector> selectorCaptor = ArgumentCaptor.forClass(SettingSelector.class);
+        Mockito.verify(clientMock, Mockito.times(expectedLabels.length))
+            .listSettingsByPage(selectorCaptor.capture(), Mockito.any(Context.class));
+        assertArrayEquals(expectedLabels, selectorCaptor.getAllValues().stream()
+            .map(SettingSelector::getLabelFilter).toArray(String[]::new));
     }
 
     @Test

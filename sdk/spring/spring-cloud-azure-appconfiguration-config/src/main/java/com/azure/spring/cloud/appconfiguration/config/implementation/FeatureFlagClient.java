@@ -18,7 +18,6 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -89,12 +88,9 @@ class FeatureFlagClient {
             keyFilter = FEATURE_FLAG_PREFIX + customKeyFilter;
         }
 
-        List<String> labels = new ArrayList<>(Arrays.asList(labelFilter));
-        Collections.reverse(labels);
-
         Context featureFlagContext = context.addData("FeatureFlagTracing", tracing);
 
-        for (String label : labels) {
+        for (String label : labelFilter) {
             SettingSelector settingSelector = new SettingSelector().setKeyFilter(keyFilter).setLabelFilter(label);
 
             if (tagsFilter != null && !tagsFilter.isEmpty()) {

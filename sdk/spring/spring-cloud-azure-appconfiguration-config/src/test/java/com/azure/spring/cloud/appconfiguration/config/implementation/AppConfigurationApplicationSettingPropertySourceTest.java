@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.appconfiguration.config.implementation;
 
+import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.EMPTY_LABEL;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.FEATURE_FLAG_CONTENT_TYPE;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.TestConstants.TEST_CONN_STRING;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.TestConstants.TEST_KEY_1;
@@ -33,6 +34,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -46,6 +49,7 @@ import com.azure.data.appconfiguration.models.ConfigurationSetting;
 import com.azure.data.appconfiguration.models.FeatureFlagConfigurationSetting;
 import com.azure.data.appconfiguration.models.SettingSelector;
 import com.azure.spring.cloud.appconfiguration.config.implementation.http.policy.TracingInfo;
+import com.azure.spring.cloud.appconfiguration.config.implementation.properties.AppConfigurationKeyValueSelector;
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.AppConfigurationProperties;
 
 public class AppConfigurationApplicationSettingPropertySourceTest {
@@ -148,6 +152,48 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
         assertThat(propertySource.getProperty(TEST_KEY_1)).isEqualTo(TEST_VALUE_1);
         assertThat(propertySource.getProperty(TEST_KEY_2)).isEqualTo(TEST_VALUE_2);
         assertThat(propertySource.getProperty(TEST_KEY_3)).isEqualTo(TEST_VALUE_3);
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+        "dev,prod|prod|dev|dev,prod",
+        ",prod|prod|NO_LABEL|NO_LABEL,prod",
+        "prod,|NO_LABEL|NO_LABEL|prod,NO_LABEL",
+        "dev,prod,dev|dev|dev|dev,prod,dev",
+        "prod,dev,prod|prod|dev|prod,dev,prod",
+        "null|prod|dev|dev,prod",
+        "''|NO_LABEL|NO_LABEL|NO_LABEL"
+    }, delimiter = '|', nullValues = "null")
+    public void lastConfiguredLabelWins(String labelFilter, String expectedLabel, String expectedFallback,
+        String expectedLoadOrder) {
+        String[] labels = new AppConfigurationKeyValueSelector().setLabelFilter(labelFilter)
+            .getLabelFilter(List.of("dev", "prod"));
+        AppConfigurationApplicationSettingPropertySource source = new AppConfigurationApplicationSettingPropertySource(
+            TEST_STORE_NAME, clientMock, keyVaultClientFactoryMock, KEY_FILTER, labels, null, featureFlagClientMock);
+
+        when(clientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenAnswer(invocation -> {
+            SettingSelector selector = invocation.getArgument(0);
+            String label = selector.getLabelFilter();
+            return List.of(
+                new ConfigurationSetting().setKey(KEY_FILTER + "shared").setValue(label),
+                new ConfigurationSetting().setKey(KEY_FILTER + ("prod".equals(label) ? "prodOnly" : "fallbackOnly"))
+                    .setValue(label));
+        });
+
+        source.initProperties(null, contextMock);
+
+        assertThat(source.getProperty("shared"))
+            .isEqualTo("NO_LABEL".equals(expectedLabel) ? EMPTY_LABEL : expectedLabel);
+        assertThat(source.getProperty("fallbackOnly"))
+            .isEqualTo("NO_LABEL".equals(expectedFallback) ? EMPTY_LABEL : expectedFallback);
+
+        String expectedLabels = expectedLoadOrder.replace("NO_LABEL", EMPTY_LABEL);
+        assertThat(source.getName()).isEqualTo(TEST_STORE_NAME + expectedLabels);
+        ArgumentCaptor<SettingSelector> selectorCaptor = ArgumentCaptor.forClass(SettingSelector.class);
+        verify(clientMock, Mockito.times(expectedLabels.split(",").length))
+            .listSettings(selectorCaptor.capture(), Mockito.any(Context.class));
+        assertThat(selectorCaptor.getAllValues()).extracting(SettingSelector::getLabelFilter)
+            .containsExactly(expectedLabels.split(","));
     }
 
     @Test

@@ -5,8 +5,6 @@ package com.azure.spring.cloud.appconfiguration.config.implementation;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -84,12 +82,7 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
 
         replicaClient.getTracingInfo().resetAiConfigurationTracing();
 
-        List<String> labels = new ArrayList<>(Arrays.asList(labelFilters));
-
-        // Reverse labels so they have the right priority order.
-        Collections.reverse(labels);
-
-        for (String label : labels) {
+        for (String label : labelFilters) {
             SettingSelector settingSelector = new SettingSelector().setKeyFilter(keyFilter + "*").setLabelFilter(label);
 
             if (tagsFilter != null && !tagsFilter.isEmpty()) {
