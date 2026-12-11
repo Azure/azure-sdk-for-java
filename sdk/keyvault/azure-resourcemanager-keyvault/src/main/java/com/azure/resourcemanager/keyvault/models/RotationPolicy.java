@@ -7,6 +7,7 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -107,8 +108,12 @@ public final class RotationPolicy implements JsonSerializable<RotationPolicy> {
      * @throws IOException If an error occurs while reading the RotationPolicy.
      */
     public static RotationPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RotationPolicy::new, (deserializedRotationPolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RotationPolicy deserializedRotationPolicy = new RotationPolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("attributes".equals(fieldName)) {
                     deserializedRotationPolicy.attributes = KeyRotationPolicyAttributes.fromJson(reader);
                 } else if ("lifetimeActions".equals(fieldName)) {
@@ -118,6 +123,9 @@ public final class RotationPolicy implements JsonSerializable<RotationPolicy> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRotationPolicy;
+        });
     }
 }

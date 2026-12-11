@@ -7,6 +7,7 @@ package com.azure.resourcemanager.keyvault.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.keyvault.models.GeoReplicationRegionProvisioningState;
 import java.io.IOException;
@@ -116,8 +117,12 @@ public final class MhsmGeoReplicatedRegionInner implements JsonSerializable<Mhsm
      * @throws IOException If an error occurs while reading the MhsmGeoReplicatedRegionInner.
      */
     public static MhsmGeoReplicatedRegionInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MhsmGeoReplicatedRegionInner::new, (deserializedMhsmGeoReplicatedRegionInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MhsmGeoReplicatedRegionInner deserializedMhsmGeoReplicatedRegionInner = new MhsmGeoReplicatedRegionInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedMhsmGeoReplicatedRegionInner.name = reader.getString();
                 } else if ("provisioningState".equals(fieldName)) {
@@ -128,6 +133,9 @@ public final class MhsmGeoReplicatedRegionInner implements JsonSerializable<Mhsm
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMhsmGeoReplicatedRegionInner;
+        });
     }
 }

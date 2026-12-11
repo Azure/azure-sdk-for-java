@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -134,8 +135,12 @@ public final class DeletedVaultProperties implements JsonSerializable<DeletedVau
      * @throws IOException If an error occurs while reading the DeletedVaultProperties.
      */
     public static DeletedVaultProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DeletedVaultProperties::new, (deserializedDeletedVaultProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DeletedVaultProperties deserializedDeletedVaultProperties = new DeletedVaultProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("vaultId".equals(fieldName)) {
                     deserializedDeletedVaultProperties.vaultId = reader.getString();
                 } else if ("location".equals(fieldName)) {
@@ -155,6 +160,9 @@ public final class DeletedVaultProperties implements JsonSerializable<DeletedVau
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDeletedVaultProperties;
+        });
     }
 }
