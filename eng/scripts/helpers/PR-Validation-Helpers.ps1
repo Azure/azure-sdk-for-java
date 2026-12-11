@@ -299,8 +299,8 @@ function Get-PRPackageDiscoveryErrors {
                 if (-not $parameters) { throw 'CI YAML is missing extends.parameters.' }
                 $ciSdkType = if ($parameters['SDKType']) { $parameters['SDKType'] } else { 'client' }
                 if ($ciSdkType -ne $SdkType) { continue }
-                if (-not $parameters['ServiceDirectory'] -or -not $parameters['Artifacts']) {
-                    throw 'Applicable CI YAML must declare ServiceDirectory and Artifacts.'
+                if (-not $parameters['ServiceDirectory'] -or $parameters['Artifacts'] -isnot [System.Collections.IList]) {
+                    throw 'Applicable CI YAML must declare ServiceDirectory and an Artifacts list.'
                 }
                 $ciService = [System.IO.Path]::GetRelativePath((Join-Path $RepositoryRoot 'sdk'), $ci.DirectoryName).Replace('\', '/')
                 if ($parameters.ServiceDirectory -cne $ciService) {
