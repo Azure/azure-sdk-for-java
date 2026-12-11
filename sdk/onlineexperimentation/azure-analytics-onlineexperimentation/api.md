@@ -1,13 +1,13 @@
 ```java
 maven {
     parent : com.azure:azure-client-sdk-parent:1.7.0
-    properties : com.azure:azure-analytics-onlineexperimentation:1.0.0-beta.1
+    properties : com.azure:azure-analytics-onlineexperimentation:1.0.0
     name : Microsoft Azure SDK for Online Experimentation
     description : This package contains Microsoft Azure Online Experimentation client library.
     dependencies {
         // compile scope
-        com.azure:azure-core 1.55.4
-        com.azure:azure-core-http-netty 1.15.12
+        com.azure:azure-core 1.62.0
+        com.azure:azure-core-http-netty 1.18.0
     }
 }
 module com.azure.analytics.onlineexperimentation {
@@ -81,6 +81,8 @@ package com.azure.analytics.onlineexperimentation {
         public Response<ExperimentMetric> updateMetricWithResponse(String experimentMetricId, ExperimentMetric resource, RequestOptions requestOptions)
         @Generated public ExperimentMetricValidationResult validateMetric(ExperimentMetric body)
         @Generated public Response<BinaryData> validateMetricWithResponse(BinaryData body, RequestOptions requestOptions)
+        // Non-Service Methods:
+        public String apiReviewSmokeTest()
     }
     @ServiceClientBuilder(serviceClients = { OnlineExperimentationClient, OnlineExperimentationAsyncClient })
     public final class OnlineExperimentationClientBuilder implements HttpTrait<OnlineExperimentationClientBuilder> , ConfigurationTrait<OnlineExperimentationClientBuilder> , TokenCredentialTrait<OnlineExperimentationClientBuilder> , EndpointTrait<OnlineExperimentationClientBuilder> {
