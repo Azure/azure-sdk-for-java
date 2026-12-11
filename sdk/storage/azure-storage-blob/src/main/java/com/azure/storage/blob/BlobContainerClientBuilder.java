@@ -36,7 +36,6 @@ import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.implementation.connectionstring.StorageAuthenticationSettings;
 import com.azure.storage.common.implementation.connectionstring.StorageConnectionString;
 import com.azure.storage.common.implementation.connectionstring.StorageEndpoint;
-import com.azure.storage.common.policy.ExpectContinueOptions;
 import com.azure.storage.common.policy.RequestRetryOptions;
 
 import java.net.MalformedURLException;
@@ -92,8 +91,6 @@ public final class BlobContainerClientBuilder implements TokenCredentialTrait<Bl
     private Configuration configuration;
     private BlobServiceVersion version;
     private BlobAudience audience;
-    private ExpectContinueOptions expectContinueOptions;
-    private SessionContext sessionContext = new SessionContext();
 
     /**
      * Creates a builder instance that is able to configure and construct {@link BlobContainerClient ContainerClients}
@@ -101,23 +98,6 @@ public final class BlobContainerClientBuilder implements TokenCredentialTrait<Bl
      */
     public BlobContainerClientBuilder() {
         logOptions = getDefaultHttpLogOptions();
-    }
-
-    /**
-     * Sets the {@link SessionContext} used for session-based authentication of eligible GET blob requests made by blob
-     * clients derived from this container client.
-     * Applies when this builder constructs a pipeline with a {@link TokenCredential}; requests that are not
-     * eligible continue to use bearer token authentication. Sessions are disabled by default.
-     * <p>
-     * Session-enabled clients built with the same context instance share a session cache. See {@link SessionContext}
-     * for configuration, cache-sharing requirements, and the effect of changing settings after a client is built.
-     *
-     * @param sessionContext The session context for the HTTP pipeline, or {@code null} to reset to a new default context.
-     * @return the updated BlobContainerClientBuilder object.
-     */
-    public BlobContainerClientBuilder sessionContext(SessionContext sessionContext) {
-        this.sessionContext = sessionContext != null ? sessionContext : new SessionContext();
-        return this;
     }
 
     /**
@@ -153,7 +133,7 @@ public final class BlobContainerClientBuilder implements TokenCredentialTrait<Bl
 
         BlobServiceVersion serviceVersion = version != null ? version : BlobServiceVersion.getLatest();
 
-        HttpPipeline pipeline = constructPipeline(blobContainerName, serviceVersion);
+        HttpPipeline pipeline = constructPipeline();
 
         return new BlobContainerClient(pipeline, endpoint, serviceVersion, accountName, blobContainerName,
             customerProvidedKey, encryptionScope, blobContainerEncryptionScope);
@@ -194,19 +174,18 @@ public final class BlobContainerClientBuilder implements TokenCredentialTrait<Bl
 
         BlobServiceVersion serviceVersion = version != null ? version : BlobServiceVersion.getLatest();
 
-        HttpPipeline pipeline = constructPipeline(blobContainerName, serviceVersion);
+        HttpPipeline pipeline = constructPipeline();
 
         return new BlobContainerAsyncClient(pipeline, endpoint, serviceVersion, accountName, blobContainerName,
             customerProvidedKey, encryptionScope, blobContainerEncryptionScope);
     }
 
-    private HttpPipeline constructPipeline(String containerName, BlobServiceVersion serviceVersion) {
-        if (httpPipeline != null) {
-            return httpPipeline;
-        }
-        return BuilderHelper.buildPipeline(storageSharedKeyCredential, tokenCredential, azureSasCredential, sasToken,
-            endpoint, retryOptions, coreRetryOptions, logOptions, clientOptions, httpClient, perCallPolicies,
-            perRetryPolicies, configuration, audience, expectContinueOptions, LOGGER, sessionContext, serviceVersion);
+    private HttpPipeline constructPipeline() {
+        return (httpPipeline != null)
+            ? httpPipeline
+            : BuilderHelper.buildPipeline(storageSharedKeyCredential, tokenCredential, azureSasCredential, sasToken,
+                endpoint, retryOptions, coreRetryOptions, logOptions, clientOptions, httpClient, perCallPolicies,
+                perRetryPolicies, configuration, audience, LOGGER);
     }
 
     /**
@@ -627,19 +606,4 @@ public final class BlobContainerClientBuilder implements TokenCredentialTrait<Bl
         this.audience = audience;
         return this;
     }
-
-    /**
-     * Sets the behavior for applying the HTTP header {@code Expect: 100-continue} to requests that carry a body.
-     * <p>
-     * The header is not applied unless this is set, and requires an HTTP client that withholds the request body
-     * until the service responds.
-     *
-     * @param expectContinueOptions {@link ExpectContinueOptions} to be used when sending requests with a body.
-     * @return the updated BlobContainerClientBuilder object
-     */
-    public BlobContainerClientBuilder expectContinueBehavior(ExpectContinueOptions expectContinueOptions) {
-        this.expectContinueOptions = expectContinueOptions;
-        return this;
-    }
-
 }

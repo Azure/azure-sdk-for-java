@@ -1,60 +1,5 @@
 # Release History
 
-## 12.38.0-beta.2 (Unreleased)
-
-### Features Added
-- Added support for service version 2026-12-06.
-- Session-based authentication now also applies to Blob GET requests that use structured message content validation
-  (`ContentValidationAlgorithm.CRC64` or `AUTO`). Previously, these requests always used bearer token authentication.
-
-### Breaking Changes
-
-### Bugs Fixed
-- Fixed missing access-tier information on downloads. Added `getAccessTier()`, `isAccessTierInferred()`,
-  `getAccessTierChangeTime()`, and `getSmartAccessTier()` to `BlobDownloadHeaders`, restoring previously documented
-  support, and populated the same properties on the `BlobProperties` returned by `downloadToFile`, `openInputStream`,
-  and `openSeekableByteChannelRead`, which previously always reported `null`.
-- Fixed `createIfNotExists` on `BlobContainerClient` and `BlobContainerAsyncClient`, and
-  `createBlobContainerIfNotExists` on `BlobServiceClient` and `BlobServiceAsyncClient`, reporting every 409 as a
-  container that already exists. They now do so only for `ContainerAlreadyExists`, and throw for any other 409,
-  such as `ContainerBeingDeleted`. (#51281)
-- Fixed `createIfNotExists` and `createIfNotExistsWithResponse` on `AppendBlobClient`, `AppendBlobAsyncClient`,
-  `PageBlobClient`, and `PageBlobAsyncClient` suppressing every 409 response. They now suppress only
-  `BlobAlreadyExists`, and throw `BlobStorageException` for other conflicts, such as `InvalidBlobType` when a 
-  blob of a different type already exists. 
-- Added `getMetadata()` and `setMetadata(Map<String, String>)` to `BlobUploadFromUrlOptions`, so that
-    `uploadFromUrlWithResponse` on `BlockBlobClient` and `BlockBlobAsyncClient` can set the destination blob's metadata.
-    (#51447)
-- Fixed `getContentMd5()` on the `BlobProperties` returned by `downloadToFile`, `openInputStream`, and
-  `openSeekableByteChannelRead`. These downloads use ranged requests, so it reported `null`, or the MD5 of the first
-  downloaded range when range MD5 was requested, instead of the blob's MD5. It now matches `getProperties()`.
-
-### Other Changes
-
-## 12.38.0-beta.1 (2026-11-05)
-
-### Features Added
-- Added `expectContinueBehavior` to the blob client builders, which configures when the HTTP header
-  `Expect: 100-continue` is applied to requests that carry a body. The header is not applied unless configured, and
-  requires an HTTP client that withholds the request body until the service responds.
-
-- Added opt-in session-based authentication for eligible Blob GET requests when using a `TokenCredential`. Configure
-  it with `SessionContext.setSessionMode(SessionMode.ENABLED)`; the default `AUTO` mode currently resolves to `SessionMode.DISABLED`.
-- Added support for service version 2027-03-07.
-
-### Breaking Changes
-
-- Changed the default response serialization format for `listBlobs` and `listBlobsByHierarchy` from XML to Apache Arrow
-  for both synchronous and asynchronous clients, with support for XML fallback responses from the service. To explicitly
-  request XML, use `new ListBlobsOptions().setStorageResponseSerializationFormat(StorageResponseSerializationFormat.XML)`.
-
-### Other Changes
-
-#### Dependency Updates
-
-- Upgraded `azure-storage-common` from `12.36.2` to version `12.37.0-beta.1`.
-- Upgraded `azure-storage-internal-avro` from `12.22.2` to version `12.23.0-beta.1`.
-
 ## 12.37.2 (2026-11-03)
 
 ### Bugs Fixed
@@ -72,6 +17,7 @@
 - Upgraded `azure-storage-internal-avro` from `12.21.0` to version `12.22.1`.
 - Upgraded `azure-storage-common` from `12.35.0` to version `12.36.1`.
 - Upgraded `azure-core` from `1.60.0` to version `1.61.0`.
+
 
 ## 12.36.1 (2026-11-02)
 
@@ -123,22 +69,6 @@
 - Upgraded `azure-core` from `1.59.0` to version `1.60.0`.
 - Upgraded `azure-core-http-netty` from `1.16.6` to version `1.16.8`.
 - Upgraded `azure-storage-common` from `12.34.1` to version `12.35.0`.
-
-- Updated the documentation of `BlobContainerClient`/`BlobContainerAsyncClient` `delete`, `deleteWithResponse`,
-  `deleteIfExists`, and `deleteIfExistsWithResponse`, and `BlobServiceClient`/`BlobServiceAsyncClient`
-  `deleteBlobContainer`, `deleteBlobContainerWithResponse`, `deleteBlobContainerIfExists`, and
-  `deleteBlobContainerIfExistsWithResponse` to note that operations on blobs within a deleted container, including reads
-  and writes, may continue to succeed for up to 30 seconds after the delete request is accepted.
-
-## 12.35.2 (2026-10-06)
-
-### Other Changes
-
-#### Dependency Updates
-- Upgraded `azure-storage-common` from `12.34.1` to version `12.34.2`.
-- Upgraded `azure-core` from `1.59.0` to version `1.60.0`.
-- Upgraded `azure-storage-internal-avro` from `12.20.1` to version `12.20.2`.
-- Upgraded `azure-core-http-netty` from `1.16.6` to version `1.16.8`.
 
 ## 12.35.1 (2026-08-18)
 
