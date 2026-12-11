@@ -1540,6 +1540,9 @@ public final class ConfidentialLedgerClientImpl {
      * range.</td></tr>
      * <tr><td>toTransactionId</td><td>String</td><td>No</td><td>Specify the last transaction ID in a range.</td></tr>
      * <tr><td>tag</td><td>String</td><td>No</td><td>Single tag.</td></tr>
+     * <tr><td>includePending</td><td>Boolean</td><td>No</td><td>If true, pending entries are included in the result. If
+     * omitted or false,
+     * only committed entries are returned.</td></tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Response Body Schema</strong></p>
@@ -1609,6 +1612,9 @@ public final class ConfidentialLedgerClientImpl {
      * range.</td></tr>
      * <tr><td>toTransactionId</td><td>String</td><td>No</td><td>Specify the last transaction ID in a range.</td></tr>
      * <tr><td>tag</td><td>String</td><td>No</td><td>Single tag.</td></tr>
+     * <tr><td>includePending</td><td>Boolean</td><td>No</td><td>If true, pending entries are included in the result. If
+     * omitted or false,
+     * only committed entries are returned.</td></tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Response Body Schema</strong></p>
@@ -1677,6 +1683,9 @@ public final class ConfidentialLedgerClientImpl {
      * range.</td></tr>
      * <tr><td>toTransactionId</td><td>String</td><td>No</td><td>Specify the last transaction ID in a range.</td></tr>
      * <tr><td>tag</td><td>String</td><td>No</td><td>Single tag.</td></tr>
+     * <tr><td>includePending</td><td>Boolean</td><td>No</td><td>If true, pending entries are included in the result. If
+     * omitted or false,
+     * only committed entries are returned.</td></tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Response Body Schema</strong></p>
@@ -1744,6 +1753,9 @@ public final class ConfidentialLedgerClientImpl {
      * range.</td></tr>
      * <tr><td>toTransactionId</td><td>String</td><td>No</td><td>Specify the last transaction ID in a range.</td></tr>
      * <tr><td>tag</td><td>String</td><td>No</td><td>Single tag.</td></tr>
+     * <tr><td>includePending</td><td>Boolean</td><td>No</td><td>If true, pending entries are included in the result. If
+     * omitted or false,
+     * only committed entries are returned.</td></tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Response Body Schema</strong></p>
@@ -1801,13 +1813,33 @@ public final class ConfidentialLedgerClientImpl {
     /**
      * Writes a ledger entry.
      * 
-     * A collection id may optionally be specified.
+     * A collection id may optionally be specified. By default, the operation
+     * returns after local commit with an `x-ms-ccf-transaction-id` that callers can
+     * use with the `/app/transactions/{transactionId}/status` and
+     * `/app/transactions/{transactionId}/receipt` endpoints, including after
+     * reconnecting.
+     * 
+     * When `waitForCommit` is true, the response is held until the transaction is
+     * globally committed. If the connection is lost before the response is
+     * received, the caller might not receive the transaction ID and cannot
+     * uniquely recover the specific write. Clients that require unambiguous
+     * per-request recovery should use the default behavior and poll using the
+     * returned transaction ID.
+     * 
+     * For more information, see [Azure Confidential Ledger write transaction
+     * receipts](https://learn.microsoft.com/azure/confidential-ledger/write-transaction-receipts).
      * <p><strong>Query Parameters</strong></p>
      * <table border="1">
      * <caption>Query Parameters</caption>
      * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
      * <tr><td>collectionId</td><td>String</td><td>No</td><td>The collection id.</td></tr>
      * <tr><td>tags</td><td>String</td><td>No</td><td>Comma separated tags.</td></tr>
+     * <tr><td>waitForCommit</td><td>Boolean</td><td>No</td><td>Whether to wait for the transaction to be globally
+     * committed before
+     * returning. When true, the response includes the transaction receipt, but
+     * a disconnect before the response is received can prevent recovery of the
+     * specific write. Use the default behavior and poll the transaction status
+     * or receipt endpoints when unambiguous per-request recovery is required.</td></tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Request Body Schema</strong></p>
@@ -1850,6 +1882,43 @@ public final class ConfidentialLedgerClientImpl {
      * {@code
      * {
      *     collectionId: String (Required)
+     *     receipt (Optional): {
+     *         cert: String (Optional)
+     *         leaf: String (Optional)
+     *         leafComponents (Optional): {
+     *             claimsDigest: String (Optional)
+     *             commitEvidence: String (Optional)
+     *             writeSetDigest: String (Optional)
+     *         }
+     *         nodeId: String (Required)
+     *         proof (Required): [
+     *              (Required){
+     *                 left: String (Optional)
+     *                 right: String (Optional)
+     *             }
+     *         ]
+     *         root: String (Optional)
+     *         serviceEndorsements (Optional): [
+     *             String (Optional)
+     *         ]
+     *         signature: String (Required)
+     *     }
+     *     state: String(Committed/Pending) (Required)
+     *     applicationClaims (Optional): [
+     *          (Optional){
+     *             digest (Optional): {
+     *                 value: String (Optional)
+     *                 protocol: String(LedgerEntryV1) (Required)
+     *             }
+     *             kind: String(LedgerEntry/ClaimDigest) (Required)
+     *             ledgerEntry (Optional): {
+     *                 collectionId: String (Optional)
+     *                 contents: String (Optional)
+     *                 secretKey: String (Optional)
+     *                 protocol: String(LedgerEntryV1) (Required)
+     *             }
+     *         }
+     *     ]
      * }
      * }
      * </pre>
@@ -1882,13 +1951,33 @@ public final class ConfidentialLedgerClientImpl {
     /**
      * Writes a ledger entry.
      * 
-     * A collection id may optionally be specified.
+     * A collection id may optionally be specified. By default, the operation
+     * returns after local commit with an `x-ms-ccf-transaction-id` that callers can
+     * use with the `/app/transactions/{transactionId}/status` and
+     * `/app/transactions/{transactionId}/receipt` endpoints, including after
+     * reconnecting.
+     * 
+     * When `waitForCommit` is true, the response is held until the transaction is
+     * globally committed. If the connection is lost before the response is
+     * received, the caller might not receive the transaction ID and cannot
+     * uniquely recover the specific write. Clients that require unambiguous
+     * per-request recovery should use the default behavior and poll using the
+     * returned transaction ID.
+     * 
+     * For more information, see [Azure Confidential Ledger write transaction
+     * receipts](https://learn.microsoft.com/azure/confidential-ledger/write-transaction-receipts).
      * <p><strong>Query Parameters</strong></p>
      * <table border="1">
      * <caption>Query Parameters</caption>
      * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
      * <tr><td>collectionId</td><td>String</td><td>No</td><td>The collection id.</td></tr>
      * <tr><td>tags</td><td>String</td><td>No</td><td>Comma separated tags.</td></tr>
+     * <tr><td>waitForCommit</td><td>Boolean</td><td>No</td><td>Whether to wait for the transaction to be globally
+     * committed before
+     * returning. When true, the response includes the transaction receipt, but
+     * a disconnect before the response is received can prevent recovery of the
+     * specific write. Use the default behavior and poll the transaction status
+     * or receipt endpoints when unambiguous per-request recovery is required.</td></tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Request Body Schema</strong></p>
@@ -1931,6 +2020,43 @@ public final class ConfidentialLedgerClientImpl {
      * {@code
      * {
      *     collectionId: String (Required)
+     *     receipt (Optional): {
+     *         cert: String (Optional)
+     *         leaf: String (Optional)
+     *         leafComponents (Optional): {
+     *             claimsDigest: String (Optional)
+     *             commitEvidence: String (Optional)
+     *             writeSetDigest: String (Optional)
+     *         }
+     *         nodeId: String (Required)
+     *         proof (Required): [
+     *              (Required){
+     *                 left: String (Optional)
+     *                 right: String (Optional)
+     *             }
+     *         ]
+     *         root: String (Optional)
+     *         serviceEndorsements (Optional): [
+     *             String (Optional)
+     *         ]
+     *         signature: String (Required)
+     *     }
+     *     state: String(Committed/Pending) (Required)
+     *     applicationClaims (Optional): [
+     *          (Optional){
+     *             digest (Optional): {
+     *                 value: String (Optional)
+     *                 protocol: String(LedgerEntryV1) (Required)
+     *             }
+     *             kind: String(LedgerEntry/ClaimDigest) (Required)
+     *             ledgerEntry (Optional): {
+     *                 collectionId: String (Optional)
+     *                 contents: String (Optional)
+     *                 secretKey: String (Optional)
+     *                 protocol: String(LedgerEntryV1) (Required)
+     *             }
+     *         }
+     *     ]
      * }
      * }
      * </pre>

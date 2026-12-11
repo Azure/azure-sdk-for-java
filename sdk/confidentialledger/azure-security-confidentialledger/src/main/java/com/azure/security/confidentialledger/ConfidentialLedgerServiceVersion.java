@@ -11,9 +11,24 @@ import com.azure.core.util.ServiceVersion;
  */
 public enum ConfidentialLedgerServiceVersion implements ServiceVersion {
     /**
+     * Enum value 2024-12-09-preview.
+     */
+    V2024_12_09_PREVIEW("2024-12-09-preview"),
+
+    /**
      * Enum value 2026-02-23.
      */
-    V2026_02_23("2026-02-23");
+    V2026_02_23("2026-02-23"),
+
+    /**
+     * Enum value 2026-07-31-preview.
+     */
+    V2026_07_31_PREVIEW("2026-07-31-preview"),
+
+    /**
+     * Enum value 2027-02-01-preview.
+     */
+    V2027_02_01_PREVIEW("2027-02-01-preview");
 
     private final String version;
 
@@ -35,6 +50,6 @@ public enum ConfidentialLedgerServiceVersion implements ServiceVersion {
      * @return The latest {@link ConfidentialLedgerServiceVersion}.
      */
     public static ConfidentialLedgerServiceVersion getLatest() {
-        return V2026_02_23;
+        return V2027_02_01_PREVIEW;
     }
 }

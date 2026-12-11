@@ -109,6 +109,7 @@ class ConfidentialLedgerClientTestBase extends TestProxyTestBase {
 
         confidentialLedgerClientBuilder = new ConfidentialLedgerClientBuilder()
             .ledgerEndpoint(ConfidentialLedgerEnvironment.getConfidentialLedgerUrl())
+            .serviceVersion(ConfidentialLedgerServiceVersion.V2026_02_23)
             .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
 
         if (getTestMode() == TestMode.PLAYBACK) {
