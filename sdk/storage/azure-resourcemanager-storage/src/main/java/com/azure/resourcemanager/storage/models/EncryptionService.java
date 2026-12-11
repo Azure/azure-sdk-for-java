@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -125,8 +126,12 @@ public final class EncryptionService implements JsonSerializable<EncryptionServi
      * @throws IOException If an error occurs while reading the EncryptionService.
      */
     public static EncryptionService fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            EncryptionService::new, (deserializedEncryptionService, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            EncryptionService deserializedEncryptionService = new EncryptionService();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enabled".equals(fieldName)) {
                     deserializedEncryptionService.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("lastEnabledTime".equals(fieldName)) {
@@ -137,6 +142,9 @@ public final class EncryptionService implements JsonSerializable<EncryptionServi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedEncryptionService;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,14 +76,21 @@ public final class DualStackEndpointPreference implements JsonSerializable<DualS
      * @throws IOException If an error occurs while reading the DualStackEndpointPreference.
      */
     public static DualStackEndpointPreference fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DualStackEndpointPreference::new, (deserializedDualStackEndpointPreference, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DualStackEndpointPreference deserializedDualStackEndpointPreference = new DualStackEndpointPreference();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("publishIpv6Endpoint".equals(fieldName)) {
                     deserializedDualStackEndpointPreference.publishIpv6Endpoint
                         = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDualStackEndpointPreference;
+        });
     }
 }

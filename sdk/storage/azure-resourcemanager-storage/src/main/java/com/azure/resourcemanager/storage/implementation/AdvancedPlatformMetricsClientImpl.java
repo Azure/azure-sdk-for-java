@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.storage.implementation;
 
-import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,10 +22,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.storage.fluent.AdvancedPlatformMetricsClient;
 import com.azure.resourcemanager.storage.fluent.models.AdvancedPlatformMetricsRuleInner;
 import com.azure.resourcemanager.storage.implementation.models.AdvancedPlatformMetricsRuleListResult;
@@ -116,41 +114,47 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Get the advanced platform metrics rule for the storage account by rule type.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the advanced platform metrics rule for the storage account by rule type along with {@link Response} on
+     * successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AdvancedPlatformMetricsRuleInner>> getWithResponseAsync(String resourceGroupName,
         String accountName, AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advancedPlatformMetricsRuleType, "advancedPlatformMetricsRuleType"))
-            != null) {
-            return Mono.error(validationError);
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, advancedPlatformMetricsRuleType,
-            APPLICATION_JSON, context), () -> this.client.getContext());
+        if (advancedPlatformMetricsRuleType == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter advancedPlatformMetricsRuleType is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, advancedPlatformMetricsRuleType,
+                accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -170,26 +174,44 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AdvancedPlatformMetricsRuleInner>> getWithResponseAsync(String resourceGroupName,
         String accountName, AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advancedPlatformMetricsRuleType, "advancedPlatformMetricsRuleType"))
-            != null) {
-            return Mono.error(validationError);
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
         }
+        if (advancedPlatformMetricsRuleType == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter advancedPlatformMetricsRuleType is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, advancedPlatformMetricsRuleType, APPLICATION_JSON, context);
+            resourceGroupName, accountName, advancedPlatformMetricsRuleType, accept, context);
     }
 
-    @Override
+    /**
+     * Get the advanced platform metrics rule for the storage account by rule type.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the advanced platform metrics rule for the storage account by rule type on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AdvancedPlatformMetricsRuleInner> getAsync(String resourceGroupName, String accountName,
         AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType) {
@@ -197,14 +219,37 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Get the advanced platform metrics rule for the storage account by rule type.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the advanced platform metrics rule for the storage account by rule type along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AdvancedPlatformMetricsRuleInner> getWithResponse(String resourceGroupName, String accountName,
         AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType, Context context) {
         return getWithResponseAsync(resourceGroupName, accountName, advancedPlatformMetricsRuleType, context).block();
     }
 
-    @Override
+    /**
+     * Get the advanced platform metrics rule for the storage account by rule type.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the advanced platform metrics rule for the storage account by rule type.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdvancedPlatformMetricsRuleInner get(String resourceGroupName, String accountName,
         AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType) {
@@ -212,33 +257,55 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
             .getValue();
     }
 
-    @Override
+    /**
+     * Create or update the advanced platform metrics rule for the storage account.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @param resource Resource create parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the advanced platform metrics rule for the storage account along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AdvancedPlatformMetricsRuleInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType,
         AdvancedPlatformMetricsRuleInner resource) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advancedPlatformMetricsRuleType, "advancedPlatformMetricsRuleType"))
-            != null) {
-            return Mono.error(validationError);
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resource, "resource")) != null) {
-            return Mono.error(validationError);
+        if (advancedPlatformMetricsRuleType == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter advancedPlatformMetricsRuleType is required and cannot be null."));
+        }
+        if (resource == null) {
+            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
         } else {
             resource.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, advancedPlatformMetricsRuleType,
-            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, advancedPlatformMetricsRuleType,
+                contentType, accept, resource, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -260,32 +327,51 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
     private Mono<Response<AdvancedPlatformMetricsRuleInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType,
         AdvancedPlatformMetricsRuleInner resource, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advancedPlatformMetricsRuleType, "advancedPlatformMetricsRuleType"))
-            != null) {
-            return Mono.error(validationError);
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resource, "resource")) != null) {
-            return Mono.error(validationError);
+        if (advancedPlatformMetricsRuleType == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter advancedPlatformMetricsRuleType is required and cannot be null."));
+        }
+        if (resource == null) {
+            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
         } else {
             resource.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, advancedPlatformMetricsRuleType,
-            APPLICATION_JSON, APPLICATION_JSON, resource, context);
+            contentType, accept, resource, context);
     }
 
-    @Override
+    /**
+     * Create or update the advanced platform metrics rule for the storage account.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @param resource Resource create parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the advanced platform metrics rule for the storage account on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AdvancedPlatformMetricsRuleInner> createOrUpdateAsync(String resourceGroupName, String accountName,
         AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType, AdvancedPlatformMetricsRuleInner resource) {
@@ -293,7 +379,20 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
             resource).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Create or update the advanced platform metrics rule for the storage account.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @param resource Resource create parameters.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the advanced platform metrics rule for the storage account along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AdvancedPlatformMetricsRuleInner> createOrUpdateWithResponse(String resourceGroupName,
         String accountName, AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType,
@@ -302,7 +401,19 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
             resource, context).block();
     }
 
-    @Override
+    /**
+     * Create or update the advanced platform metrics rule for the storage account.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @param resource Resource create parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the advanced platform metrics rule for the storage account.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdvancedPlatformMetricsRuleInner createOrUpdate(String resourceGroupName, String accountName,
         AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType, AdvancedPlatformMetricsRuleInner resource) {
@@ -310,27 +421,43 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
             Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Delete the advanced platform metrics rule for the storage account by rule type.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advancedPlatformMetricsRuleType, "advancedPlatformMetricsRuleType"))
-            != null) {
-            return Mono.error(validationError);
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, advancedPlatformMetricsRuleType, context),
-            () -> this.client.getContext());
+        if (advancedPlatformMetricsRuleType == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter advancedPlatformMetricsRuleType is required and cannot be null."));
+        }
+        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, advancedPlatformMetricsRuleType, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -349,26 +476,42 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(advancedPlatformMetricsRuleType, "advancedPlatformMetricsRuleType"))
-            != null) {
-            return Mono.error(validationError);
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        }
+        if (advancedPlatformMetricsRuleType == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter advancedPlatformMetricsRuleType is required and cannot be null."));
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, accountName, advancedPlatformMetricsRuleType, context);
     }
 
-    @Override
+    /**
+     * Delete the advanced platform metrics rule for the storage account by rule type.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String accountName,
         AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType) {
@@ -376,7 +519,19 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
             .flatMap(ignored -> Mono.empty());
     }
 
-    @Override
+    /**
+     * Delete the advanced platform metrics rule for the storage account by rule type.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String accountName,
         AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType, Context context) {
@@ -384,7 +539,17 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
             .block();
     }
 
-    @Override
+    /**
+     * Delete the advanced platform metrics rule for the storage account by rule type.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param advancedPlatformMetricsRuleType The type of the advanced platform metrics rule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName,
         AdvancedPlatformMetricsRuleType advancedPlatformMetricsRuleType) {
@@ -406,22 +571,28 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdvancedPlatformMetricsRuleInner>> listSinglePageAsync(String resourceGroupName,
         String accountName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    resourceGroupName, accountName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context))
+            .<PagedResponse<AdvancedPlatformMetricsRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -440,24 +611,42 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdvancedPlatformMetricsRuleInner>> listSinglePageAsync(String resourceGroupName,
         String accountName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, accountName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * List the advanced platform metrics rules associated with the storage account.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a AdvancedPlatformMetricsRule list operation as paginated response with
+     * {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<AdvancedPlatformMetricsRuleInner> listAsync(String resourceGroupName, String accountName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, accountName),
@@ -484,13 +673,36 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * List the advanced platform metrics rules associated with the storage account.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a AdvancedPlatformMetricsRule list operation as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AdvancedPlatformMetricsRuleInner> list(String resourceGroupName, String accountName) {
         return new PagedIterable<>(listAsync(resourceGroupName, accountName));
     }
 
-    @Override
+    /**
+     * List the advanced platform metrics rules associated with the storage account.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a AdvancedPlatformMetricsRule list operation as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AdvancedPlatformMetricsRuleInner> list(String resourceGroupName, String accountName,
         Context context) {
@@ -509,17 +721,18 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdvancedPlatformMetricsRuleInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<AdvancedPlatformMetricsRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -536,15 +749,17 @@ public final class AdvancedPlatformMetricsClientImpl implements AdvancedPlatform
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdvancedPlatformMetricsRuleInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.UsageName;
 import com.azure.resourcemanager.storage.models.UsageUnit;
@@ -108,8 +109,12 @@ public final class UsageInner implements JsonSerializable<UsageInner> {
      * @throws IOException If an error occurs while reading the UsageInner.
      */
     public static UsageInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            UsageInner::new, (deserializedUsageInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            UsageInner deserializedUsageInner = new UsageInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("unit".equals(fieldName)) {
                     deserializedUsageInner.unit = UsageUnit.fromString(reader.getString());
                 } else if ("currentValue".equals(fieldName)) {
@@ -121,6 +126,9 @@ public final class UsageInner implements JsonSerializable<UsageInner> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedUsageInner;
+        });
     }
 }

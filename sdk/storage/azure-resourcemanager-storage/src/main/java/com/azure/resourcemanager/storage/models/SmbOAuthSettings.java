@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,13 +77,20 @@ public final class SmbOAuthSettings implements JsonSerializable<SmbOAuthSettings
      * @throws IOException If an error occurs while reading the SmbOAuthSettings.
      */
     public static SmbOAuthSettings fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SmbOAuthSettings::new, (deserializedSmbOAuthSettings, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SmbOAuthSettings deserializedSmbOAuthSettings = new SmbOAuthSettings();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("isSmbOAuthEnabled".equals(fieldName)) {
                     deserializedSmbOAuthSettings.isSmbOAuthEnabled = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSmbOAuthSettings;
+        });
     }
 }

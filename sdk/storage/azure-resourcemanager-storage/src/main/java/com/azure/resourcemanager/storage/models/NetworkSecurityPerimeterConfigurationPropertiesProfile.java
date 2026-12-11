@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -129,9 +130,13 @@ public final class NetworkSecurityPerimeterConfigurationPropertiesProfile
      */
     public static NetworkSecurityPerimeterConfigurationPropertiesProfile fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkSecurityPerimeterConfigurationPropertiesProfile::new,
-            (deserializedNetworkSecurityPerimeterConfigurationPropertiesProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkSecurityPerimeterConfigurationPropertiesProfile deserializedNetworkSecurityPerimeterConfigurationPropertiesProfile
+                = new NetworkSecurityPerimeterConfigurationPropertiesProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedNetworkSecurityPerimeterConfigurationPropertiesProfile.name = reader.getString();
                 } else if ("accessRulesVersion".equals(fieldName)) {
@@ -150,6 +155,9 @@ public final class NetworkSecurityPerimeterConfigurationPropertiesProfile
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkSecurityPerimeterConfigurationPropertiesProfile;
+        });
     }
 }

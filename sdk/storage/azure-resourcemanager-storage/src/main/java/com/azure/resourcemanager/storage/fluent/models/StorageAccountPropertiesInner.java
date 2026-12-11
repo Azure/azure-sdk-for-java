@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.AccessTier;
 import com.azure.resourcemanager.storage.models.AccountStatus;
@@ -1181,8 +1182,13 @@ public final class StorageAccountPropertiesInner implements JsonSerializable<Sto
      * @throws IOException If an error occurs while reading the StorageAccountPropertiesInner.
      */
     public static StorageAccountPropertiesInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StorageAccountPropertiesInner::new, (deserializedStorageAccountPropertiesInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StorageAccountPropertiesInner deserializedStorageAccountPropertiesInner
+                = new StorageAccountPropertiesInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("provisioningState".equals(fieldName)) {
                     deserializedStorageAccountPropertiesInner.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -1313,6 +1319,9 @@ public final class StorageAccountPropertiesInner implements JsonSerializable<Sto
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStorageAccountPropertiesInner;
+        });
     }
 }

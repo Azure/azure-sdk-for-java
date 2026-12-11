@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -142,9 +143,13 @@ public final class FileSharePropertiesFileSharePaidBursting
      * @throws IOException If an error occurs while reading the FileSharePropertiesFileSharePaidBursting.
      */
     public static FileSharePropertiesFileSharePaidBursting fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FileSharePropertiesFileSharePaidBursting::new,
-            (deserializedFileSharePropertiesFileSharePaidBursting, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FileSharePropertiesFileSharePaidBursting deserializedFileSharePropertiesFileSharePaidBursting
+                = new FileSharePropertiesFileSharePaidBursting();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("paidBurstingEnabled".equals(fieldName)) {
                     deserializedFileSharePropertiesFileSharePaidBursting.paidBurstingEnabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -157,6 +162,9 @@ public final class FileSharePropertiesFileSharePaidBursting
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFileSharePropertiesFileSharePaidBursting;
+        });
     }
 }

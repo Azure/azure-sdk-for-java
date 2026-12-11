@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -277,8 +278,12 @@ public final class StorageTaskReportProperties implements JsonSerializable<Stora
      * @throws IOException If an error occurs while reading the StorageTaskReportProperties.
      */
     public static StorageTaskReportProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StorageTaskReportProperties::new, (deserializedStorageTaskReportProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StorageTaskReportProperties deserializedStorageTaskReportProperties = new StorageTaskReportProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("taskAssignmentId".equals(fieldName)) {
                     deserializedStorageTaskReportProperties.taskAssignmentId = reader.getString();
                 } else if ("storageAccountId".equals(fieldName)) {
@@ -311,6 +316,9 @@ public final class StorageTaskReportProperties implements JsonSerializable<Stora
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStorageTaskReportProperties;
+        });
     }
 }

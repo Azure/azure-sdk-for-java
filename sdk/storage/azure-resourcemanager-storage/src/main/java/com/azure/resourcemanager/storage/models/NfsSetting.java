@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,13 +77,20 @@ public final class NfsSetting implements JsonSerializable<NfsSetting> {
      * @throws IOException If an error occurs while reading the NfsSetting.
      */
     public static NfsSetting fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NfsSetting::new, (deserializedNfsSetting, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NfsSetting deserializedNfsSetting = new NfsSetting();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("encryptionInTransit".equals(fieldName)) {
                     deserializedNfsSetting.encryptionInTransit = EncryptionInTransit.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNfsSetting;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.fluent.models.OperationInner;
 import java.io.IOException;
@@ -82,8 +83,12 @@ public final class OperationListResult implements JsonSerializable<OperationList
      * @throws IOException If an error occurs while reading the OperationListResult.
      */
     public static OperationListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            OperationListResult::new, (deserializedOperationListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            OperationListResult deserializedOperationListResult = new OperationListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<OperationInner> value = reader.readArray(reader1 -> OperationInner.fromJson(reader1));
                     deserializedOperationListResult.value = value;
@@ -92,6 +97,9 @@ public final class OperationListResult implements JsonSerializable<OperationList
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedOperationListResult;
+        });
     }
 }

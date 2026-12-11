@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.BlobAccessPointConfigurationConnection;
 import com.azure.resourcemanager.storage.models.ImmutabilityPolicyProperties;
@@ -470,8 +471,12 @@ public final class ContainerProperties implements JsonSerializable<ContainerProp
      * @throws IOException If an error occurs while reading the ContainerProperties.
      */
     public static ContainerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ContainerProperties::new, (deserializedContainerProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ContainerProperties deserializedContainerProperties = new ContainerProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("version".equals(fieldName)) {
                     deserializedContainerProperties.version = reader.getString();
                 } else if ("deleted".equals(fieldName)) {
@@ -521,6 +526,9 @@ public final class ContainerProperties implements JsonSerializable<ContainerProp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedContainerProperties;
+        });
     }
 }

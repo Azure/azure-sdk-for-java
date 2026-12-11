@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -64,14 +65,21 @@ public final class LocalUserRegeneratePasswordResultInner
      * @throws IOException If an error occurs while reading the LocalUserRegeneratePasswordResultInner.
      */
     public static LocalUserRegeneratePasswordResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            LocalUserRegeneratePasswordResultInner::new,
-            (deserializedLocalUserRegeneratePasswordResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            LocalUserRegeneratePasswordResultInner deserializedLocalUserRegeneratePasswordResultInner
+                = new LocalUserRegeneratePasswordResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sshPassword".equals(fieldName)) {
                     deserializedLocalUserRegeneratePasswordResultInner.sshPassword = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLocalUserRegeneratePasswordResultInner;
+        });
     }
 }

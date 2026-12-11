@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,9 +108,13 @@ public final class BlobAccessPointConfigurationConnection
      * @throws IOException If an error occurs while reading the BlobAccessPointConfigurationConnection.
      */
     public static BlobAccessPointConfigurationConnection fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BlobAccessPointConfigurationConnection::new,
-            (deserializedBlobAccessPointConfigurationConnection, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BlobAccessPointConfigurationConnection deserializedBlobAccessPointConfigurationConnection
+                = new BlobAccessPointConfigurationConnection();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("blobAccessPointConfigurationName".equals(fieldName)) {
                     deserializedBlobAccessPointConfigurationConnection.blobAccessPointConfigurationName
                         = reader.getString();
@@ -119,6 +124,9 @@ public final class BlobAccessPointConfigurationConnection
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBlobAccessPointConfigurationConnection;
+        });
     }
 }

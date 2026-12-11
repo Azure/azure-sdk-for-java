@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -162,9 +163,13 @@ public final class StorageDataSharePropertiesUpdate implements JsonSerializable<
      * @throws IOException If an error occurs while reading the StorageDataSharePropertiesUpdate.
      */
     public static StorageDataSharePropertiesUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StorageDataSharePropertiesUpdate::new,
-            (deserializedStorageDataSharePropertiesUpdate, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StorageDataSharePropertiesUpdate deserializedStorageDataSharePropertiesUpdate
+                = new StorageDataSharePropertiesUpdate();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("description".equals(fieldName)) {
                     deserializedStorageDataSharePropertiesUpdate.description = reader.getString();
                 } else if ("accessPolicies".equals(fieldName)) {
@@ -178,6 +183,9 @@ public final class StorageDataSharePropertiesUpdate implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStorageDataSharePropertiesUpdate;
+        });
     }
 }

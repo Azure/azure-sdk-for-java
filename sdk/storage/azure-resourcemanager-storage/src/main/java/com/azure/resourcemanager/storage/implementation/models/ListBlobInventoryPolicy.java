@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.fluent.models.BlobInventoryPolicyInner;
 import java.io.IOException;
@@ -81,8 +82,12 @@ public final class ListBlobInventoryPolicy implements JsonSerializable<ListBlobI
      * @throws IOException If an error occurs while reading the ListBlobInventoryPolicy.
      */
     public static ListBlobInventoryPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ListBlobInventoryPolicy::new, (deserializedListBlobInventoryPolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ListBlobInventoryPolicy deserializedListBlobInventoryPolicy = new ListBlobInventoryPolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<BlobInventoryPolicyInner> value
                         = reader.readArray(reader1 -> BlobInventoryPolicyInner.fromJson(reader1));
@@ -92,6 +97,9 @@ public final class ListBlobInventoryPolicy implements JsonSerializable<ListBlobI
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedListBlobInventoryPolicy;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -223,8 +224,12 @@ public final class ManagementPolicyBaseBlob implements JsonSerializable<Manageme
      * @throws IOException If an error occurs while reading the ManagementPolicyBaseBlob.
      */
     public static ManagementPolicyBaseBlob fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagementPolicyBaseBlob::new, (deserializedManagementPolicyBaseBlob, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagementPolicyBaseBlob deserializedManagementPolicyBaseBlob = new ManagementPolicyBaseBlob();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("tierToCool".equals(fieldName)) {
                     deserializedManagementPolicyBaseBlob.tierToCool = DateAfterModification.fromJson(reader);
                 } else if ("tierToArchive".equals(fieldName)) {
@@ -241,6 +246,9 @@ public final class ManagementPolicyBaseBlob implements JsonSerializable<Manageme
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagementPolicyBaseBlob;
+        });
     }
 }

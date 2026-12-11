@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,14 +74,21 @@ public final class StorageTaskAssignmentUpdateReport implements JsonSerializable
      * @throws IOException If an error occurs while reading the StorageTaskAssignmentUpdateReport.
      */
     public static StorageTaskAssignmentUpdateReport fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StorageTaskAssignmentUpdateReport::new,
-            (deserializedStorageTaskAssignmentUpdateReport, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StorageTaskAssignmentUpdateReport deserializedStorageTaskAssignmentUpdateReport
+                = new StorageTaskAssignmentUpdateReport();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("prefix".equals(fieldName)) {
                     deserializedStorageTaskAssignmentUpdateReport.prefix = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStorageTaskAssignmentUpdateReport;
+        });
     }
 }

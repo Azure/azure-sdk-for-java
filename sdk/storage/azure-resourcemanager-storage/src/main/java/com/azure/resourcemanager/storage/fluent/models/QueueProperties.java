@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -90,8 +91,12 @@ public final class QueueProperties implements JsonSerializable<QueueProperties> 
      * @throws IOException If an error occurs while reading the QueueProperties.
      */
     public static QueueProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            QueueProperties::new, (deserializedQueueProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            QueueProperties deserializedQueueProperties = new QueueProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("metadata".equals(fieldName)) {
                     Map<String, String> metadata = reader.readMap(reader1 -> reader1.getString());
                     deserializedQueueProperties.metadata = metadata;
@@ -100,6 +105,9 @@ public final class QueueProperties implements JsonSerializable<QueueProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedQueueProperties;
+        });
     }
 }

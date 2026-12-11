@@ -9,6 +9,7 @@ import com.azure.core.util.CoreUtils;
 import com.azure.core.util.DateTimeRfc1123;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.EnabledProtocols;
 import com.azure.resourcemanager.storage.models.FileSharePropertiesFileSharePaidBursting;
@@ -592,8 +593,12 @@ public final class FileShareProperties implements JsonSerializable<FileShareProp
      * @throws IOException If an error occurs while reading the FileShareProperties.
      */
     public static FileShareProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FileShareProperties::new, (deserializedFileShareProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FileShareProperties deserializedFileShareProperties = new FileShareProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("lastModifiedTime".equals(fieldName)) {
                     deserializedFileShareProperties.lastModifiedTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -660,6 +665,9 @@ public final class FileShareProperties implements JsonSerializable<FileShareProp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFileShareProperties;
+        });
     }
 }

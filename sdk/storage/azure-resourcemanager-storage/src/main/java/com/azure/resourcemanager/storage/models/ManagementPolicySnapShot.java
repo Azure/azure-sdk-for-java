@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -194,8 +195,12 @@ public final class ManagementPolicySnapShot implements JsonSerializable<Manageme
      * @throws IOException If an error occurs while reading the ManagementPolicySnapShot.
      */
     public static ManagementPolicySnapShot fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagementPolicySnapShot::new, (deserializedManagementPolicySnapShot, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagementPolicySnapShot deserializedManagementPolicySnapShot = new ManagementPolicySnapShot();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("tierToCool".equals(fieldName)) {
                     deserializedManagementPolicySnapShot.tierToCool = DateAfterCreation.fromJson(reader);
                 } else if ("tierToArchive".equals(fieldName)) {
@@ -209,6 +214,9 @@ public final class ManagementPolicySnapShot implements JsonSerializable<Manageme
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagementPolicySnapShot;
+        });
     }
 }
