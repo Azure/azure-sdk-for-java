@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -63,14 +64,21 @@ public final class KubernetesPatchVersion implements JsonSerializable<Kubernetes
      * @throws IOException If an error occurs while reading the KubernetesPatchVersion.
      */
     public static KubernetesPatchVersion fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            KubernetesPatchVersion::new, (deserializedKubernetesPatchVersion, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KubernetesPatchVersion deserializedKubernetesPatchVersion = new KubernetesPatchVersion();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("upgrades".equals(fieldName)) {
                     List<String> upgrades = reader.readArray(reader1 -> reader1.getString());
                     deserializedKubernetesPatchVersion.upgrades = upgrades;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedKubernetesPatchVersion;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -176,8 +177,12 @@ public final class RestorePointSourceVMDataDisk implements JsonSerializable<Rest
      * @throws IOException If an error occurs while reading the RestorePointSourceVMDataDisk.
      */
     public static RestorePointSourceVMDataDisk fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorePointSourceVMDataDisk::new, (deserializedRestorePointSourceVMDataDisk, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorePointSourceVMDataDisk deserializedRestorePointSourceVMDataDisk = new RestorePointSourceVMDataDisk();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("lun".equals(fieldName)) {
                     deserializedRestorePointSourceVMDataDisk.lun = reader.getNullable(JsonReader::getInt);
                 } else if ("name".equals(fieldName)) {
@@ -197,6 +202,9 @@ public final class RestorePointSourceVMDataDisk implements JsonSerializable<Rest
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorePointSourceVMDataDisk;
+        });
     }
 }

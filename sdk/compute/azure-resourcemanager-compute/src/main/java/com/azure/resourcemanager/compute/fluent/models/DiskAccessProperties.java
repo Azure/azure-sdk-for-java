@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -97,8 +98,12 @@ public final class DiskAccessProperties implements JsonSerializable<DiskAccessPr
      * @throws IOException If an error occurs while reading the DiskAccessProperties.
      */
     public static DiskAccessProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DiskAccessProperties::new, (deserializedDiskAccessProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DiskAccessProperties deserializedDiskAccessProperties = new DiskAccessProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("privateEndpointConnections".equals(fieldName)) {
                     List<PrivateEndpointConnectionInner> privateEndpointConnections
                         = reader.readArray(reader1 -> PrivateEndpointConnectionInner.fromJson(reader1));
@@ -111,6 +116,9 @@ public final class DiskAccessProperties implements JsonSerializable<DiskAccessPr
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDiskAccessProperties;
+        });
     }
 }

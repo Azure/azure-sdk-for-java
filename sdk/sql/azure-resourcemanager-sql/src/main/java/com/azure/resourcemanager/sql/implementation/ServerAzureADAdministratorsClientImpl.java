@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.sql.implementation;
 
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,11 +22,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.sql.fluent.ServerAzureADAdministratorsClient;
@@ -120,40 +118,45 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets a Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Azure Active Directory administrator along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ServerAzureADAdministratorInner>> getWithResponseAsync(String resourceGroupName,
         String serverName, AdministratorName administratorName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(administratorName, "administratorName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, administratorName, APPLICATION_JSON,
-            context), () -> this.client.getContext());
+        if (administratorName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter administratorName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, administratorName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -172,25 +175,42 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServerAzureADAdministratorInner>> getWithResponseAsync(String resourceGroupName,
         String serverName, AdministratorName administratorName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(administratorName, "administratorName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
+        if (administratorName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter administratorName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, serverName, administratorName, APPLICATION_JSON, context);
+            resourceGroupName, serverName, administratorName, accept, context);
     }
 
-    @Override
+    /**
+     * Gets a Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Azure Active Directory administrator on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ServerAzureADAdministratorInner> getAsync(String resourceGroupName, String serverName,
         AdministratorName administratorName) {
@@ -198,45 +218,88 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets a Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Azure Active Directory administrator along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServerAzureADAdministratorInner> getWithResponse(String resourceGroupName, String serverName,
         AdministratorName administratorName, Context context) {
         return getWithResponseAsync(resourceGroupName, serverName, administratorName, context).block();
     }
 
-    @Override
+    /**
+     * Gets a Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Azure Active Directory administrator.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerAzureADAdministratorInner get(String resourceGroupName, String serverName,
         AdministratorName administratorName) {
         return getWithResponse(resourceGroupName, serverName, administratorName, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates or updates an existing Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param parameters The requested Azure Active Directory administrator Resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String serverName,
         AdministratorName administratorName, ServerAzureADAdministratorInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(administratorName, "administratorName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (administratorName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter administratorName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, administratorName, APPLICATION_JSON,
-            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, administratorName, contentType, accept,
+                parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -257,31 +320,50 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String serverName, AdministratorName administratorName, ServerAzureADAdministratorInner parameters,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(administratorName, "administratorName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (administratorName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter administratorName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, administratorName, APPLICATION_JSON,
-            APPLICATION_JSON, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, administratorName, contentType, accept,
+            parameters, context);
     }
 
-    @Override
+    /**
+     * Creates or updates an existing Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param parameters The requested Azure Active Directory administrator Resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of azure Active Directory administrator.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String serverName, AdministratorName administratorName,
@@ -318,7 +400,18 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
             context);
     }
 
-    @Override
+    /**
+     * Creates or updates an existing Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param parameters The requested Azure Active Directory administrator Resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of azure Active Directory administrator.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner> beginCreateOrUpdate(
         String resourceGroupName, String serverName, AdministratorName administratorName,
@@ -327,7 +420,19 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates an existing Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param parameters The requested Azure Active Directory administrator Resource state.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of azure Active Directory administrator.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServerAzureADAdministratorInner>, ServerAzureADAdministratorInner> beginCreateOrUpdate(
         String resourceGroupName, String serverName, AdministratorName administratorName,
@@ -336,7 +441,18 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates an existing Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param parameters The requested Azure Active Directory administrator Resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ServerAzureADAdministratorInner> createOrUpdateAsync(String resourceGroupName, String serverName,
         AdministratorName administratorName, ServerAzureADAdministratorInner parameters) {
@@ -364,41 +480,80 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates or updates an existing Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param parameters The requested Azure Active Directory administrator Resource state.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerAzureADAdministratorInner createOrUpdate(String resourceGroupName, String serverName,
         AdministratorName administratorName, ServerAzureADAdministratorInner parameters) {
         return createOrUpdateAsync(resourceGroupName, serverName, administratorName, parameters).block();
     }
 
-    @Override
+    /**
+     * Creates or updates an existing Azure Active Directory administrator.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param parameters The requested Azure Active Directory administrator Resource state.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return azure Active Directory administrator.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerAzureADAdministratorInner createOrUpdate(String resourceGroupName, String serverName,
         AdministratorName administratorName, ServerAzureADAdministratorInner parameters, Context context) {
         return createOrUpdateAsync(resourceGroupName, serverName, administratorName, parameters, context).block();
     }
 
-    @Override
+    /**
+     * Deletes the Azure Active Directory administrator with the given name.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String serverName,
         AdministratorName administratorName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(administratorName, "administratorName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, administratorName, context),
-            () -> this.client.getContext());
+        if (administratorName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter administratorName is required and cannot be null."));
+        }
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, administratorName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -416,25 +571,41 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String serverName,
         AdministratorName administratorName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(administratorName, "administratorName")) != null) {
-            return Mono.error(validationError);
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        if (administratorName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter administratorName is required and cannot be null."));
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, serverName, administratorName, context);
     }
 
-    @Override
+    /**
+     * Deletes the Azure Active Directory administrator with the given name.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String serverName,
         AdministratorName administratorName) {
@@ -466,21 +637,52 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
             context);
     }
 
-    @Override
+    /**
+     * Deletes the Azure Active Directory administrator with the given name.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String serverName,
         AdministratorName administratorName) {
         return this.beginDeleteAsync(resourceGroupName, serverName, administratorName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes the Azure Active Directory administrator with the given name.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String serverName,
         AdministratorName administratorName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, serverName, administratorName, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes the Azure Active Directory administrator with the given name.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String serverName, AdministratorName administratorName) {
         return beginDeleteAsync(resourceGroupName, serverName, administratorName).last()
@@ -506,13 +708,32 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes the Azure Active Directory administrator with the given name.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String serverName, AdministratorName administratorName) {
         deleteAsync(resourceGroupName, serverName, administratorName).block();
     }
 
-    @Override
+    /**
+     * Deletes the Azure Active Directory administrator with the given name.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param administratorName The name of server active directory administrator.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String serverName, AdministratorName administratorName,
         Context context) {
@@ -533,22 +754,28 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerAzureADAdministratorInner>> listByServerSinglePageAsync(String resourceGroupName,
         String serverName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByServer(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    resourceGroupName, serverName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByServer(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, context))
+            .<PagedResponse<ServerAzureADAdministratorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -566,24 +793,40 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerAzureADAdministratorInner>> listByServerSinglePageAsync(String resourceGroupName,
         String serverName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(serverName, "serverName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (serverName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter serverName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByServer(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, serverName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, serverName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets a list of Azure Active Directory administrators in a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of Azure Active Directory administrators in a server as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ServerAzureADAdministratorInner> listByServerAsync(String resourceGroupName, String serverName) {
         return new PagedFlux<>(() -> listByServerSinglePageAsync(resourceGroupName, serverName),
@@ -608,13 +851,34 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
             nextLink -> listByServerNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets a list of Azure Active Directory administrators in a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of Azure Active Directory administrators in a server as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ServerAzureADAdministratorInner> listByServer(String resourceGroupName, String serverName) {
         return new PagedIterable<>(listByServerAsync(resourceGroupName, serverName));
     }
 
-    @Override
+    /**
+     * Gets a list of Azure Active Directory administrators in a server.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param serverName The name of the server.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a list of Azure Active Directory administrators in a server as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ServerAzureADAdministratorInner> listByServer(String resourceGroupName, String serverName,
         Context context) {
@@ -633,17 +897,19 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerAzureADAdministratorInner>> listByServerNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listByServerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByServerNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<ServerAzureADAdministratorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -660,15 +926,17 @@ public final class ServerAzureADAdministratorsClientImpl implements ServerAzureA
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerAzureADAdministratorInner>> listByServerNextSinglePageAsync(String nextLink,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByServerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByServerNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

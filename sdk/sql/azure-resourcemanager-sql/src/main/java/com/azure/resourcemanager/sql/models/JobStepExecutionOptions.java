@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -181,8 +182,12 @@ public final class JobStepExecutionOptions implements JsonSerializable<JobStepEx
      * @throws IOException If an error occurs while reading the JobStepExecutionOptions.
      */
     public static JobStepExecutionOptions fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            JobStepExecutionOptions::new, (deserializedJobStepExecutionOptions, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            JobStepExecutionOptions deserializedJobStepExecutionOptions = new JobStepExecutionOptions();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("timeoutSeconds".equals(fieldName)) {
                     deserializedJobStepExecutionOptions.timeoutSeconds = reader.getNullable(JsonReader::getInt);
                 } else if ("retryAttempts".equals(fieldName)) {
@@ -199,6 +204,9 @@ public final class JobStepExecutionOptions implements JsonSerializable<JobStepEx
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedJobStepExecutionOptions;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -141,8 +142,12 @@ public final class BgpCommunity implements JsonSerializable<BgpCommunity> {
      * @throws IOException If an error occurs while reading the BgpCommunity.
      */
     public static BgpCommunity fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BgpCommunity::new, (deserializedBgpCommunity, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BgpCommunity deserializedBgpCommunity = new BgpCommunity();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("serviceSupportedRegion".equals(fieldName)) {
                     deserializedBgpCommunity.serviceSupportedRegion = reader.getString();
                 } else if ("communityName".equals(fieldName)) {
@@ -159,6 +164,9 @@ public final class BgpCommunity implements JsonSerializable<BgpCommunity> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBgpCommunity;
+        });
     }
 }

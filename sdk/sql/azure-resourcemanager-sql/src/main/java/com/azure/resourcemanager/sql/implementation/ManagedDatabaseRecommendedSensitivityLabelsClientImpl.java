@@ -4,9 +4,6 @@
 
 package com.azure.resourcemanager.sql.implementation;
 
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -24,6 +21,7 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.sql.fluent.ManagedDatabaseRecommendedSensitivityLabelsClient;
 import com.azure.resourcemanager.sql.models.RecommendedSensitivityLabelUpdateList;
 import reactor.core.publisher.Mono;
@@ -74,41 +72,51 @@ public final class ManagedDatabaseRecommendedSensitivityLabelsClientImpl
             @BodyParam("application/json") RecommendedSensitivityLabelUpdateList parameters, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    @Override
+    /**
+     * Update recommended sensitivity labels states of a given database using an operations batch.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param databaseName The name of the database.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> updateWithResponseAsync(String resourceGroupName, String managedInstanceName,
         String databaseName, RecommendedSensitivityLabelUpdateList parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
-            return Mono.error(validationError);
+        if (managedInstanceName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (databaseName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, databaseName, APPLICATION_JSON,
-            parameters, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        return FluxUtil
+            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, managedInstanceName, databaseName, contentType,
+                parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -127,30 +135,48 @@ public final class ManagedDatabaseRecommendedSensitivityLabelsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateWithResponseAsync(String resourceGroupName, String managedInstanceName,
         String databaseName, RecommendedSensitivityLabelUpdateList parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managedInstanceName, "managedInstanceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(databaseName, "databaseName")) != null) {
-            return Mono.error(validationError);
+        if (managedInstanceName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managedInstanceName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (databaseName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter databaseName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String contentType = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, managedInstanceName, databaseName, APPLICATION_JSON, parameters, context);
+            resourceGroupName, managedInstanceName, databaseName, contentType, parameters, context);
     }
 
-    @Override
+    /**
+     * Update recommended sensitivity labels states of a given database using an operations batch.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param databaseName The name of the database.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> updateAsync(String resourceGroupName, String managedInstanceName, String databaseName,
         RecommendedSensitivityLabelUpdateList parameters) {
@@ -158,7 +184,19 @@ public final class ManagedDatabaseRecommendedSensitivityLabelsClientImpl
             .flatMap(ignored -> Mono.empty());
     }
 
-    @Override
+    /**
+     * Update recommended sensitivity labels states of a given database using an operations batch.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param databaseName The name of the database.
+     * @param parameters The parameters parameter.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateWithResponse(String resourceGroupName, String managedInstanceName, String databaseName,
         RecommendedSensitivityLabelUpdateList parameters, Context context) {
@@ -166,7 +204,17 @@ public final class ManagedDatabaseRecommendedSensitivityLabelsClientImpl
             .block();
     }
 
-    @Override
+    /**
+     * Update recommended sensitivity labels states of a given database using an operations batch.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param managedInstanceName The name of the managed instance.
+     * @param databaseName The name of the database.
+     * @param parameters The parameters parameter.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String resourceGroupName, String managedInstanceName, String databaseName,
         RecommendedSensitivityLabelUpdateList parameters) {

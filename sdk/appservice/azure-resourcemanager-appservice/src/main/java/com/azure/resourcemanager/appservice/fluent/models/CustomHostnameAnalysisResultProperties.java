@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.DnsVerificationTestResult;
 import com.azure.resourcemanager.appservice.models.ErrorEntity;
@@ -219,9 +220,13 @@ public final class CustomHostnameAnalysisResultProperties
      * @throws IOException If an error occurs while reading the CustomHostnameAnalysisResultProperties.
      */
     public static CustomHostnameAnalysisResultProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CustomHostnameAnalysisResultProperties::new,
-            (deserializedCustomHostnameAnalysisResultProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CustomHostnameAnalysisResultProperties deserializedCustomHostnameAnalysisResultProperties
+                = new CustomHostnameAnalysisResultProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("isHostnameAlreadyVerified".equals(fieldName)) {
                     deserializedCustomHostnameAnalysisResultProperties.isHostnameAlreadyVerified
                         = reader.getNullable(JsonReader::getBoolean);
@@ -257,6 +262,9 @@ public final class CustomHostnameAnalysisResultProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCustomHostnameAnalysisResultProperties;
+        });
     }
 }

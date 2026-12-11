@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,8 +103,12 @@ public final class ManualScaleProfile implements JsonSerializable<ManualScalePro
      * @throws IOException If an error occurs while reading the ManualScaleProfile.
      */
     public static ManualScaleProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManualScaleProfile::new, (deserializedManualScaleProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManualScaleProfile deserializedManualScaleProfile = new ManualScaleProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("size".equals(fieldName)) {
                     deserializedManualScaleProfile.size = reader.getString();
                 } else if ("count".equals(fieldName)) {
@@ -111,6 +116,9 @@ public final class ManualScaleProfile implements JsonSerializable<ManualScalePro
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManualScaleProfile;
+        });
     }
 }

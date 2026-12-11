@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.network.implementation;
 
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -23,10 +19,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.network.fluent.AvailableResourceGroupDelegationsClient;
 import com.azure.resourcemanager.network.fluent.models.AvailableDelegationInner;
 import com.azure.resourcemanager.network.implementation.models.AvailableDelegationsResult;
@@ -82,10 +80,6 @@ public final class AvailableResourceGroupDelegationsClientImpl implements Availa
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
     /**
      * Gets all of the available subnet delegations for this resource group in this region.
      * 
@@ -100,19 +94,21 @@ public final class AvailableResourceGroupDelegationsClientImpl implements Availa
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AvailableDelegationInner>> listSinglePageAsync(String location,
         String resourceGroupName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                    resourceGroupName, location, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, location, accept, context))
+            .<PagedResponse<AvailableDelegationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -130,21 +126,34 @@ public final class AvailableResourceGroupDelegationsClientImpl implements Availa
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AvailableDelegationInner>> listSinglePageAsync(String location, String resourceGroupName,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(location, "location")) != null) {
-            return Mono.error(validationError);
+        if (location == null) {
+            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                resourceGroupName, location, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName, location,
+                accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets all of the available subnet delegations for this resource group in this region.
+     * 
+     * @param location The location name.
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all of the available subnet delegations for this resource group in this region as paginated response with
+     * {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<AvailableDelegationInner> listAsync(String location, String resourceGroupName) {
         return new PagedFlux<>(() -> listSinglePageAsync(location, resourceGroupName),
@@ -169,13 +178,34 @@ public final class AvailableResourceGroupDelegationsClientImpl implements Availa
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets all of the available subnet delegations for this resource group in this region.
+     * 
+     * @param location The location name.
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all of the available subnet delegations for this resource group in this region as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AvailableDelegationInner> list(String location, String resourceGroupName) {
         return new PagedIterable<>(listAsync(location, resourceGroupName));
     }
 
-    @Override
+    /**
+     * Gets all of the available subnet delegations for this resource group in this region.
+     * 
+     * @param location The location name.
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all of the available subnet delegations for this resource group in this region as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AvailableDelegationInner> list(String location, String resourceGroupName, Context context) {
         return new PagedIterable<>(listAsync(location, resourceGroupName, context));
@@ -193,14 +223,14 @@ public final class AvailableResourceGroupDelegationsClientImpl implements Availa
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AvailableDelegationInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<AvailableDelegationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -216,12 +246,13 @@ public final class AvailableResourceGroupDelegationsClientImpl implements Availa
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AvailableDelegationInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -199,9 +200,12 @@ public final class RadiologyInsightsModelConfiguration
      */
     @Generated
     public static RadiologyInsightsModelConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.health.insights.radiologyinsights.implementation.ClientUtils.readObject(jsonReader,
-            RadiologyInsightsModelConfiguration::new,
-            (deserializedRadiologyInsightsModelConfiguration, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RadiologyInsightsModelConfiguration deserializedRadiologyInsightsModelConfiguration
+                = new RadiologyInsightsModelConfiguration();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("verbose".equals(fieldName)) {
                     deserializedRadiologyInsightsModelConfiguration.verbose
                         = reader.getNullable(JsonReader::getBoolean);
@@ -220,6 +224,8 @@ public final class RadiologyInsightsModelConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedRadiologyInsightsModelConfiguration;
+        });
     }
 }

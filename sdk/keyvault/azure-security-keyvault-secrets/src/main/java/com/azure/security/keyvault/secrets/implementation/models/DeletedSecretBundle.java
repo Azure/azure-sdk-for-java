@@ -8,6 +8,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Instant;
@@ -243,8 +244,12 @@ public final class DeletedSecretBundle implements JsonSerializable<DeletedSecret
      */
     @Generated
     public static DeletedSecretBundle fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.secrets.implementation.ClientUtils.readObject(jsonReader,
-            DeletedSecretBundle::new, (deserializedDeletedSecretBundle, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DeletedSecretBundle deserializedDeletedSecretBundle = new DeletedSecretBundle();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     deserializedDeletedSecretBundle.value = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -271,6 +276,9 @@ public final class DeletedSecretBundle implements JsonSerializable<DeletedSecret
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDeletedSecretBundle;
+        });
     }
 }

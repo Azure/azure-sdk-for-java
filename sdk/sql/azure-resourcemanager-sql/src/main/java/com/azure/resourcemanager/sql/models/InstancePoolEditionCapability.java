@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -108,8 +109,13 @@ public final class InstancePoolEditionCapability implements JsonSerializable<Ins
      * @throws IOException If an error occurs while reading the InstancePoolEditionCapability.
      */
     public static InstancePoolEditionCapability fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            InstancePoolEditionCapability::new, (deserializedInstancePoolEditionCapability, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            InstancePoolEditionCapability deserializedInstancePoolEditionCapability
+                = new InstancePoolEditionCapability();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedInstancePoolEditionCapability.name = reader.getString();
                 } else if ("supportedFamilies".equals(fieldName)) {
@@ -123,6 +129,9 @@ public final class InstancePoolEditionCapability implements JsonSerializable<Ins
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedInstancePoolEditionCapability;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -137,8 +138,12 @@ public final class ElasticPoolEditionCapability implements JsonSerializable<Elas
      * @throws IOException If an error occurs while reading the ElasticPoolEditionCapability.
      */
     public static ElasticPoolEditionCapability fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ElasticPoolEditionCapability::new, (deserializedElasticPoolEditionCapability, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ElasticPoolEditionCapability deserializedElasticPoolEditionCapability = new ElasticPoolEditionCapability();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedElasticPoolEditionCapability.name = reader.getString();
                 } else if ("supportedElasticPoolPerformanceLevels".equals(fieldName)) {
@@ -157,6 +162,9 @@ public final class ElasticPoolEditionCapability implements JsonSerializable<Elas
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedElasticPoolEditionCapability;
+        });
     }
 }

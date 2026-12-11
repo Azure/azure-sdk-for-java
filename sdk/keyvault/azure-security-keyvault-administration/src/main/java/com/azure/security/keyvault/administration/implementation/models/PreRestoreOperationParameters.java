@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,8 +104,13 @@ public final class PreRestoreOperationParameters implements JsonSerializable<Pre
      */
     @Generated
     public static PreRestoreOperationParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.administration.implementation.ClientUtils.readObject(jsonReader,
-            PreRestoreOperationParameters::new, (deserializedPreRestoreOperationParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PreRestoreOperationParameters deserializedPreRestoreOperationParameters
+                = new PreRestoreOperationParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sasTokenParameters".equals(fieldName)) {
                     deserializedPreRestoreOperationParameters.sasTokenParameters = SASTokenParameter.fromJson(reader);
                 } else if ("folderToRestore".equals(fieldName)) {
@@ -112,6 +118,9 @@ public final class PreRestoreOperationParameters implements JsonSerializable<Pre
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPreRestoreOperationParameters;
+        });
     }
 }

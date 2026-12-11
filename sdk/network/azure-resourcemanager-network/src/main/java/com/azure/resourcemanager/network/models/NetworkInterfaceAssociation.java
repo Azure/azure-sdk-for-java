@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.fluent.models.SecurityRuleInner;
 import java.io.IOException;
@@ -81,8 +82,12 @@ public final class NetworkInterfaceAssociation implements JsonSerializable<Netwo
      * @throws IOException If an error occurs while reading the NetworkInterfaceAssociation.
      */
     public static NetworkInterfaceAssociation fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkInterfaceAssociation::new, (deserializedNetworkInterfaceAssociation, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkInterfaceAssociation deserializedNetworkInterfaceAssociation = new NetworkInterfaceAssociation();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedNetworkInterfaceAssociation.id = reader.getString();
                 } else if ("securityRules".equals(fieldName)) {
@@ -92,6 +97,9 @@ public final class NetworkInterfaceAssociation implements JsonSerializable<Netwo
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkInterfaceAssociation;
+        });
     }
 }

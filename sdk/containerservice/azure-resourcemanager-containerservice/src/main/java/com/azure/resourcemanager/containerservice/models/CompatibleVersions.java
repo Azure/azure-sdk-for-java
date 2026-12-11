@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -78,8 +79,12 @@ public final class CompatibleVersions implements JsonSerializable<CompatibleVers
      * @throws IOException If an error occurs while reading the CompatibleVersions.
      */
     public static CompatibleVersions fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CompatibleVersions::new, (deserializedCompatibleVersions, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CompatibleVersions deserializedCompatibleVersions = new CompatibleVersions();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedCompatibleVersions.name = reader.getString();
                 } else if ("versions".equals(fieldName)) {
@@ -88,6 +93,9 @@ public final class CompatibleVersions implements JsonSerializable<CompatibleVers
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCompatibleVersions;
+        });
     }
 }

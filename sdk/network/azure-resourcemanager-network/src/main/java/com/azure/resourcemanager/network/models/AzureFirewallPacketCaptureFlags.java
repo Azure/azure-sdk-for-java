@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,14 +74,22 @@ public final class AzureFirewallPacketCaptureFlags implements JsonSerializable<A
      * @throws IOException If an error occurs while reading the AzureFirewallPacketCaptureFlags.
      */
     public static AzureFirewallPacketCaptureFlags fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AzureFirewallPacketCaptureFlags::new, (deserializedAzureFirewallPacketCaptureFlags, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AzureFirewallPacketCaptureFlags deserializedAzureFirewallPacketCaptureFlags
+                = new AzureFirewallPacketCaptureFlags();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("type".equals(fieldName)) {
                     deserializedAzureFirewallPacketCaptureFlags.type
                         = AzureFirewallPacketCaptureFlagsType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAzureFirewallPacketCaptureFlags;
+        });
     }
 }

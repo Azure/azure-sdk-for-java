@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,8 +76,12 @@ public final class MachineIpAddress implements JsonSerializable<MachineIpAddress
      * @throws IOException If an error occurs while reading the MachineIpAddress.
      */
     public static MachineIpAddress fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MachineIpAddress::new, (deserializedMachineIpAddress, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MachineIpAddress deserializedMachineIpAddress = new MachineIpAddress();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("family".equals(fieldName)) {
                     deserializedMachineIpAddress.family = IpFamily.fromString(reader.getString());
                 } else if ("ip".equals(fieldName)) {
@@ -84,6 +89,9 @@ public final class MachineIpAddress implements JsonSerializable<MachineIpAddress
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMachineIpAddress;
+        });
     }
 }

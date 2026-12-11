@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -125,8 +126,12 @@ public final class GalleryImageFeature implements JsonSerializable<GalleryImageF
      * @throws IOException If an error occurs while reading the GalleryImageFeature.
      */
     public static GalleryImageFeature fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            GalleryImageFeature::new, (deserializedGalleryImageFeature, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            GalleryImageFeature deserializedGalleryImageFeature = new GalleryImageFeature();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedGalleryImageFeature.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -136,6 +141,9 @@ public final class GalleryImageFeature implements JsonSerializable<GalleryImageF
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedGalleryImageFeature;
+        });
     }
 }

@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ConnectionAnalyzerStatus;
 import com.azure.resourcemanager.network.models.DiagnosticOperationResult;
@@ -149,9 +150,13 @@ public final class ConnectionAnalyzerQueryStatusResultInner
      * @throws IOException If an error occurs while reading the ConnectionAnalyzerQueryStatusResultInner.
      */
     public static ConnectionAnalyzerQueryStatusResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ConnectionAnalyzerQueryStatusResultInner::new,
-            (deserializedConnectionAnalyzerQueryStatusResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ConnectionAnalyzerQueryStatusResultInner deserializedConnectionAnalyzerQueryStatusResultInner
+                = new ConnectionAnalyzerQueryStatusResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedConnectionAnalyzerQueryStatusResultInner.id = reader.getString();
                 } else if ("connectionAnalyzerStatus".equals(fieldName)) {
@@ -172,6 +177,9 @@ public final class ConnectionAnalyzerQueryStatusResultInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedConnectionAnalyzerQueryStatusResultInner;
+        });
     }
 }

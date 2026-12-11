@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -174,8 +175,12 @@ public final class ErrorEntity implements JsonSerializable<ErrorEntity> {
      * @throws IOException If an error occurs while reading the ErrorEntity.
      */
     public static ErrorEntity fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ErrorEntity::new, (deserializedErrorEntity, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ErrorEntity deserializedErrorEntity = new ErrorEntity();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("extendedCode".equals(fieldName)) {
                     deserializedErrorEntity.extendedCode = reader.getString();
                 } else if ("messageTemplate".equals(fieldName)) {
@@ -198,6 +203,9 @@ public final class ErrorEntity implements JsonSerializable<ErrorEntity> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedErrorEntity;
+        });
     }
 }

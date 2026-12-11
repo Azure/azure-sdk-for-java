@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -83,14 +84,22 @@ public final class AdvancedNetworkingPerformance implements JsonSerializable<Adv
      * @throws IOException If an error occurs while reading the AdvancedNetworkingPerformance.
      */
     public static AdvancedNetworkingPerformance fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AdvancedNetworkingPerformance::new, (deserializedAdvancedNetworkingPerformance, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AdvancedNetworkingPerformance deserializedAdvancedNetworkingPerformance
+                = new AdvancedNetworkingPerformance();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("accelerationMode".equals(fieldName)) {
                     deserializedAdvancedNetworkingPerformance.accelerationMode
                         = AccelerationMode.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAdvancedNetworkingPerformance;
+        });
     }
 }

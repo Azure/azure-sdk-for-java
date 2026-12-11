@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,8 +79,12 @@ public final class TlsProperties implements JsonSerializable<TlsProperties> {
      * @throws IOException If an error occurs while reading the TlsProperties.
      */
     public static TlsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TlsProperties::new, (deserializedTlsProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TlsProperties deserializedTlsProperties = new TlsProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("status".equals(fieldName)) {
                     deserializedTlsProperties.status = TlsStatus.fromString(reader.getString());
                 } else if ("certificate".equals(fieldName)) {
@@ -87,6 +92,9 @@ public final class TlsProperties implements JsonSerializable<TlsProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTlsProperties;
+        });
     }
 }

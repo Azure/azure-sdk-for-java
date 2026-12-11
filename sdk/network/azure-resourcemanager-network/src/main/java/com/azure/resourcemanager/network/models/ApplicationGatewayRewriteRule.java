@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -161,8 +162,13 @@ public final class ApplicationGatewayRewriteRule implements JsonSerializable<App
      * @throws IOException If an error occurs while reading the ApplicationGatewayRewriteRule.
      */
     public static ApplicationGatewayRewriteRule fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ApplicationGatewayRewriteRule::new, (deserializedApplicationGatewayRewriteRule, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ApplicationGatewayRewriteRule deserializedApplicationGatewayRewriteRule
+                = new ApplicationGatewayRewriteRule();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedApplicationGatewayRewriteRule.name = reader.getString();
                 } else if ("ruleSequence".equals(fieldName)) {
@@ -177,6 +183,9 @@ public final class ApplicationGatewayRewriteRule implements JsonSerializable<App
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedApplicationGatewayRewriteRule;
+        });
     }
 }

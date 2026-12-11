@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,9 +94,13 @@ public final class OperationLogSpecificationDefinition
      * @throws IOException If an error occurs while reading the OperationLogSpecificationDefinition.
      */
     public static OperationLogSpecificationDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            OperationLogSpecificationDefinition::new,
-            (deserializedOperationLogSpecificationDefinition, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            OperationLogSpecificationDefinition deserializedOperationLogSpecificationDefinition
+                = new OperationLogSpecificationDefinition();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedOperationLogSpecificationDefinition.name = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -105,6 +110,9 @@ public final class OperationLogSpecificationDefinition
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedOperationLogSpecificationDefinition;
+        });
     }
 }

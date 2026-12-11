@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.models.OptimizationType;
 import java.io.IOException;
@@ -64,9 +65,13 @@ public final class SupportedOptimizationTypesListResultInner
      * @throws IOException If an error occurs while reading the SupportedOptimizationTypesListResultInner.
      */
     public static SupportedOptimizationTypesListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SupportedOptimizationTypesListResultInner::new,
-            (deserializedSupportedOptimizationTypesListResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SupportedOptimizationTypesListResultInner deserializedSupportedOptimizationTypesListResultInner
+                = new SupportedOptimizationTypesListResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("supportedOptimizationTypes".equals(fieldName)) {
                     List<OptimizationType> supportedOptimizationTypes
                         = reader.readArray(reader1 -> OptimizationType.fromString(reader1.getString()));
@@ -75,6 +80,9 @@ public final class SupportedOptimizationTypesListResultInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSupportedOptimizationTypesListResultInner;
+        });
     }
 }

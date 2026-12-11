@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,8 +76,12 @@ public final class AzureFirewallIpGroups implements JsonSerializable<AzureFirewa
      * @throws IOException If an error occurs while reading the AzureFirewallIpGroups.
      */
     public static AzureFirewallIpGroups fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AzureFirewallIpGroups::new, (deserializedAzureFirewallIpGroups, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AzureFirewallIpGroups deserializedAzureFirewallIpGroups = new AzureFirewallIpGroups();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedAzureFirewallIpGroups.id = reader.getString();
                 } else if ("changeNumber".equals(fieldName)) {
@@ -84,6 +89,9 @@ public final class AzureFirewallIpGroups implements JsonSerializable<AzureFirewa
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAzureFirewallIpGroups;
+        });
     }
 }

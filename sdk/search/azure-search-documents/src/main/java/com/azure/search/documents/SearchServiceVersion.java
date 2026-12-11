@@ -33,11 +33,7 @@ public enum SearchServiceVersion implements ServiceVersion {
     /**
      * Enum value 2026-10-01.
      */
-    V2026_10_01("2026-10-01"),
-    /**
-     * Enum value 2026-11-01-preview.
-     */
-    V2026_11_01_PREVIEW("2026-11-01-preview");
+    V2026_10_01("2026-10-01");
 
     private final String version;
 
@@ -59,6 +55,6 @@ public enum SearchServiceVersion implements ServiceVersion {
      * @return The latest {@link SearchServiceVersion}.
      */
     public static SearchServiceVersion getLatest() {
-        return V2026_11_01_PREVIEW;
+        return V2026_10_01;
     }
 }

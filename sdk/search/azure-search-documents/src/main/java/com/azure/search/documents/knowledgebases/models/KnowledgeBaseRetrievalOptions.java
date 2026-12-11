@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Arrays;
@@ -186,7 +187,6 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
         jsonWriter.writeArrayField("messages", this.messages, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("intents", this.intents, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeNumberField("maxRuntimeInSeconds", this.maxRuntimeInSeconds);
-        jsonWriter.writeNumberField("maxOutputSize", this.maxOutputSize);
         jsonWriter.writeNumberField("maxOutputDocuments", this.maxOutputDocuments);
         jsonWriter.writeNumberField("maxOutputSizeInTokens", this.maxOutputSizeInTokens);
         jsonWriter.writeJsonField("retrievalReasoningEffort", this.retrievalReasoningEffort);
@@ -194,7 +194,6 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
         jsonWriter.writeStringField("outputMode", this.outputMode == null ? null : this.outputMode.toString());
         jsonWriter.writeArrayField("knowledgeSourceParams", this.knowledgeSourceParams,
             (writer, element) -> writer.writeJson(element));
-        jsonWriter.writeStringField("toolName", this.toolName);
         return jsonWriter.writeEndObject();
     }
 
@@ -208,8 +207,12 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
      */
     @Generated
     public static KnowledgeBaseRetrievalOptions fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
-            KnowledgeBaseRetrievalOptions::new, (deserializedKnowledgeBaseRetrievalOptions, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KnowledgeBaseRetrievalOptions deserializedKnowledgeBaseRetrievalOptions
+                = new KnowledgeBaseRetrievalOptions();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("messages".equals(fieldName)) {
                     List<KnowledgeBaseMessage> messages
                         = reader.readArray(reader1 -> KnowledgeBaseMessage.fromJson(reader1));
@@ -221,8 +224,6 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
                 } else if ("maxRuntimeInSeconds".equals(fieldName)) {
                     deserializedKnowledgeBaseRetrievalOptions.maxRuntimeInSeconds
                         = reader.getNullable(JsonReader::getInt);
-                } else if ("maxOutputSize".equals(fieldName)) {
-                    deserializedKnowledgeBaseRetrievalOptions.maxOutputSize = reader.getNullable(JsonReader::getInt);
                 } else if ("maxOutputDocuments".equals(fieldName)) {
                     deserializedKnowledgeBaseRetrievalOptions.maxOutputDocuments
                         = reader.getNullable(JsonReader::getInt);
@@ -242,12 +243,12 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
                     List<KnowledgeSourceParams> knowledgeSourceParams
                         = reader.readArray(reader1 -> KnowledgeSourceParams.fromJson(reader1));
                     deserializedKnowledgeBaseRetrievalOptions.knowledgeSourceParams = knowledgeSourceParams;
-                } else if ("toolName".equals(fieldName)) {
-                    deserializedKnowledgeBaseRetrievalOptions.toolName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedKnowledgeBaseRetrievalOptions;
+        });
     }
 
     /*
@@ -255,12 +256,6 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
      */
     @Generated
     private List<KnowledgeBaseMessage> messages;
-
-    /*
-     * Limits the maximum size of the content in the output.
-     */
-    @Generated
-    private Integer maxOutputSize;
 
     /*
      * Limits the maximum number of documents in the output.
@@ -299,28 +294,6 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
     @Generated
     public KnowledgeBaseRetrievalOptions setMessages(List<KnowledgeBaseMessage> messages) {
         this.messages = messages;
-        return this;
-    }
-
-    /**
-     * Get the maxOutputSize property: Limits the maximum size of the content in the output.
-     *
-     * @return the maxOutputSize value.
-     */
-    @Generated
-    public Integer getMaxOutputSize() {
-        return this.maxOutputSize;
-    }
-
-    /**
-     * Set the maxOutputSize property: Limits the maximum size of the content in the output.
-     *
-     * @param maxOutputSize the maxOutputSize value to set.
-     * @return the KnowledgeBaseRetrievalOptions object itself.
-     */
-    @Generated
-    public KnowledgeBaseRetrievalOptions setMaxOutputSize(Integer maxOutputSize) {
-        this.maxOutputSize = maxOutputSize;
         return this;
     }
 
@@ -391,39 +364,10 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
         return this;
     }
 
-    /*
-     * The tool to select. Omit for KB-wide retrieval.
-     */
-    @Generated
-    private String toolName;
-
-    /**
-     * Get the toolName property: The tool to select. Omit for KB-wide retrieval.
-     *
-     * @return the toolName value.
-     */
-    @Generated
-    public String getToolName() {
-        return this.toolName;
-    }
-
-    /**
-     * Set the toolName property: The tool to select. Omit for KB-wide retrieval.
-     *
-     * @param toolName the toolName value to set.
-     * @return the KnowledgeBaseRetrievalOptions object itself.
-     */
-    @Generated
-    public KnowledgeBaseRetrievalOptions setToolName(String toolName) {
-        this.toolName = toolName;
-        return this;
-    }
-
     /**
      * Token identifying the user for which the query is being executed. Client-only value that is sent as the
      * x-ms-query-source-authorization header and is never serialized into the request body.
      */
-    @Generated
     private String querySourceAuthorization;
 
     /**
@@ -434,7 +378,6 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
      *
      * @return the querySourceAuthorization value.
      */
-    @Generated
     public String getQuerySourceAuthorization() {
         return this.querySourceAuthorization;
     }
@@ -449,7 +392,6 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
      * @param querySourceAuthorization the querySourceAuthorization value to set.
      * @return the KnowledgeBaseRetrievalOptions object itself.
      */
-    @Generated
     public KnowledgeBaseRetrievalOptions setQuerySourceAuthorization(String querySourceAuthorization) {
         this.querySourceAuthorization = querySourceAuthorization;
         return this;

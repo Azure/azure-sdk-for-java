@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -102,8 +103,12 @@ public final class GatewayRouteSet implements JsonSerializable<GatewayRouteSet> 
      * @throws IOException If an error occurs while reading the GatewayRouteSet.
      */
     public static GatewayRouteSet fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            GatewayRouteSet::new, (deserializedGatewayRouteSet, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            GatewayRouteSet deserializedGatewayRouteSet = new GatewayRouteSet();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedGatewayRouteSet.name = reader.getString();
                 } else if ("locations".equals(fieldName)) {
@@ -116,6 +121,9 @@ public final class GatewayRouteSet implements JsonSerializable<GatewayRouteSet> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedGatewayRouteSet;
+        });
     }
 }

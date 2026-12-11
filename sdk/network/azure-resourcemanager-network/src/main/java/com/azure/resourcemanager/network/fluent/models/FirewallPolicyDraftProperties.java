@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AzureFirewallThreatIntelMode;
 import com.azure.resourcemanager.network.models.DnsSettings;
@@ -313,8 +314,13 @@ public final class FirewallPolicyDraftProperties implements JsonSerializable<Fir
      * @throws IOException If an error occurs while reading the FirewallPolicyDraftProperties.
      */
     public static FirewallPolicyDraftProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FirewallPolicyDraftProperties::new, (deserializedFirewallPolicyDraftProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FirewallPolicyDraftProperties deserializedFirewallPolicyDraftProperties
+                = new FirewallPolicyDraftProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("basePolicy".equals(fieldName)) {
                     deserializedFirewallPolicyDraftProperties.basePolicy = SubResource.fromJson(reader);
                 } else if ("threatIntelMode".equals(fieldName)) {
@@ -339,6 +345,9 @@ public final class FirewallPolicyDraftProperties implements JsonSerializable<Fir
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFirewallPolicyDraftProperties;
+        });
     }
 }

@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -78,12 +79,19 @@ public final class WebApiHttpHeaders implements JsonSerializable<WebApiHttpHeade
      */
     @Generated
     public static WebApiHttpHeaders fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, WebApiHttpHeaders::new,
-            (deserializedWebApiHttpHeaders, fieldName, reader) -> {
-                if (deserializedWebApiHttpHeaders.additionalProperties == null) {
-                    deserializedWebApiHttpHeaders.additionalProperties = new LinkedHashMap<>();
+        return jsonReader.readObject(reader -> {
+            WebApiHttpHeaders deserializedWebApiHttpHeaders = new WebApiHttpHeaders();
+            Map<String, String> additionalProperties = null;
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+                if (additionalProperties == null) {
+                    additionalProperties = new LinkedHashMap<>();
                 }
-                deserializedWebApiHttpHeaders.additionalProperties.put(fieldName, reader.getString());
-            });
+                additionalProperties.put(fieldName, reader.getString());
+            }
+            deserializedWebApiHttpHeaders.additionalProperties = additionalProperties;
+            return deserializedWebApiHttpHeaders;
+        });
     }
 }

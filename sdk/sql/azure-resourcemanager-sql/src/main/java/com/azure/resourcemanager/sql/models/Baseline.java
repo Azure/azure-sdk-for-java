@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -78,8 +79,12 @@ public final class Baseline implements JsonSerializable<Baseline> {
      * @throws IOException If an error occurs while reading the Baseline.
      */
     public static Baseline fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader, Baseline::new,
-            (deserializedBaseline, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Baseline deserializedBaseline = new Baseline();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("expectedResults".equals(fieldName)) {
                     List<List<String>> expectedResults
                         = reader.readArray(reader1 -> reader1.readArray(reader2 -> reader2.getString()));
@@ -90,6 +95,9 @@ public final class Baseline implements JsonSerializable<Baseline> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBaseline;
+        });
     }
 }

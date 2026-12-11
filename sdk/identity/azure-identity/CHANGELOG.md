@@ -1,17 +1,14 @@
 # Release History
 
-## 1.20.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
-
-- Fixed an initial OIDC request failure preventing later authentication attempts with the same `AzurePipelinesCredential` instance. ([#50916](https://github.com/Azure/azure-sdk-for-java/pull/50916))
-- Fixed client-credentials authentication to acquire a new token when handling a Continuous Access Evaluation (CAE) claims challenge. ([#50916](https://github.com/Azure/azure-sdk-for-java/pull/50916))
+## 1.19.1 (2026-12-11)
 
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
+
 
 ## 1.19.0 (2026-10-29)
 

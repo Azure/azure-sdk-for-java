@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -173,8 +174,12 @@ public final class QueryMetricProperties implements JsonSerializable<QueryMetric
      * @throws IOException If an error occurs while reading the QueryMetricProperties.
      */
     public static QueryMetricProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            QueryMetricProperties::new, (deserializedQueryMetricProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            QueryMetricProperties deserializedQueryMetricProperties = new QueryMetricProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedQueryMetricProperties.name = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -196,6 +201,9 @@ public final class QueryMetricProperties implements JsonSerializable<QueryMetric
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedQueryMetricProperties;
+        });
     }
 }

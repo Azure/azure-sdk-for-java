@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -78,15 +79,22 @@ public final class BastionHostPropertiesFormatNetworkAcls
      * @throws IOException If an error occurs while reading the BastionHostPropertiesFormatNetworkAcls.
      */
     public static BastionHostPropertiesFormatNetworkAcls fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BastionHostPropertiesFormatNetworkAcls::new,
-            (deserializedBastionHostPropertiesFormatNetworkAcls, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BastionHostPropertiesFormatNetworkAcls deserializedBastionHostPropertiesFormatNetworkAcls
+                = new BastionHostPropertiesFormatNetworkAcls();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("ipRules".equals(fieldName)) {
                     List<IpRule> ipRules = reader.readArray(reader1 -> IpRule.fromJson(reader1));
                     deserializedBastionHostPropertiesFormatNetworkAcls.ipRules = ipRules;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBastionHostPropertiesFormatNetworkAcls;
+        });
     }
 }

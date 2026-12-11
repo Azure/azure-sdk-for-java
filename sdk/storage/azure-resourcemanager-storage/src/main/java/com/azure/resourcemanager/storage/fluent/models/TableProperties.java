@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.TableSignedIdentifier;
 import java.io.IOException;
@@ -93,8 +94,12 @@ public final class TableProperties implements JsonSerializable<TableProperties> 
      * @throws IOException If an error occurs while reading the TableProperties.
      */
     public static TableProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TableProperties::new, (deserializedTableProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TableProperties deserializedTableProperties = new TableProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("tableName".equals(fieldName)) {
                     deserializedTableProperties.tableName = reader.getString();
                 } else if ("signedIdentifiers".equals(fieldName)) {
@@ -104,6 +109,9 @@ public final class TableProperties implements JsonSerializable<TableProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTableProperties;
+        });
     }
 }

@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayRedirectType;
 import java.io.IOException;
@@ -263,9 +264,13 @@ public final class ApplicationGatewayRedirectConfigurationPropertiesFormat
      */
     public static ApplicationGatewayRedirectConfigurationPropertiesFormat fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ApplicationGatewayRedirectConfigurationPropertiesFormat::new,
-            (deserializedApplicationGatewayRedirectConfigurationPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ApplicationGatewayRedirectConfigurationPropertiesFormat deserializedApplicationGatewayRedirectConfigurationPropertiesFormat
+                = new ApplicationGatewayRedirectConfigurationPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("redirectType".equals(fieldName)) {
                     deserializedApplicationGatewayRedirectConfigurationPropertiesFormat.redirectType
                         = ApplicationGatewayRedirectType.fromString(reader.getString());
@@ -293,6 +298,9 @@ public final class ApplicationGatewayRedirectConfigurationPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedApplicationGatewayRedirectConfigurationPropertiesFormat;
+        });
     }
 }

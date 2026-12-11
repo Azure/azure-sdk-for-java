@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.ErrorType;
 import com.azure.resourcemanager.sql.models.ManagementOperationState;
@@ -233,8 +234,13 @@ public final class InstancePoolOperationProperties implements JsonSerializable<I
      * @throws IOException If an error occurs while reading the InstancePoolOperationProperties.
      */
     public static InstancePoolOperationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            InstancePoolOperationProperties::new, (deserializedInstancePoolOperationProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            InstancePoolOperationProperties deserializedInstancePoolOperationProperties
+                = new InstancePoolOperationProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("instancePoolName".equals(fieldName)) {
                     deserializedInstancePoolOperationProperties.instancePoolName = reader.getString();
                 } else if ("operation".equals(fieldName)) {
@@ -269,6 +275,9 @@ public final class InstancePoolOperationProperties implements JsonSerializable<I
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedInstancePoolOperationProperties;
+        });
     }
 }

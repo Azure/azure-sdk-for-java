@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,13 +74,20 @@ public final class LoginRoutes implements JsonSerializable<LoginRoutes> {
      * @throws IOException If an error occurs while reading the LoginRoutes.
      */
     public static LoginRoutes fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            LoginRoutes::new, (deserializedLoginRoutes, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            LoginRoutes deserializedLoginRoutes = new LoginRoutes();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("logoutEndpoint".equals(fieldName)) {
                     deserializedLoginRoutes.logoutEndpoint = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLoginRoutes;
+        });
     }
 }

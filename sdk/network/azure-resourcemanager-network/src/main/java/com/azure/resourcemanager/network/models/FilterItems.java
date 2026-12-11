@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -100,8 +101,12 @@ public final class FilterItems implements JsonSerializable<FilterItems> {
      * @throws IOException If an error occurs while reading the FilterItems.
      */
     public static FilterItems fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FilterItems::new, (deserializedFilterItems, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FilterItems deserializedFilterItems = new FilterItems();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("field".equals(fieldName)) {
                     deserializedFilterItems.field = reader.getString();
                 } else if ("values".equals(fieldName)) {
@@ -110,6 +115,9 @@ public final class FilterItems implements JsonSerializable<FilterItems> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFilterItems;
+        });
     }
 }

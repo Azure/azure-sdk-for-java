@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -121,8 +122,12 @@ public final class SyncFullSchemaTable implements JsonSerializable<SyncFullSchem
      * @throws IOException If an error occurs while reading the SyncFullSchemaTable.
      */
     public static SyncFullSchemaTable fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SyncFullSchemaTable::new, (deserializedSyncFullSchemaTable, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SyncFullSchemaTable deserializedSyncFullSchemaTable = new SyncFullSchemaTable();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("columns".equals(fieldName)) {
                     List<SyncFullSchemaTableColumn> columns
                         = reader.readArray(reader1 -> SyncFullSchemaTableColumn.fromJson(reader1));
@@ -138,6 +143,9 @@ public final class SyncFullSchemaTable implements JsonSerializable<SyncFullSchem
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSyncFullSchemaTable;
+        });
     }
 }

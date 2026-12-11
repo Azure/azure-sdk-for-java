@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -63,13 +64,20 @@ public final class AccessProfile implements JsonSerializable<AccessProfile> {
      * @throws IOException If an error occurs while reading the AccessProfile.
      */
     public static AccessProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AccessProfile::new, (deserializedAccessProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AccessProfile deserializedAccessProfile = new AccessProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("kubeConfig".equals(fieldName)) {
                     deserializedAccessProfile.kubeConfig = reader.getBinary();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAccessProfile;
+        });
     }
 }

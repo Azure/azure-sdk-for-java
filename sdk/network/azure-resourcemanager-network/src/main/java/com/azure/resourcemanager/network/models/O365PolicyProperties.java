@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,13 +77,20 @@ public final class O365PolicyProperties implements JsonSerializable<O365PolicyPr
      * @throws IOException If an error occurs while reading the O365PolicyProperties.
      */
     public static O365PolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            O365PolicyProperties::new, (deserializedO365PolicyProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            O365PolicyProperties deserializedO365PolicyProperties = new O365PolicyProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("breakOutCategories".equals(fieldName)) {
                     deserializedO365PolicyProperties.breakOutCategories = O365BreakOutCategoryPolicies.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedO365PolicyProperties;
+        });
     }
 }

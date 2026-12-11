@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -93,8 +94,12 @@ public final class WebAppMajorVersion implements JsonSerializable<WebAppMajorVer
      * @throws IOException If an error occurs while reading the WebAppMajorVersion.
      */
     public static WebAppMajorVersion fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            WebAppMajorVersion::new, (deserializedWebAppMajorVersion, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            WebAppMajorVersion deserializedWebAppMajorVersion = new WebAppMajorVersion();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("displayText".equals(fieldName)) {
                     deserializedWebAppMajorVersion.displayText = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -106,6 +111,9 @@ public final class WebAppMajorVersion implements JsonSerializable<WebAppMajorVer
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedWebAppMajorVersion;
+        });
     }
 }

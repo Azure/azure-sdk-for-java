@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -104,8 +105,12 @@ public final class PolicySettingsLogScrubbing implements JsonSerializable<Policy
      * @throws IOException If an error occurs while reading the PolicySettingsLogScrubbing.
      */
     public static PolicySettingsLogScrubbing fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PolicySettingsLogScrubbing::new, (deserializedPolicySettingsLogScrubbing, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PolicySettingsLogScrubbing deserializedPolicySettingsLogScrubbing = new PolicySettingsLogScrubbing();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("state".equals(fieldName)) {
                     deserializedPolicySettingsLogScrubbing.state
                         = WebApplicationFirewallScrubbingState.fromString(reader.getString());
@@ -116,6 +121,9 @@ public final class PolicySettingsLogScrubbing implements JsonSerializable<Policy
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPolicySettingsLogScrubbing;
+        });
     }
 }

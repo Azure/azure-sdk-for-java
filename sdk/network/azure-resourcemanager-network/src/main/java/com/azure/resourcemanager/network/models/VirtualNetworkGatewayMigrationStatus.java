@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -126,9 +127,13 @@ public final class VirtualNetworkGatewayMigrationStatus
      * @throws IOException If an error occurs while reading the VirtualNetworkGatewayMigrationStatus.
      */
     public static VirtualNetworkGatewayMigrationStatus fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualNetworkGatewayMigrationStatus::new,
-            (deserializedVirtualNetworkGatewayMigrationStatus, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualNetworkGatewayMigrationStatus deserializedVirtualNetworkGatewayMigrationStatus
+                = new VirtualNetworkGatewayMigrationStatus();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("state".equals(fieldName)) {
                     deserializedVirtualNetworkGatewayMigrationStatus.state
                         = VirtualNetworkGatewayMigrationState.fromString(reader.getString());
@@ -140,6 +145,9 @@ public final class VirtualNetworkGatewayMigrationStatus
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualNetworkGatewayMigrationStatus;
+        });
     }
 }

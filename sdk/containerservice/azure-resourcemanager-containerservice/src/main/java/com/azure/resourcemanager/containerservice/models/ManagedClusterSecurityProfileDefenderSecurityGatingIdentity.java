@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -109,9 +110,13 @@ public final class ManagedClusterSecurityProfileDefenderSecurityGatingIdentity
      */
     public static ManagedClusterSecurityProfileDefenderSecurityGatingIdentity fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterSecurityProfileDefenderSecurityGatingIdentity::new,
-            (deserializedManagedClusterSecurityProfileDefenderSecurityGatingIdentity, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterSecurityProfileDefenderSecurityGatingIdentity deserializedManagedClusterSecurityProfileDefenderSecurityGatingIdentity
+                = new ManagedClusterSecurityProfileDefenderSecurityGatingIdentity();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("azureContainerRegistry".equals(fieldName)) {
                     deserializedManagedClusterSecurityProfileDefenderSecurityGatingIdentity.azureContainerRegistry
                         = reader.getString();
@@ -121,6 +126,9 @@ public final class ManagedClusterSecurityProfileDefenderSecurityGatingIdentity
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterSecurityProfileDefenderSecurityGatingIdentity;
+        });
     }
 }

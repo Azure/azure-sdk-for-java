@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.fluent.models.ConnectionMonitorResultInner;
 import java.io.IOException;
@@ -82,8 +83,12 @@ public final class ConnectionMonitorListResult implements JsonSerializable<Conne
      * @throws IOException If an error occurs while reading the ConnectionMonitorListResult.
      */
     public static ConnectionMonitorListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ConnectionMonitorListResult::new, (deserializedConnectionMonitorListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ConnectionMonitorListResult deserializedConnectionMonitorListResult = new ConnectionMonitorListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<ConnectionMonitorResultInner> value
                         = reader.readArray(reader1 -> ConnectionMonitorResultInner.fromJson(reader1));
@@ -93,6 +98,9 @@ public final class ConnectionMonitorListResult implements JsonSerializable<Conne
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedConnectionMonitorListResult;
+        });
     }
 }

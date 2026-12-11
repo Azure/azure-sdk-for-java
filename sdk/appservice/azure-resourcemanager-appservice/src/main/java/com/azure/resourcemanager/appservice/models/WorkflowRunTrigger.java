@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -255,8 +256,12 @@ public final class WorkflowRunTrigger implements JsonSerializable<WorkflowRunTri
      * @throws IOException If an error occurs while reading the WorkflowRunTrigger.
      */
     public static WorkflowRunTrigger fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            WorkflowRunTrigger::new, (deserializedWorkflowRunTrigger, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            WorkflowRunTrigger deserializedWorkflowRunTrigger = new WorkflowRunTrigger();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedWorkflowRunTrigger.name = reader.getString();
                 } else if ("inputs".equals(fieldName)) {
@@ -291,6 +296,9 @@ public final class WorkflowRunTrigger implements JsonSerializable<WorkflowRunTri
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedWorkflowRunTrigger;
+        });
     }
 }

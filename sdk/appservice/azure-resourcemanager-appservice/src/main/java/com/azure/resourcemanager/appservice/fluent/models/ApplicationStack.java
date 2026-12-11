@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.StackMajorVersion;
 import java.io.IOException;
@@ -149,8 +150,12 @@ public final class ApplicationStack implements JsonSerializable<ApplicationStack
      * @throws IOException If an error occurs while reading the ApplicationStack.
      */
     public static ApplicationStack fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ApplicationStack::new, (deserializedApplicationStack, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ApplicationStack deserializedApplicationStack = new ApplicationStack();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedApplicationStack.name = reader.getString();
                 } else if ("display".equals(fieldName)) {
@@ -171,6 +176,9 @@ public final class ApplicationStack implements JsonSerializable<ApplicationStack
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedApplicationStack;
+        });
     }
 }

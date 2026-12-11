@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,8 +78,12 @@ public final class NSPConfigAssociation implements JsonSerializable<NSPConfigAss
      * @throws IOException If an error occurs while reading the NSPConfigAssociation.
      */
     public static NSPConfigAssociation fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NSPConfigAssociation::new, (deserializedNSPConfigAssociation, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NSPConfigAssociation deserializedNSPConfigAssociation = new NSPConfigAssociation();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedNSPConfigAssociation.name = reader.getString();
                 } else if ("accessMode".equals(fieldName)) {
@@ -86,6 +91,9 @@ public final class NSPConfigAssociation implements JsonSerializable<NSPConfigAss
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNSPConfigAssociation;
+        });
     }
 }

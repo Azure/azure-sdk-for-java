@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.DelegationProperties;
 import com.azure.resourcemanager.network.models.InternetIngressPublicIpsProperties;
@@ -674,9 +675,13 @@ public final class NetworkVirtualAppliancePropertiesFormat
      * @throws IOException If an error occurs while reading the NetworkVirtualAppliancePropertiesFormat.
      */
     public static NetworkVirtualAppliancePropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkVirtualAppliancePropertiesFormat::new,
-            (deserializedNetworkVirtualAppliancePropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkVirtualAppliancePropertiesFormat deserializedNetworkVirtualAppliancePropertiesFormat
+                = new NetworkVirtualAppliancePropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("nvaSku".equals(fieldName)) {
                     deserializedNetworkVirtualAppliancePropertiesFormat.nvaSku
                         = VirtualApplianceSkuProperties.fromJson(reader);
@@ -762,6 +767,9 @@ public final class NetworkVirtualAppliancePropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkVirtualAppliancePropertiesFormat;
+        });
     }
 }

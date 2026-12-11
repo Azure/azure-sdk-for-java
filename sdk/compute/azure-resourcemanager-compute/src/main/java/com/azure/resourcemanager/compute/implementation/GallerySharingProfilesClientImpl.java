@@ -4,9 +4,6 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
-import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,6 +20,7 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.GallerySharingProfilesClient;
@@ -74,40 +72,38 @@ public final class GallerySharingProfilesClientImpl implements GallerySharingPro
             @BodyParam("application/json") SharingUpdateInner sharingUpdate, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE = "2026-03-03";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String galleryName,
         SharingUpdateInner sharingUpdate) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(sharingUpdate, "sharingUpdate")) != null) {
-            return Mono.error(validationError);
+        if (galleryName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        }
+        if (sharingUpdate == null) {
+            return Mono.error(new IllegalArgumentException("Parameter sharingUpdate is required and cannot be null."));
         } else {
             sharingUpdate.validate();
         }
-        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
-            this.client.getSubscriptionId(), resourceGroupName, galleryName, APPLICATION_JSON, APPLICATION_JSON,
-            sharingUpdate, context), () -> this.client.getContext());
+        final String apiVersion = "2026-03-03";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(
+                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                    resourceGroupName, galleryName, contentType, accept, sharingUpdate, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -126,25 +122,32 @@ public final class GallerySharingProfilesClientImpl implements GallerySharingPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String galleryName,
         SharingUpdateInner sharingUpdate, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(sharingUpdate, "sharingUpdate")) != null) {
-            return Mono.error(validationError);
+        if (galleryName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        }
+        if (sharingUpdate == null) {
+            return Mono.error(new IllegalArgumentException("Parameter sharingUpdate is required and cannot be null."));
         } else {
             sharingUpdate.validate();
         }
+        final String apiVersion = "2026-03-03";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
-            this.client.getSubscriptionId(), resourceGroupName, galleryName, APPLICATION_JSON, APPLICATION_JSON,
-            sharingUpdate, context);
+        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            galleryName, contentType, accept, sharingUpdate, context);
     }
 
     @Override

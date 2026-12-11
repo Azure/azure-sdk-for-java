@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.fluent.models.WebhookPropertiesUpdateParameters;
 import java.io.IOException;
@@ -213,8 +214,12 @@ public final class WebhookUpdateParameters implements JsonSerializable<WebhookUp
      * @throws IOException If an error occurs while reading the WebhookUpdateParameters.
      */
     public static WebhookUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            WebhookUpdateParameters::new, (deserializedWebhookUpdateParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            WebhookUpdateParameters deserializedWebhookUpdateParameters = new WebhookUpdateParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedWebhookUpdateParameters.tags = tags;
@@ -224,6 +229,9 @@ public final class WebhookUpdateParameters implements JsonSerializable<WebhookUp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedWebhookUpdateParameters;
+        });
     }
 }

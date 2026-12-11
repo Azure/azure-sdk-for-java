@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -77,8 +78,12 @@ public final class CertificateInfo implements JsonSerializable<CertificateInfo> 
      * @throws IOException If an error occurs while reading the CertificateInfo.
      */
     public static CertificateInfo fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CertificateInfo::new, (deserializedCertificateInfo, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CertificateInfo deserializedCertificateInfo = new CertificateInfo();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("certificateName".equals(fieldName)) {
                     deserializedCertificateInfo.certificateName = reader.getString();
                 } else if ("expiryDate".equals(fieldName)) {
@@ -87,6 +92,9 @@ public final class CertificateInfo implements JsonSerializable<CertificateInfo> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCertificateInfo;
+        });
     }
 }

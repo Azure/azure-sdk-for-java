@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -162,9 +163,13 @@ public final class VirtualMachineScaleSetUpdateOSProfile
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetUpdateOSProfile.
      */
     public static VirtualMachineScaleSetUpdateOSProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineScaleSetUpdateOSProfile::new,
-            (deserializedVirtualMachineScaleSetUpdateOSProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineScaleSetUpdateOSProfile deserializedVirtualMachineScaleSetUpdateOSProfile
+                = new VirtualMachineScaleSetUpdateOSProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("customData".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetUpdateOSProfile.customData = reader.getString();
                 } else if ("windowsConfiguration".equals(fieldName)) {
@@ -179,6 +184,9 @@ public final class VirtualMachineScaleSetUpdateOSProfile
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineScaleSetUpdateOSProfile;
+        });
     }
 }

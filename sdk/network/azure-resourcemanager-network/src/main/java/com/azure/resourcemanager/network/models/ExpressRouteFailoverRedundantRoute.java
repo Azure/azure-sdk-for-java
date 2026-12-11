@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -79,9 +80,13 @@ public final class ExpressRouteFailoverRedundantRoute implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ExpressRouteFailoverRedundantRoute.
      */
     public static ExpressRouteFailoverRedundantRoute fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExpressRouteFailoverRedundantRoute::new,
-            (deserializedExpressRouteFailoverRedundantRoute, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExpressRouteFailoverRedundantRoute deserializedExpressRouteFailoverRedundantRoute
+                = new ExpressRouteFailoverRedundantRoute();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("peeringLocations".equals(fieldName)) {
                     List<String> peeringLocations = reader.readArray(reader1 -> reader1.getString());
                     deserializedExpressRouteFailoverRedundantRoute.peeringLocations = peeringLocations;
@@ -91,6 +96,9 @@ public final class ExpressRouteFailoverRedundantRoute implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExpressRouteFailoverRedundantRoute;
+        });
     }
 }

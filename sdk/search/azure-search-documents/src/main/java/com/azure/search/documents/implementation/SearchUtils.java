@@ -34,6 +34,7 @@ public final class SearchUtils {
             .setHighlightPostTag(options.getHighlightPostTag())
             .setHighlightPreTag(options.getHighlightPreTag())
             .setMinimumCoverage(options.getMinimumCoverage())
+            .setMoreLikeThis(options.getMoreLikeThis())
             .setOrderBy(options.getOrderBy())
             .setQueryType(options.getQueryType())
             .setScoringStatistics(options.getScoringStatistics())
@@ -54,14 +55,7 @@ public final class SearchUtils {
             .setAnswers(options.getAnswers())
             .setCaptions(options.getCaptions())
             .setVectorQueries(options.getVectorQueries())
-            .setVectorFilterMode(options.getVectorFilterMode())
-            .setQueryLanguage(options.getQueryLanguage())
-            .setQuerySpeller(options.getQuerySpeller())
-            .setQueryRewrites(options.getQueryRewrites())
-            .setSemanticFields(options.getSemanticFields())
-            .setHybridSearch(options.getHybridSearch())
-            .setMoreLikeThis(options.getMoreLikeThis())
-            .setAgenticOptions(options.getAgenticOptions());
+            .setVectorFilterMode(options.getVectorFilterMode());
     }
 
     /**
@@ -72,20 +66,21 @@ public final class SearchUtils {
      * @return The updated {@link RequestOptions}.
      */
     public static RequestOptions addSearchHeaders(RequestOptions requestOptions, SearchOptions searchOptions) {
-
         if (searchOptions == null) {
             return requestOptions;
         }
-        RequestOptions options = requestOptions == null ? new RequestOptions() : requestOptions;
+        if (requestOptions == null) {
+            requestOptions = new RequestOptions();
+        }
         if (searchOptions.getQuerySourceAuthorization() != null) {
-            options.setHeader(HttpHeaderName.fromString("x-ms-query-source-authorization"),
+            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-query-source-authorization"),
                 searchOptions.getQuerySourceAuthorization());
         }
         if (searchOptions.isEnableElevatedRead() != null) {
-            options.setHeader(HttpHeaderName.fromString("x-ms-enable-elevated-read"),
+            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-enable-elevated-read"),
                 searchOptions.isEnableElevatedRead().toString());
         }
-        return options;
+        return requestOptions;
     }
 
     /**

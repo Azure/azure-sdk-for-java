@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.RestorableGremlinDatabaseGetResultInner;
 import java.io.IOException;
@@ -82,9 +83,13 @@ public final class RestorableGremlinDatabasesListResult
      * @throws IOException If an error occurs while reading the RestorableGremlinDatabasesListResult.
      */
     public static RestorableGremlinDatabasesListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorableGremlinDatabasesListResult::new,
-            (deserializedRestorableGremlinDatabasesListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorableGremlinDatabasesListResult deserializedRestorableGremlinDatabasesListResult
+                = new RestorableGremlinDatabasesListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<RestorableGremlinDatabaseGetResultInner> value
                         = reader.readArray(reader1 -> RestorableGremlinDatabaseGetResultInner.fromJson(reader1));
@@ -94,6 +99,9 @@ public final class RestorableGremlinDatabasesListResult
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorableGremlinDatabasesListResult;
+        });
     }
 }

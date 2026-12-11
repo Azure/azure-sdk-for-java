@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -94,8 +95,12 @@ public final class ManagedCassandraReaperStatus implements JsonSerializable<Mana
      * @throws IOException If an error occurs while reading the ManagedCassandraReaperStatus.
      */
     public static ManagedCassandraReaperStatus fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedCassandraReaperStatus::new, (deserializedManagedCassandraReaperStatus, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedCassandraReaperStatus deserializedManagedCassandraReaperStatus = new ManagedCassandraReaperStatus();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("healthy".equals(fieldName)) {
                     deserializedManagedCassandraReaperStatus.healthy = reader.getNullable(JsonReader::getBoolean);
                 } else if ("repairRunIds".equals(fieldName)) {
@@ -107,6 +112,9 @@ public final class ManagedCassandraReaperStatus implements JsonSerializable<Mana
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedCassandraReaperStatus;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,9 +103,13 @@ public final class FirewallPolicyIntrusionDetectionSignatureSpecification
      */
     public static FirewallPolicyIntrusionDetectionSignatureSpecification fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FirewallPolicyIntrusionDetectionSignatureSpecification::new,
-            (deserializedFirewallPolicyIntrusionDetectionSignatureSpecification, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FirewallPolicyIntrusionDetectionSignatureSpecification deserializedFirewallPolicyIntrusionDetectionSignatureSpecification
+                = new FirewallPolicyIntrusionDetectionSignatureSpecification();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedFirewallPolicyIntrusionDetectionSignatureSpecification.id = reader.getString();
                 } else if ("mode".equals(fieldName)) {
@@ -113,6 +118,9 @@ public final class FirewallPolicyIntrusionDetectionSignatureSpecification
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFirewallPolicyIntrusionDetectionSignatureSpecification;
+        });
     }
 }

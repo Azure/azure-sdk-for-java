@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,8 +94,12 @@ public final class NetworkTraceInner implements JsonSerializable<NetworkTraceInn
      * @throws IOException If an error occurs while reading the NetworkTraceInner.
      */
     public static NetworkTraceInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkTraceInner::new, (deserializedNetworkTraceInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkTraceInner deserializedNetworkTraceInner = new NetworkTraceInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("path".equals(fieldName)) {
                     deserializedNetworkTraceInner.path = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -104,6 +109,9 @@ public final class NetworkTraceInner implements JsonSerializable<NetworkTraceInn
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkTraceInner;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,9 +103,13 @@ public final class ServiceGatewayServiceRequestInner implements JsonSerializable
      * @throws IOException If an error occurs while reading the ServiceGatewayServiceRequestInner.
      */
     public static ServiceGatewayServiceRequestInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ServiceGatewayServiceRequestInner::new,
-            (deserializedServiceGatewayServiceRequestInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ServiceGatewayServiceRequestInner deserializedServiceGatewayServiceRequestInner
+                = new ServiceGatewayServiceRequestInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("isDelete".equals(fieldName)) {
                     deserializedServiceGatewayServiceRequestInner.isDelete = reader.getNullable(JsonReader::getBoolean);
                 } else if ("service".equals(fieldName)) {
@@ -112,6 +117,9 @@ public final class ServiceGatewayServiceRequestInner implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedServiceGatewayServiceRequestInner;
+        });
     }
 }

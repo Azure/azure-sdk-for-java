@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.fluent.models.PrivateDnsZonePropertiesFormat;
 import java.io.IOException;
@@ -128,8 +129,12 @@ public final class PrivateDnsZoneConfig implements JsonSerializable<PrivateDnsZo
      * @throws IOException If an error occurs while reading the PrivateDnsZoneConfig.
      */
     public static PrivateDnsZoneConfig fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PrivateDnsZoneConfig::new, (deserializedPrivateDnsZoneConfig, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PrivateDnsZoneConfig deserializedPrivateDnsZoneConfig = new PrivateDnsZoneConfig();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedPrivateDnsZoneConfig.name = reader.getString();
                 } else if ("properties".equals(fieldName)) {
@@ -137,6 +142,9 @@ public final class PrivateDnsZoneConfig implements JsonSerializable<PrivateDnsZo
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPrivateDnsZoneConfig;
+        });
     }
 }

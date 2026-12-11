@@ -71,7 +71,7 @@ Use surrounding marker comments (because `<version>` appears inside user-visible
 <dependency>
   <groupId>com.azure</groupId>
   <artifactId>azure-identity</artifactId>
-  <version>1.5.0</version>
+  <version>1.19.0</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -63,14 +64,21 @@ public final class IpPrefixesListInner implements JsonSerializable<IpPrefixesLis
      * @throws IOException If an error occurs while reading the IpPrefixesListInner.
      */
     public static IpPrefixesListInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            IpPrefixesListInner::new, (deserializedIpPrefixesListInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            IpPrefixesListInner deserializedIpPrefixesListInner = new IpPrefixesListInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("ipPrefixes".equals(fieldName)) {
                     List<String> ipPrefixes = reader.readArray(reader1 -> reader1.getString());
                     deserializedIpPrefixesListInner.ipPrefixes = ipPrefixes;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedIpPrefixesListInner;
+        });
     }
 }

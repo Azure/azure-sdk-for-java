@@ -1,6 +1,7 @@
-directory: specification/ai/data-plane/HealthInsights/RadiologyInsights
+directory: specification/ai/HealthInsights/HealthInsights.RadiologyInsights
 additionalDirectories:
-  - specification/ai/data-plane/HealthInsights/Common
-commit: c81c94ddac7f33f746e36ed7a1fb4be1fc995e90
+  - specification/ai/HealthInsights/HealthInsights.Common
+  - specification/ai/HealthInsights/HealthInsights.OpenAPI
+commit: b68d39ecc5e48bad1ddcc80957907bc164d7bd47
 repo: Azure/azure-rest-api-specs
 cleanup: false

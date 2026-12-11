@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.cdn.implementation;
 
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -27,11 +23,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cdn.fluent.CustomDomainsClient;
@@ -144,43 +142,51 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing custom domain within an endpoint along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CustomDomainInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
-            APPLICATION_JSON, context), () -> this.client.getContext());
+        if (customDomainName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
+                context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -201,28 +207,47 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomDomainInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
+        if (customDomainName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, customDomainName, APPLICATION_JSON, context);
+            resourceGroupName, profileName, endpointName, customDomainName, accept, context);
     }
 
-    @Override
+    /**
+     * Gets an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing custom domain within an endpoint on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CustomDomainInner> getAsync(String resourceGroupName, String profileName, String endpointName,
         String customDomainName) {
@@ -230,48 +255,98 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing custom domain within an endpoint along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CustomDomainInner> getWithResponse(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, Context context) {
         return getWithResponseAsync(resourceGroupName, profileName, endpointName, customDomainName, context).block();
     }
 
-    @Override
+    /**
+     * Gets an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an existing custom domain within an endpoint.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomDomainInner get(String resourceGroupName, String profileName, String endpointName,
         String customDomainName) {
         return getWithResponse(resourceGroupName, profileName, endpointName, customDomainName, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates a new custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainProperties Properties required to create a new custom domain.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, CustomDomainParameters customDomainProperties) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainProperties, "customDomainProperties")) != null) {
-            return Mono.error(validationError);
+        if (customDomainName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
+        }
+        if (customDomainProperties == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter customDomainProperties is required and cannot be null."));
         } else {
             customDomainProperties.validate();
         }
-        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
-            APPLICATION_JSON, APPLICATION_JSON, customDomainProperties, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
+                contentType, accept, customDomainProperties, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -293,34 +368,57 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, CustomDomainParameters customDomainProperties, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainProperties, "customDomainProperties")) != null) {
-            return Mono.error(validationError);
+        if (customDomainName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
+        }
+        if (customDomainProperties == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter customDomainProperties is required and cannot be null."));
         } else {
             customDomainProperties.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, customDomainName, APPLICATION_JSON, APPLICATION_JSON,
-            customDomainProperties, context);
+            resourceGroupName, profileName, endpointName, customDomainName, contentType, accept, customDomainProperties,
+            context);
     }
 
-    @Override
+    /**
+     * Creates a new custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainProperties Properties required to create a new custom domain.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of friendly domain name mapping to the endpoint hostname that the
+     * customer provides for branding purposes, e.g.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<CustomDomainInner>, CustomDomainInner> beginCreateAsync(String resourceGroupName,
         String profileName, String endpointName, String customDomainName,
@@ -358,7 +456,21 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             CustomDomainInner.class, CustomDomainInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates a new custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainProperties Properties required to create a new custom domain.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of friendly domain name mapping to the endpoint hostname that the
+     * customer provides for branding purposes, e.g.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CustomDomainInner>, CustomDomainInner> beginCreate(String resourceGroupName,
         String profileName, String endpointName, String customDomainName,
@@ -368,7 +480,22 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a new custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainProperties Properties required to create a new custom domain.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of friendly domain name mapping to the endpoint hostname that the
+     * customer provides for branding purposes, e.g.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CustomDomainInner>, CustomDomainInner> beginCreate(String resourceGroupName,
         String profileName, String endpointName, String customDomainName, CustomDomainParameters customDomainProperties,
@@ -379,7 +506,21 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates a new custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainProperties Properties required to create a new custom domain.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CustomDomainInner> createAsync(String resourceGroupName, String profileName, String endpointName,
         String customDomainName, CustomDomainParameters customDomainProperties) {
@@ -411,7 +552,21 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates a new custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainProperties Properties required to create a new custom domain.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomDomainInner create(String resourceGroupName, String profileName, String endpointName,
         String customDomainName, CustomDomainParameters customDomainProperties) {
@@ -419,7 +574,22 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .block();
     }
 
-    @Override
+    /**
+     * Creates a new custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainProperties Properties required to create a new custom domain.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomDomainInner create(String resourceGroupName, String profileName, String endpointName,
         String customDomainName, CustomDomainParameters customDomainProperties, Context context) {
@@ -427,29 +597,50 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             context).block();
     }
 
-    @Override
+    /**
+     * Deletes an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
-            APPLICATION_JSON, context), () -> this.client.getContext());
+        if (customDomainName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
+                context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -469,28 +660,47 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
+        if (customDomainName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, customDomainName, APPLICATION_JSON, context);
+            resourceGroupName, profileName, endpointName, customDomainName, accept, context);
     }
 
-    @Override
+    /**
+     * Deletes an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName) {
@@ -524,14 +734,39 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             context);
     }
 
-    @Override
+    /**
+     * Deletes an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String profileName,
         String endpointName, String customDomainName) {
         return this.beginDeleteAsync(resourceGroupName, profileName, endpointName, customDomainName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, Context context) {
@@ -539,7 +774,19 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String profileName, String endpointName,
         String customDomainName) {
@@ -568,13 +815,36 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String profileName, String endpointName, String customDomainName) {
         deleteAsync(resourceGroupName, profileName, endpointName, customDomainName).block();
     }
 
-    @Override
+    /**
+     * Deletes an existing custom domain within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String profileName, String endpointName, String customDomainName,
         Context context) {
@@ -597,25 +867,31 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomDomainInner>> listByEndpointSinglePageAsync(String resourceGroupName,
         String profileName, String endpointName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    resourceGroupName, profileName, endpointName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, accept, context))
+            .<PagedResponse<CustomDomainInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -635,27 +911,45 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomDomainInner>> listByEndpointSinglePageAsync(String resourceGroupName,
         String profileName, String endpointName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, profileName, endpointName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, profileName, endpointName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Lists all of the existing custom domains within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a CustomDomain list operation as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<CustomDomainInner> listByEndpointAsync(String resourceGroupName, String profileName,
         String endpointName) {
@@ -684,43 +978,88 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             nextLink -> listByEndpointNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Lists all of the existing custom domains within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a CustomDomain list operation as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CustomDomainInner> listByEndpoint(String resourceGroupName, String profileName,
         String endpointName) {
         return new PagedIterable<>(listByEndpointAsync(resourceGroupName, profileName, endpointName));
     }
 
-    @Override
+    /**
+     * Lists all of the existing custom domains within an endpoint.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a CustomDomain list operation as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CustomDomainInner> listByEndpoint(String resourceGroupName, String profileName,
         String endpointName, Context context) {
         return new PagedIterable<>(listByEndpointAsync(resourceGroupName, profileName, endpointName, context));
     }
 
-    @Override
+    /**
+     * Disable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> disableCustomHttpsWithResponseAsync(String resourceGroupName,
         String profileName, String endpointName, String customDomainName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
-        return withContext(context -> service.disableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
-            APPLICATION_JSON, context), () -> this.client.getContext());
+        if (customDomainName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.disableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
+                context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -741,29 +1080,49 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> disableCustomHttpsWithResponseAsync(String resourceGroupName,
         String profileName, String endpointName, String customDomainName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
         }
+        if (customDomainName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.disableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
-            APPLICATION_JSON, context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
+            context);
     }
 
-    @Override
+    /**
+     * Disable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of friendly domain name mapping to the endpoint hostname that the
+     * customer provides for branding purposes, e.g.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<CustomDomainInner>, CustomDomainInner> beginDisableCustomHttpsAsync(
         String resourceGroupName, String profileName, String endpointName, String customDomainName) {
@@ -798,7 +1157,20 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             CustomDomainInner.class, CustomDomainInner.class, context);
     }
 
-    @Override
+    /**
+     * Disable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of friendly domain name mapping to the endpoint hostname that the
+     * customer provides for branding purposes, e.g.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CustomDomainInner>, CustomDomainInner> beginDisableCustomHttps(
         String resourceGroupName, String profileName, String endpointName, String customDomainName) {
@@ -806,7 +1178,21 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Disable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of friendly domain name mapping to the endpoint hostname that the
+     * customer provides for branding purposes, e.g.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CustomDomainInner>, CustomDomainInner> beginDisableCustomHttps(
         String resourceGroupName, String profileName, String endpointName, String customDomainName, Context context) {
@@ -815,7 +1201,20 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Disable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CustomDomainInner> disableCustomHttpsAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName) {
@@ -846,47 +1245,99 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Disable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomDomainInner disableCustomHttps(String resourceGroupName, String profileName, String endpointName,
         String customDomainName) {
         return disableCustomHttpsAsync(resourceGroupName, profileName, endpointName, customDomainName).block();
     }
 
-    @Override
+    /**
+     * Disable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomDomainInner disableCustomHttps(String resourceGroupName, String profileName, String endpointName,
         String customDomainName, Context context) {
         return disableCustomHttpsAsync(resourceGroupName, profileName, endpointName, customDomainName, context).block();
     }
 
-    @Override
+    /**
+     * Enable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainHttpsParameters The configuration specifying how to enable HTTPS for the custom domain - using
+     * CDN managed certificate or user's own certificate. If not specified, enabling ssl uses CDN managed certificate by
+     * default.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> enableCustomHttpsWithResponseAsync(String resourceGroupName,
         String profileName, String endpointName, String customDomainName,
         CustomDomainHttpsParameters customDomainHttpsParameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        }
+        if (customDomainName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
         }
         if (customDomainHttpsParameters != null) {
             customDomainHttpsParameters.validate();
         }
-        return withContext(context -> service.enableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
-            APPLICATION_JSON, customDomainHttpsParameters, context), () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.enableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
+                customDomainHttpsParameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -911,32 +1362,55 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     private Mono<Response<Flux<ByteBuffer>>> enableCustomHttpsWithResponseAsync(String resourceGroupName,
         String profileName, String endpointName, String customDomainName,
         CustomDomainHttpsParameters customDomainHttpsParameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
-            return Mono.error(validationError);
+        if (profileName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
-            return Mono.error(validationError);
+        if (endpointName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        }
+        if (customDomainName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
         }
         if (customDomainHttpsParameters != null) {
             customDomainHttpsParameters.validate();
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.enableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
-            APPLICATION_JSON, customDomainHttpsParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
+            customDomainHttpsParameters, context);
     }
 
-    @Override
+    /**
+     * Enable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainHttpsParameters The configuration specifying how to enable HTTPS for the custom domain - using
+     * CDN managed certificate or user's own certificate. If not specified, enabling ssl uses CDN managed certificate by
+     * default.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of friendly domain name mapping to the endpoint hostname that the
+     * customer provides for branding purposes, e.g.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<CustomDomainInner>, CustomDomainInner> beginEnableCustomHttpsAsync(
         String resourceGroupName, String profileName, String endpointName, String customDomainName,
@@ -947,7 +1421,20 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             CustomDomainInner.class, CustomDomainInner.class, this.client.getContext());
     }
 
-    @Override
+    /**
+     * Enable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of friendly domain name mapping to the endpoint hostname that the
+     * customer provides for branding purposes, e.g.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<CustomDomainInner>, CustomDomainInner> beginEnableCustomHttpsAsync(
         String resourceGroupName, String profileName, String endpointName, String customDomainName) {
@@ -987,7 +1474,20 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             CustomDomainInner.class, CustomDomainInner.class, context);
     }
 
-    @Override
+    /**
+     * Enable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of friendly domain name mapping to the endpoint hostname that the
+     * customer provides for branding purposes, e.g.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CustomDomainInner>, CustomDomainInner> beginEnableCustomHttps(String resourceGroupName,
         String profileName, String endpointName, String customDomainName) {
@@ -998,7 +1498,24 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Enable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainHttpsParameters The configuration specifying how to enable HTTPS for the custom domain - using
+     * CDN managed certificate or user's own certificate. If not specified, enabling ssl uses CDN managed certificate by
+     * default.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of friendly domain name mapping to the endpoint hostname that the
+     * customer provides for branding purposes, e.g.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CustomDomainInner>, CustomDomainInner> beginEnableCustomHttps(String resourceGroupName,
         String profileName, String endpointName, String customDomainName,
@@ -1009,7 +1526,23 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Enable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainHttpsParameters The configuration specifying how to enable HTTPS for the custom domain - using
+     * CDN managed certificate or user's own certificate. If not specified, enabling ssl uses CDN managed certificate by
+     * default.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CustomDomainInner> enableCustomHttpsAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, CustomDomainHttpsParameters customDomainHttpsParameters) {
@@ -1017,7 +1550,20 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             customDomainHttpsParameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Enable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CustomDomainInner> enableCustomHttpsAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName) {
@@ -1052,7 +1598,20 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             customDomainHttpsParameters, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Enable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomDomainInner enableCustomHttps(String resourceGroupName, String profileName, String endpointName,
         String customDomainName) {
@@ -1061,7 +1620,24 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             customDomainHttpsParameters).block();
     }
 
-    @Override
+    /**
+     * Enable https delivery of the custom domain.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
+     * unique within the resource group.
+     * @param endpointName Name of the endpoint under the profile which is unique globally.
+     * @param customDomainName Name of the custom domain within an endpoint.
+     * @param customDomainHttpsParameters The configuration specifying how to enable HTTPS for the custom domain - using
+     * CDN managed certificate or user's own certificate. If not specified, enabling ssl uses CDN managed certificate by
+     * default.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return friendly domain name mapping to the endpoint hostname that the customer provides for branding purposes,
+     * e.g.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomDomainInner enableCustomHttps(String resourceGroupName, String profileName, String endpointName,
         String customDomainName, CustomDomainHttpsParameters customDomainHttpsParameters, Context context) {
@@ -1081,17 +1657,19 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomDomainInner>> listByEndpointNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listByEndpointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listByEndpointNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<CustomDomainInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
+                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -1107,15 +1685,17 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomDomainInner>> listByEndpointNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByEndpointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByEndpointNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

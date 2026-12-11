@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -107,16 +108,23 @@ public final class IndexAction implements JsonSerializable<IndexAction> {
      */
     @Generated
     public static IndexAction fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, IndexAction::new,
-            (deserializedIndexAction, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            IndexAction deserializedIndexAction = new IndexAction();
+            Map<String, Object> additionalProperties = null;
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("@search.action".equals(fieldName)) {
                     deserializedIndexAction.actionType = IndexActionType.fromString(reader.getString());
                 } else {
-                    if (deserializedIndexAction.additionalProperties == null) {
-                        deserializedIndexAction.additionalProperties = new LinkedHashMap<>();
+                    if (additionalProperties == null) {
+                        additionalProperties = new LinkedHashMap<>();
                     }
-                    deserializedIndexAction.additionalProperties.put(fieldName, reader.readUntyped());
+                    additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            });
+            }
+            deserializedIndexAction.additionalProperties = additionalProperties;
+            return deserializedIndexAction;
+        });
     }
 }

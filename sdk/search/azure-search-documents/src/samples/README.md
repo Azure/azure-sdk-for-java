@@ -61,7 +61,7 @@ add the direct dependency to your project as follows.
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-search-documents</artifactId>
-    <version>12.3.0-beta.1</version>
+    <version>12.2.1</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
@@ -100,88 +100,53 @@ The following sections provide several code snippets covering some of the most c
 - [Rewrite Request URL to replace OData URL syntax with standard syntax](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/SearchRequestUrlRewriterPolicy.java)
 - [Vector search using reduced embeddings](https://github.com/Azure/azure-sdk-for-java/blob/40261403b3a75aa56a3eeaf18c2ba0fd071c87a6/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/VectorSearchReducedEmbeddings.java)
 
-### Knowledge Base & Knowledge Source Preview Samples
-- [Knowledge Base configuration (preview)](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeBasePreviewConfigurationExample.java)
-- [Streaming knowledge base retrieval with server-sent events (preview)](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeBaseRetrievalStreamExample.java)
-- [Knowledge Base retrieval response parsing (preview)](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeRetrievalPreviewResponseExample.java)
-- [Knowledge service statistics (preview)](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeServiceStatsPreviewExample.java)
-- [Knowledge Source freshness and defaults (preview)](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceFreshnessPreviewExample.java)
-- [File Knowledge Source (preview)](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceFilePreviewExample.java)
-- [MCP Server Knowledge Source (preview)](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceMcpServerPreviewExample.java)
-- [Work IQ Knowledge Source (preview)](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceWorkIqPreviewExample.java)
-- [Fabric Ontology Knowledge Source (preview)](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceFabricOntologyPreviewExample.java)
-- [Fabric Data Agent Knowledge Source (preview)](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceFabricDataAgentPreviewExample.java)
+### Knowledge bases and knowledge sources
 
-The preview retrieval response parsing sample uses an existing knowledge base configured through
-`SEARCH_ENDPOINT`, `SEARCH_API_KEY`, and `KNOWLEDGE_BASE_NAME`. The knowledge base must have a model configured
-for answer synthesis. This sample does not create, update, or delete knowledge bases or knowledge sources.
+These samples target the `2026-10-01` GA service API. Knowledge bases, retrieval, and the earlier knowledge source
+types already existed in `12.1.1`; the table below identifies the additional `12.2.0` scenarios.
 
-### November preview feature walkthroughs
+- [Knowledge base CRUD](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeBaseCrudExample.java)
+- [Knowledge source CRUD and source-specific configuration](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceCrudExample.java)
+- [Knowledge base configuration and request overrides](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeBaseConfigurationExample.java)
+- [Retrieval, conversation history, and source-specific parameters](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeRetrievalExample.java)
+- [Response activity and citation URLs](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeRetrievalResponseExample.java)
+- [Typed synchronous and asynchronous streaming](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeBaseRetrievalStreamExample.java)
+- [File upload, update, capacity, listing, and deletion](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceFileExample.java)
 
-The following classes have runnable `main` methods. Use this checkout's `12.3.0-beta.1` SDK, not a GA BOM version,
-and set `SEARCH_ENDPOINT` and `SEARCH_API_KEY` for a service supporting `2026-11-01-preview`.
-Run individual classes in your IDE with the sample/test dependency classpath. Each creates unique resources using
-create-only operations and deletes only successfully created resources, even when the main operation fails.
-Cleanup runs in reverse order and preserves the original exception. No sample enables paid features, changes
-permissions, deploys models, or configures companion services.
-The contract is the TypeSpec revision pinned by [`tsp-location.yaml`](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/tsp-location.yaml);
-design drafts or HTTP walkthroughs are not authoritative when they differ from that revision.
+### New GA feature coverage
 
-| Class in `com.azure.search.documents` | Scenario | Additional prerequisites |
-| --- | --- | --- |
-| `FileIngestionLroPreviewExample` | Minimal text-file ingestion and in-place replacement using native `SyncPoller`, terminal results, operation GET/list, metadata and deletion. This is separate from the older synchronous upload/update file sample. | FileKS ingestion support. No model or storage deployment is needed for this text-only flow; it does not demonstrate KB retrieval. |
-| `RandomScoringPreviewExample` | A real scoring profile, repeatable signed 64-bit seeds and scores, changed/unseeded ordering, paging, filtering and counts over 20 documents. | One free index slot; no model deployment. This is an API example, not a statistical-quality benchmark. |
-| `KnowledgeBaseToolsPreviewExample` | Two sources, saved tools, filtered/source-restricted retrieval with singular `toolName`, then clearing tools to restore default retrieval. | Semantic search and two free index slots. Minimal/extractive retrieval needs no chat deployment. MCP discovery/call is a separate protocol, not the KB-tool selection shown here. |
-| `QueryHintsAutoConfigurationPreviewExample` | Populate country facets, save automatic filter hints without manual field values, retrieve and inspect generated filters/references. | Native chat settings below, semantic search, one index slot. Optional `SEARCH_HINT_REFRESH=true` adds a new country and waits beyond the 60-second TTL. This demonstrates new-value availability, not cache-hit telemetry. |
-| `TopicGraphPreviewExample` | Create/populate corpus and topic sidecar, link their profiles, compare none/diverse/balanced vector and text search, then use stored/runtime KS settings in KB retrieval. | Native embedding settings below and two index slots. Nine synthetic hotels and three representative vectors exercise the API, not production topic clustering or relevance quality. No private dataset or chat model is required. |
-| `GraphIndexPreviewExample` | Create an edge-list graph and provenance index, upload assertions, inspect a physical plan, execute typed GQL and verify evidence IDs. | Graph preview support and two index slots. Optional `SEARCH_GRAPH_HYDRATE=true` requires existing hydration support/authorization. |
-| `GraphExtractionCachePreviewExample` | Approved Blob fixture, inline ontology, extraction/cache/status, actual graph relationships and KB graph retrieval. | Approved synthetic Blob folder, native embedding/chat models, supported GPv2 cache and required storage/model permissions; see class JavaDoc. No source blobs are uploaded, changed or deleted. |
-| `OpenAICompatibleRetrievalPreviewExample` | Compatible-provider/APIM KB retrieval with actual scoped document evidence; supported GPT-6 profiles use Responses. | Complete compatible chat POST URI, model profile and authentication below. GPT-6 requires a real Responses provider implementing stateless tool continuation; confirm the provider exchange in redacted gateway traces. |
-| `OpenAICompatibleEmbeddingsPreviewExample` | Generate matching document vectors, upload them and compare precomputed-vector and provider-vectorized text queries. | Compatible embeddings POST URI, model, dimensions and authentication below. Optional `blob` mode requires a nonempty `AZURE_SEARCH_COMPATIBLE_BLOB_FOLDER` and `AZURE_SEARCH_COMPATIBLE_BLOB_SOURCE_APPROVED=true`, plus the connection/container settings in JavaDoc; it tests managed ingestion rather than just model serialization. |
-| `GenAiPromptSkillPreviewExample` | Execute a GenAI prompt skill through Blob indexing and verify enriched hotel facts, rather than only serialize a skillset. | Approved compatible-Blob fixture settings, `SEARCH_SKILL_CHAT_URI` and `SEARCH_SKILL_CHAT_API_KEY`. The skill uses supported Azure/Foundry/APIM Chat Completions endpoints, not Responses or arbitrary compatible-provider header maps/audiences. |
-| `NativeGpt6RetrievalPreviewExample` | Native Azure OpenAI GPT-6 KB retrieval over an owned corpus with actual evidence checks and optional reasoning telemetry. | Existing `SEARCH_OPENAI_ENDPOINT`/`SEARCH_OPENAI_API_KEY`, explicit `SEARCH_GPT6_DEPLOYMENT_NAME`, and supported `SEARCH_GPT6_MODEL_NAME` (default `gpt-6-sol`). No deployment is inferred or created; use provider traces to verify downstream Responses transport. |
-| `AgenticSearchPreviewExample` | Direct agentic search with reasoning-token diagnostics and a minimal Microsoft Retriever 1 KB. Pass `direct` or `retriever` to run one scenario. | **Paid standard Knowledge Retrieval** must already be enabled: Microsoft Retriever 1 has no free tier (otherwise HTTP 402). No customer chat deployment is configured. |
+| Feature added since `12.1.1` | Sample and intended flow |
+| --- | --- |
+| Similar-document queries (`moreLikeThis`) | [SearchOptionsExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/SearchOptionsExample.java) queries a document key without search text and limits search fields to top-level text fields. |
+| Permission-aware queries and document lookup | [DocumentPermissionsExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/DocumentPermissionsExample.java) passes the end user's query-source token to search, lookup, and retrieval with elevated reads disabled. |
+| Permission schema, SharePoint registration, ACL ingestion, federated identity, and ACL refresh/resynchronization | [DocumentPermissionsExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/DocumentPermissionsExample.java) includes provisioning models and an explicit creation method; supply deployment-specific mappings and roles. Pass `resync` with `SEARCH_INDEXER_NAME` to resynchronize permissions. Created resources are not automatically deleted. |
+| Resource pagination, name-prefix filtering, selected properties, aliases, and opaque continuation tokens | [ListIndexesExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/indexes/ListIndexesExample.java), [ListIndexersExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/indexes/ListIndexersExample.java), and [SynonymMapsCreateExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/SynonymMapsCreateExample.java). Knowledge resource CRUD samples also use pageable listings. |
+| Index statistics summaries and service/indexer runtime | [IndexAndServiceStatisticsExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/IndexAndServiceStatisticsExample.java) and [ListIndexersExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/indexes/ListIndexersExample.java) report usage, remaining runtime, and reporting periods. |
+| File knowledge sources, file metadata and prefixes, multipart upload/update, deletion, and capacity | [KnowledgeSourceFileExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceFileExample.java) checks capacity before uploading and deletes the files and source afterward. |
+| Indexed SQL content/embedding mappings and indexed SharePoint container selection | Run [KnowledgeSourceCrudExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceCrudExample.java) with `sql` or `sharepoint`; prerequisites are listed in the class JavaDoc. |
+| Knowledge ingestion permissions and public/private network configuration | [KnowledgeSourceCrudExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceCrudExample.java) configures ingestion, inspects generated Blob resources, and demonstrates permission ingestion for SharePoint. Private connectivity must already be configured. |
+| Web language, market, result count, and freshness | Run [KnowledgeSourceCrudExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceCrudExample.java) with `web`. |
+| Low/medium reasoning, answer/extractive output modes, instructions, CORS, and request precedence | [KnowledgeBaseConfigurationExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeBaseConfigurationExample.java) configures defaults and overrides them per request. |
+| Typed asynchronous knowledge resource updates | Run [KnowledgeBaseCrudExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeBaseCrudExample.java) with `async`; the source-specific [KnowledgeSourceCrudExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeSourceCrudExample.java) flows inspect typed asynchronous update responses. |
+| Conversation messages, role/content constructors, query planning, and per-source result/error controls | [KnowledgeRetrievalExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeRetrievalExample.java) uses an existing populated knowledge base. Optionally set `SEARCH_IMAGE_URL` for an image-capable model. Pass `file`, `sql`, or `sharepoint` with `KNOWLEDGE_SOURCE_NAME` to use the corresponding retrieval parameters. |
+| Typed source/model activities, timestamps, warnings, model/deployment metadata, and citation URLs | [KnowledgeRetrievalResponseExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeRetrievalResponseExample.java) reads responses without modifying existing resources. Citation URLs are Search-owned and require appropriate Search authorization. |
+| Retrieval, activity, answer, reference, error, and completion stream events | [KnowledgeBaseRetrievalStreamExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/KnowledgeBaseRetrievalStreamExample.java) handles typed events and disposes synchronous streams. Pass `sync` for the synchronous flow. |
+| Content understanding model/deployment and fixed-size/semantic chunking, including tokens | Run [CreateSkillsetExample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/samples/java/com/azure/search/documents/indexes/CreateSkillsetExample.java) with `content-understanding`; its factory also demonstrates fixed-size character chunks. |
+| Additional Azure OpenAI model names | Knowledge base configuration accepts `SEARCH_OPENAI_MODEL_NAME`, including `gpt-5.4`, `gpt-5.5`, `gpt-5.6-sol`, `gpt-5.6-terra`, and `gpt-5.6-luna`. The matching supported deployment must exist. |
 
-Knowledge Retrieval Standard is a **feature billing plan**, not the Standard S1 service SKU: Basic or higher
-is sufficient. An authorized operator can select **Settings > Premium features > Knowledge retrieval > Standard**
-on the Search resource. Current API versions control this consent separately from semantic ranker billing;
-changing local environment variables does not enable it. See
-[billing plans and enabling billing](https://learn.microsoft.com/azure/search/agentic-retrieval-how-to-enable-disable#enable-agentic-retrieval-billing).
+Knowledge source ingestion is asynchronous. The source/file CRUD samples demonstrate resource management and clean
+up their resources; they do not assume uploaded content is immediately searchable. Run retrieval examples against an
+existing source whose ingestion has completed. The caller needs the appropriate Search management/data roles;
+the Search service identity separately needs permission to read source data and invoke configured model deployments.
 
-Native model settings used by the new walkthroughs are `AZURE_OPENAI_ENDPOINT` and, for key authentication,
-`AZURE_OPENAI_API_KEY`; otherwise the Search service needs the model's existing managed-identity permissions.
-Chat uses `AZURE_OPENAI_CHAT_DEPLOYMENT` and `AZURE_OPENAI_CHAT_MODEL`.
-Embeddings use `AZURE_OPENAI_EMBEDDING_DEPLOYMENT` and `AZURE_OPENAI_EMBEDDING_MODEL`;
-Topic Graph supports `text-embedding-3-small` or `text-embedding-3-large`, with optional matching
-`AZURE_OPENAI_EMBEDDING_DIMENSIONS`. Topic Graph also requires `AZURE_OPENAI_API_KEY` for the caller's requests
-to produce matching synthetic document vectors.
+The parameterless `SearchResourceEncryptionKey` constructor is also new, but the Java model does not expose the
+service-level-key selector referenced by that constructor's JavaDoc, or setters for its key name and vault URL.
+It is therefore not demonstrated as a working service-level encryption flow. For customer-managed keys, continue
+to use the constructor accepting a key name and Key Vault URL with an authorized identity.
 
-Compatible-provider settings use prefixes `AZURE_SEARCH_COMPATIBLE_CHAT_` or
-`AZURE_SEARCH_COMPATIBLE_EMBEDDING_`: set `URI`, `MODEL`, and exactly one of `HEADERS_JSON`
-(a nonempty secret JSON header map) or `MI_AUDIENCE` (the third-party Entra application's bare GUID).
-Embedding configuration also requires `DIMENSIONS`. These URIs are **complete HTTPS POST URLs**, including
-path and query, not native Azure OpenAI resource roots. They are forwarded without appending paths or API versions.
-Do not derive a gateway authentication scheme or model routing from its hostname. A GPT-6 profile such as
-`gpt-6-sol` requires `/responses`, not `/chat/completions`; enum/configuration presence is not live protocol proof.
-Keep credentials local and never print provider configuration or credential-bearing URLs.
-
-For extraction/cache, upload the class's synthetic hotel text into a new approved folder before running.
-Set `AZURE_STORAGE_CONNECTION_STRING`, `AZURE_STORAGE_CONTAINER`, `AZURE_STORAGE_FOLDER`,
-`AZURE_SEARCH_GRAPH_CACHE_CONNECTION_STRING` and `SEARCH_GRAPH_SOURCE_APPROVED=true` only after confirming the
-folder contains no unrelated data. Native Blob soft delete and GPv2 Blob/Table cache access must already work.
-Cache reuse needs execution telemetry; configuring a cache does not prove a cache hit.
-The sample prints generated Search resource names; verify service-managed artifacts/cache retention separately.
-Graph runtime parameters do not force planner routing. The extraction walkthrough uses graph-specific KB retrieval
-instructions and a hotel/operator relationship question, and requires graph references plus generated GQL;
-ordinary Blob-search references do not establish graph retrieval.
-
-The freshness example also uses unique create-only KB/KS resources and owned cleanup.
-It uses an existing `SEARCH_INDEX_NAME`, `SEARCH_SEMANTIC_CONFIGURATION` (default `default`), and Java-native
-`SEARCH_OPENAI_*` model settings. These prerequisites are not provisioned by the sample.
-
-GenAI prompt execution, real cache hits and provider-side Responses continuation need
-actual service evidence with their stated prerequisites. Compilation and mocked sample execution do not
-establish that these flows run successfully on a particular Search service or provider.
+The sample configurations and response-handling helpers are covered by offline tests in
+[SearchGaSamplesTests](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/src/test/java/com/azure/search/documents/SearchGaSamplesTests.java). All samples are compiled
+by the package build; provisioning and ingestion require a live, suitably configured Azure service.
 
 ## Troubleshooting
 Troubleshooting steps can be found [here][SDK_README_TROUBLESHOOTING].
@@ -200,4 +165,3 @@ This project welcomes contributions and suggestions. Find [more contributing][SD
 [SDK_README_KEY_CONCEPTS]: https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/search/azure-search-documents/README.md#key-concepts
 [SDK_README_DEPENDENCY]: ../../README.md#adding-the-package-to-your-product
 [azsearch_docs]: https://learn.microsoft.com/azure/search
-

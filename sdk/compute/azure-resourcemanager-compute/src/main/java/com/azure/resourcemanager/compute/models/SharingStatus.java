@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -80,8 +81,12 @@ public final class SharingStatus implements JsonSerializable<SharingStatus> {
      * @throws IOException If an error occurs while reading the SharingStatus.
      */
     public static SharingStatus fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SharingStatus::new, (deserializedSharingStatus, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SharingStatus deserializedSharingStatus = new SharingStatus();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("aggregatedState".equals(fieldName)) {
                     deserializedSharingStatus.aggregatedState = SharingState.fromString(reader.getString());
                 } else if ("summary".equals(fieldName)) {
@@ -91,6 +96,9 @@ public final class SharingStatus implements JsonSerializable<SharingStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSharingStatus;
+        });
     }
 }

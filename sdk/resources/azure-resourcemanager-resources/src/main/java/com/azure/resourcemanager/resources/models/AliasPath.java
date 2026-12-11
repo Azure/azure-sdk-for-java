@@ -7,6 +7,7 @@ package com.azure.resourcemanager.resources.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -114,8 +115,12 @@ public final class AliasPath implements JsonSerializable<AliasPath> {
      * @throws IOException If an error occurs while reading the AliasPath.
      */
     public static AliasPath fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AliasPath::new, (deserializedAliasPath, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AliasPath deserializedAliasPath = new AliasPath();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("path".equals(fieldName)) {
                     deserializedAliasPath.path = reader.getString();
                 } else if ("apiVersions".equals(fieldName)) {
@@ -128,6 +133,9 @@ public final class AliasPath implements JsonSerializable<AliasPath> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAliasPath;
+        });
     }
 }

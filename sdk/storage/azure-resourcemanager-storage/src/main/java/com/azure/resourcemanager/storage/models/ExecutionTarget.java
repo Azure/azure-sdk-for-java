@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -105,8 +106,12 @@ public final class ExecutionTarget implements JsonSerializable<ExecutionTarget> 
      * @throws IOException If an error occurs while reading the ExecutionTarget.
      */
     public static ExecutionTarget fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExecutionTarget::new, (deserializedExecutionTarget, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExecutionTarget deserializedExecutionTarget = new ExecutionTarget();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("prefix".equals(fieldName)) {
                     List<String> prefix = reader.readArray(reader1 -> reader1.getString());
                     deserializedExecutionTarget.prefix = prefix;
@@ -116,6 +121,9 @@ public final class ExecutionTarget implements JsonSerializable<ExecutionTarget> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExecutionTarget;
+        });
     }
 }

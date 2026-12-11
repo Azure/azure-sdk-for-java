@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -147,9 +148,13 @@ public final class RestorableGremlinDatabasePropertiesResource
      * @throws IOException If an error occurs while reading the RestorableGremlinDatabasePropertiesResource.
      */
     public static RestorableGremlinDatabasePropertiesResource fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorableGremlinDatabasePropertiesResource::new,
-            (deserializedRestorableGremlinDatabasePropertiesResource, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorableGremlinDatabasePropertiesResource deserializedRestorableGremlinDatabasePropertiesResource
+                = new RestorableGremlinDatabasePropertiesResource();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("_rid".equals(fieldName)) {
                     deserializedRestorableGremlinDatabasePropertiesResource.rid = reader.getString();
                 } else if ("operationType".equals(fieldName)) {
@@ -168,6 +173,9 @@ public final class RestorableGremlinDatabasePropertiesResource
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorableGremlinDatabasePropertiesResource;
+        });
     }
 }

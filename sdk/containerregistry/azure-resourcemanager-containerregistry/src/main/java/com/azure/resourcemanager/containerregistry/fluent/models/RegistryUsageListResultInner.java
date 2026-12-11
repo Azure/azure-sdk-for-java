@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.RegistryUsage;
 import java.io.IOException;
@@ -67,14 +68,21 @@ public final class RegistryUsageListResultInner implements JsonSerializable<Regi
      * @throws IOException If an error occurs while reading the RegistryUsageListResultInner.
      */
     public static RegistryUsageListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RegistryUsageListResultInner::new, (deserializedRegistryUsageListResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RegistryUsageListResultInner deserializedRegistryUsageListResultInner = new RegistryUsageListResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<RegistryUsage> value = reader.readArray(reader1 -> RegistryUsage.fromJson(reader1));
                     deserializedRegistryUsageListResultInner.value = value;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRegistryUsageListResultInner;
+        });
     }
 }

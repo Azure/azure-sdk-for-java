@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,8 +79,11 @@ public final class FhirR4ConditionStage implements JsonSerializable<FhirR4Condit
      */
     @Generated
     public static FhirR4ConditionStage fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.health.insights.radiologyinsights.implementation.ClientUtils.readObject(jsonReader,
-            FhirR4ConditionStage::new, (deserializedFhirR4ConditionStage, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FhirR4ConditionStage deserializedFhirR4ConditionStage = new FhirR4ConditionStage();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("summary".equals(fieldName)) {
                     deserializedFhirR4ConditionStage.summary = FhirR4CodeableConcept.fromJson(reader);
                 } else if ("type".equals(fieldName)) {
@@ -87,6 +91,8 @@ public final class FhirR4ConditionStage implements JsonSerializable<FhirR4Condit
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedFhirR4ConditionStage;
+        });
     }
 }

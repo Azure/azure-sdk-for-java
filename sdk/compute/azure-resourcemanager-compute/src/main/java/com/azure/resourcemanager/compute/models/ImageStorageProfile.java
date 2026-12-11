@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -147,8 +148,12 @@ public final class ImageStorageProfile implements JsonSerializable<ImageStorageP
      * @throws IOException If an error occurs while reading the ImageStorageProfile.
      */
     public static ImageStorageProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ImageStorageProfile::new, (deserializedImageStorageProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ImageStorageProfile deserializedImageStorageProfile = new ImageStorageProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("osDisk".equals(fieldName)) {
                     deserializedImageStorageProfile.osDisk = ImageOSDisk.fromJson(reader);
                 } else if ("dataDisks".equals(fieldName)) {
@@ -159,6 +164,9 @@ public final class ImageStorageProfile implements JsonSerializable<ImageStorageP
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedImageStorageProfile;
+        });
     }
 }

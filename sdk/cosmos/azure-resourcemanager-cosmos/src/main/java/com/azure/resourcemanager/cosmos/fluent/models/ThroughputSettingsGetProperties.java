@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.ThroughputSettingsGetPropertiesResource;
 import java.io.IOException;
@@ -66,14 +67,22 @@ public final class ThroughputSettingsGetProperties implements JsonSerializable<T
      * @throws IOException If an error occurs while reading the ThroughputSettingsGetProperties.
      */
     public static ThroughputSettingsGetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ThroughputSettingsGetProperties::new, (deserializedThroughputSettingsGetProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ThroughputSettingsGetProperties deserializedThroughputSettingsGetProperties
+                = new ThroughputSettingsGetProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("resource".equals(fieldName)) {
                     deserializedThroughputSettingsGetProperties.resource
                         = ThroughputSettingsGetPropertiesResource.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedThroughputSettingsGetProperties;
+        });
     }
 }

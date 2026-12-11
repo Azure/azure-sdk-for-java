@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.FirewallPolicyRuleCollection;
 import java.io.IOException;
@@ -122,9 +123,13 @@ public final class FirewallPolicyRuleCollectionGroupDraftProperties
      * @throws IOException If an error occurs while reading the FirewallPolicyRuleCollectionGroupDraftProperties.
      */
     public static FirewallPolicyRuleCollectionGroupDraftProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FirewallPolicyRuleCollectionGroupDraftProperties::new,
-            (deserializedFirewallPolicyRuleCollectionGroupDraftProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FirewallPolicyRuleCollectionGroupDraftProperties deserializedFirewallPolicyRuleCollectionGroupDraftProperties
+                = new FirewallPolicyRuleCollectionGroupDraftProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("size".equals(fieldName)) {
                     deserializedFirewallPolicyRuleCollectionGroupDraftProperties.size = reader.getString();
                 } else if ("priority".equals(fieldName)) {
@@ -137,6 +142,9 @@ public final class FirewallPolicyRuleCollectionGroupDraftProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFirewallPolicyRuleCollectionGroupDraftProperties;
+        });
     }
 }

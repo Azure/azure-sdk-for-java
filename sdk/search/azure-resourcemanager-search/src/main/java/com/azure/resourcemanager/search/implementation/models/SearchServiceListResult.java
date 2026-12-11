@@ -7,6 +7,7 @@ package com.azure.resourcemanager.search.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.search.fluent.models.SearchServiceInner;
 import java.io.IOException;
@@ -82,8 +83,12 @@ public final class SearchServiceListResult implements JsonSerializable<SearchSer
      * @throws IOException If an error occurs while reading the SearchServiceListResult.
      */
     public static SearchServiceListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.search.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SearchServiceListResult::new, (deserializedSearchServiceListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SearchServiceListResult deserializedSearchServiceListResult = new SearchServiceListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<SearchServiceInner> value = reader.readArray(reader1 -> SearchServiceInner.fromJson(reader1));
                     deserializedSearchServiceListResult.value = value;
@@ -92,6 +97,9 @@ public final class SearchServiceListResult implements JsonSerializable<SearchSer
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSearchServiceListResult;
+        });
     }
 }

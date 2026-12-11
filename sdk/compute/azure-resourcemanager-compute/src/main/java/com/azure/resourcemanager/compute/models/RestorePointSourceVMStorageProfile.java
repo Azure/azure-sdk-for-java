@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -121,9 +122,13 @@ public final class RestorePointSourceVMStorageProfile implements JsonSerializabl
      * @throws IOException If an error occurs while reading the RestorePointSourceVMStorageProfile.
      */
     public static RestorePointSourceVMStorageProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorePointSourceVMStorageProfile::new,
-            (deserializedRestorePointSourceVMStorageProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorePointSourceVMStorageProfile deserializedRestorePointSourceVMStorageProfile
+                = new RestorePointSourceVMStorageProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("osDisk".equals(fieldName)) {
                     deserializedRestorePointSourceVMStorageProfile.osDisk = RestorePointSourceVmosDisk.fromJson(reader);
                 } else if ("dataDisks".equals(fieldName)) {
@@ -136,6 +141,9 @@ public final class RestorePointSourceVMStorageProfile implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorePointSourceVMStorageProfile;
+        });
     }
 }

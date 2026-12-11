@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.fluent.models.RuleUpdatePropertiesParameters;
 import java.io.IOException;
@@ -174,13 +175,20 @@ public final class RuleUpdateParameters implements JsonSerializable<RuleUpdatePa
      * @throws IOException If an error occurs while reading the RuleUpdateParameters.
      */
     public static RuleUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RuleUpdateParameters::new, (deserializedRuleUpdateParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RuleUpdateParameters deserializedRuleUpdateParameters = new RuleUpdateParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("properties".equals(fieldName)) {
                     deserializedRuleUpdateParameters.innerProperties = RuleUpdatePropertiesParameters.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRuleUpdateParameters;
+        });
     }
 }

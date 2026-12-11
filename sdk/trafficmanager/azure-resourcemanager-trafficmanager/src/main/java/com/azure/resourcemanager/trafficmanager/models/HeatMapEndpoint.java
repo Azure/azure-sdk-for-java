@@ -7,6 +7,7 @@ package com.azure.resourcemanager.trafficmanager.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,8 +78,12 @@ public final class HeatMapEndpoint implements JsonSerializable<HeatMapEndpoint> 
      * @throws IOException If an error occurs while reading the HeatMapEndpoint.
      */
     public static HeatMapEndpoint fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
-            HeatMapEndpoint::new, (deserializedHeatMapEndpoint, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            HeatMapEndpoint deserializedHeatMapEndpoint = new HeatMapEndpoint();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("resourceId".equals(fieldName)) {
                     deserializedHeatMapEndpoint.resourceId = reader.getString();
                 } else if ("endpointId".equals(fieldName)) {
@@ -86,6 +91,9 @@ public final class HeatMapEndpoint implements JsonSerializable<HeatMapEndpoint> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedHeatMapEndpoint;
+        });
     }
 }

@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.CapacityReservationInstanceView;
 import com.azure.resourcemanager.compute.models.ScheduleProfile;
@@ -213,8 +214,13 @@ public final class CapacityReservationProperties implements JsonSerializable<Cap
      * @throws IOException If an error occurs while reading the CapacityReservationProperties.
      */
     public static CapacityReservationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CapacityReservationProperties::new, (deserializedCapacityReservationProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CapacityReservationProperties deserializedCapacityReservationProperties
+                = new CapacityReservationProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("reservationId".equals(fieldName)) {
                     deserializedCapacityReservationProperties.reservationId = reader.getString();
                 } else if ("platformFaultDomainCount".equals(fieldName)) {
@@ -240,6 +246,9 @@ public final class CapacityReservationProperties implements JsonSerializable<Cap
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCapacityReservationProperties;
+        });
     }
 }

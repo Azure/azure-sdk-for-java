@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -83,8 +84,12 @@ public final class ServerFarmRdpDetailsInner implements JsonSerializable<ServerF
      * @throws IOException If an error occurs while reading the ServerFarmRdpDetailsInner.
      */
     public static ServerFarmRdpDetailsInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ServerFarmRdpDetailsInner::new, (deserializedServerFarmRdpDetailsInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ServerFarmRdpDetailsInner deserializedServerFarmRdpDetailsInner = new ServerFarmRdpDetailsInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("rdpPassword".equals(fieldName)) {
                     deserializedServerFarmRdpDetailsInner.rdpPassword = reader.getString();
                 } else if ("rdpPasswordExpiry".equals(fieldName)) {
@@ -93,6 +98,9 @@ public final class ServerFarmRdpDetailsInner implements JsonSerializable<ServerF
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedServerFarmRdpDetailsInner;
+        });
     }
 }

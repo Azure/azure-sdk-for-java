@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -169,8 +170,12 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
      * @throws IOException If an error occurs while reading the HardwareProfile.
      */
     public static HardwareProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            HardwareProfile::new, (deserializedHardwareProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            HardwareProfile deserializedHardwareProfile = new HardwareProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("vmSize".equals(fieldName)) {
                     deserializedHardwareProfile.vmSize = VirtualMachineSizeTypes.fromString(reader.getString());
                 } else if ("vmSizeProperties".equals(fieldName)) {
@@ -180,6 +185,9 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedHardwareProfile;
+        });
     }
 }

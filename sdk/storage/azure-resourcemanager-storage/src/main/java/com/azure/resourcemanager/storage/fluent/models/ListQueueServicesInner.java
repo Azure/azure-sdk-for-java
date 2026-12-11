@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -65,8 +66,12 @@ public final class ListQueueServicesInner implements JsonSerializable<ListQueueS
      * @throws IOException If an error occurs while reading the ListQueueServicesInner.
      */
     public static ListQueueServicesInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ListQueueServicesInner::new, (deserializedListQueueServicesInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ListQueueServicesInner deserializedListQueueServicesInner = new ListQueueServicesInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<QueueServicePropertiesInner> value
                         = reader.readArray(reader1 -> QueueServicePropertiesInner.fromJson(reader1));
@@ -74,6 +79,9 @@ public final class ListQueueServicesInner implements JsonSerializable<ListQueueS
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedListQueueServicesInner;
+        });
     }
 }

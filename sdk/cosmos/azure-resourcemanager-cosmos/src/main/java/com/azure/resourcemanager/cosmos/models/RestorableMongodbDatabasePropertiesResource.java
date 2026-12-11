@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -147,9 +148,13 @@ public final class RestorableMongodbDatabasePropertiesResource
      * @throws IOException If an error occurs while reading the RestorableMongodbDatabasePropertiesResource.
      */
     public static RestorableMongodbDatabasePropertiesResource fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorableMongodbDatabasePropertiesResource::new,
-            (deserializedRestorableMongodbDatabasePropertiesResource, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorableMongodbDatabasePropertiesResource deserializedRestorableMongodbDatabasePropertiesResource
+                = new RestorableMongodbDatabasePropertiesResource();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("_rid".equals(fieldName)) {
                     deserializedRestorableMongodbDatabasePropertiesResource.rid = reader.getString();
                 } else if ("operationType".equals(fieldName)) {
@@ -168,6 +173,9 @@ public final class RestorableMongodbDatabasePropertiesResource
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorableMongodbDatabasePropertiesResource;
+        });
     }
 }

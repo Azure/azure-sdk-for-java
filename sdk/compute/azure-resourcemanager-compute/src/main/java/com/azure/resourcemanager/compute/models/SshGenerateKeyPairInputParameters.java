@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,15 +78,22 @@ public final class SshGenerateKeyPairInputParameters implements JsonSerializable
      * @throws IOException If an error occurs while reading the SshGenerateKeyPairInputParameters.
      */
     public static SshGenerateKeyPairInputParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SshGenerateKeyPairInputParameters::new,
-            (deserializedSshGenerateKeyPairInputParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SshGenerateKeyPairInputParameters deserializedSshGenerateKeyPairInputParameters
+                = new SshGenerateKeyPairInputParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("encryptionType".equals(fieldName)) {
                     deserializedSshGenerateKeyPairInputParameters.encryptionType
                         = SshEncryptionTypes.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSshGenerateKeyPairInputParameters;
+        });
     }
 }

@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,8 +145,12 @@ public final class FollowupRecommendationOptions implements JsonSerializable<Fol
      */
     @Generated
     public static FollowupRecommendationOptions fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.health.insights.radiologyinsights.implementation.ClientUtils.readObject(jsonReader,
-            FollowupRecommendationOptions::new, (deserializedFollowupRecommendationOptions, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FollowupRecommendationOptions deserializedFollowupRecommendationOptions
+                = new FollowupRecommendationOptions();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("includeRecommendationsWithNoSpecifiedModality".equals(fieldName)) {
                     deserializedFollowupRecommendationOptions.includeRecommendationsWithNoSpecifiedModality
                         = reader.getNullable(JsonReader::getBoolean);
@@ -158,6 +163,8 @@ public final class FollowupRecommendationOptions implements JsonSerializable<Fol
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedFollowupRecommendationOptions;
+        });
     }
 }

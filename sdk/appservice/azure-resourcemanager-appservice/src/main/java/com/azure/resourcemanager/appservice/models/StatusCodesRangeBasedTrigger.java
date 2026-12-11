@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -151,8 +152,12 @@ public final class StatusCodesRangeBasedTrigger implements JsonSerializable<Stat
      * @throws IOException If an error occurs while reading the StatusCodesRangeBasedTrigger.
      */
     public static StatusCodesRangeBasedTrigger fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StatusCodesRangeBasedTrigger::new, (deserializedStatusCodesRangeBasedTrigger, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StatusCodesRangeBasedTrigger deserializedStatusCodesRangeBasedTrigger = new StatusCodesRangeBasedTrigger();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("statusCodes".equals(fieldName)) {
                     deserializedStatusCodesRangeBasedTrigger.statusCodes = reader.getString();
                 } else if ("path".equals(fieldName)) {
@@ -164,6 +169,9 @@ public final class StatusCodesRangeBasedTrigger implements JsonSerializable<Stat
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStatusCodesRangeBasedTrigger;
+        });
     }
 }

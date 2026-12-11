@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,15 +76,22 @@ public final class InstanceFailoverGroupReadOnlyEndpoint
      * @throws IOException If an error occurs while reading the InstanceFailoverGroupReadOnlyEndpoint.
      */
     public static InstanceFailoverGroupReadOnlyEndpoint fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            InstanceFailoverGroupReadOnlyEndpoint::new,
-            (deserializedInstanceFailoverGroupReadOnlyEndpoint, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            InstanceFailoverGroupReadOnlyEndpoint deserializedInstanceFailoverGroupReadOnlyEndpoint
+                = new InstanceFailoverGroupReadOnlyEndpoint();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("failoverPolicy".equals(fieldName)) {
                     deserializedInstanceFailoverGroupReadOnlyEndpoint.failoverPolicy
                         = ReadOnlyEndpointFailoverPolicy.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedInstanceFailoverGroupReadOnlyEndpoint;
+        });
     }
 }

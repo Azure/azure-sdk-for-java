@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -112,9 +113,13 @@ public final class ResiliencyRecommendationComponents implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ResiliencyRecommendationComponents.
      */
     public static ResiliencyRecommendationComponents fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ResiliencyRecommendationComponents::new,
-            (deserializedResiliencyRecommendationComponents, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ResiliencyRecommendationComponents deserializedResiliencyRecommendationComponents
+                = new ResiliencyRecommendationComponents();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedResiliencyRecommendationComponents.name = reader.getString();
                 } else if ("currentScore".equals(fieldName)) {
@@ -128,6 +133,9 @@ public final class ResiliencyRecommendationComponents implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedResiliencyRecommendationComponents;
+        });
     }
 }

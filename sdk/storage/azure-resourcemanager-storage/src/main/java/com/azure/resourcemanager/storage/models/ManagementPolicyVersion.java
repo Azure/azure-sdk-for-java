@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -194,8 +195,12 @@ public final class ManagementPolicyVersion implements JsonSerializable<Managemen
      * @throws IOException If an error occurs while reading the ManagementPolicyVersion.
      */
     public static ManagementPolicyVersion fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagementPolicyVersion::new, (deserializedManagementPolicyVersion, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagementPolicyVersion deserializedManagementPolicyVersion = new ManagementPolicyVersion();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("tierToCool".equals(fieldName)) {
                     deserializedManagementPolicyVersion.tierToCool = DateAfterCreation.fromJson(reader);
                 } else if ("tierToArchive".equals(fieldName)) {
@@ -209,6 +214,9 @@ public final class ManagementPolicyVersion implements JsonSerializable<Managemen
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagementPolicyVersion;
+        });
     }
 }

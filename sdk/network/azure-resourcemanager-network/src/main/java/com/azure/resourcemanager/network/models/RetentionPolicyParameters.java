@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,8 +100,12 @@ public final class RetentionPolicyParameters implements JsonSerializable<Retenti
      * @throws IOException If an error occurs while reading the RetentionPolicyParameters.
      */
     public static RetentionPolicyParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RetentionPolicyParameters::new, (deserializedRetentionPolicyParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RetentionPolicyParameters deserializedRetentionPolicyParameters = new RetentionPolicyParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("days".equals(fieldName)) {
                     deserializedRetentionPolicyParameters.days = reader.getNullable(JsonReader::getInt);
                 } else if ("enabled".equals(fieldName)) {
@@ -108,6 +113,9 @@ public final class RetentionPolicyParameters implements JsonSerializable<Retenti
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRetentionPolicyParameters;
+        });
     }
 }

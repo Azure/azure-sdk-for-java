@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -129,8 +130,12 @@ public final class OperationValueInner implements JsonSerializable<OperationValu
      * @throws IOException If an error occurs while reading the OperationValueInner.
      */
     public static OperationValueInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            OperationValueInner::new, (deserializedOperationValueInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            OperationValueInner deserializedOperationValueInner = new OperationValueInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("origin".equals(fieldName)) {
                     deserializedOperationValueInner.origin = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -140,6 +145,9 @@ public final class OperationValueInner implements JsonSerializable<OperationValu
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedOperationValueInner;
+        });
     }
 }

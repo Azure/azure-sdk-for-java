@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import java.io.IOException;
@@ -114,8 +115,13 @@ public final class VirtualRouterPeeringProperties implements JsonSerializable<Vi
      * @throws IOException If an error occurs while reading the VirtualRouterPeeringProperties.
      */
     public static VirtualRouterPeeringProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualRouterPeeringProperties::new, (deserializedVirtualRouterPeeringProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualRouterPeeringProperties deserializedVirtualRouterPeeringProperties
+                = new VirtualRouterPeeringProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("peerAsn".equals(fieldName)) {
                     deserializedVirtualRouterPeeringProperties.peerAsn = reader.getNullable(JsonReader::getLong);
                 } else if ("peerIp".equals(fieldName)) {
@@ -126,6 +132,9 @@ public final class VirtualRouterPeeringProperties implements JsonSerializable<Vi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualRouterPeeringProperties;
+        });
     }
 }

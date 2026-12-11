@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -149,8 +150,12 @@ public final class ServiceTagsListResultInner implements JsonSerializable<Servic
      * @throws IOException If an error occurs while reading the ServiceTagsListResultInner.
      */
     public static ServiceTagsListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ServiceTagsListResultInner::new, (deserializedServiceTagsListResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ServiceTagsListResultInner deserializedServiceTagsListResultInner = new ServiceTagsListResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedServiceTagsListResultInner.name = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -170,6 +175,9 @@ public final class ServiceTagsListResultInner implements JsonSerializable<Servic
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedServiceTagsListResultInner;
+        });
     }
 }

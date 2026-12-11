@@ -4,8 +4,6 @@
 
 package com.azure.communication.jobrouter.implementation;
 
-import static com.azure.communication.jobrouter.implementation.ClientUtils.createPagedResponse;
-
 import com.azure.communication.jobrouter.JobRouterServiceVersion;
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
@@ -34,6 +32,7 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -167,7 +166,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> upsertJob(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("accept") String accept,
             @BodyParam("application/merge-patch+json") BinaryData resource, RequestOptions requestOptions,
             Context context);
 
@@ -179,7 +178,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> upsertJobSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("accept") String accept,
             @BodyParam("application/merge-patch+json") BinaryData resource, RequestOptions requestOptions,
             Context context);
 
@@ -191,7 +190,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> getJob(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/routing/jobs/{jobId}")
         @ExpectedResponses({ 200 })
@@ -201,7 +200,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> getJobSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Delete("/routing/jobs/{jobId}")
         @ExpectedResponses({ 204 })
@@ -211,7 +210,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteJob(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Delete("/routing/jobs/{jobId}")
         @ExpectedResponses({ 204 })
@@ -221,7 +220,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteJobSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}:reclassify")
         @ExpectedResponses({ 200 })
@@ -231,7 +230,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> reclassifyJob(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}:reclassify")
         @ExpectedResponses({ 200 })
@@ -241,7 +240,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> reclassifyJobSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}:cancel")
         @ExpectedResponses({ 200 })
@@ -251,7 +250,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> cancelJob(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}:cancel")
         @ExpectedResponses({ 200 })
@@ -261,7 +260,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> cancelJobSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}/assignments/{assignmentId}:complete")
         @ExpectedResponses({ 200 })
@@ -271,7 +270,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> completeJob(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @PathParam("assignmentId") String assignmentId, @HeaderParam("Accept") String accept,
+            @PathParam("assignmentId") String assignmentId, @HeaderParam("accept") String accept,
             RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}/assignments/{assignmentId}:complete")
@@ -282,7 +281,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> completeJobSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @PathParam("assignmentId") String assignmentId, @HeaderParam("Accept") String accept,
+            @PathParam("assignmentId") String assignmentId, @HeaderParam("accept") String accept,
             RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}/assignments/{assignmentId}:close")
@@ -293,7 +292,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> closeJob(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @PathParam("assignmentId") String assignmentId, @HeaderParam("Accept") String accept,
+            @PathParam("assignmentId") String assignmentId, @HeaderParam("accept") String accept,
             RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}/assignments/{assignmentId}:close")
@@ -304,7 +303,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> closeJobSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @PathParam("assignmentId") String assignmentId, @HeaderParam("Accept") String accept,
+            @PathParam("assignmentId") String assignmentId, @HeaderParam("accept") String accept,
             RequestOptions requestOptions, Context context);
 
         @Get("/routing/jobs")
@@ -314,7 +313,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> listJobs(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
+            @QueryParam("api-version") String apiVersion, @HeaderParam("accept") String accept,
             RequestOptions requestOptions, Context context);
 
         @Get("/routing/jobs")
@@ -324,7 +323,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> listJobsSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
+            @QueryParam("api-version") String apiVersion, @HeaderParam("accept") String accept,
             RequestOptions requestOptions, Context context);
 
         @Get("/routing/jobs/{jobId}/position")
@@ -335,7 +334,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> getQueuePosition(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/routing/jobs/{jobId}/position")
         @ExpectedResponses({ 200 })
@@ -345,7 +344,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> getQueuePositionSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}/assignments/{assignmentId}:unassign")
         @ExpectedResponses({ 200 })
@@ -355,7 +354,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> unassignJob(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @PathParam("assignmentId") String assignmentId, @HeaderParam("Accept") String accept,
+            @PathParam("assignmentId") String assignmentId, @HeaderParam("accept") String accept,
             RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}/assignments/{assignmentId}:unassign")
@@ -366,7 +365,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> unassignJobSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @PathParam("assignmentId") String assignmentId, @HeaderParam("Accept") String accept,
+            @PathParam("assignmentId") String assignmentId, @HeaderParam("accept") String accept,
             RequestOptions requestOptions, Context context);
 
         @Post("/routing/workers/{workerId}/offers/{offerId}:accept")
@@ -377,7 +376,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> acceptJobOffer(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            @PathParam("offerId") String offerId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            @PathParam("offerId") String offerId, @HeaderParam("accept") String accept, RequestOptions requestOptions,
             Context context);
 
         @Post("/routing/workers/{workerId}/offers/{offerId}:accept")
@@ -388,7 +387,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> acceptJobOfferSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            @PathParam("offerId") String offerId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            @PathParam("offerId") String offerId, @HeaderParam("accept") String accept, RequestOptions requestOptions,
             Context context);
 
         @Post("/routing/workers/{workerId}/offers/{offerId}:decline")
@@ -399,7 +398,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> declineJobOffer(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            @PathParam("offerId") String offerId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            @PathParam("offerId") String offerId, @HeaderParam("accept") String accept, RequestOptions requestOptions,
             Context context);
 
         @Post("/routing/workers/{workerId}/offers/{offerId}:decline")
@@ -410,7 +409,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> declineJobOfferSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            @PathParam("offerId") String offerId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            @PathParam("offerId") String offerId, @HeaderParam("accept") String accept, RequestOptions requestOptions,
             Context context);
 
         @Get("/routing/queues/{queueId}/statistics")
@@ -421,7 +420,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> getQueueStatistics(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("queueId") String queueId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/routing/queues/{queueId}/statistics")
         @ExpectedResponses({ 200 })
@@ -431,7 +430,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> getQueueStatisticsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("queueId") String queueId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Patch("/routing/workers/{workerId}")
         @ExpectedResponses({ 200, 201 })
@@ -441,7 +440,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> upsertWorker(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("accept") String accept,
             @BodyParam("application/merge-patch+json") BinaryData resource, RequestOptions requestOptions,
             Context context);
 
@@ -453,7 +452,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> upsertWorkerSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("accept") String accept,
             @BodyParam("application/merge-patch+json") BinaryData resource, RequestOptions requestOptions,
             Context context);
 
@@ -465,7 +464,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> getWorker(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/routing/workers/{workerId}")
         @ExpectedResponses({ 200 })
@@ -475,7 +474,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> getWorkerSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Delete("/routing/workers/{workerId}")
         @ExpectedResponses({ 204 })
@@ -485,7 +484,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteWorker(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Delete("/routing/workers/{workerId}")
         @ExpectedResponses({ 204 })
@@ -495,7 +494,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteWorkerSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            RequestOptions requestOptions, Context context);
+            @HeaderParam("accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/routing/workers")
         @ExpectedResponses({ 200 })
@@ -504,7 +503,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> listWorkers(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
+            @QueryParam("api-version") String apiVersion, @HeaderParam("accept") String accept,
             RequestOptions requestOptions, Context context);
 
         @Get("/routing/workers")
@@ -514,7 +513,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> listWorkersSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
+            @QueryParam("api-version") String apiVersion, @HeaderParam("accept") String accept,
             RequestOptions requestOptions, Context context);
 
         @Get("{nextLink}")
@@ -524,7 +523,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> listJobsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
-            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            @HostParam("endpoint") String endpoint, @HeaderParam("accept") String accept, RequestOptions requestOptions,
             Context context);
 
         @Get("{nextLink}")
@@ -534,7 +533,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> listJobsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
-            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            @HostParam("endpoint") String endpoint, @HeaderParam("accept") String accept, RequestOptions requestOptions,
             Context context);
 
         @Get("{nextLink}")
@@ -544,7 +543,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> listWorkersNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
-            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            @HostParam("endpoint") String endpoint, @HeaderParam("accept") String accept, RequestOptions requestOptions,
             Context context);
 
         @Get("{nextLink}")
@@ -554,30 +553,41 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> listWorkersNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
-            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            @HostParam("endpoint") String endpoint, @HeaderParam("accept") String accept, RequestOptions requestOptions,
             Context context);
     }
 
-    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
-
-    private static final String APPLICATION_JSON = "application/json";
-
     /**
      * Creates or updates a router job.
-     * <p><strong>Header Parameters</strong></p>
+     * <p>
+     * <strong>Header Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
-     * string.</td></tr>
-     * <tr><td>If-Unmodified-Since</td><td>OffsetDateTime</td><td>No</td><td>The request should only proceed if the
-     * entity was not modified after this time.</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>If-Match</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>The request should only proceed if an entity matches this string.</td>
+     * </tr>
+     * <tr>
+     * <td>If-Unmodified-Since</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>The request should only proceed if the entity was not modified after this time.</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -591,8 +601,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -620,22 +630,19 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -649,8 +656,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -678,25 +685,15 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
-     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
-     * </table>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param resource The resource instance.
@@ -710,27 +707,43 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> upsertJobWithResponseAsync(String jobId, BinaryData resource,
         RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.upsertJob(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
-                APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, context));
+        final String contentType = "application/merge-patch+json";
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.upsertJob(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), jobId, contentType, accept, resource, requestOptions, context));
     }
 
     /**
      * Creates or updates a router job.
-     * <p><strong>Header Parameters</strong></p>
+     * <p>
+     * <strong>Header Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
-     * string.</td></tr>
-     * <tr><td>If-Unmodified-Since</td><td>OffsetDateTime</td><td>No</td><td>The request should only proceed if the
-     * entity was not modified after this time.</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>If-Match</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>The request should only proceed if an entity matches this string.</td>
+     * </tr>
+     * <tr>
+     * <td>If-Unmodified-Since</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>The request should only proceed if the entity was not modified after this time.</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -744,8 +757,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -773,22 +786,19 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -802,8 +812,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -831,25 +841,15 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
-     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
-     * </table>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param resource The resource instance.
@@ -863,16 +863,18 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> upsertJobWithResponse(String jobId, BinaryData resource,
         RequestOptions requestOptions) {
-        return service.upsertJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
-            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
+        final String contentType = "application/merge-patch+json";
+        final String accept = "application/json";
+        return service.upsertJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, contentType,
+            accept, resource, requestOptions, Context.NONE);
     }
 
     /**
      * Retrieves an existing job by Id.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -886,8 +888,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -915,25 +917,15 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
-     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
-     * </table>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -945,16 +937,17 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getJobWithResponseAsync(String jobId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            jobId, APPLICATION_JSON, requestOptions, context));
+            jobId, accept, requestOptions, context));
     }
 
     /**
      * Retrieves an existing job by Id.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -968,8 +961,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -997,25 +990,15 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
-     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
-     * </table>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1027,7 +1010,8 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getJobWithResponse(String jobId, RequestOptions requestOptions) {
-        return service.getJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON,
+        final String accept = "application/json";
+        return service.getJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
             requestOptions, Context.NONE);
     }
 
@@ -1044,8 +1028,9 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteJobWithResponseAsync(String jobId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, requestOptions, context));
+            this.getServiceVersion().getVersion(), jobId, accept, requestOptions, context));
     }
 
     /**
@@ -1061,37 +1046,27 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteJobWithResponse(String jobId, RequestOptions requestOptions) {
-        return service.deleteJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, requestOptions,
-            Context.NONE);
+        final String accept = "application/json";
+        return service.deleteJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
      * Reclassify a job.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1104,6 +1079,7 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> reclassifyJobWithResponseAsync(String jobId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1111,36 +1087,25 @@ public final class JobRouterClientImpl {
             }
         });
         return FluxUtil.withContext(context -> service.reclassifyJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptionsLocal, context));
+            this.getServiceVersion().getVersion(), jobId, accept, requestOptionsLocal, context));
     }
 
     /**
      * Reclassify a job.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1152,45 +1117,35 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> reclassifyJobWithResponse(String jobId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return service.reclassifyJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
-            APPLICATION_JSON, requestOptionsLocal, Context.NONE);
+        return service.reclassifyJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
+            requestOptionsLocal, Context.NONE);
     }
 
     /**
      * Submits request to cancel an existing job by Id while supplying free-form cancellation reason.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     note: String (Optional)
      *     dispositionCode: String (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1203,6 +1158,7 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cancelJobWithResponseAsync(String jobId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1210,38 +1166,27 @@ public final class JobRouterClientImpl {
             }
         });
         return FluxUtil.withContext(context -> service.cancelJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptionsLocal, context));
+            this.getServiceVersion().getVersion(), jobId, accept, requestOptionsLocal, context));
     }
 
     /**
      * Submits request to cancel an existing job by Id while supplying free-form cancellation reason.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     note: String (Optional)
      *     dispositionCode: String (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1253,44 +1198,34 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cancelJobWithResponse(String jobId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return service.cancelJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON,
+        return service.cancelJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
             requestOptionsLocal, Context.NONE);
     }
 
     /**
      * Completes an assigned job.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     note: String (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param assignmentId Id of a job assignment.
@@ -1305,45 +1240,34 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> completeJobWithResponseAsync(String jobId, String assignmentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return FluxUtil
-            .withContext(context -> service.completeJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                jobId, assignmentId, APPLICATION_JSON, requestOptionsLocal, context));
+        return FluxUtil.withContext(context -> service.completeJob(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), jobId, assignmentId, accept, requestOptionsLocal, context));
     }
 
     /**
      * Completes an assigned job.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     note: String (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param assignmentId Id of a job assignment.
@@ -1357,6 +1281,7 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> completeJobWithResponse(String jobId, String assignmentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1364,39 +1289,28 @@ public final class JobRouterClientImpl {
             }
         });
         return service.completeJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, assignmentId,
-            APPLICATION_JSON, requestOptionsLocal, Context.NONE);
+            accept, requestOptionsLocal, Context.NONE);
     }
 
     /**
      * Closes a completed job.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     dispositionCode: String (Optional)
      *     closeAt: OffsetDateTime (Optional)
      *     note: String (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param assignmentId Id of a job assignment.
@@ -1410,47 +1324,36 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> closeJobWithResponseAsync(String jobId, String assignmentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return FluxUtil
-            .withContext(context -> service.closeJob(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
-                assignmentId, APPLICATION_JSON, requestOptionsLocal, context));
+        return FluxUtil.withContext(context -> service.closeJob(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), jobId, assignmentId, accept, requestOptionsLocal, context));
     }
 
     /**
      * Closes a completed job.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     dispositionCode: String (Optional)
      *     closeAt: OffsetDateTime (Optional)
      *     note: String (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param assignmentId Id of a job assignment.
@@ -1463,6 +1366,7 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> closeJobWithResponse(String jobId, String assignmentId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1470,33 +1374,73 @@ public final class JobRouterClientImpl {
             }
         });
         return service.closeJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, assignmentId,
-            APPLICATION_JSON, requestOptionsLocal, Context.NONE);
+            accept, requestOptionsLocal, Context.NONE);
     }
 
     /**
      * Retrieves list of jobs based on filter parameters.
-     * <p><strong>Query Parameters</strong></p>
+     * <p>
+     * <strong>Query Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Number of objects to return per page.</td></tr>
-     * <tr><td>status</td><td>String</td><td>No</td><td>If specified, filter jobs by status. Allowed values: "all",
-     * "pendingClassification", "queued", "assigned", "completed", "closed", "cancelled", "classificationFailed",
-     * "created", "pendingSchedule", "scheduled", "scheduleFailed", "waitingForActivation", "active".</td></tr>
-     * <tr><td>queueId</td><td>String</td><td>No</td><td>If specified, filter jobs by queue.</td></tr>
-     * <tr><td>channelId</td><td>String</td><td>No</td><td>If specified, filter jobs by channel.</td></tr>
-     * <tr><td>classificationPolicyId</td><td>String</td><td>No</td><td>If specified, filter jobs by
-     * classificationPolicy.</td></tr>
-     * <tr><td>scheduledBefore</td><td>OffsetDateTime</td><td>No</td><td>If specified, filter on jobs that was scheduled
-     * before or at given timestamp. Range: (-Inf, scheduledBefore].</td></tr>
-     * <tr><td>scheduledAfter</td><td>OffsetDateTime</td><td>No</td><td>If specified, filter on jobs that was scheduled
-     * at or after given value. Range: [scheduledAfter, +Inf).</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>maxpagesize</td>
+     * <td>Integer</td>
+     * <td>No</td>
+     * <td>Number of objects to return per page.</td>
+     * </tr>
+     * <tr>
+     * <td>status</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by status. Allowed values: "all", "pendingClassification", "queued", "assigned",
+     * "completed", "closed", "cancelled", "classificationFailed", "created", "pendingSchedule", "scheduled",
+     * "scheduleFailed", "waitingForActivation", "active".</td>
+     * </tr>
+     * <tr>
+     * <td>queueId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by queue.</td>
+     * </tr>
+     * <tr>
+     * <td>channelId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by channel.</td>
+     * </tr>
+     * <tr>
+     * <td>classificationPolicyId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by classificationPolicy.</td>
+     * </tr>
+     * <tr>
+     * <td>scheduledBefore</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>If specified, filter on jobs that was scheduled before or at given timestamp. Range: (-Inf,
+     * scheduledBefore].</td>
+     * </tr>
+     * <tr>
+     * <td>scheduledAfter</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>If specified, filter on jobs that was scheduled at or after given value. Range: [scheduledAfter, +Inf).</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -1510,8 +1454,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -1539,17 +1483,15 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -1561,37 +1503,78 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobsSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listJobs(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listJobs(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
+                requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
      * Retrieves list of jobs based on filter parameters.
-     * <p><strong>Query Parameters</strong></p>
+     * <p>
+     * <strong>Query Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Number of objects to return per page.</td></tr>
-     * <tr><td>status</td><td>String</td><td>No</td><td>If specified, filter jobs by status. Allowed values: "all",
-     * "pendingClassification", "queued", "assigned", "completed", "closed", "cancelled", "classificationFailed",
-     * "created", "pendingSchedule", "scheduled", "scheduleFailed", "waitingForActivation", "active".</td></tr>
-     * <tr><td>queueId</td><td>String</td><td>No</td><td>If specified, filter jobs by queue.</td></tr>
-     * <tr><td>channelId</td><td>String</td><td>No</td><td>If specified, filter jobs by channel.</td></tr>
-     * <tr><td>classificationPolicyId</td><td>String</td><td>No</td><td>If specified, filter jobs by
-     * classificationPolicy.</td></tr>
-     * <tr><td>scheduledBefore</td><td>OffsetDateTime</td><td>No</td><td>If specified, filter on jobs that was scheduled
-     * before or at given timestamp. Range: (-Inf, scheduledBefore].</td></tr>
-     * <tr><td>scheduledAfter</td><td>OffsetDateTime</td><td>No</td><td>If specified, filter on jobs that was scheduled
-     * at or after given value. Range: [scheduledAfter, +Inf).</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>maxpagesize</td>
+     * <td>Integer</td>
+     * <td>No</td>
+     * <td>Number of objects to return per page.</td>
+     * </tr>
+     * <tr>
+     * <td>status</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by status. Allowed values: "all", "pendingClassification", "queued", "assigned",
+     * "completed", "closed", "cancelled", "classificationFailed", "created", "pendingSchedule", "scheduled",
+     * "scheduleFailed", "waitingForActivation", "active".</td>
+     * </tr>
+     * <tr>
+     * <td>queueId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by queue.</td>
+     * </tr>
+     * <tr>
+     * <td>channelId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by channel.</td>
+     * </tr>
+     * <tr>
+     * <td>classificationPolicyId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by classificationPolicy.</td>
+     * </tr>
+     * <tr>
+     * <td>scheduledBefore</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>If specified, filter on jobs that was scheduled before or at given timestamp. Range: (-Inf,
+     * scheduledBefore].</td>
+     * </tr>
+     * <tr>
+     * <td>scheduledAfter</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>If specified, filter on jobs that was scheduled at or after given value. Range: [scheduledAfter, +Inf).</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -1605,8 +1588,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -1634,17 +1617,15 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -1684,28 +1665,68 @@ public final class JobRouterClientImpl {
 
     /**
      * Retrieves list of jobs based on filter parameters.
-     * <p><strong>Query Parameters</strong></p>
+     * <p>
+     * <strong>Query Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Number of objects to return per page.</td></tr>
-     * <tr><td>status</td><td>String</td><td>No</td><td>If specified, filter jobs by status. Allowed values: "all",
-     * "pendingClassification", "queued", "assigned", "completed", "closed", "cancelled", "classificationFailed",
-     * "created", "pendingSchedule", "scheduled", "scheduleFailed", "waitingForActivation", "active".</td></tr>
-     * <tr><td>queueId</td><td>String</td><td>No</td><td>If specified, filter jobs by queue.</td></tr>
-     * <tr><td>channelId</td><td>String</td><td>No</td><td>If specified, filter jobs by channel.</td></tr>
-     * <tr><td>classificationPolicyId</td><td>String</td><td>No</td><td>If specified, filter jobs by
-     * classificationPolicy.</td></tr>
-     * <tr><td>scheduledBefore</td><td>OffsetDateTime</td><td>No</td><td>If specified, filter on jobs that was scheduled
-     * before or at given timestamp. Range: (-Inf, scheduledBefore].</td></tr>
-     * <tr><td>scheduledAfter</td><td>OffsetDateTime</td><td>No</td><td>If specified, filter on jobs that was scheduled
-     * at or after given value. Range: [scheduledAfter, +Inf).</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>maxpagesize</td>
+     * <td>Integer</td>
+     * <td>No</td>
+     * <td>Number of objects to return per page.</td>
+     * </tr>
+     * <tr>
+     * <td>status</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by status. Allowed values: "all", "pendingClassification", "queued", "assigned",
+     * "completed", "closed", "cancelled", "classificationFailed", "created", "pendingSchedule", "scheduled",
+     * "scheduleFailed", "waitingForActivation", "active".</td>
+     * </tr>
+     * <tr>
+     * <td>queueId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by queue.</td>
+     * </tr>
+     * <tr>
+     * <td>channelId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by channel.</td>
+     * </tr>
+     * <tr>
+     * <td>classificationPolicyId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by classificationPolicy.</td>
+     * </tr>
+     * <tr>
+     * <td>scheduledBefore</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>If specified, filter on jobs that was scheduled before or at given timestamp. Range: (-Inf,
+     * scheduledBefore].</td>
+     * </tr>
+     * <tr>
+     * <td>scheduledAfter</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>If specified, filter on jobs that was scheduled at or after given value. Range: [scheduledAfter, +Inf).</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -1719,8 +1740,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -1748,17 +1769,15 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -1769,36 +1788,77 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobsSinglePage(RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listJobsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
      * Retrieves list of jobs based on filter parameters.
-     * <p><strong>Query Parameters</strong></p>
+     * <p>
+     * <strong>Query Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Number of objects to return per page.</td></tr>
-     * <tr><td>status</td><td>String</td><td>No</td><td>If specified, filter jobs by status. Allowed values: "all",
-     * "pendingClassification", "queued", "assigned", "completed", "closed", "cancelled", "classificationFailed",
-     * "created", "pendingSchedule", "scheduled", "scheduleFailed", "waitingForActivation", "active".</td></tr>
-     * <tr><td>queueId</td><td>String</td><td>No</td><td>If specified, filter jobs by queue.</td></tr>
-     * <tr><td>channelId</td><td>String</td><td>No</td><td>If specified, filter jobs by channel.</td></tr>
-     * <tr><td>classificationPolicyId</td><td>String</td><td>No</td><td>If specified, filter jobs by
-     * classificationPolicy.</td></tr>
-     * <tr><td>scheduledBefore</td><td>OffsetDateTime</td><td>No</td><td>If specified, filter on jobs that was scheduled
-     * before or at given timestamp. Range: (-Inf, scheduledBefore].</td></tr>
-     * <tr><td>scheduledAfter</td><td>OffsetDateTime</td><td>No</td><td>If specified, filter on jobs that was scheduled
-     * at or after given value. Range: [scheduledAfter, +Inf).</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>maxpagesize</td>
+     * <td>Integer</td>
+     * <td>No</td>
+     * <td>Number of objects to return per page.</td>
+     * </tr>
+     * <tr>
+     * <td>status</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by status. Allowed values: "all", "pendingClassification", "queued", "assigned",
+     * "completed", "closed", "cancelled", "classificationFailed", "created", "pendingSchedule", "scheduled",
+     * "scheduleFailed", "waitingForActivation", "active".</td>
+     * </tr>
+     * <tr>
+     * <td>queueId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by queue.</td>
+     * </tr>
+     * <tr>
+     * <td>channelId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by channel.</td>
+     * </tr>
+     * <tr>
+     * <td>classificationPolicyId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, filter jobs by classificationPolicy.</td>
+     * </tr>
+     * <tr>
+     * <td>scheduledBefore</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>If specified, filter on jobs that was scheduled before or at given timestamp. Range: (-Inf,
+     * scheduledBefore].</td>
+     * </tr>
+     * <tr>
+     * <td>scheduledAfter</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>If specified, filter on jobs that was scheduled at or after given value. Range: [scheduledAfter, +Inf).</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -1812,8 +1872,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -1841,17 +1901,15 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -1891,10 +1949,10 @@ public final class JobRouterClientImpl {
 
     /**
      * Gets a job's position details.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     jobId: String (Required)
      *     position: int (Required)
@@ -1902,8 +1960,7 @@ public final class JobRouterClientImpl {
      *     queueLength: int (Required)
      *     estimatedWaitTimeMinutes: double (Required)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of the job.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1915,16 +1972,17 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getQueuePositionWithResponseAsync(String jobId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getQueuePosition(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptions, context));
+            this.getServiceVersion().getVersion(), jobId, accept, requestOptions, context));
     }
 
     /**
      * Gets a job's position details.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     jobId: String (Required)
      *     position: int (Required)
@@ -1932,8 +1990,7 @@ public final class JobRouterClientImpl {
      *     queueLength: int (Required)
      *     estimatedWaitTimeMinutes: double (Required)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of the job.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1945,40 +2002,30 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getQueuePositionWithResponse(String jobId, RequestOptions requestOptions) {
-        return service.getQueuePositionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
-            APPLICATION_JSON, requestOptions, Context.NONE);
+        final String accept = "application/json";
+        return service.getQueuePositionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
      * Unassign a job.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     suspendMatching: Boolean (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     jobId: String (Required)
      *     unassignmentCount: int (Required)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param assignmentId Id of a job assignment.
@@ -1993,47 +2040,36 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> unassignJobWithResponseAsync(String jobId, String assignmentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return FluxUtil
-            .withContext(context -> service.unassignJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                jobId, assignmentId, APPLICATION_JSON, requestOptionsLocal, context));
+        return FluxUtil.withContext(context -> service.unassignJob(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), jobId, assignmentId, accept, requestOptionsLocal, context));
     }
 
     /**
      * Unassign a job.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     suspendMatching: Boolean (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     jobId: String (Required)
      *     unassignmentCount: int (Required)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param jobId Id of a job.
      * @param assignmentId Id of a job assignment.
@@ -2047,6 +2083,7 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> unassignJobWithResponse(String jobId, String assignmentId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -2054,22 +2091,21 @@ public final class JobRouterClientImpl {
             }
         });
         return service.unassignJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, assignmentId,
-            APPLICATION_JSON, requestOptionsLocal, Context.NONE);
+            accept, requestOptionsLocal, Context.NONE);
     }
 
     /**
      * Accepts an offer to work on a job and returns a 409/Conflict if another agent accepted the job already.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     assignmentId: String (Required)
      *     jobId: String (Required)
      *     workerId: String (Required)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param workerId Id of a worker.
      * @param offerId Id of an offer.
@@ -2084,23 +2120,23 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> acceptJobOfferWithResponseAsync(String workerId, String offerId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.acceptJobOffer(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), workerId, offerId, APPLICATION_JSON, requestOptions, context));
+            this.getServiceVersion().getVersion(), workerId, offerId, accept, requestOptions, context));
     }
 
     /**
      * Accepts an offer to work on a job and returns a 409/Conflict if another agent accepted the job already.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     assignmentId: String (Required)
      *     jobId: String (Required)
      *     workerId: String (Required)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param workerId Id of a worker.
      * @param offerId Id of an offer.
@@ -2115,38 +2151,28 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> acceptJobOfferWithResponse(String workerId, String offerId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.acceptJobOfferSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId, offerId,
-            APPLICATION_JSON, requestOptions, Context.NONE);
+            accept, requestOptions, Context.NONE);
     }
 
     /**
      * Declines an offer to work on a job.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     retryOfferAt: OffsetDateTime (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param workerId Id of a worker.
      * @param offerId Id of an offer.
@@ -2161,6 +2187,7 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> declineJobOfferWithResponseAsync(String workerId, String offerId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -2168,37 +2195,26 @@ public final class JobRouterClientImpl {
             }
         });
         return FluxUtil.withContext(context -> service.declineJobOffer(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), workerId, offerId, APPLICATION_JSON, requestOptionsLocal, context));
+            this.getServiceVersion().getVersion(), workerId, offerId, accept, requestOptionsLocal, context));
     }
 
     /**
      * Declines an offer to work on a job.
-     * <p><strong>Header Parameters</strong></p>
-     * <table border="1">
-     * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>Content-Type</td><td>String</td><td>No</td><td>The content type. Allowed values:
-     * "application/json".</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     retryOfferAt: OffsetDateTime (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param workerId Id of a worker.
      * @param offerId Id of an offer.
@@ -2212,6 +2228,7 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> declineJobOfferWithResponse(String workerId, String offerId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -2219,15 +2236,15 @@ public final class JobRouterClientImpl {
             }
         });
         return service.declineJobOfferSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId, offerId,
-            APPLICATION_JSON, requestOptionsLocal, Context.NONE);
+            accept, requestOptionsLocal, Context.NONE);
     }
 
     /**
      * Retrieves a queue's statistics.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     queueId: String (Required)
      *     length: int (Required)
@@ -2236,8 +2253,7 @@ public final class JobRouterClientImpl {
      *     }
      *     longestJobWaitTimeMinutes: Double (Optional)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param queueId Id of the queue to retrieve statistics.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -2250,16 +2266,17 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getQueueStatisticsWithResponseAsync(String queueId,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getQueueStatistics(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), queueId, APPLICATION_JSON, requestOptions, context));
+            this.getServiceVersion().getVersion(), queueId, accept, requestOptions, context));
     }
 
     /**
      * Retrieves a queue's statistics.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     queueId: String (Required)
      *     length: int (Required)
@@ -2268,8 +2285,7 @@ public final class JobRouterClientImpl {
      *     }
      *     longestJobWaitTimeMinutes: Double (Optional)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param queueId Id of the queue to retrieve statistics.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -2281,26 +2297,42 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getQueueStatisticsWithResponse(String queueId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getQueueStatisticsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), queueId,
-            APPLICATION_JSON, requestOptions, Context.NONE);
+            accept, requestOptions, Context.NONE);
     }
 
     /**
      * Creates or updates a worker.
-     * <p><strong>Header Parameters</strong></p>
+     * <p>
+     * <strong>Header Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
-     * string.</td></tr>
-     * <tr><td>If-Unmodified-Since</td><td>OffsetDateTime</td><td>No</td><td>The request should only proceed if the
-     * entity was not modified after this time.</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>If-Match</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>The request should only proceed if an entity matches this string.</td>
+     * </tr>
+     * <tr>
+     * <td>If-Unmodified-Since</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>The request should only proceed if the entity was not modified after this time.</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -2317,8 +2349,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -2341,15 +2373,12 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -2366,8 +2395,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -2390,18 +2419,8 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
-     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
-     * </table>
+     * }</pre>
      * 
      * @param workerId Id of a worker.
      * @param resource The resource instance.
@@ -2415,27 +2434,43 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> upsertWorkerWithResponseAsync(String workerId, BinaryData resource,
         RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.upsertWorker(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                workerId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, context));
+        final String contentType = "application/merge-patch+json";
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.upsertWorker(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), workerId, contentType, accept, resource, requestOptions, context));
     }
 
     /**
      * Creates or updates a worker.
-     * <p><strong>Header Parameters</strong></p>
+     * <p>
+     * <strong>Header Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Header Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
-     * string.</td></tr>
-     * <tr><td>If-Unmodified-Since</td><td>OffsetDateTime</td><td>No</td><td>The request should only proceed if the
-     * entity was not modified after this time.</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>If-Match</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>The request should only proceed if an entity matches this string.</td>
+     * </tr>
+     * <tr>
+     * <td>If-Unmodified-Since</td>
+     * <td>OffsetDateTime</td>
+     * <td>No</td>
+     * <td>The request should only proceed if the entity was not modified after this time.</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Request Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -2452,8 +2487,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -2476,15 +2511,12 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * }</pre>
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -2501,8 +2533,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -2525,18 +2557,8 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
-     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
-     * </table>
+     * }</pre>
      * 
      * @param workerId Id of a worker.
      * @param resource The resource instance.
@@ -2550,16 +2572,18 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> upsertWorkerWithResponse(String workerId, BinaryData resource,
         RequestOptions requestOptions) {
+        final String contentType = "application/merge-patch+json";
+        final String accept = "application/json";
         return service.upsertWorkerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId,
-            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
+            contentType, accept, resource, requestOptions, Context.NONE);
     }
 
     /**
      * Retrieves an existing worker by Id.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -2576,8 +2600,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -2600,18 +2624,8 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
-     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
-     * </table>
+     * }</pre>
      * 
      * @param workerId Id of a worker.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -2623,16 +2637,17 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWorkerWithResponseAsync(String workerId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getWorker(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), workerId, APPLICATION_JSON, requestOptions, context));
+            this.getServiceVersion().getVersion(), workerId, accept, requestOptions, context));
     }
 
     /**
      * Retrieves an existing worker by Id.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -2649,8 +2664,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -2673,18 +2688,8 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
-     * <tr><td>Last-Modified</td><td>OffsetDateTime</td><td>The last modified timestamp.</td></tr>
-     * </table>
+     * }</pre>
      * 
      * @param workerId Id of a worker.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -2696,8 +2701,9 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWorkerWithResponse(String workerId, RequestOptions requestOptions) {
-        return service.getWorkerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId,
-            APPLICATION_JSON, requestOptions, Context.NONE);
+        final String accept = "application/json";
+        return service.getWorkerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -2713,8 +2719,9 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWorkerWithResponseAsync(String workerId, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteWorker(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), workerId, requestOptions, context));
+            this.getServiceVersion().getVersion(), workerId, accept, requestOptions, context));
     }
 
     /**
@@ -2730,32 +2737,62 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWorkerWithResponse(String workerId, RequestOptions requestOptions) {
-        return service.deleteWorkerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId,
+        final String accept = "application/json";
+        return service.deleteWorkerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId, accept,
             requestOptions, Context.NONE);
     }
 
     /**
      * Retrieves existing workers.
-     * <p><strong>Query Parameters</strong></p>
+     * <p>
+     * <strong>Query Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Number of objects to return per page.</td></tr>
-     * <tr><td>state</td><td>String</td><td>No</td><td>If specified, select workers by worker state. Allowed values:
-     * "active", "draining", "inactive", "all".</td></tr>
-     * <tr><td>channelId</td><td>String</td><td>No</td><td>If specified, select workers who have a channel configuration
-     * with this channel.</td></tr>
-     * <tr><td>queueId</td><td>String</td><td>No</td><td>If specified, select workers who are assigned to this
-     * queue.</td></tr>
-     * <tr><td>hasCapacity</td><td>Boolean</td><td>No</td><td>If set to true, select only workers who have capacity for
-     * the channel specified by `channelId` or for any channel if `channelId` not specified. If set to false, then will
-     * return all workers including workers without any capacity for jobs. Defaults to false.</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>maxpagesize</td>
+     * <td>Integer</td>
+     * <td>No</td>
+     * <td>Number of objects to return per page.</td>
+     * </tr>
+     * <tr>
+     * <td>state</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers by worker state. Allowed values: "active", "draining", "inactive", "all".</td>
+     * </tr>
+     * <tr>
+     * <td>channelId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers who have a channel configuration with this channel.</td>
+     * </tr>
+     * <tr>
+     * <td>queueId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers who are assigned to this queue.</td>
+     * </tr>
+     * <tr>
+     * <td>hasCapacity</td>
+     * <td>Boolean</td>
+     * <td>No</td>
+     * <td>If set to true, select only workers who have capacity for the channel specified by `channelId` or for any
+     * channel if `channelId` not specified. If set to false, then will return all workers including workers without any
+     * capacity for jobs. Defaults to false.</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -2772,8 +2809,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -2796,10 +2833,8 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -2811,35 +2846,65 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listWorkersSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listWorkers(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+                accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
      * Retrieves existing workers.
-     * <p><strong>Query Parameters</strong></p>
+     * <p>
+     * <strong>Query Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Number of objects to return per page.</td></tr>
-     * <tr><td>state</td><td>String</td><td>No</td><td>If specified, select workers by worker state. Allowed values:
-     * "active", "draining", "inactive", "all".</td></tr>
-     * <tr><td>channelId</td><td>String</td><td>No</td><td>If specified, select workers who have a channel configuration
-     * with this channel.</td></tr>
-     * <tr><td>queueId</td><td>String</td><td>No</td><td>If specified, select workers who are assigned to this
-     * queue.</td></tr>
-     * <tr><td>hasCapacity</td><td>Boolean</td><td>No</td><td>If set to true, select only workers who have capacity for
-     * the channel specified by `channelId` or for any channel if `channelId` not specified. If set to false, then will
-     * return all workers including workers without any capacity for jobs. Defaults to false.</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>maxpagesize</td>
+     * <td>Integer</td>
+     * <td>No</td>
+     * <td>Number of objects to return per page.</td>
+     * </tr>
+     * <tr>
+     * <td>state</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers by worker state. Allowed values: "active", "draining", "inactive", "all".</td>
+     * </tr>
+     * <tr>
+     * <td>channelId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers who have a channel configuration with this channel.</td>
+     * </tr>
+     * <tr>
+     * <td>queueId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers who are assigned to this queue.</td>
+     * </tr>
+     * <tr>
+     * <td>hasCapacity</td>
+     * <td>Boolean</td>
+     * <td>No</td>
+     * <td>If set to true, select only workers who have capacity for the channel specified by `channelId` or for any
+     * channel if `channelId` not specified. If set to false, then will return all workers including workers without any
+     * capacity for jobs. Defaults to false.</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -2856,8 +2921,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -2880,10 +2945,8 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -2923,26 +2986,55 @@ public final class JobRouterClientImpl {
 
     /**
      * Retrieves existing workers.
-     * <p><strong>Query Parameters</strong></p>
+     * <p>
+     * <strong>Query Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Number of objects to return per page.</td></tr>
-     * <tr><td>state</td><td>String</td><td>No</td><td>If specified, select workers by worker state. Allowed values:
-     * "active", "draining", "inactive", "all".</td></tr>
-     * <tr><td>channelId</td><td>String</td><td>No</td><td>If specified, select workers who have a channel configuration
-     * with this channel.</td></tr>
-     * <tr><td>queueId</td><td>String</td><td>No</td><td>If specified, select workers who are assigned to this
-     * queue.</td></tr>
-     * <tr><td>hasCapacity</td><td>Boolean</td><td>No</td><td>If set to true, select only workers who have capacity for
-     * the channel specified by `channelId` or for any channel if `channelId` not specified. If set to false, then will
-     * return all workers including workers without any capacity for jobs. Defaults to false.</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>maxpagesize</td>
+     * <td>Integer</td>
+     * <td>No</td>
+     * <td>Number of objects to return per page.</td>
+     * </tr>
+     * <tr>
+     * <td>state</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers by worker state. Allowed values: "active", "draining", "inactive", "all".</td>
+     * </tr>
+     * <tr>
+     * <td>channelId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers who have a channel configuration with this channel.</td>
+     * </tr>
+     * <tr>
+     * <td>queueId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers who are assigned to this queue.</td>
+     * </tr>
+     * <tr>
+     * <td>hasCapacity</td>
+     * <td>Boolean</td>
+     * <td>No</td>
+     * <td>If set to true, select only workers who have capacity for the channel specified by `channelId` or for any
+     * channel if `channelId` not specified. If set to false, then will return all workers including workers without any
+     * capacity for jobs. Defaults to false.</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -2959,8 +3051,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -2983,10 +3075,8 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -2997,34 +3087,64 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listWorkersSinglePage(RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res = service.listWorkersSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
      * Retrieves existing workers.
-     * <p><strong>Query Parameters</strong></p>
+     * <p>
+     * <strong>Query Parameters</strong>
+     * </p>
      * <table border="1">
      * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Number of objects to return per page.</td></tr>
-     * <tr><td>state</td><td>String</td><td>No</td><td>If specified, select workers by worker state. Allowed values:
-     * "active", "draining", "inactive", "all".</td></tr>
-     * <tr><td>channelId</td><td>String</td><td>No</td><td>If specified, select workers who have a channel configuration
-     * with this channel.</td></tr>
-     * <tr><td>queueId</td><td>String</td><td>No</td><td>If specified, select workers who are assigned to this
-     * queue.</td></tr>
-     * <tr><td>hasCapacity</td><td>Boolean</td><td>No</td><td>If set to true, select only workers who have capacity for
-     * the channel specified by `channelId` or for any channel if `channelId` not specified. If set to false, then will
-     * return all workers including workers without any capacity for jobs. Defaults to false.</td></tr>
+     * <tr>
+     * <th>Name</th>
+     * <th>Type</th>
+     * <th>Required</th>
+     * <th>Description</th>
+     * </tr>
+     * <tr>
+     * <td>maxpagesize</td>
+     * <td>Integer</td>
+     * <td>No</td>
+     * <td>Number of objects to return per page.</td>
+     * </tr>
+     * <tr>
+     * <td>state</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers by worker state. Allowed values: "active", "draining", "inactive", "all".</td>
+     * </tr>
+     * <tr>
+     * <td>channelId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers who have a channel configuration with this channel.</td>
+     * </tr>
+     * <tr>
+     * <td>queueId</td>
+     * <td>String</td>
+     * <td>No</td>
+     * <td>If specified, select workers who are assigned to this queue.</td>
+     * </tr>
+     * <tr>
+     * <td>hasCapacity</td>
+     * <td>Boolean</td>
+     * <td>No</td>
+     * <td>If set to true, select only workers who have capacity for the channel specified by `channelId` or for any
+     * channel if `channelId` not specified. If set to false, then will return all workers including workers without any
+     * capacity for jobs. Defaults to false.</td>
+     * </tr>
      * </table>
      * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -3041,8 +3161,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -3065,10 +3185,8 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -3110,10 +3228,10 @@ public final class JobRouterClientImpl {
      * Retrieves list of jobs based on filter parameters.
      * 
      * Get the next page of items.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -3127,8 +3245,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -3156,19 +3274,19 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
-     * @param nextLink The URL to get the next list of items.
+     * @param nextLink The URL to get the next list of items
+     * 
+     * The nextLink parameter.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -3180,20 +3298,21 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.listJobsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listJobsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
      * Retrieves list of jobs based on filter parameters.
      * 
      * Get the next page of items.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -3207,8 +3326,8 @@ public final class JobRouterClientImpl {
      *     dispositionCode: String (Optional)
      *     requestedWorkerSelectors (Optional): [
      *          (Optional){
-     *             key: String (Optional, Required on create)
-     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Optional, Required on create)
+     *             key: String (Required)
+     *             labelOperator: String(equal/notEqual/lessThan/lessThanOrEqual/greaterThan/greaterThanOrEqual) (Required)
      *             value: Object (Optional)
      *             expiresAfterSeconds: Double (Optional)
      *             expedite: Boolean (Optional)
@@ -3236,19 +3355,19 @@ public final class JobRouterClientImpl {
      *     }
      *     notes (Optional): [
      *          (Optional){
-     *             message: String (Optional, Required on create)
+     *             message: String (Required)
      *             addedAt: OffsetDateTime (Optional)
      *         }
      *     ]
      *     scheduledAt: OffsetDateTime (Optional)
      *     matchingMode (Optional): {
-     *         kind: String(queueAndMatch/scheduleAndSuspend/suspend) (Required)
      *     }
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
-     * @param nextLink The URL to get the next list of items.
+     * @param nextLink The URL to get the next list of items
+     * 
+     * The nextLink parameter.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -3258,20 +3377,21 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobsNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listJobsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            = service.listJobsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
      * Retrieves existing workers.
      * 
      * Get the next page of items.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -3288,8 +3408,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -3312,12 +3432,12 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
-     * @param nextLink The URL to get the next list of items.
+     * @param nextLink The URL to get the next list of items
+     * 
+     * The nextLink parameter.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -3329,20 +3449,22 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listWorkersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.listWorkersNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(
+                context -> service.listWorkersNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
      * Retrieves existing workers.
      * 
      * Get the next page of items.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
+     * <p>
+     * <strong>Response Body Schema</strong>
+     * </p>
+     * <pre>{@code
      * {
      *     etag: String (Required)
      *     id: String (Required)
@@ -3359,8 +3481,8 @@ public final class JobRouterClientImpl {
      *     }
      *     channels (Optional): [
      *          (Optional){
-     *             channelId: String (Optional, Required on create)
-     *             capacityCostPerJob: int (Optional, Required on create)
+     *             channelId: String (Required)
+     *             capacityCostPerJob: int (Required)
      *             maxNumberOfJobs: Integer (Optional)
      *         }
      *     ]
@@ -3383,12 +3505,12 @@ public final class JobRouterClientImpl {
      *     ]
      *     loadRatio: Double (Optional)
      *     availableForOffers: Boolean (Optional)
-     *     maxConcurrentOffers: Integer (Optional)
      * }
-     * }
-     * </pre>
+     * }</pre>
      * 
-     * @param nextLink The URL to get the next list of items.
+     * @param nextLink The URL to get the next list of items
+     * 
+     * The nextLink parameter.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -3398,32 +3520,27 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listWorkersNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listWorkersNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
+            = service.listWorkersNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
     }
 
-    private List<BinaryData> getValues(BinaryData binaryData, String... path) {
+    private List<BinaryData> getValues(BinaryData binaryData, String path) {
         try {
-            Object value = binaryData.toObject(Map.class);
-            for (String segment : path) {
-                value = ((Map<?, ?>) value).get(segment);
-            }
-            List<?> values = (List<?>) value;
+            Map<?, ?> obj = binaryData.toObject(Map.class);
+            List<?> values = (List<?>) obj.get(path);
             return values.stream().map(BinaryData::fromObject).collect(Collectors.toList());
         } catch (RuntimeException e) {
             return null;
         }
     }
 
-    private String getNextLink(BinaryData binaryData, String... path) {
+    private String getNextLink(BinaryData binaryData, String path) {
         try {
-            Object value = binaryData.toObject(Map.class);
-            for (String segment : path) {
-                value = ((Map<?, ?>) value).get(segment);
-            }
-            return (String) value;
+            Map<?, ?> obj = binaryData.toObject(Map.class);
+            return (String) obj.get(path);
         } catch (RuntimeException e) {
             return null;
         }

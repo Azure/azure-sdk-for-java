@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.IpAllocationMethod;
 import com.azure.resourcemanager.network.models.IpVersion;
@@ -202,9 +203,13 @@ public final class PrivateLinkServiceIpConfigurationPropertiesInner
      * @throws IOException If an error occurs while reading the PrivateLinkServiceIpConfigurationPropertiesInner.
      */
     public static PrivateLinkServiceIpConfigurationPropertiesInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PrivateLinkServiceIpConfigurationPropertiesInner::new,
-            (deserializedPrivateLinkServiceIpConfigurationPropertiesInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PrivateLinkServiceIpConfigurationPropertiesInner deserializedPrivateLinkServiceIpConfigurationPropertiesInner
+                = new PrivateLinkServiceIpConfigurationPropertiesInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("privateIPAddress".equals(fieldName)) {
                     deserializedPrivateLinkServiceIpConfigurationPropertiesInner.privateIpAddress = reader.getString();
                 } else if ("privateIPAllocationMethod".equals(fieldName)) {
@@ -224,6 +229,9 @@ public final class PrivateLinkServiceIpConfigurationPropertiesInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPrivateLinkServiceIpConfigurationPropertiesInner;
+        });
     }
 }

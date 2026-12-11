@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import java.io.IOException;
@@ -124,9 +125,13 @@ public final class ServiceAssociationLinkPropertiesFormat
      * @throws IOException If an error occurs while reading the ServiceAssociationLinkPropertiesFormat.
      */
     public static ServiceAssociationLinkPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ServiceAssociationLinkPropertiesFormat::new,
-            (deserializedServiceAssociationLinkPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ServiceAssociationLinkPropertiesFormat deserializedServiceAssociationLinkPropertiesFormat
+                = new ServiceAssociationLinkPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("linkedResourceType".equals(fieldName)) {
                     deserializedServiceAssociationLinkPropertiesFormat.linkedResourceType = reader.getString();
                 } else if ("link".equals(fieldName)) {
@@ -143,6 +148,9 @@ public final class ServiceAssociationLinkPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedServiceAssociationLinkPropertiesFormat;
+        });
     }
 }

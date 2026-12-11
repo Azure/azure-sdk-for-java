@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,14 +74,19 @@ public final class ScalarQuantizationParameters implements JsonSerializable<Scal
      */
     @Generated
     public static ScalarQuantizationParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
-            ScalarQuantizationParameters::new, (deserializedScalarQuantizationParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ScalarQuantizationParameters deserializedScalarQuantizationParameters = new ScalarQuantizationParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("quantizedDataType".equals(fieldName)) {
                     deserializedScalarQuantizationParameters.quantizedDataType
                         = VectorSearchCompressionTarget.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedScalarQuantizationParameters;
+        });
     }
 }

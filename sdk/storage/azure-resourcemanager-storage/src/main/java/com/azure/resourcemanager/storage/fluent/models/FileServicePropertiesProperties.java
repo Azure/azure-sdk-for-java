@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.CorsRules;
 import com.azure.resourcemanager.storage.models.DeleteRetentionPolicy;
@@ -144,8 +145,13 @@ public final class FileServicePropertiesProperties implements JsonSerializable<F
      * @throws IOException If an error occurs while reading the FileServicePropertiesProperties.
      */
     public static FileServicePropertiesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FileServicePropertiesProperties::new, (deserializedFileServicePropertiesProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FileServicePropertiesProperties deserializedFileServicePropertiesProperties
+                = new FileServicePropertiesProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("cors".equals(fieldName)) {
                     deserializedFileServicePropertiesProperties.cors = CorsRules.fromJson(reader);
                 } else if ("shareDeleteRetentionPolicy".equals(fieldName)) {
@@ -156,6 +162,9 @@ public final class FileServicePropertiesProperties implements JsonSerializable<F
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFileServicePropertiesProperties;
+        });
     }
 }

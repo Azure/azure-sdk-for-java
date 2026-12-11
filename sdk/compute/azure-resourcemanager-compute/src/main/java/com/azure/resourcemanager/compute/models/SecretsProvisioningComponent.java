@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,8 +100,12 @@ public final class SecretsProvisioningComponent implements JsonSerializable<Secr
      * @throws IOException If an error occurs while reading the SecretsProvisioningComponent.
      */
     public static SecretsProvisioningComponent fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SecretsProvisioningComponent::new, (deserializedSecretsProvisioningComponent, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SecretsProvisioningComponent deserializedSecretsProvisioningComponent = new SecretsProvisioningComponent();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedSecretsProvisioningComponent.name
                         = SecretsProvisioningComponentName.fromString(reader.getString());
@@ -109,6 +114,9 @@ public final class SecretsProvisioningComponent implements JsonSerializable<Secr
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSecretsProvisioningComponent;
+        });
     }
 }

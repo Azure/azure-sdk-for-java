@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.VirtualIpMapping;
 import java.io.IOException;
@@ -114,8 +115,12 @@ public final class AddressResponseProperties implements JsonSerializable<Address
      * @throws IOException If an error occurs while reading the AddressResponseProperties.
      */
     public static AddressResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AddressResponseProperties::new, (deserializedAddressResponseProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AddressResponseProperties deserializedAddressResponseProperties = new AddressResponseProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("serviceIpAddress".equals(fieldName)) {
                     deserializedAddressResponseProperties.serviceIpAddress = reader.getString();
                 } else if ("internalIpAddress".equals(fieldName)) {
@@ -130,6 +135,9 @@ public final class AddressResponseProperties implements JsonSerializable<Address
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAddressResponseProperties;
+        });
     }
 }

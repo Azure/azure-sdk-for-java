@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -164,8 +165,12 @@ public final class ManagedClusterStorageProfile implements JsonSerializable<Mana
      * @throws IOException If an error occurs while reading the ManagedClusterStorageProfile.
      */
     public static ManagedClusterStorageProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterStorageProfile::new, (deserializedManagedClusterStorageProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterStorageProfile deserializedManagedClusterStorageProfile = new ManagedClusterStorageProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("diskCSIDriver".equals(fieldName)) {
                     deserializedManagedClusterStorageProfile.diskCsiDriver
                         = ManagedClusterStorageProfileDiskCsiDriver.fromJson(reader);
@@ -181,6 +186,9 @@ public final class ManagedClusterStorageProfile implements JsonSerializable<Mana
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterStorageProfile;
+        });
     }
 }

@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -115,8 +116,12 @@ public final class RetentionPolicy implements JsonSerializable<RetentionPolicy> 
      * @throws IOException If an error occurs while reading the RetentionPolicy.
      */
     public static RetentionPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RetentionPolicy::new, (deserializedRetentionPolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RetentionPolicy deserializedRetentionPolicy = new RetentionPolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("days".equals(fieldName)) {
                     deserializedRetentionPolicy.days = reader.getNullable(JsonReader::getInt);
                 } else if ("lastUpdatedTime".equals(fieldName)) {
@@ -127,6 +132,9 @@ public final class RetentionPolicy implements JsonSerializable<RetentionPolicy> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRetentionPolicy;
+        });
     }
 }

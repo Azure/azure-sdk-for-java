@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -182,8 +183,12 @@ public final class Target implements JsonSerializable<Target> {
      * @throws IOException If an error occurs while reading the Target.
      */
     public static Target fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            Target::new, (deserializedTarget, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Target deserializedTarget = new Target();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("mediaType".equals(fieldName)) {
                     deserializedTarget.mediaType = reader.getString();
                 } else if ("size".equals(fieldName)) {
@@ -205,6 +210,9 @@ public final class Target implements JsonSerializable<Target> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTarget;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -133,8 +134,12 @@ public final class DiskEncryptionSettings implements JsonSerializable<DiskEncryp
      * @throws IOException If an error occurs while reading the DiskEncryptionSettings.
      */
     public static DiskEncryptionSettings fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DiskEncryptionSettings::new, (deserializedDiskEncryptionSettings, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DiskEncryptionSettings deserializedDiskEncryptionSettings = new DiskEncryptionSettings();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("diskEncryptionKey".equals(fieldName)) {
                     deserializedDiskEncryptionSettings.diskEncryptionKey = KeyVaultSecretReference.fromJson(reader);
                 } else if ("keyEncryptionKey".equals(fieldName)) {
@@ -144,6 +149,9 @@ public final class DiskEncryptionSettings implements JsonSerializable<DiskEncryp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDiskEncryptionSettings;
+        });
     }
 }

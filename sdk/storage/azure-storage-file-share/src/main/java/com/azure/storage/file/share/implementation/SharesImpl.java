@@ -104,8 +104,6 @@ public final class SharesImpl {
             @HeaderParam("x-ms-share-provisioned-iops") Long shareProvisionedIops,
             @HeaderParam("x-ms-share-provisioned-bandwidth-mibps") Long shareProvisionedBandwidthMibps,
             @HeaderParam("x-ms-enable-smb-directory-lease") Boolean enableSmbDirectoryLease,
-            @HeaderParam("x-ms-file-enable-change-feed") Boolean fileEnableChangeFeed,
-            @HeaderParam("x-ms-file-change-feed-retention-in-days") Integer fileChangeFeedRetentionInDays,
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{shareName}")
@@ -125,8 +123,6 @@ public final class SharesImpl {
             @HeaderParam("x-ms-share-provisioned-iops") Long shareProvisionedIops,
             @HeaderParam("x-ms-share-provisioned-bandwidth-mibps") Long shareProvisionedBandwidthMibps,
             @HeaderParam("x-ms-enable-smb-directory-lease") Boolean enableSmbDirectoryLease,
-            @HeaderParam("x-ms-file-enable-change-feed") Boolean fileEnableChangeFeed,
-            @HeaderParam("x-ms-file-change-feed-retention-in-days") Integer fileChangeFeedRetentionInDays,
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{shareName}")
@@ -146,8 +142,6 @@ public final class SharesImpl {
             @HeaderParam("x-ms-share-provisioned-iops") Long shareProvisionedIops,
             @HeaderParam("x-ms-share-provisioned-bandwidth-mibps") Long shareProvisionedBandwidthMibps,
             @HeaderParam("x-ms-enable-smb-directory-lease") Boolean enableSmbDirectoryLease,
-            @HeaderParam("x-ms-file-enable-change-feed") Boolean fileEnableChangeFeed,
-            @HeaderParam("x-ms-file-change-feed-retention-in-days") Integer fileChangeFeedRetentionInDays,
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{shareName}")
@@ -167,8 +161,6 @@ public final class SharesImpl {
             @HeaderParam("x-ms-share-provisioned-iops") Long shareProvisionedIops,
             @HeaderParam("x-ms-share-provisioned-bandwidth-mibps") Long shareProvisionedBandwidthMibps,
             @HeaderParam("x-ms-enable-smb-directory-lease") Boolean enableSmbDirectoryLease,
-            @HeaderParam("x-ms-file-enable-change-feed") Boolean fileEnableChangeFeed,
-            @HeaderParam("x-ms-file-change-feed-retention-in-days") Integer fileChangeFeedRetentionInDays,
             @HeaderParam("Accept") String accept, Context context);
 
         @Get("/{shareName}")
@@ -643,8 +635,6 @@ public final class SharesImpl {
             @HeaderParam("x-ms-share-provisioned-iops") Long shareProvisionedIops,
             @HeaderParam("x-ms-share-provisioned-bandwidth-mibps") Long shareProvisionedBandwidthMibps,
             @HeaderParam("x-ms-enable-smb-directory-lease") Boolean enableSmbDirectoryLease,
-            @HeaderParam("x-ms-file-enable-change-feed") Boolean fileEnableChangeFeed,
-            @HeaderParam("x-ms-file-change-feed-retention-in-days") Integer fileChangeFeedRetentionInDays,
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{shareName}")
@@ -664,8 +654,6 @@ public final class SharesImpl {
             @HeaderParam("x-ms-share-provisioned-iops") Long shareProvisionedIops,
             @HeaderParam("x-ms-share-provisioned-bandwidth-mibps") Long shareProvisionedBandwidthMibps,
             @HeaderParam("x-ms-enable-smb-directory-lease") Boolean enableSmbDirectoryLease,
-            @HeaderParam("x-ms-file-enable-change-feed") Boolean fileEnableChangeFeed,
-            @HeaderParam("x-ms-file-change-feed-retention-in-days") Integer fileChangeFeedRetentionInDays,
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{shareName}")
@@ -685,8 +673,6 @@ public final class SharesImpl {
             @HeaderParam("x-ms-share-provisioned-iops") Long shareProvisionedIops,
             @HeaderParam("x-ms-share-provisioned-bandwidth-mibps") Long shareProvisionedBandwidthMibps,
             @HeaderParam("x-ms-enable-smb-directory-lease") Boolean enableSmbDirectoryLease,
-            @HeaderParam("x-ms-file-enable-change-feed") Boolean fileEnableChangeFeed,
-            @HeaderParam("x-ms-file-change-feed-retention-in-days") Integer fileChangeFeedRetentionInDays,
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{shareName}")
@@ -706,8 +692,6 @@ public final class SharesImpl {
             @HeaderParam("x-ms-share-provisioned-iops") Long shareProvisionedIops,
             @HeaderParam("x-ms-share-provisioned-bandwidth-mibps") Long shareProvisionedBandwidthMibps,
             @HeaderParam("x-ms-enable-smb-directory-lease") Boolean enableSmbDirectoryLease,
-            @HeaderParam("x-ms-file-enable-change-feed") Boolean fileEnableChangeFeed,
-            @HeaderParam("x-ms-file-change-feed-retention-in-days") Integer fileChangeFeedRetentionInDays,
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{shareName}")
@@ -959,10 +943,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -973,12 +953,12 @@ public final class SharesImpl {
         Map<String, String> metadata, Integer quota, ShareAccessTier accessTier, String enabledProtocols,
         ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled,
         Long paidBurstingMaxBandwidthMibps, Long paidBurstingMaxIops, Long shareProvisionedIops,
-        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed,
-        Integer fileChangeFeedRetentionInDays) {
-        return FluxUtil.withContext(context -> createWithResponseAsync(shareName, timeout, metadata, quota, accessTier,
-            enabledProtocols, rootSquash, enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled,
-            paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps,
-            enableSmbDirectoryLease, fileEnableChangeFeed, fileChangeFeedRetentionInDays, context))
+        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease) {
+        return FluxUtil
+            .withContext(context -> createWithResponseAsync(shareName, timeout, metadata, quota, accessTier,
+                enabledProtocols, rootSquash, enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled,
+                paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, shareProvisionedIops,
+                shareProvisionedBandwidthMibps, enableSmbDirectoryLease, context))
             .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -1012,10 +992,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
@@ -1027,16 +1003,13 @@ public final class SharesImpl {
         Map<String, String> metadata, Integer quota, ShareAccessTier accessTier, String enabledProtocols,
         ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled,
         Long paidBurstingMaxBandwidthMibps, Long paidBurstingMaxIops, Long shareProvisionedIops,
-        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed,
-        Integer fileChangeFeedRetentionInDays, Context context) {
+        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Context context) {
         final String restype = "share";
         final String accept = "application/xml";
-        return service
-            .create(this.client.getUrl(), shareName, restype, timeout, metadata, quota, accessTier,
-                this.client.getVersion(), enabledProtocols, rootSquash, enableSnapshotVirtualDirectoryAccess,
-                paidBurstingEnabled, paidBurstingMaxBandwidthMibps, paidBurstingMaxIops,
-                this.client.getFileRequestIntent(), shareProvisionedIops, shareProvisionedBandwidthMibps,
-                enableSmbDirectoryLease, fileEnableChangeFeed, fileChangeFeedRetentionInDays, accept, context)
+        return service.create(this.client.getUrl(), shareName, restype, timeout, metadata, quota, accessTier,
+            this.client.getVersion(), enabledProtocols, rootSquash, enableSnapshotVirtualDirectoryAccess,
+            paidBurstingEnabled, paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, this.client.getFileRequestIntent(),
+            shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease, accept, context)
             .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -1070,10 +1043,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1084,11 +1053,10 @@ public final class SharesImpl {
         ShareAccessTier accessTier, String enabledProtocols, ShareRootSquash rootSquash,
         Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
         Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
-        Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays) {
+        Boolean enableSmbDirectoryLease) {
         return createWithResponseAsync(shareName, timeout, metadata, quota, accessTier, enabledProtocols, rootSquash,
             enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled, paidBurstingMaxBandwidthMibps,
-            paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease,
-            fileEnableChangeFeed, fileChangeFeedRetentionInDays)
+            paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease)
                 .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException)
                 .flatMap(ignored -> Mono.empty());
     }
@@ -1123,10 +1091,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
@@ -1138,12 +1102,10 @@ public final class SharesImpl {
         ShareAccessTier accessTier, String enabledProtocols, ShareRootSquash rootSquash,
         Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
         Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
-        Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays,
-        Context context) {
+        Boolean enableSmbDirectoryLease, Context context) {
         return createWithResponseAsync(shareName, timeout, metadata, quota, accessTier, enabledProtocols, rootSquash,
             enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled, paidBurstingMaxBandwidthMibps,
-            paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease,
-            fileEnableChangeFeed, fileChangeFeedRetentionInDays, context)
+            paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease, context)
                 .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException)
                 .flatMap(ignored -> Mono.empty());
     }
@@ -1178,10 +1140,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1192,12 +1150,12 @@ public final class SharesImpl {
         Map<String, String> metadata, Integer quota, ShareAccessTier accessTier, String enabledProtocols,
         ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled,
         Long paidBurstingMaxBandwidthMibps, Long paidBurstingMaxIops, Long shareProvisionedIops,
-        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed,
-        Integer fileChangeFeedRetentionInDays) {
-        return FluxUtil.withContext(context -> createNoCustomHeadersWithResponseAsync(shareName, timeout, metadata,
-            quota, accessTier, enabledProtocols, rootSquash, enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled,
-            paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps,
-            enableSmbDirectoryLease, fileEnableChangeFeed, fileChangeFeedRetentionInDays, context))
+        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease) {
+        return FluxUtil
+            .withContext(context -> createNoCustomHeadersWithResponseAsync(shareName, timeout, metadata, quota,
+                accessTier, enabledProtocols, rootSquash, enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled,
+                paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, shareProvisionedIops,
+                shareProvisionedBandwidthMibps, enableSmbDirectoryLease, context))
             .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -1231,10 +1189,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
@@ -1246,16 +1200,13 @@ public final class SharesImpl {
         Map<String, String> metadata, Integer quota, ShareAccessTier accessTier, String enabledProtocols,
         ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled,
         Long paidBurstingMaxBandwidthMibps, Long paidBurstingMaxIops, Long shareProvisionedIops,
-        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed,
-        Integer fileChangeFeedRetentionInDays, Context context) {
+        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Context context) {
         final String restype = "share";
         final String accept = "application/xml";
-        return service
-            .createNoCustomHeaders(this.client.getUrl(), shareName, restype, timeout, metadata, quota, accessTier,
-                this.client.getVersion(), enabledProtocols, rootSquash, enableSnapshotVirtualDirectoryAccess,
-                paidBurstingEnabled, paidBurstingMaxBandwidthMibps, paidBurstingMaxIops,
-                this.client.getFileRequestIntent(), shareProvisionedIops, shareProvisionedBandwidthMibps,
-                enableSmbDirectoryLease, fileEnableChangeFeed, fileChangeFeedRetentionInDays, accept, context)
+        return service.createNoCustomHeaders(this.client.getUrl(), shareName, restype, timeout, metadata, quota,
+            accessTier, this.client.getVersion(), enabledProtocols, rootSquash, enableSnapshotVirtualDirectoryAccess,
+            paidBurstingEnabled, paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, this.client.getFileRequestIntent(),
+            shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease, accept, context)
             .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -1289,10 +1240,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
@@ -1304,8 +1251,7 @@ public final class SharesImpl {
         Map<String, String> metadata, Integer quota, ShareAccessTier accessTier, String enabledProtocols,
         ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled,
         Long paidBurstingMaxBandwidthMibps, Long paidBurstingMaxIops, Long shareProvisionedIops,
-        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed,
-        Integer fileChangeFeedRetentionInDays, Context context) {
+        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Context context) {
         try {
             final String restype = "share";
             final String accept = "application/xml";
@@ -1313,7 +1259,7 @@ public final class SharesImpl {
                 this.client.getVersion(), enabledProtocols, rootSquash, enableSnapshotVirtualDirectoryAccess,
                 paidBurstingEnabled, paidBurstingMaxBandwidthMibps, paidBurstingMaxIops,
                 this.client.getFileRequestIntent(), shareProvisionedIops, shareProvisionedBandwidthMibps,
-                enableSmbDirectoryLease, fileEnableChangeFeed, fileChangeFeedRetentionInDays, accept, context);
+                enableSmbDirectoryLease, accept, context);
         } catch (ShareStorageExceptionInternal internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
         }
@@ -1349,10 +1295,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1362,11 +1304,11 @@ public final class SharesImpl {
         ShareAccessTier accessTier, String enabledProtocols, ShareRootSquash rootSquash,
         Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
         Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
-        Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays) {
+        Boolean enableSmbDirectoryLease) {
         createWithResponse(shareName, timeout, metadata, quota, accessTier, enabledProtocols, rootSquash,
             enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled, paidBurstingMaxBandwidthMibps,
             paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease,
-            fileEnableChangeFeed, fileChangeFeedRetentionInDays, Context.NONE);
+            Context.NONE);
     }
 
     /**
@@ -1399,10 +1341,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
@@ -1414,8 +1352,7 @@ public final class SharesImpl {
         Map<String, String> metadata, Integer quota, ShareAccessTier accessTier, String enabledProtocols,
         ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled,
         Long paidBurstingMaxBandwidthMibps, Long paidBurstingMaxIops, Long shareProvisionedIops,
-        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed,
-        Integer fileChangeFeedRetentionInDays, Context context) {
+        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Context context) {
         try {
             final String restype = "share";
             final String accept = "application/xml";
@@ -1423,8 +1360,7 @@ public final class SharesImpl {
                 accessTier, this.client.getVersion(), enabledProtocols, rootSquash,
                 enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled, paidBurstingMaxBandwidthMibps,
                 paidBurstingMaxIops, this.client.getFileRequestIntent(), shareProvisionedIops,
-                shareProvisionedBandwidthMibps, enableSmbDirectoryLease, fileEnableChangeFeed,
-                fileChangeFeedRetentionInDays, accept, context);
+                shareProvisionedBandwidthMibps, enableSmbDirectoryLease, accept, context);
         } catch (ShareStorageExceptionInternal internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
         }
@@ -4076,10 +4012,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -4090,12 +4022,11 @@ public final class SharesImpl {
         Integer timeout, Integer quota, ShareAccessTier accessTier, String leaseId, ShareRootSquash rootSquash,
         Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
         Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
-        Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays) {
-        return FluxUtil
-            .withContext(context -> setPropertiesWithResponseAsync(shareName, timeout, quota, accessTier, leaseId,
-                rootSquash, enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled, paidBurstingMaxBandwidthMibps,
-                paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease,
-                fileEnableChangeFeed, fileChangeFeedRetentionInDays, context))
+        Boolean enableSmbDirectoryLease) {
+        return FluxUtil.withContext(context -> setPropertiesWithResponseAsync(shareName, timeout, quota, accessTier,
+            leaseId, rootSquash, enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled,
+            paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps,
+            enableSmbDirectoryLease, context))
             .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -4127,10 +4058,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
@@ -4142,8 +4069,7 @@ public final class SharesImpl {
         Integer timeout, Integer quota, ShareAccessTier accessTier, String leaseId, ShareRootSquash rootSquash,
         Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
         Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
-        Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays,
-        Context context) {
+        Boolean enableSmbDirectoryLease, Context context) {
         final String restype = "share";
         final String comp = "properties";
         final String accept = "application/xml";
@@ -4151,8 +4077,7 @@ public final class SharesImpl {
             .setProperties(this.client.getUrl(), shareName, restype, comp, timeout, this.client.getVersion(), quota,
                 accessTier, leaseId, rootSquash, enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled,
                 paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, this.client.getFileRequestIntent(),
-                shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease, fileEnableChangeFeed,
-                fileChangeFeedRetentionInDays, accept, context)
+                shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease, accept, context)
             .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -4184,10 +4109,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -4197,12 +4118,10 @@ public final class SharesImpl {
     public Mono<Void> setPropertiesAsync(String shareName, Integer timeout, Integer quota, ShareAccessTier accessTier,
         String leaseId, ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess,
         Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps, Long paidBurstingMaxIops,
-        Long shareProvisionedIops, Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease,
-        Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays) {
+        Long shareProvisionedIops, Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease) {
         return setPropertiesWithResponseAsync(shareName, timeout, quota, accessTier, leaseId, rootSquash,
             enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled, paidBurstingMaxBandwidthMibps,
-            paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease,
-            fileEnableChangeFeed, fileChangeFeedRetentionInDays)
+            paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease)
                 .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException)
                 .flatMap(ignored -> Mono.empty());
     }
@@ -4235,10 +4154,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
@@ -4250,119 +4165,108 @@ public final class SharesImpl {
         String leaseId, ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess,
         Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps, Long paidBurstingMaxIops,
         Long shareProvisionedIops, Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease,
-        Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays, Context context) {
-        return setPropertiesWithResponseAsync(shareName, timeout, quota, accessTier, leaseId, rootSquash,
-            enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled, paidBurstingMaxBandwidthMibps,
-            paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease,
-            fileEnableChangeFeed, fileChangeFeedRetentionInDays, context)
-                .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException)
-                .flatMap(ignored -> Mono.empty());
-    }
-
-    /**
-     * Sets properties for the specified share.
-     *
-     * @param shareName The name of the target share.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
-     * href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations"&gt;Setting
-     * Timeouts for File Service Operations.&lt;/a&gt;.
-     * @param quota Specifies the maximum size of the share, in gigabytes.
-     * @param accessTier Specifies the access tier of the share.
-     * @param leaseId If specified, the operation only succeeds if the resource's lease is active and matches this ID.
-     * @param rootSquash Root squash to set on the share. Only valid for NFS shares.
-     * @param enableSnapshotVirtualDirectoryAccess The enableSnapshotVirtualDirectoryAccess parameter.
-     * @param paidBurstingEnabled Optional. Boolean. Default if not specified is false. This property enables paid
-     * bursting.
-     * @param paidBurstingMaxBandwidthMibps Optional. Integer. Default if not specified is the maximum throughput the
-     * file share can support. Current maximum for a file share is 10,340 MiB/sec.
-     * @param paidBurstingMaxIops Optional. Integer. Default if not specified is the maximum IOPS the file share can
-     * support. Current maximum for a file share is 102,400 IOPS.
-     * @param shareProvisionedIops Optional. Supported in version 2025-01-05 and later. Only allowed for provisioned v2
-     * file shares. Specifies the provisioned number of input/output operations per second (IOPS) of the share. If this
-     * is not specified, the provisioned IOPS is set to value calculated based on recommendation formula.
-     * @param shareProvisionedBandwidthMibps Optional. Supported in version 2025-01-05 and later. Only allowed for
-     * provisioned v2 file shares. Specifies the provisioned bandwidth of the share, in mebibytes per second (MiBps). If
-     * this is not specified, the provisioned bandwidth is set to value calculated based on recommendation formula.
-     * @param enableSmbDirectoryLease SMB only, default is true. Specifies whether granting of new directory leases for
-     * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
-     * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
-     * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> setPropertiesNoCustomHeadersWithResponseAsync(String shareName, Integer timeout,
-        Integer quota, ShareAccessTier accessTier, String leaseId, ShareRootSquash rootSquash,
-        Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
-        Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
-        Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays) {
-        return FluxUtil.withContext(context -> setPropertiesNoCustomHeadersWithResponseAsync(shareName, timeout, quota,
-            accessTier, leaseId, rootSquash, enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled,
-            paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps,
-            enableSmbDirectoryLease, fileEnableChangeFeed, fileChangeFeedRetentionInDays, context))
-            .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException);
-    }
-
-    /**
-     * Sets properties for the specified share.
-     *
-     * @param shareName The name of the target share.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
-     * href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations"&gt;Setting
-     * Timeouts for File Service Operations.&lt;/a&gt;.
-     * @param quota Specifies the maximum size of the share, in gigabytes.
-     * @param accessTier Specifies the access tier of the share.
-     * @param leaseId If specified, the operation only succeeds if the resource's lease is active and matches this ID.
-     * @param rootSquash Root squash to set on the share. Only valid for NFS shares.
-     * @param enableSnapshotVirtualDirectoryAccess The enableSnapshotVirtualDirectoryAccess parameter.
-     * @param paidBurstingEnabled Optional. Boolean. Default if not specified is false. This property enables paid
-     * bursting.
-     * @param paidBurstingMaxBandwidthMibps Optional. Integer. Default if not specified is the maximum throughput the
-     * file share can support. Current maximum for a file share is 10,340 MiB/sec.
-     * @param paidBurstingMaxIops Optional. Integer. Default if not specified is the maximum IOPS the file share can
-     * support. Current maximum for a file share is 102,400 IOPS.
-     * @param shareProvisionedIops Optional. Supported in version 2025-01-05 and later. Only allowed for provisioned v2
-     * file shares. Specifies the provisioned number of input/output operations per second (IOPS) of the share. If this
-     * is not specified, the provisioned IOPS is set to value calculated based on recommendation formula.
-     * @param shareProvisionedBandwidthMibps Optional. Supported in version 2025-01-05 and later. Only allowed for
-     * provisioned v2 file shares. Specifies the provisioned bandwidth of the share, in mebibytes per second (MiBps). If
-     * this is not specified, the provisioned bandwidth is set to value calculated based on recommendation formula.
-     * @param enableSmbDirectoryLease SMB only, default is true. Specifies whether granting of new directory leases for
-     * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
-     * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
-     * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> setPropertiesNoCustomHeadersWithResponseAsync(String shareName, Integer timeout,
-        Integer quota, ShareAccessTier accessTier, String leaseId, ShareRootSquash rootSquash,
-        Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
-        Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
-        Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays,
         Context context) {
+        return setPropertiesWithResponseAsync(shareName, timeout, quota, accessTier, leaseId, rootSquash,
+            enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled, paidBurstingMaxBandwidthMibps,
+            paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease, context)
+                .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException)
+                .flatMap(ignored -> Mono.empty());
+    }
+
+    /**
+     * Sets properties for the specified share.
+     *
+     * @param shareName The name of the target share.
+     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
+     * href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations"&gt;Setting
+     * Timeouts for File Service Operations.&lt;/a&gt;.
+     * @param quota Specifies the maximum size of the share, in gigabytes.
+     * @param accessTier Specifies the access tier of the share.
+     * @param leaseId If specified, the operation only succeeds if the resource's lease is active and matches this ID.
+     * @param rootSquash Root squash to set on the share. Only valid for NFS shares.
+     * @param enableSnapshotVirtualDirectoryAccess The enableSnapshotVirtualDirectoryAccess parameter.
+     * @param paidBurstingEnabled Optional. Boolean. Default if not specified is false. This property enables paid
+     * bursting.
+     * @param paidBurstingMaxBandwidthMibps Optional. Integer. Default if not specified is the maximum throughput the
+     * file share can support. Current maximum for a file share is 10,340 MiB/sec.
+     * @param paidBurstingMaxIops Optional. Integer. Default if not specified is the maximum IOPS the file share can
+     * support. Current maximum for a file share is 102,400 IOPS.
+     * @param shareProvisionedIops Optional. Supported in version 2025-01-05 and later. Only allowed for provisioned v2
+     * file shares. Specifies the provisioned number of input/output operations per second (IOPS) of the share. If this
+     * is not specified, the provisioned IOPS is set to value calculated based on recommendation formula.
+     * @param shareProvisionedBandwidthMibps Optional. Supported in version 2025-01-05 and later. Only allowed for
+     * provisioned v2 file shares. Specifies the provisioned bandwidth of the share, in mebibytes per second (MiBps). If
+     * this is not specified, the provisioned bandwidth is set to value calculated based on recommendation formula.
+     * @param enableSmbDirectoryLease SMB only, default is true. Specifies whether granting of new directory leases for
+     * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
+     * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
+     * blocked.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> setPropertiesNoCustomHeadersWithResponseAsync(String shareName, Integer timeout,
+        Integer quota, ShareAccessTier accessTier, String leaseId, ShareRootSquash rootSquash,
+        Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
+        Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
+        Boolean enableSmbDirectoryLease) {
+        return FluxUtil
+            .withContext(context -> setPropertiesNoCustomHeadersWithResponseAsync(shareName, timeout, quota, accessTier,
+                leaseId, rootSquash, enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled,
+                paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, shareProvisionedIops,
+                shareProvisionedBandwidthMibps, enableSmbDirectoryLease, context))
+            .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException);
+    }
+
+    /**
+     * Sets properties for the specified share.
+     *
+     * @param shareName The name of the target share.
+     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
+     * href="https://learn.microsoft.com/rest/api/storageservices/Setting-Timeouts-for-File-Service-Operations"&gt;Setting
+     * Timeouts for File Service Operations.&lt;/a&gt;.
+     * @param quota Specifies the maximum size of the share, in gigabytes.
+     * @param accessTier Specifies the access tier of the share.
+     * @param leaseId If specified, the operation only succeeds if the resource's lease is active and matches this ID.
+     * @param rootSquash Root squash to set on the share. Only valid for NFS shares.
+     * @param enableSnapshotVirtualDirectoryAccess The enableSnapshotVirtualDirectoryAccess parameter.
+     * @param paidBurstingEnabled Optional. Boolean. Default if not specified is false. This property enables paid
+     * bursting.
+     * @param paidBurstingMaxBandwidthMibps Optional. Integer. Default if not specified is the maximum throughput the
+     * file share can support. Current maximum for a file share is 10,340 MiB/sec.
+     * @param paidBurstingMaxIops Optional. Integer. Default if not specified is the maximum IOPS the file share can
+     * support. Current maximum for a file share is 102,400 IOPS.
+     * @param shareProvisionedIops Optional. Supported in version 2025-01-05 and later. Only allowed for provisioned v2
+     * file shares. Specifies the provisioned number of input/output operations per second (IOPS) of the share. If this
+     * is not specified, the provisioned IOPS is set to value calculated based on recommendation formula.
+     * @param shareProvisionedBandwidthMibps Optional. Supported in version 2025-01-05 and later. Only allowed for
+     * provisioned v2 file shares. Specifies the provisioned bandwidth of the share, in mebibytes per second (MiBps). If
+     * this is not specified, the provisioned bandwidth is set to value calculated based on recommendation formula.
+     * @param enableSmbDirectoryLease SMB only, default is true. Specifies whether granting of new directory leases for
+     * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
+     * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
+     * blocked.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> setPropertiesNoCustomHeadersWithResponseAsync(String shareName, Integer timeout,
+        Integer quota, ShareAccessTier accessTier, String leaseId, ShareRootSquash rootSquash,
+        Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
+        Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
+        Boolean enableSmbDirectoryLease, Context context) {
         final String restype = "share";
         final String comp = "properties";
         final String accept = "application/xml";
-        return service
-            .setPropertiesNoCustomHeaders(this.client.getUrl(), shareName, restype, comp, timeout,
-                this.client.getVersion(), quota, accessTier, leaseId, rootSquash, enableSnapshotVirtualDirectoryAccess,
-                paidBurstingEnabled, paidBurstingMaxBandwidthMibps, paidBurstingMaxIops,
-                this.client.getFileRequestIntent(), shareProvisionedIops, shareProvisionedBandwidthMibps,
-                enableSmbDirectoryLease, fileEnableChangeFeed, fileChangeFeedRetentionInDays, accept, context)
+        return service.setPropertiesNoCustomHeaders(this.client.getUrl(), shareName, restype, comp, timeout,
+            this.client.getVersion(), quota, accessTier, leaseId, rootSquash, enableSnapshotVirtualDirectoryAccess,
+            paidBurstingEnabled, paidBurstingMaxBandwidthMibps, paidBurstingMaxIops, this.client.getFileRequestIntent(),
+            shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease, accept, context)
             .onErrorMap(ShareStorageExceptionInternal.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -4394,10 +4298,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
@@ -4409,8 +4309,7 @@ public final class SharesImpl {
         Integer quota, ShareAccessTier accessTier, String leaseId, ShareRootSquash rootSquash,
         Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
         Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
-        Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays,
-        Context context) {
+        Boolean enableSmbDirectoryLease, Context context) {
         try {
             final String restype = "share";
             final String comp = "properties";
@@ -4419,7 +4318,7 @@ public final class SharesImpl {
                 this.client.getVersion(), quota, accessTier, leaseId, rootSquash, enableSnapshotVirtualDirectoryAccess,
                 paidBurstingEnabled, paidBurstingMaxBandwidthMibps, paidBurstingMaxIops,
                 this.client.getFileRequestIntent(), shareProvisionedIops, shareProvisionedBandwidthMibps,
-                enableSmbDirectoryLease, fileEnableChangeFeed, fileChangeFeedRetentionInDays, accept, context);
+                enableSmbDirectoryLease, accept, context);
         } catch (ShareStorageExceptionInternal internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
         }
@@ -4453,10 +4352,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -4465,12 +4360,11 @@ public final class SharesImpl {
     public void setProperties(String shareName, Integer timeout, Integer quota, ShareAccessTier accessTier,
         String leaseId, ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess,
         Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps, Long paidBurstingMaxIops,
-        Long shareProvisionedIops, Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease,
-        Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays) {
+        Long shareProvisionedIops, Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease) {
         setPropertiesWithResponse(shareName, timeout, quota, accessTier, leaseId, rootSquash,
             enableSnapshotVirtualDirectoryAccess, paidBurstingEnabled, paidBurstingMaxBandwidthMibps,
             paidBurstingMaxIops, shareProvisionedIops, shareProvisionedBandwidthMibps, enableSmbDirectoryLease,
-            fileEnableChangeFeed, fileChangeFeedRetentionInDays, Context.NONE);
+            Context.NONE);
     }
 
     /**
@@ -4501,10 +4395,6 @@ public final class SharesImpl {
      * directories present in a share are to be enabled or disabled. An input of true specifies that granting of new
      * directory leases is to be allowed. An input of false specifies that granting of new directory leases is to be
      * blocked.
-     * @param fileEnableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change
-     * feed on the share.
-     * @param fileChangeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ShareStorageExceptionInternal thrown if the request is rejected by server.
@@ -4516,8 +4406,7 @@ public final class SharesImpl {
         ShareAccessTier accessTier, String leaseId, ShareRootSquash rootSquash,
         Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled, Long paidBurstingMaxBandwidthMibps,
         Long paidBurstingMaxIops, Long shareProvisionedIops, Long shareProvisionedBandwidthMibps,
-        Boolean enableSmbDirectoryLease, Boolean fileEnableChangeFeed, Integer fileChangeFeedRetentionInDays,
-        Context context) {
+        Boolean enableSmbDirectoryLease, Context context) {
         try {
             final String restype = "share";
             final String comp = "properties";
@@ -4526,7 +4415,7 @@ public final class SharesImpl {
                 this.client.getVersion(), quota, accessTier, leaseId, rootSquash, enableSnapshotVirtualDirectoryAccess,
                 paidBurstingEnabled, paidBurstingMaxBandwidthMibps, paidBurstingMaxIops,
                 this.client.getFileRequestIntent(), shareProvisionedIops, shareProvisionedBandwidthMibps,
-                enableSmbDirectoryLease, fileEnableChangeFeed, fileChangeFeedRetentionInDays, accept, context);
+                enableSmbDirectoryLease, accept, context);
         } catch (ShareStorageExceptionInternal internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
         }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -80,8 +81,13 @@ public final class SecurityGroupNetworkInterface implements JsonSerializable<Sec
      * @throws IOException If an error occurs while reading the SecurityGroupNetworkInterface.
      */
     public static SecurityGroupNetworkInterface fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SecurityGroupNetworkInterface::new, (deserializedSecurityGroupNetworkInterface, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SecurityGroupNetworkInterface deserializedSecurityGroupNetworkInterface
+                = new SecurityGroupNetworkInterface();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedSecurityGroupNetworkInterface.id = reader.getString();
                 } else if ("securityRuleAssociations".equals(fieldName)) {
@@ -90,6 +96,9 @@ public final class SecurityGroupNetworkInterface implements JsonSerializable<Sec
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSecurityGroupNetworkInterface;
+        });
     }
 }

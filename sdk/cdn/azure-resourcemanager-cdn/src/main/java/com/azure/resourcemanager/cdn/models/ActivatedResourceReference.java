@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -87,8 +88,12 @@ public final class ActivatedResourceReference implements JsonSerializable<Activa
      * @throws IOException If an error occurs while reading the ActivatedResourceReference.
      */
     public static ActivatedResourceReference fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ActivatedResourceReference::new, (deserializedActivatedResourceReference, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ActivatedResourceReference deserializedActivatedResourceReference = new ActivatedResourceReference();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedActivatedResourceReference.id = reader.getString();
                 } else if ("isActive".equals(fieldName)) {
@@ -96,6 +101,9 @@ public final class ActivatedResourceReference implements JsonSerializable<Activa
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedActivatedResourceReference;
+        });
     }
 }

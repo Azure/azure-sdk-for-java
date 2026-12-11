@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -217,8 +218,12 @@ public final class RestorePointSourceMetadata implements JsonSerializable<Restor
      * @throws IOException If an error occurs while reading the RestorePointSourceMetadata.
      */
     public static RestorePointSourceMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorePointSourceMetadata::new, (deserializedRestorePointSourceMetadata, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorePointSourceMetadata deserializedRestorePointSourceMetadata = new RestorePointSourceMetadata();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("hardwareProfile".equals(fieldName)) {
                     deserializedRestorePointSourceMetadata.hardwareProfile = HardwareProfile.fromJson(reader);
                 } else if ("storageProfile".equals(fieldName)) {
@@ -244,6 +249,9 @@ public final class RestorePointSourceMetadata implements JsonSerializable<Restor
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorePointSourceMetadata;
+        });
     }
 }

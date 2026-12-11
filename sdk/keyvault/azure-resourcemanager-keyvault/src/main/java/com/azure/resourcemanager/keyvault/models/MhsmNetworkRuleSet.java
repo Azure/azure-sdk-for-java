@@ -7,6 +7,7 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -194,8 +195,12 @@ public final class MhsmNetworkRuleSet implements JsonSerializable<MhsmNetworkRul
      * @throws IOException If an error occurs while reading the MhsmNetworkRuleSet.
      */
     public static MhsmNetworkRuleSet fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MhsmNetworkRuleSet::new, (deserializedMhsmNetworkRuleSet, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MhsmNetworkRuleSet deserializedMhsmNetworkRuleSet = new MhsmNetworkRuleSet();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("bypass".equals(fieldName)) {
                     deserializedMhsmNetworkRuleSet.bypass = NetworkRuleBypassOptions.fromString(reader.getString());
                 } else if ("defaultAction".equals(fieldName)) {
@@ -214,6 +219,9 @@ public final class MhsmNetworkRuleSet implements JsonSerializable<MhsmNetworkRul
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMhsmNetworkRuleSet;
+        });
     }
 }

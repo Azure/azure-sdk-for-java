@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayPrivateLinkIpConfiguration;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -97,9 +98,13 @@ public final class ApplicationGatewayPrivateLinkConfigurationProperties
      */
     public static ApplicationGatewayPrivateLinkConfigurationProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ApplicationGatewayPrivateLinkConfigurationProperties::new,
-            (deserializedApplicationGatewayPrivateLinkConfigurationProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ApplicationGatewayPrivateLinkConfigurationProperties deserializedApplicationGatewayPrivateLinkConfigurationProperties
+                = new ApplicationGatewayPrivateLinkConfigurationProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("ipConfigurations".equals(fieldName)) {
                     List<ApplicationGatewayPrivateLinkIpConfiguration> ipConfigurations
                         = reader.readArray(reader1 -> ApplicationGatewayPrivateLinkIpConfiguration.fromJson(reader1));
@@ -111,6 +116,9 @@ public final class ApplicationGatewayPrivateLinkConfigurationProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedApplicationGatewayPrivateLinkConfigurationProperties;
+        });
     }
 }

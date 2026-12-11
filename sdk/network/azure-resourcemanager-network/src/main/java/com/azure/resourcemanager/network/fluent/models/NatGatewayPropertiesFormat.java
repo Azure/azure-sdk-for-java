@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.Nat64State;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -307,8 +308,12 @@ public final class NatGatewayPropertiesFormat implements JsonSerializable<NatGat
      * @throws IOException If an error occurs while reading the NatGatewayPropertiesFormat.
      */
     public static NatGatewayPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NatGatewayPropertiesFormat::new, (deserializedNatGatewayPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NatGatewayPropertiesFormat deserializedNatGatewayPropertiesFormat = new NatGatewayPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("idleTimeoutInMinutes".equals(fieldName)) {
                     deserializedNatGatewayPropertiesFormat.idleTimeoutInMinutes
                         = reader.getNullable(JsonReader::getInt);
@@ -341,6 +346,9 @@ public final class NatGatewayPropertiesFormat implements JsonSerializable<NatGat
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNatGatewayPropertiesFormat;
+        });
     }
 }

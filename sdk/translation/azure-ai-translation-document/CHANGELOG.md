@@ -1,14 +1,14 @@
 # Release History
 
-## 2.2.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
+## 2.1.2 (2026-12-11)
 
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
+
 
 ## 2.1.1 (2026-11-02)
 
@@ -16,17 +16,9 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-core` from `1.60.0` to version `1.61.0`.
-- Upgraded `azure-core-http-netty` from `1.16.8` to version `1.17.0`.
+- Upgraded `azure-core` from `1.59.0` to version `1.61.0`.
+- Upgraded `azure-core-http-netty` from `1.16.6` to version `1.17.0`.
 
-## 2.0.2 (2026-10-06)
-
-### Other Changes
-
-#### Dependency Updates
-
-- Upgraded `azure-core-http-netty` from `1.16.6` to version `1.16.8`.
-- Upgraded `azure-core` from `1.59.0` to version `1.60.0`.
 
 ## 2.0.1 (2026-08-18)
 
@@ -36,6 +28,7 @@
 
 - Upgraded `azure-core` from `1.58.1` to version `1.59.0`.
 - Upgraded `azure-core-http-netty` from `1.16.5` to version `1.16.6`.
+
 
 ## 2.0.0 (2026-07-06)
 

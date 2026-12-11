@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -168,8 +169,12 @@ public final class ScheduleProfile implements JsonSerializable<ScheduleProfile> 
      * @throws IOException If an error occurs while reading the ScheduleProfile.
      */
     public static ScheduleProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ScheduleProfile::new, (deserializedScheduleProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ScheduleProfile deserializedScheduleProfile = new ScheduleProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("start".equals(fieldName)) {
                     deserializedScheduleProfile.start = reader.getString();
                 } else if ("end".equals(fieldName)) {
@@ -182,6 +187,9 @@ public final class ScheduleProfile implements JsonSerializable<ScheduleProfile> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedScheduleProfile;
+        });
     }
 }

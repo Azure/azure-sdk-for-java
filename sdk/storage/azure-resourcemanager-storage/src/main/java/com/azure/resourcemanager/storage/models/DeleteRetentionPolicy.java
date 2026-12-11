@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -134,8 +135,12 @@ public final class DeleteRetentionPolicy implements JsonSerializable<DeleteReten
      * @throws IOException If an error occurs while reading the DeleteRetentionPolicy.
      */
     public static DeleteRetentionPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DeleteRetentionPolicy::new, (deserializedDeleteRetentionPolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DeleteRetentionPolicy deserializedDeleteRetentionPolicy = new DeleteRetentionPolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enabled".equals(fieldName)) {
                     deserializedDeleteRetentionPolicy.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("days".equals(fieldName)) {
@@ -145,6 +150,9 @@ public final class DeleteRetentionPolicy implements JsonSerializable<DeleteReten
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDeleteRetentionPolicy;
+        });
     }
 }

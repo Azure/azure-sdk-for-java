@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -128,9 +129,12 @@ public final class KnowledgeBaseWebActivityArguments implements JsonSerializable
      */
     @Generated
     public static KnowledgeBaseWebActivityArguments fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
-            KnowledgeBaseWebActivityArguments::new,
-            (deserializedKnowledgeBaseWebActivityArguments, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KnowledgeBaseWebActivityArguments deserializedKnowledgeBaseWebActivityArguments
+                = new KnowledgeBaseWebActivityArguments();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("search".equals(fieldName)) {
                     deserializedKnowledgeBaseWebActivityArguments.search = reader.getString();
                 } else if ("language".equals(fieldName)) {
@@ -144,6 +148,8 @@ public final class KnowledgeBaseWebActivityArguments implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedKnowledgeBaseWebActivityArguments;
+        });
     }
 }

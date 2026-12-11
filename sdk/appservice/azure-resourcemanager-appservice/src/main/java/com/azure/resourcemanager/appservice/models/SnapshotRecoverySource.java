@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -111,8 +112,12 @@ public final class SnapshotRecoverySource implements JsonSerializable<SnapshotRe
      * @throws IOException If an error occurs while reading the SnapshotRecoverySource.
      */
     public static SnapshotRecoverySource fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SnapshotRecoverySource::new, (deserializedSnapshotRecoverySource, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SnapshotRecoverySource deserializedSnapshotRecoverySource = new SnapshotRecoverySource();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("location".equals(fieldName)) {
                     deserializedSnapshotRecoverySource.location = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -120,6 +125,9 @@ public final class SnapshotRecoverySource implements JsonSerializable<SnapshotRe
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSnapshotRecoverySource;
+        });
     }
 }

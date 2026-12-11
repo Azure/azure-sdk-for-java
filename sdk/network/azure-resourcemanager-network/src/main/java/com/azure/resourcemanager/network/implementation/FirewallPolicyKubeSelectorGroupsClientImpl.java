@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.network.implementation;
 
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,11 +22,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.FirewallPolicyKubeSelectorGroupsClient;
@@ -123,42 +121,48 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified FirewallPolicyKubeSelectorGroup along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<FirewallPolicyKubeSelectorGroupInner>> getWithResponseAsync(String resourceGroupName,
         String firewallPolicyName, String kubeSelectorGroupName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(firewallPolicyName, "firewallPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(kubeSelectorGroupName, "kubeSelectorGroupName")) != null) {
-            return Mono.error(validationError);
+        if (firewallPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter firewallPolicyName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, firewallPolicyName, kubeSelectorGroupName,
-            APPLICATION_JSON, context), () -> this.client.getContext());
+        if (kubeSelectorGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter kubeSelectorGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, firewallPolicyName, kubeSelectorGroupName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -178,26 +182,45 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FirewallPolicyKubeSelectorGroupInner>> getWithResponseAsync(String resourceGroupName,
         String firewallPolicyName, String kubeSelectorGroupName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(firewallPolicyName, "firewallPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(kubeSelectorGroupName, "kubeSelectorGroupName")) != null) {
-            return Mono.error(validationError);
+        if (firewallPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter firewallPolicyName is required and cannot be null."));
         }
+        if (kubeSelectorGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter kubeSelectorGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, firewallPolicyName, kubeSelectorGroupName,
-            APPLICATION_JSON, context);
+        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            firewallPolicyName, kubeSelectorGroupName, accept, context);
     }
 
-    @Override
+    /**
+     * Gets the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified FirewallPolicyKubeSelectorGroup on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<FirewallPolicyKubeSelectorGroupInner> getAsync(String resourceGroupName, String firewallPolicyName,
         String kubeSelectorGroupName) {
@@ -205,46 +228,93 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified FirewallPolicyKubeSelectorGroup along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FirewallPolicyKubeSelectorGroupInner> getWithResponse(String resourceGroupName,
         String firewallPolicyName, String kubeSelectorGroupName, Context context) {
         return getWithResponseAsync(resourceGroupName, firewallPolicyName, kubeSelectorGroupName, context).block();
     }
 
-    @Override
+    /**
+     * Gets the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified FirewallPolicyKubeSelectorGroup.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FirewallPolicyKubeSelectorGroupInner get(String resourceGroupName, String firewallPolicyName,
         String kubeSelectorGroupName) {
         return getWithResponse(resourceGroupName, firewallPolicyName, kubeSelectorGroupName, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates or updates the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @param resource Parameters supplied to the create or update FirewallPolicyKubeSelectorGroup operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return firewall Policy Kubernetes Selector Group resource along with {@link Response} on successful completion
+     * of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String firewallPolicyName, String kubeSelectorGroupName, FirewallPolicyKubeSelectorGroupInner resource) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(firewallPolicyName, "firewallPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(kubeSelectorGroupName, "kubeSelectorGroupName")) != null) {
-            return Mono.error(validationError);
+        if (firewallPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter firewallPolicyName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resource, "resource")) != null) {
-            return Mono.error(validationError);
+        if (kubeSelectorGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter kubeSelectorGroupName is required and cannot be null."));
+        }
+        if (resource == null) {
+            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
         } else {
             resource.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, firewallPolicyName,
-            kubeSelectorGroupName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
-            () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, firewallPolicyName, kubeSelectorGroupName,
+                contentType, accept, resource, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -266,31 +336,52 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String firewallPolicyName, String kubeSelectorGroupName, FirewallPolicyKubeSelectorGroupInner resource,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(firewallPolicyName, "firewallPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(kubeSelectorGroupName, "kubeSelectorGroupName")) != null) {
-            return Mono.error(validationError);
+        if (firewallPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter firewallPolicyName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resource, "resource")) != null) {
-            return Mono.error(validationError);
+        if (kubeSelectorGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter kubeSelectorGroupName is required and cannot be null."));
+        }
+        if (resource == null) {
+            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
         } else {
             resource.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, firewallPolicyName, kubeSelectorGroupName,
-            APPLICATION_JSON, APPLICATION_JSON, resource, context);
+        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, firewallPolicyName, kubeSelectorGroupName, contentType, accept, resource, context);
     }
 
-    @Override
+    /**
+     * Creates or updates the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @param resource Parameters supplied to the create or update FirewallPolicyKubeSelectorGroup operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of firewall Policy Kubernetes Selector Group resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<FirewallPolicyKubeSelectorGroupInner>, FirewallPolicyKubeSelectorGroupInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String firewallPolicyName, String kubeSelectorGroupName,
@@ -328,7 +419,19 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             FirewallPolicyKubeSelectorGroupInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates or updates the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @param resource Parameters supplied to the create or update FirewallPolicyKubeSelectorGroup operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of firewall Policy Kubernetes Selector Group resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FirewallPolicyKubeSelectorGroupInner>, FirewallPolicyKubeSelectorGroupInner>
         beginCreateOrUpdate(String resourceGroupName, String firewallPolicyName, String kubeSelectorGroupName,
@@ -337,7 +440,20 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @param resource Parameters supplied to the create or update FirewallPolicyKubeSelectorGroup operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of firewall Policy Kubernetes Selector Group resource.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FirewallPolicyKubeSelectorGroupInner>, FirewallPolicyKubeSelectorGroupInner>
         beginCreateOrUpdate(String resourceGroupName, String firewallPolicyName, String kubeSelectorGroupName,
@@ -347,7 +463,19 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @param resource Parameters supplied to the create or update FirewallPolicyKubeSelectorGroup operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return firewall Policy Kubernetes Selector Group resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<FirewallPolicyKubeSelectorGroupInner> createOrUpdateAsync(String resourceGroupName,
         String firewallPolicyName, String kubeSelectorGroupName, FirewallPolicyKubeSelectorGroupInner resource) {
@@ -378,14 +506,39 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates or updates the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @param resource Parameters supplied to the create or update FirewallPolicyKubeSelectorGroup operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return firewall Policy Kubernetes Selector Group resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FirewallPolicyKubeSelectorGroupInner createOrUpdate(String resourceGroupName, String firewallPolicyName,
         String kubeSelectorGroupName, FirewallPolicyKubeSelectorGroupInner resource) {
         return createOrUpdateAsync(resourceGroupName, firewallPolicyName, kubeSelectorGroupName, resource).block();
     }
 
-    @Override
+    /**
+     * Creates or updates the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @param resource Parameters supplied to the create or update FirewallPolicyKubeSelectorGroup operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return firewall Policy Kubernetes Selector Group resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FirewallPolicyKubeSelectorGroupInner createOrUpdate(String resourceGroupName, String firewallPolicyName,
         String kubeSelectorGroupName, FirewallPolicyKubeSelectorGroupInner resource, Context context) {
@@ -393,27 +546,46 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             .block();
     }
 
-    @Override
+    /**
+     * Deletes the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String firewallPolicyName,
         String kubeSelectorGroupName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(firewallPolicyName, "firewallPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(kubeSelectorGroupName, "kubeSelectorGroupName")) != null) {
-            return Mono.error(validationError);
+        if (firewallPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter firewallPolicyName is required and cannot be null."));
         }
-        return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-                this.client.getSubscriptionId(), resourceGroupName, firewallPolicyName, kubeSelectorGroupName, context),
-            () -> this.client.getContext());
+        if (kubeSelectorGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter kubeSelectorGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, firewallPolicyName, kubeSelectorGroupName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -432,25 +604,44 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String firewallPolicyName, String kubeSelectorGroupName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(firewallPolicyName, "firewallPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(kubeSelectorGroupName, "kubeSelectorGroupName")) != null) {
-            return Mono.error(validationError);
+        if (firewallPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter firewallPolicyName is required and cannot be null."));
         }
+        if (kubeSelectorGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter kubeSelectorGroupName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, firewallPolicyName, kubeSelectorGroupName, context);
+        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            firewallPolicyName, kubeSelectorGroupName, context);
     }
 
-    @Override
+    /**
+     * Deletes the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String firewallPolicyName,
         String kubeSelectorGroupName) {
@@ -483,14 +674,37 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             context);
     }
 
-    @Override
+    /**
+     * Deletes the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String firewallPolicyName,
         String kubeSelectorGroupName) {
         return this.beginDeleteAsync(resourceGroupName, firewallPolicyName, kubeSelectorGroupName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String firewallPolicyName,
         String kubeSelectorGroupName, Context context) {
@@ -498,7 +712,18 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String firewallPolicyName, String kubeSelectorGroupName) {
         return beginDeleteAsync(resourceGroupName, firewallPolicyName, kubeSelectorGroupName).last()
@@ -525,13 +750,34 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String firewallPolicyName, String kubeSelectorGroupName) {
         deleteAsync(resourceGroupName, firewallPolicyName, kubeSelectorGroupName).block();
     }
 
-    @Override
+    /**
+     * Deletes the specified FirewallPolicyKubeSelectorGroup.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param kubeSelectorGroupName The name of the resource that is unique within a resource group. This name can be
+     * used to access the resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String firewallPolicyName, String kubeSelectorGroupName,
         Context context) {
@@ -552,22 +798,30 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FirewallPolicyKubeSelectorGroupInner>> listSinglePageAsync(String resourceGroupName,
         String firewallPolicyName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(firewallPolicyName, "firewallPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                    resourceGroupName, firewallPolicyName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (firewallPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter firewallPolicyName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, firewallPolicyName, accept, context))
+            .<PagedResponse<FirewallPolicyKubeSelectorGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -585,24 +839,43 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FirewallPolicyKubeSelectorGroupInner>> listSinglePageAsync(String resourceGroupName,
         String firewallPolicyName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(firewallPolicyName, "firewallPolicyName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (firewallPolicyName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter firewallPolicyName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                resourceGroupName, firewallPolicyName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+                firewallPolicyName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Lists all FirewallPolicyKubeSelectorGroups in a FirewallPolicy resource.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a FirewallPolicyKubeSelectorGroup list operation as paginated response with
+     * {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<FirewallPolicyKubeSelectorGroupInner> listAsync(String resourceGroupName,
         String firewallPolicyName) {
@@ -629,14 +902,35 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Lists all FirewallPolicyKubeSelectorGroups in a FirewallPolicy resource.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a FirewallPolicyKubeSelectorGroup list operation as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FirewallPolicyKubeSelectorGroupInner> list(String resourceGroupName,
         String firewallPolicyName) {
         return new PagedIterable<>(listAsync(resourceGroupName, firewallPolicyName));
     }
 
-    @Override
+    /**
+     * Lists all FirewallPolicyKubeSelectorGroups in a FirewallPolicy resource.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param firewallPolicyName The name of the Firewall Policy.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a FirewallPolicyKubeSelectorGroup list operation as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FirewallPolicyKubeSelectorGroupInner> list(String resourceGroupName, String firewallPolicyName,
         Context context) {
@@ -655,17 +949,18 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FirewallPolicyKubeSelectorGroupInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<FirewallPolicyKubeSelectorGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -682,15 +977,17 @@ public final class FirewallPolicyKubeSelectorGroupsClientImpl implements Firewal
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FirewallPolicyKubeSelectorGroupInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

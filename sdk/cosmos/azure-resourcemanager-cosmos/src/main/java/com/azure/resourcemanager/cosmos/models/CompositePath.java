@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,8 +103,12 @@ public final class CompositePath implements JsonSerializable<CompositePath> {
      * @throws IOException If an error occurs while reading the CompositePath.
      */
     public static CompositePath fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CompositePath::new, (deserializedCompositePath, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CompositePath deserializedCompositePath = new CompositePath();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("path".equals(fieldName)) {
                     deserializedCompositePath.path = reader.getString();
                 } else if ("order".equals(fieldName)) {
@@ -111,6 +116,9 @@ public final class CompositePath implements JsonSerializable<CompositePath> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCompositePath;
+        });
     }
 }

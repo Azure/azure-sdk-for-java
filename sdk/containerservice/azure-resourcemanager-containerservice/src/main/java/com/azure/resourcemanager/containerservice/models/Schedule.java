@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -168,8 +169,12 @@ public final class Schedule implements JsonSerializable<Schedule> {
      * @throws IOException If an error occurs while reading the Schedule.
      */
     public static Schedule fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            Schedule::new, (deserializedSchedule, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Schedule deserializedSchedule = new Schedule();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("daily".equals(fieldName)) {
                     deserializedSchedule.daily = DailySchedule.fromJson(reader);
                 } else if ("weekly".equals(fieldName)) {
@@ -181,6 +186,9 @@ public final class Schedule implements JsonSerializable<Schedule> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSchedule;
+        });
     }
 }

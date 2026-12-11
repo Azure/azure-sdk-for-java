@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -193,8 +194,12 @@ public final class PatchSettings implements JsonSerializable<PatchSettings> {
      * @throws IOException If an error occurs while reading the PatchSettings.
      */
     public static PatchSettings fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PatchSettings::new, (deserializedPatchSettings, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PatchSettings deserializedPatchSettings = new PatchSettings();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("patchMode".equals(fieldName)) {
                     deserializedPatchSettings.patchMode = WindowsVMGuestPatchMode.fromString(reader.getString());
                 } else if ("enableHotpatching".equals(fieldName)) {
@@ -208,6 +213,9 @@ public final class PatchSettings implements JsonSerializable<PatchSettings> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPatchSettings;
+        });
     }
 }

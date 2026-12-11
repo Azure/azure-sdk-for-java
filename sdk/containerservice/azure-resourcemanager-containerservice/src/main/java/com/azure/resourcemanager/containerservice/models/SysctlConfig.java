@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -775,8 +776,12 @@ public final class SysctlConfig implements JsonSerializable<SysctlConfig> {
      * @throws IOException If an error occurs while reading the SysctlConfig.
      */
     public static SysctlConfig fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SysctlConfig::new, (deserializedSysctlConfig, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SysctlConfig deserializedSysctlConfig = new SysctlConfig();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("netCoreSomaxconn".equals(fieldName)) {
                     deserializedSysctlConfig.netCoreSomaxconn = reader.getNullable(JsonReader::getInt);
                 } else if ("netCoreNetdevMaxBacklog".equals(fieldName)) {
@@ -836,6 +841,9 @@ public final class SysctlConfig implements JsonSerializable<SysctlConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSysctlConfig;
+        });
     }
 }

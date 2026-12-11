@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.TableTemporalType;
 import java.io.IOException;
@@ -78,8 +79,12 @@ public final class DatabaseTableProperties implements JsonSerializable<DatabaseT
      * @throws IOException If an error occurs while reading the DatabaseTableProperties.
      */
     public static DatabaseTableProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DatabaseTableProperties::new, (deserializedDatabaseTableProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DatabaseTableProperties deserializedDatabaseTableProperties = new DatabaseTableProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("temporalType".equals(fieldName)) {
                     deserializedDatabaseTableProperties.temporalType = TableTemporalType.fromString(reader.getString());
                 } else if ("memoryOptimized".equals(fieldName)) {
@@ -87,6 +92,9 @@ public final class DatabaseTableProperties implements JsonSerializable<DatabaseT
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDatabaseTableProperties;
+        });
     }
 }

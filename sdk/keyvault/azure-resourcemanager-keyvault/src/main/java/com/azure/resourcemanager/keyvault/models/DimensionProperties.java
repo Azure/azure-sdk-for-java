@@ -7,6 +7,7 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,8 +94,12 @@ public final class DimensionProperties implements JsonSerializable<DimensionProp
      * @throws IOException If an error occurs while reading the DimensionProperties.
      */
     public static DimensionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DimensionProperties::new, (deserializedDimensionProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DimensionProperties deserializedDimensionProperties = new DimensionProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedDimensionProperties.name = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -104,6 +109,9 @@ public final class DimensionProperties implements JsonSerializable<DimensionProp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDimensionProperties;
+        });
     }
 }

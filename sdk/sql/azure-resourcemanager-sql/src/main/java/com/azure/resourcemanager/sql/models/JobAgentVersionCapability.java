@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -108,8 +109,12 @@ public final class JobAgentVersionCapability implements JsonSerializable<JobAgen
      * @throws IOException If an error occurs while reading the JobAgentVersionCapability.
      */
     public static JobAgentVersionCapability fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            JobAgentVersionCapability::new, (deserializedJobAgentVersionCapability, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            JobAgentVersionCapability deserializedJobAgentVersionCapability = new JobAgentVersionCapability();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedJobAgentVersionCapability.name = reader.getString();
                 } else if ("supportedEditions".equals(fieldName)) {
@@ -123,6 +128,9 @@ public final class JobAgentVersionCapability implements JsonSerializable<JobAgen
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedJobAgentVersionCapability;
+        });
     }
 }

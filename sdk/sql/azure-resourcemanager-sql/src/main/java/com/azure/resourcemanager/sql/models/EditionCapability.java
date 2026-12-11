@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -170,8 +171,12 @@ public final class EditionCapability implements JsonSerializable<EditionCapabili
      * @throws IOException If an error occurs while reading the EditionCapability.
      */
     public static EditionCapability fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            EditionCapability::new, (deserializedEditionCapability, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            EditionCapability deserializedEditionCapability = new EditionCapability();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedEditionCapability.name = reader.getString();
                 } else if ("supportedServiceLevelObjectives".equals(fieldName)) {
@@ -195,6 +200,9 @@ public final class EditionCapability implements JsonSerializable<EditionCapabili
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedEditionCapability;
+        });
     }
 }

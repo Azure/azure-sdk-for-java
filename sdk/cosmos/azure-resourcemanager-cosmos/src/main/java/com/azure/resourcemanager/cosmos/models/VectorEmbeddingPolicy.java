@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -78,8 +79,12 @@ public final class VectorEmbeddingPolicy implements JsonSerializable<VectorEmbed
      * @throws IOException If an error occurs while reading the VectorEmbeddingPolicy.
      */
     public static VectorEmbeddingPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VectorEmbeddingPolicy::new, (deserializedVectorEmbeddingPolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VectorEmbeddingPolicy deserializedVectorEmbeddingPolicy = new VectorEmbeddingPolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("vectorEmbeddings".equals(fieldName)) {
                     List<VectorEmbedding> vectorEmbeddings
                         = reader.readArray(reader1 -> VectorEmbedding.fromJson(reader1));
@@ -87,6 +92,9 @@ public final class VectorEmbeddingPolicy implements JsonSerializable<VectorEmbed
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVectorEmbeddingPolicy;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,8 +78,12 @@ public final class RecurrenceScheduleOccurrence implements JsonSerializable<Recu
      * @throws IOException If an error occurs while reading the RecurrenceScheduleOccurrence.
      */
     public static RecurrenceScheduleOccurrence fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RecurrenceScheduleOccurrence::new, (deserializedRecurrenceScheduleOccurrence, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RecurrenceScheduleOccurrence deserializedRecurrenceScheduleOccurrence = new RecurrenceScheduleOccurrence();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("day".equals(fieldName)) {
                     deserializedRecurrenceScheduleOccurrence.day = DayOfWeek.fromString(reader.getString());
                 } else if ("occurrence".equals(fieldName)) {
@@ -86,6 +91,9 @@ public final class RecurrenceScheduleOccurrence implements JsonSerializable<Recu
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRecurrenceScheduleOccurrence;
+        });
     }
 }

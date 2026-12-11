@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,13 +76,20 @@ public final class GeoPriorityReplicationStatus implements JsonSerializable<GeoP
      * @throws IOException If an error occurs while reading the GeoPriorityReplicationStatus.
      */
     public static GeoPriorityReplicationStatus fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            GeoPriorityReplicationStatus::new, (deserializedGeoPriorityReplicationStatus, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            GeoPriorityReplicationStatus deserializedGeoPriorityReplicationStatus = new GeoPriorityReplicationStatus();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("isBlobEnabled".equals(fieldName)) {
                     deserializedGeoPriorityReplicationStatus.isBlobEnabled = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedGeoPriorityReplicationStatus;
+        });
     }
 }

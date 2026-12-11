@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -128,11 +129,6 @@ public final class ClusterResourceProperties implements JsonSerializable<Cluster
      * Whether Cassandra audit logging is enabled
      */
     private Boolean cassandraAuditLoggingEnabled;
-
-    /*
-     * Type of the cluster. If set to Production, some operations might not be permitted on cluster.
-     */
-    private ClusterType clusterType;
 
     /*
      * Error related to resource provisioning.
@@ -575,28 +571,6 @@ public final class ClusterResourceProperties implements JsonSerializable<Cluster
     }
 
     /**
-     * Get the clusterType property: Type of the cluster. If set to Production, some operations might not be permitted
-     * on cluster.
-     * 
-     * @return the clusterType value.
-     */
-    public ClusterType clusterType() {
-        return this.clusterType;
-    }
-
-    /**
-     * Set the clusterType property: Type of the cluster. If set to Production, some operations might not be permitted
-     * on cluster.
-     * 
-     * @param clusterType the clusterType value to set.
-     * @return the ClusterResourceProperties object itself.
-     */
-    public ClusterResourceProperties withClusterType(ClusterType clusterType) {
-        this.clusterType = clusterType;
-        return this;
-    }
-
-    /**
      * Get the provisionError property: Error related to resource provisioning.
      * 
      * @return the provisionError value.
@@ -767,7 +741,6 @@ public final class ClusterResourceProperties implements JsonSerializable<Cluster
         jsonWriter.writeNumberField("hoursBetweenBackups", this.hoursBetweenBackups);
         jsonWriter.writeBooleanField("deallocated", this.deallocated);
         jsonWriter.writeBooleanField("cassandraAuditLoggingEnabled", this.cassandraAuditLoggingEnabled);
-        jsonWriter.writeStringField("clusterType", this.clusterType == null ? null : this.clusterType.toString());
         jsonWriter.writeJsonField("provisionError", this.provisionError);
         jsonWriter.writeArrayField("extensions", this.extensions, (writer, element) -> writer.writeString(element));
         jsonWriter.writeArrayField("backupSchedules", this.backupSchedules,
@@ -788,8 +761,12 @@ public final class ClusterResourceProperties implements JsonSerializable<Cluster
      * @throws IOException If an error occurs while reading the ClusterResourceProperties.
      */
     public static ClusterResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ClusterResourceProperties::new, (deserializedClusterResourceProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ClusterResourceProperties deserializedClusterResourceProperties = new ClusterResourceProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("provisioningState".equals(fieldName)) {
                     deserializedClusterResourceProperties.provisioningState
                         = ManagedCassandraProvisioningState.fromString(reader.getString());
@@ -838,8 +815,6 @@ public final class ClusterResourceProperties implements JsonSerializable<Cluster
                 } else if ("cassandraAuditLoggingEnabled".equals(fieldName)) {
                     deserializedClusterResourceProperties.cassandraAuditLoggingEnabled
                         = reader.getNullable(JsonReader::getBoolean);
-                } else if ("clusterType".equals(fieldName)) {
-                    deserializedClusterResourceProperties.clusterType = ClusterType.fromString(reader.getString());
                 } else if ("provisionError".equals(fieldName)) {
                     deserializedClusterResourceProperties.provisionError = CassandraError.fromJson(reader);
                 } else if ("extensions".equals(fieldName)) {
@@ -860,6 +835,9 @@ public final class ClusterResourceProperties implements JsonSerializable<Cluster
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedClusterResourceProperties;
+        });
     }
 }

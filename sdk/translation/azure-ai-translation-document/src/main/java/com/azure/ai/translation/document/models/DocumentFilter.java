@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -116,8 +117,11 @@ public final class DocumentFilter implements JsonSerializable<DocumentFilter> {
      */
     @Generated
     public static DocumentFilter fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.ai.translation.document.implementation.ClientUtils.readObject(jsonReader, DocumentFilter::new,
-            (deserializedDocumentFilter, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DocumentFilter deserializedDocumentFilter = new DocumentFilter();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("prefix".equals(fieldName)) {
                     deserializedDocumentFilter.prefix = reader.getString();
                 } else if ("suffix".equals(fieldName)) {
@@ -125,6 +129,8 @@ public final class DocumentFilter implements JsonSerializable<DocumentFilter> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedDocumentFilter;
+        });
     }
 }

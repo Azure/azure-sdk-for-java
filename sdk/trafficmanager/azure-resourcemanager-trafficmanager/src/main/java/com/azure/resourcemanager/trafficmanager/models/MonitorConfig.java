@@ -7,6 +7,7 @@ package com.azure.resourcemanager.trafficmanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -300,8 +301,12 @@ public final class MonitorConfig implements JsonSerializable<MonitorConfig> {
      * @throws IOException If an error occurs while reading the MonitorConfig.
      */
     public static MonitorConfig fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MonitorConfig::new, (deserializedMonitorConfig, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MonitorConfig deserializedMonitorConfig = new MonitorConfig();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("profileMonitorStatus".equals(fieldName)) {
                     deserializedMonitorConfig.profileMonitorStatus
                         = ProfileMonitorStatus.fromString(reader.getString());
@@ -328,6 +333,9 @@ public final class MonitorConfig implements JsonSerializable<MonitorConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMonitorConfig;
+        });
     }
 }

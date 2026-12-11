@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -125,8 +126,12 @@ public final class ForwardProxy implements JsonSerializable<ForwardProxy> {
      * @throws IOException If an error occurs while reading the ForwardProxy.
      */
     public static ForwardProxy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ForwardProxy::new, (deserializedForwardProxy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ForwardProxy deserializedForwardProxy = new ForwardProxy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("convention".equals(fieldName)) {
                     deserializedForwardProxy.convention = ForwardProxyConvention.fromString(reader.getString());
                 } else if ("customHostHeaderName".equals(fieldName)) {
@@ -136,6 +141,9 @@ public final class ForwardProxy implements JsonSerializable<ForwardProxy> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedForwardProxy;
+        });
     }
 }

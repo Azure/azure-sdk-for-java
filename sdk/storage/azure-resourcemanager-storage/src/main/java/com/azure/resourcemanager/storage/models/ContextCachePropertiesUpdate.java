@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,8 +103,12 @@ public final class ContextCachePropertiesUpdate implements JsonSerializable<Cont
      * @throws IOException If an error occurs while reading the ContextCachePropertiesUpdate.
      */
     public static ContextCachePropertiesUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ContextCachePropertiesUpdate::new, (deserializedContextCachePropertiesUpdate, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ContextCachePropertiesUpdate deserializedContextCachePropertiesUpdate = new ContextCachePropertiesUpdate();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("description".equals(fieldName)) {
                     deserializedContextCachePropertiesUpdate.description = reader.getString();
                 } else if ("encryption".equals(fieldName)) {
@@ -111,6 +116,9 @@ public final class ContextCachePropertiesUpdate implements JsonSerializable<Cont
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedContextCachePropertiesUpdate;
+        });
     }
 }

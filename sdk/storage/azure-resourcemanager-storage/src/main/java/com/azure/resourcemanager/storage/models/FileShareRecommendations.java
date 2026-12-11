@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,8 +106,12 @@ public final class FileShareRecommendations implements JsonSerializable<FileShar
      * @throws IOException If an error occurs while reading the FileShareRecommendations.
      */
     public static FileShareRecommendations fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FileShareRecommendations::new, (deserializedFileShareRecommendations, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FileShareRecommendations deserializedFileShareRecommendations = new FileShareRecommendations();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("baseIOPS".equals(fieldName)) {
                     deserializedFileShareRecommendations.baseIops = reader.getNullable(JsonReader::getInt);
                 } else if ("ioScalar".equals(fieldName)) {
@@ -119,6 +124,9 @@ public final class FileShareRecommendations implements JsonSerializable<FileShar
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFileShareRecommendations;
+        });
     }
 }

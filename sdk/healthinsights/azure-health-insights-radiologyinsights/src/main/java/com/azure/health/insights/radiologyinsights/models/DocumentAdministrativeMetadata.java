@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -103,8 +104,12 @@ public final class DocumentAdministrativeMetadata implements JsonSerializable<Do
      */
     @Generated
     public static DocumentAdministrativeMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.health.insights.radiologyinsights.implementation.ClientUtils.readObject(jsonReader,
-            DocumentAdministrativeMetadata::new, (deserializedDocumentAdministrativeMetadata, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DocumentAdministrativeMetadata deserializedDocumentAdministrativeMetadata
+                = new DocumentAdministrativeMetadata();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("orderedProcedures".equals(fieldName)) {
                     List<OrderedProcedure> orderedProcedures
                         = reader.readArray(reader1 -> OrderedProcedure.fromJson(reader1));
@@ -114,6 +119,8 @@ public final class DocumentAdministrativeMetadata implements JsonSerializable<Do
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedDocumentAdministrativeMetadata;
+        });
     }
 }

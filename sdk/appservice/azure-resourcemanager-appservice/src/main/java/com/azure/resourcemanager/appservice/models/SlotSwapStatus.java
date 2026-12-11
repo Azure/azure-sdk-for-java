@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -91,8 +92,12 @@ public final class SlotSwapStatus implements JsonSerializable<SlotSwapStatus> {
      * @throws IOException If an error occurs while reading the SlotSwapStatus.
      */
     public static SlotSwapStatus fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SlotSwapStatus::new, (deserializedSlotSwapStatus, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SlotSwapStatus deserializedSlotSwapStatus = new SlotSwapStatus();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("timestampUtc".equals(fieldName)) {
                     deserializedSlotSwapStatus.timestampUtc = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -103,6 +108,9 @@ public final class SlotSwapStatus implements JsonSerializable<SlotSwapStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSlotSwapStatus;
+        });
     }
 }

@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.IpAllocationMethod;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -200,9 +201,13 @@ public final class ApplicationGatewayFrontendIpConfigurationPropertiesFormat
      */
     public static ApplicationGatewayFrontendIpConfigurationPropertiesFormat fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ApplicationGatewayFrontendIpConfigurationPropertiesFormat::new,
-            (deserializedApplicationGatewayFrontendIpConfigurationPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ApplicationGatewayFrontendIpConfigurationPropertiesFormat deserializedApplicationGatewayFrontendIpConfigurationPropertiesFormat
+                = new ApplicationGatewayFrontendIpConfigurationPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("privateIPAddress".equals(fieldName)) {
                     deserializedApplicationGatewayFrontendIpConfigurationPropertiesFormat.privateIpAddress
                         = reader.getString();
@@ -224,6 +229,9 @@ public final class ApplicationGatewayFrontendIpConfigurationPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedApplicationGatewayFrontendIpConfigurationPropertiesFormat;
+        });
     }
 }

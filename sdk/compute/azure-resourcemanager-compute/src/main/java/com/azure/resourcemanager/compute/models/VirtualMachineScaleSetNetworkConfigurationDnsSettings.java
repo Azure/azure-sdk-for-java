@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -76,15 +77,22 @@ public final class VirtualMachineScaleSetNetworkConfigurationDnsSettings
      */
     public static VirtualMachineScaleSetNetworkConfigurationDnsSettings fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineScaleSetNetworkConfigurationDnsSettings::new,
-            (deserializedVirtualMachineScaleSetNetworkConfigurationDnsSettings, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineScaleSetNetworkConfigurationDnsSettings deserializedVirtualMachineScaleSetNetworkConfigurationDnsSettings
+                = new VirtualMachineScaleSetNetworkConfigurationDnsSettings();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("dnsServers".equals(fieldName)) {
                     List<String> dnsServers = reader.readArray(reader1 -> reader1.getString());
                     deserializedVirtualMachineScaleSetNetworkConfigurationDnsSettings.dnsServers = dnsServers;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineScaleSetNetworkConfigurationDnsSettings;
+        });
     }
 }

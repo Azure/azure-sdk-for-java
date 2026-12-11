@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.OperationDisplayDefinition;
 import com.azure.resourcemanager.containerregistry.models.OperationServiceSpecificationDefinition;
@@ -143,8 +144,12 @@ public final class OperationDefinitionInner implements JsonSerializable<Operatio
      * @throws IOException If an error occurs while reading the OperationDefinitionInner.
      */
     public static OperationDefinitionInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            OperationDefinitionInner::new, (deserializedOperationDefinitionInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            OperationDefinitionInner deserializedOperationDefinitionInner = new OperationDefinitionInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("origin".equals(fieldName)) {
                     deserializedOperationDefinitionInner.origin = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -159,6 +164,9 @@ public final class OperationDefinitionInner implements JsonSerializable<Operatio
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedOperationDefinitionInner;
+        });
     }
 }

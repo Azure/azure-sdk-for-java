@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -167,8 +168,12 @@ public final class StorageAccountIpv6Endpoints implements JsonSerializable<Stora
      * @throws IOException If an error occurs while reading the StorageAccountIpv6Endpoints.
      */
     public static StorageAccountIpv6Endpoints fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StorageAccountIpv6Endpoints::new, (deserializedStorageAccountIpv6Endpoints, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StorageAccountIpv6Endpoints deserializedStorageAccountIpv6Endpoints = new StorageAccountIpv6Endpoints();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("blob".equals(fieldName)) {
                     deserializedStorageAccountIpv6Endpoints.blob = reader.getString();
                 } else if ("queue".equals(fieldName)) {
@@ -190,6 +195,9 @@ public final class StorageAccountIpv6Endpoints implements JsonSerializable<Stora
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStorageAccountIpv6Endpoints;
+        });
     }
 }

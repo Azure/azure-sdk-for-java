@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,8 +105,13 @@ public final class SiteConfigPropertiesDictionary implements JsonSerializable<Si
      * @throws IOException If an error occurs while reading the SiteConfigPropertiesDictionary.
      */
     public static SiteConfigPropertiesDictionary fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SiteConfigPropertiesDictionary::new, (deserializedSiteConfigPropertiesDictionary, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SiteConfigPropertiesDictionary deserializedSiteConfigPropertiesDictionary
+                = new SiteConfigPropertiesDictionary();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("use32BitWorkerProcess".equals(fieldName)) {
                     deserializedSiteConfigPropertiesDictionary.use32BitWorkerProcess
                         = reader.getNullable(JsonReader::getBoolean);
@@ -118,6 +124,9 @@ public final class SiteConfigPropertiesDictionary implements JsonSerializable<Si
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSiteConfigPropertiesDictionary;
+        });
     }
 }

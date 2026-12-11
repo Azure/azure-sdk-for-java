@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.PcError;
 import com.azure.resourcemanager.network.models.PcStatus;
@@ -149,9 +150,13 @@ public final class PacketCaptureQueryStatusResultInner
      * @throws IOException If an error occurs while reading the PacketCaptureQueryStatusResultInner.
      */
     public static PacketCaptureQueryStatusResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PacketCaptureQueryStatusResultInner::new,
-            (deserializedPacketCaptureQueryStatusResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PacketCaptureQueryStatusResultInner deserializedPacketCaptureQueryStatusResultInner
+                = new PacketCaptureQueryStatusResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedPacketCaptureQueryStatusResultInner.name = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -171,6 +176,9 @@ public final class PacketCaptureQueryStatusResultInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPacketCaptureQueryStatusResultInner;
+        });
     }
 }

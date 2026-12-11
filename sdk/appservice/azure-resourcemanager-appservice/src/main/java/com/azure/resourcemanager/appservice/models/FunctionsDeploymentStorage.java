@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,8 +132,12 @@ public final class FunctionsDeploymentStorage implements JsonSerializable<Functi
      * @throws IOException If an error occurs while reading the FunctionsDeploymentStorage.
      */
     public static FunctionsDeploymentStorage fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FunctionsDeploymentStorage::new, (deserializedFunctionsDeploymentStorage, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FunctionsDeploymentStorage deserializedFunctionsDeploymentStorage = new FunctionsDeploymentStorage();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("type".equals(fieldName)) {
                     deserializedFunctionsDeploymentStorage.type
                         = FunctionsDeploymentStorageType.fromString(reader.getString());
@@ -144,6 +149,9 @@ public final class FunctionsDeploymentStorage implements JsonSerializable<Functi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFunctionsDeploymentStorage;
+        });
     }
 }

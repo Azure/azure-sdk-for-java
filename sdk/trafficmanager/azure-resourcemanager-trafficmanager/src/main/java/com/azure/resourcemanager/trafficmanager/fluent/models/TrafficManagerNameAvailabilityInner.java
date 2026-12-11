@@ -7,6 +7,7 @@ package com.azure.resourcemanager.trafficmanager.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -123,9 +124,13 @@ public final class TrafficManagerNameAvailabilityInner
      * @throws IOException If an error occurs while reading the TrafficManagerNameAvailabilityInner.
      */
     public static TrafficManagerNameAvailabilityInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TrafficManagerNameAvailabilityInner::new,
-            (deserializedTrafficManagerNameAvailabilityInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TrafficManagerNameAvailabilityInner deserializedTrafficManagerNameAvailabilityInner
+                = new TrafficManagerNameAvailabilityInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedTrafficManagerNameAvailabilityInner.name = reader.getString();
                 } else if ("type".equals(fieldName)) {
@@ -140,6 +145,9 @@ public final class TrafficManagerNameAvailabilityInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTrafficManagerNameAvailabilityInner;
+        });
     }
 }

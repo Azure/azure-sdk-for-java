@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.fluent.models.ServerAzureADAdministratorInner;
 import java.io.IOException;
@@ -80,8 +81,12 @@ public final class AdministratorListResult implements JsonSerializable<Administr
      * @throws IOException If an error occurs while reading the AdministratorListResult.
      */
     public static AdministratorListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AdministratorListResult::new, (deserializedAdministratorListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AdministratorListResult deserializedAdministratorListResult = new AdministratorListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<ServerAzureADAdministratorInner> value
                         = reader.readArray(reader1 -> ServerAzureADAdministratorInner.fromJson(reader1));
@@ -91,6 +96,9 @@ public final class AdministratorListResult implements JsonSerializable<Administr
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAdministratorListResult;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -63,14 +64,21 @@ public final class ListQueueProperties implements JsonSerializable<ListQueueProp
      * @throws IOException If an error occurs while reading the ListQueueProperties.
      */
     public static ListQueueProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ListQueueProperties::new, (deserializedListQueueProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ListQueueProperties deserializedListQueueProperties = new ListQueueProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("metadata".equals(fieldName)) {
                     Map<String, String> metadata = reader.readMap(reader1 -> reader1.getString());
                     deserializedListQueueProperties.metadata = metadata;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedListQueueProperties;
+        });
     }
 }

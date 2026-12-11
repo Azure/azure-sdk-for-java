@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.AutomaticTuningServerMode;
 import com.azure.resourcemanager.sql.models.AutomaticTuningServerOptions;
@@ -123,8 +124,13 @@ public final class AutomaticTuningServerProperties implements JsonSerializable<A
      * @throws IOException If an error occurs while reading the AutomaticTuningServerProperties.
      */
     public static AutomaticTuningServerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AutomaticTuningServerProperties::new, (deserializedAutomaticTuningServerProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AutomaticTuningServerProperties deserializedAutomaticTuningServerProperties
+                = new AutomaticTuningServerProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("desiredState".equals(fieldName)) {
                     deserializedAutomaticTuningServerProperties.desiredState
                         = AutomaticTuningServerMode.fromString(reader.getString());
@@ -138,6 +144,9 @@ public final class AutomaticTuningServerProperties implements JsonSerializable<A
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAutomaticTuningServerProperties;
+        });
     }
 }

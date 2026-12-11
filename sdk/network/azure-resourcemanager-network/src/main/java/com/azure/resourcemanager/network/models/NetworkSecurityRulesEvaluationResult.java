@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -138,9 +139,13 @@ public final class NetworkSecurityRulesEvaluationResult
      * @throws IOException If an error occurs while reading the NetworkSecurityRulesEvaluationResult.
      */
     public static NetworkSecurityRulesEvaluationResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkSecurityRulesEvaluationResult::new,
-            (deserializedNetworkSecurityRulesEvaluationResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkSecurityRulesEvaluationResult deserializedNetworkSecurityRulesEvaluationResult
+                = new NetworkSecurityRulesEvaluationResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedNetworkSecurityRulesEvaluationResult.name = reader.getString();
                 } else if ("protocolMatched".equals(fieldName)) {
@@ -161,6 +166,9 @@ public final class NetworkSecurityRulesEvaluationResult
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkSecurityRulesEvaluationResult;
+        });
     }
 }

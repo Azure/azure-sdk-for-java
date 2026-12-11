@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,8 +93,12 @@ public final class BurstingConstants implements JsonSerializable<BurstingConstan
      * @throws IOException If an error occurs while reading the BurstingConstants.
      */
     public static BurstingConstants fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BurstingConstants::new, (deserializedBurstingConstants, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BurstingConstants deserializedBurstingConstants = new BurstingConstants();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("burstFloorIOPS".equals(fieldName)) {
                     deserializedBurstingConstants.burstFloorIops = reader.getNullable(JsonReader::getInt);
                 } else if ("burstIOScalar".equals(fieldName)) {
@@ -103,6 +108,9 @@ public final class BurstingConstants implements JsonSerializable<BurstingConstan
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBurstingConstants;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservice.models.TrustedAccessRoleRule;
 import java.io.IOException;
@@ -96,8 +97,12 @@ public final class TrustedAccessRoleInner implements JsonSerializable<TrustedAcc
      * @throws IOException If an error occurs while reading the TrustedAccessRoleInner.
      */
     public static TrustedAccessRoleInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TrustedAccessRoleInner::new, (deserializedTrustedAccessRoleInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TrustedAccessRoleInner deserializedTrustedAccessRoleInner = new TrustedAccessRoleInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sourceResourceType".equals(fieldName)) {
                     deserializedTrustedAccessRoleInner.sourceResourceType = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -109,6 +114,9 @@ public final class TrustedAccessRoleInner implements JsonSerializable<TrustedAcc
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTrustedAccessRoleInner;
+        });
     }
 }

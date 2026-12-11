@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.RestorableTableResourcesGetResultInner;
 import java.io.IOException;
@@ -81,9 +82,13 @@ public final class RestorableTableResourcesListResult implements JsonSerializabl
      * @throws IOException If an error occurs while reading the RestorableTableResourcesListResult.
      */
     public static RestorableTableResourcesListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorableTableResourcesListResult::new,
-            (deserializedRestorableTableResourcesListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorableTableResourcesListResult deserializedRestorableTableResourcesListResult
+                = new RestorableTableResourcesListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<RestorableTableResourcesGetResultInner> value
                         = reader.readArray(reader1 -> RestorableTableResourcesGetResultInner.fromJson(reader1));
@@ -93,6 +98,9 @@ public final class RestorableTableResourcesListResult implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorableTableResourcesListResult;
+        });
     }
 }

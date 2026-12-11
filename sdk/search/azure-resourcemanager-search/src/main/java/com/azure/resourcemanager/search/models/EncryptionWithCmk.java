@@ -7,6 +7,7 @@ package com.azure.resourcemanager.search.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,8 +95,12 @@ public final class EncryptionWithCmk implements JsonSerializable<EncryptionWithC
      * @throws IOException If an error occurs while reading the EncryptionWithCmk.
      */
     public static EncryptionWithCmk fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.search.implementation.ResourceManagerUtils.readObject(jsonReader,
-            EncryptionWithCmk::new, (deserializedEncryptionWithCmk, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            EncryptionWithCmk deserializedEncryptionWithCmk = new EncryptionWithCmk();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enforcement".equals(fieldName)) {
                     deserializedEncryptionWithCmk.enforcement = SearchEncryptionWithCmk.fromString(reader.getString());
                 } else if ("encryptionComplianceStatus".equals(fieldName)) {
@@ -104,6 +109,9 @@ public final class EncryptionWithCmk implements JsonSerializable<EncryptionWithC
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedEncryptionWithCmk;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -133,8 +134,12 @@ public final class PatchInstallationDetail implements JsonSerializable<PatchInst
      * @throws IOException If an error occurs while reading the PatchInstallationDetail.
      */
     public static PatchInstallationDetail fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PatchInstallationDetail::new, (deserializedPatchInstallationDetail, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PatchInstallationDetail deserializedPatchInstallationDetail = new PatchInstallationDetail();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("patchId".equals(fieldName)) {
                     deserializedPatchInstallationDetail.patchId = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -152,6 +157,9 @@ public final class PatchInstallationDetail implements JsonSerializable<PatchInst
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPatchInstallationDetail;
+        });
     }
 }

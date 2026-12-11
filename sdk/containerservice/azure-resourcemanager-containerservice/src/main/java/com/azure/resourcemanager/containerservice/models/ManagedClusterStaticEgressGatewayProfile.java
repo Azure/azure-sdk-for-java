@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,15 +77,22 @@ public final class ManagedClusterStaticEgressGatewayProfile
      * @throws IOException If an error occurs while reading the ManagedClusterStaticEgressGatewayProfile.
      */
     public static ManagedClusterStaticEgressGatewayProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterStaticEgressGatewayProfile::new,
-            (deserializedManagedClusterStaticEgressGatewayProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterStaticEgressGatewayProfile deserializedManagedClusterStaticEgressGatewayProfile
+                = new ManagedClusterStaticEgressGatewayProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enabled".equals(fieldName)) {
                     deserializedManagedClusterStaticEgressGatewayProfile.enabled
                         = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterStaticEgressGatewayProfile;
+        });
     }
 }

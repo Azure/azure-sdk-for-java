@@ -1,16 +1,13 @@
 # Release History
 
-## 2.55.0-beta.1 (Unreleased)
-
-### Features Added
-
-- Supported enabling/disabling authentication through access keys for `RedisCache`.
-
-### Breaking Changes
-
-### Bugs Fixed
+## 2.54.2 (2026-12-11)
 
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.55.0` to version `2.56.2`.
+
 
 ## 2.54.1 (2026-11-02)
 
@@ -20,13 +17,15 @@
 
 - Upgraded `azure-resourcemanager-resources` from `2.55.0` to version `2.56.1`.
 
+
 ## 2.53.12 (2026-10-09)
 
 ### Other Changes
 
 #### Dependency Updates
 
-- Upgraded `azure-resourcemanager-resources` from `2.54.4` to version `2.55.0`.
+- Upgraded `azure-resourcemanager-resources` from `2.54.3` to version `2.55.0`.
+
 
 ## 2.53.11 (2026-10-06)
 
@@ -34,7 +33,8 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-resourcemanager-resources` from `2.54.3` to version `2.54.4`.
+- Upgraded `azure-resourcemanager-resources` from `2.54.2` to version `2.54.4`.
+
 
 ## 2.53.10 (2026-08-18)
 
@@ -42,7 +42,8 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-resourcemanager-resources` from `2.54.2` to version `2.54.3`.
+- Upgraded `azure-resourcemanager-resources` from `2.54.1` to version `2.54.3`.
+
 
 ## 2.53.9 (2026-07-01)
 
@@ -50,7 +51,7 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-resourcemanager-resources` from `2.54.1` to version `2.54.2`.
+- Upgraded `azure-resourcemanager-resources` from `2.54.0` to version `2.54.2`.
 
 
 ## 2.53.8 (2026-05-05)
@@ -60,6 +61,7 @@
 #### Dependency Updates
 
 - Upgraded `azure-resourcemanager-resources` from `2.54.0` to version `2.54.1`.
+
 
 ## 2.53.7 (2026-03-30)
 
@@ -78,13 +80,15 @@
 
 - Upgraded core dependencies.
 
+
 ## 2.53.5 (2025-11-24)
 
 ### Other Changes
 
 #### Dependency Updates
 
-- Updated core dependency from resources.
+- Upgraded `azure-resourcemanager-resources` from `2.53.3` to version `2.53.5`.
+
 
 ## 2.53.4 (2025-10-27)
 
@@ -92,7 +96,8 @@
 
 #### Dependency Updates
 
-- Updated core dependency from resources.
+- Upgraded `azure-resourcemanager-resources` from `2.53.2` to version `2.53.3`.
+
 
 ## 2.53.3 (2025-09-24)
 

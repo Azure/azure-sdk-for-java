@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -206,8 +207,12 @@ public final class TriggerParametersUpdate implements JsonSerializable<TriggerPa
      * @throws IOException If an error occurs while reading the TriggerParametersUpdate.
      */
     public static TriggerParametersUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TriggerParametersUpdate::new, (deserializedTriggerParametersUpdate, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TriggerParametersUpdate deserializedTriggerParametersUpdate = new TriggerParametersUpdate();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("startFrom".equals(fieldName)) {
                     deserializedTriggerParametersUpdate.startFrom = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -224,6 +229,9 @@ public final class TriggerParametersUpdate implements JsonSerializable<TriggerPa
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTriggerParametersUpdate;
+        });
     }
 }

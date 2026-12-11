@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.fluent.models.OriginUpdatePropertiesParameters;
 import java.io.IOException;
@@ -339,14 +340,21 @@ public final class OriginUpdateParameters implements JsonSerializable<OriginUpda
      * @throws IOException If an error occurs while reading the OriginUpdateParameters.
      */
     public static OriginUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            OriginUpdateParameters::new, (deserializedOriginUpdateParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            OriginUpdateParameters deserializedOriginUpdateParameters = new OriginUpdateParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("properties".equals(fieldName)) {
                     deserializedOriginUpdateParameters.innerProperties
                         = OriginUpdatePropertiesParameters.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedOriginUpdateParameters;
+        });
     }
 }

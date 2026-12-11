@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,13 +74,20 @@ public final class PrivateEndpointProperty implements JsonSerializable<PrivateEn
      * @throws IOException If an error occurs while reading the PrivateEndpointProperty.
      */
     public static PrivateEndpointProperty fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PrivateEndpointProperty::new, (deserializedPrivateEndpointProperty, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PrivateEndpointProperty deserializedPrivateEndpointProperty = new PrivateEndpointProperty();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedPrivateEndpointProperty.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPrivateEndpointProperty;
+        });
     }
 }

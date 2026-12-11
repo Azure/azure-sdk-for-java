@@ -7,6 +7,7 @@ package com.azure.resourcemanager.search.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,8 +109,12 @@ public final class DataPlaneAuthOptions implements JsonSerializable<DataPlaneAut
      * @throws IOException If an error occurs while reading the DataPlaneAuthOptions.
      */
     public static DataPlaneAuthOptions fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.search.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DataPlaneAuthOptions::new, (deserializedDataPlaneAuthOptions, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DataPlaneAuthOptions deserializedDataPlaneAuthOptions = new DataPlaneAuthOptions();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("apiKeyOnly".equals(fieldName)) {
                     deserializedDataPlaneAuthOptions.apiKeyOnly = reader.readUntyped();
                 } else if ("aadOrApiKey".equals(fieldName)) {
@@ -117,6 +122,9 @@ public final class DataPlaneAuthOptions implements JsonSerializable<DataPlaneAut
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDataPlaneAuthOptions;
+        });
     }
 }

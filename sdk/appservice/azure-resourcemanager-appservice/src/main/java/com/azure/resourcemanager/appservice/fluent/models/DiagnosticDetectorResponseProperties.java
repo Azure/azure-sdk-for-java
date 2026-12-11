@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.DetectorAbnormalTimePeriod;
 import com.azure.resourcemanager.appservice.models.DiagnosticMetricSet;
@@ -195,9 +196,13 @@ public final class DiagnosticDetectorResponseProperties
      * @throws IOException If an error occurs while reading the DiagnosticDetectorResponseProperties.
      */
     public static DiagnosticDetectorResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DiagnosticDetectorResponseProperties::new,
-            (deserializedDiagnosticDetectorResponseProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DiagnosticDetectorResponseProperties deserializedDiagnosticDetectorResponseProperties
+                = new DiagnosticDetectorResponseProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("startTime".equals(fieldName)) {
                     deserializedDiagnosticDetectorResponseProperties.startTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -228,6 +233,9 @@ public final class DiagnosticDetectorResponseProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDiagnosticDetectorResponseProperties;
+        });
     }
 }

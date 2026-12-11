@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -286,8 +287,12 @@ public final class DeploymentProperties implements JsonSerializable<DeploymentPr
      * @throws IOException If an error occurs while reading the DeploymentProperties.
      */
     public static DeploymentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DeploymentProperties::new, (deserializedDeploymentProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DeploymentProperties deserializedDeploymentProperties = new DeploymentProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("status".equals(fieldName)) {
                     deserializedDeploymentProperties.status = reader.getNullable(JsonReader::getInt);
                 } else if ("message".equals(fieldName)) {
@@ -311,6 +316,9 @@ public final class DeploymentProperties implements JsonSerializable<DeploymentPr
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDeploymentProperties;
+        });
     }
 }

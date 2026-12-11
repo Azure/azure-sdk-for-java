@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,8 +109,12 @@ public final class Trigger implements JsonSerializable<Trigger> {
      */
     @Generated
     public static Trigger fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader, Trigger::new,
-            (deserializedTrigger, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Trigger deserializedTrigger = new Trigger();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("lifetime_percentage".equals(fieldName)) {
                     deserializedTrigger.lifetimePercentage = reader.getNullable(JsonReader::getInt);
                 } else if ("days_before_expiry".equals(fieldName)) {
@@ -117,6 +122,9 @@ public final class Trigger implements JsonSerializable<Trigger> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTrigger;
+        });
     }
 }

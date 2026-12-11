@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -199,9 +200,13 @@ public final class VirtualMachineScaleSetUpdateStorageProfile
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetUpdateStorageProfile.
      */
     public static VirtualMachineScaleSetUpdateStorageProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualMachineScaleSetUpdateStorageProfile::new,
-            (deserializedVirtualMachineScaleSetUpdateStorageProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualMachineScaleSetUpdateStorageProfile deserializedVirtualMachineScaleSetUpdateStorageProfile
+                = new VirtualMachineScaleSetUpdateStorageProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("imageReference".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetUpdateStorageProfile.imageReference
                         = ImageReference.fromJson(reader);
@@ -221,6 +226,9 @@ public final class VirtualMachineScaleSetUpdateStorageProfile
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualMachineScaleSetUpdateStorageProfile;
+        });
     }
 }

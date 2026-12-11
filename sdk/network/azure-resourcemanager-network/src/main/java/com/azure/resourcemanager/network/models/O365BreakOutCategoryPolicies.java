@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -125,8 +126,12 @@ public final class O365BreakOutCategoryPolicies implements JsonSerializable<O365
      * @throws IOException If an error occurs while reading the O365BreakOutCategoryPolicies.
      */
     public static O365BreakOutCategoryPolicies fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            O365BreakOutCategoryPolicies::new, (deserializedO365BreakOutCategoryPolicies, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            O365BreakOutCategoryPolicies deserializedO365BreakOutCategoryPolicies = new O365BreakOutCategoryPolicies();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("allow".equals(fieldName)) {
                     deserializedO365BreakOutCategoryPolicies.allow = reader.getNullable(JsonReader::getBoolean);
                 } else if ("optimize".equals(fieldName)) {
@@ -137,6 +142,9 @@ public final class O365BreakOutCategoryPolicies implements JsonSerializable<O365
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedO365BreakOutCategoryPolicies;
+        });
     }
 }

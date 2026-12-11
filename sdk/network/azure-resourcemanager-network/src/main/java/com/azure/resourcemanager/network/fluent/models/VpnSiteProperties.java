@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AddressSpace;
 import com.azure.resourcemanager.network.models.BgpSettings;
@@ -317,8 +318,12 @@ public final class VpnSiteProperties implements JsonSerializable<VpnSiteProperti
      * @throws IOException If an error occurs while reading the VpnSiteProperties.
      */
     public static VpnSiteProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VpnSiteProperties::new, (deserializedVpnSiteProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VpnSiteProperties deserializedVpnSiteProperties = new VpnSiteProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("virtualWan".equals(fieldName)) {
                     deserializedVpnSiteProperties.virtualWan = SubResource.fromJson(reader);
                 } else if ("deviceProperties".equals(fieldName)) {
@@ -344,6 +349,9 @@ public final class VpnSiteProperties implements JsonSerializable<VpnSiteProperti
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVpnSiteProperties;
+        });
     }
 }

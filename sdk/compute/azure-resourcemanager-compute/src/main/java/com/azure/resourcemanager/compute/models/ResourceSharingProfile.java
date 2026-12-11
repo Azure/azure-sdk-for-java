@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -82,14 +83,21 @@ public final class ResourceSharingProfile implements JsonSerializable<ResourceSh
      * @throws IOException If an error occurs while reading the ResourceSharingProfile.
      */
     public static ResourceSharingProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ResourceSharingProfile::new, (deserializedResourceSharingProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ResourceSharingProfile deserializedResourceSharingProfile = new ResourceSharingProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("subscriptionIds".equals(fieldName)) {
                     List<SubResource> subscriptionIds = reader.readArray(reader1 -> SubResource.fromJson(reader1));
                     deserializedResourceSharingProfile.subscriptionIds = subscriptionIds;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedResourceSharingProfile;
+        });
     }
 }

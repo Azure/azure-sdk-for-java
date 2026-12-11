@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -66,14 +67,21 @@ public final class SourcePortStats implements JsonSerializable<SourcePortStats> 
      * @throws IOException If an error occurs while reading the SourcePortStats.
      */
     public static SourcePortStats fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SourcePortStats::new, (deserializedSourcePortStats, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SourcePortStats deserializedSourcePortStats = new SourcePortStats();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("peerings".equals(fieldName)) {
                     List<PeeringHealth> peerings = reader.readArray(reader1 -> PeeringHealth.fromJson(reader1));
                     deserializedSourcePortStats.peerings = peerings;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSourcePortStats;
+        });
     }
 }

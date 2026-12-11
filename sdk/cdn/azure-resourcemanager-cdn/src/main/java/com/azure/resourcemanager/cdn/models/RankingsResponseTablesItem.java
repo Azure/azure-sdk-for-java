@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -81,8 +82,12 @@ public final class RankingsResponseTablesItem implements JsonSerializable<Rankin
      * @throws IOException If an error occurs while reading the RankingsResponseTablesItem.
      */
     public static RankingsResponseTablesItem fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RankingsResponseTablesItem::new, (deserializedRankingsResponseTablesItem, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RankingsResponseTablesItem deserializedRankingsResponseTablesItem = new RankingsResponseTablesItem();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("ranking".equals(fieldName)) {
                     deserializedRankingsResponseTablesItem.ranking = reader.getString();
                 } else if ("data".equals(fieldName)) {
@@ -92,6 +97,9 @@ public final class RankingsResponseTablesItem implements JsonSerializable<Rankin
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRankingsResponseTablesItem;
+        });
     }
 }

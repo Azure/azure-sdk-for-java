@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -85,8 +86,12 @@ public final class PeeringStats implements JsonSerializable<PeeringStats> {
      * @throws IOException If an error occurs while reading the PeeringStats.
      */
     public static PeeringStats fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PeeringStats::new, (deserializedPeeringStats, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PeeringStats deserializedPeeringStats = new PeeringStats();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("timestamp".equals(fieldName)) {
                     deserializedPeeringStats.timestamp = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -96,6 +101,9 @@ public final class PeeringStats implements JsonSerializable<PeeringStats> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPeeringStats;
+        });
     }
 }

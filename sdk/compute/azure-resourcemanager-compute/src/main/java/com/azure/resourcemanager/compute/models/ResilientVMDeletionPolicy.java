@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,13 +77,20 @@ public final class ResilientVMDeletionPolicy implements JsonSerializable<Resilie
      * @throws IOException If an error occurs while reading the ResilientVMDeletionPolicy.
      */
     public static ResilientVMDeletionPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ResilientVMDeletionPolicy::new, (deserializedResilientVMDeletionPolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ResilientVMDeletionPolicy deserializedResilientVMDeletionPolicy = new ResilientVMDeletionPolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enabled".equals(fieldName)) {
                     deserializedResilientVMDeletionPolicy.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedResilientVMDeletionPolicy;
+        });
     }
 }

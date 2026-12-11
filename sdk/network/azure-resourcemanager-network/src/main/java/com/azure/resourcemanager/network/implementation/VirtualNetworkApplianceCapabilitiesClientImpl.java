@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.network.implementation;
 
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,11 +22,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.VirtualNetworkApplianceCapabilitiesClient;
@@ -122,42 +120,46 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified capability of a virtual network appliance along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualNetworkApplianceCapabilityInner>> getWithResponseAsync(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualNetworkApplianceName, "virtualNetworkApplianceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capabilityName, "capabilityName")) != null) {
-            return Mono.error(validationError);
+        if (virtualNetworkApplianceName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter virtualNetworkApplianceName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkApplianceName, capabilityName,
-            APPLICATION_JSON, context), () -> this.client.getContext());
+        if (capabilityName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter capabilityName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, virtualNetworkApplianceName, capabilityName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -176,26 +178,43 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualNetworkApplianceCapabilityInner>> getWithResponseAsync(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualNetworkApplianceName, "virtualNetworkApplianceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capabilityName, "capabilityName")) != null) {
-            return Mono.error(validationError);
+        if (virtualNetworkApplianceName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter virtualNetworkApplianceName is required and cannot be null."));
         }
+        if (capabilityName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter capabilityName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkApplianceName, capabilityName,
-            APPLICATION_JSON, context);
+        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            virtualNetworkApplianceName, capabilityName, accept, context);
     }
 
-    @Override
+    /**
+     * Gets the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified capability of a virtual network appliance on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkApplianceCapabilityInner> getAsync(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName) {
@@ -203,46 +222,89 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified capability of a virtual network appliance along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualNetworkApplianceCapabilityInner> getWithResponse(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName, Context context) {
         return getWithResponseAsync(resourceGroupName, virtualNetworkApplianceName, capabilityName, context).block();
     }
 
-    @Override
+    /**
+     * Gets the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the specified capability of a virtual network appliance.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkApplianceCapabilityInner get(String resourceGroupName, String virtualNetworkApplianceName,
         String capabilityName) {
         return getWithResponse(resourceGroupName, virtualNetworkApplianceName, capabilityName, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates or updates a capability on a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @param parameters Parameters supplied to the create or update virtual network appliance capability operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a capability enabled on a virtual network appliance along with {@link Response} on successful completion
+     * of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName, VirtualNetworkApplianceCapabilityInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualNetworkApplianceName, "virtualNetworkApplianceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capabilityName, "capabilityName")) != null) {
-            return Mono.error(validationError);
+        if (virtualNetworkApplianceName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter virtualNetworkApplianceName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (capabilityName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter capabilityName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
-            virtualNetworkApplianceName, capabilityName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
-            () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+                this.client.getSubscriptionId(), resourceGroupName, virtualNetworkApplianceName, capabilityName,
+                contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -263,31 +325,50 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName, VirtualNetworkApplianceCapabilityInner parameters,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualNetworkApplianceName, "virtualNetworkApplianceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capabilityName, "capabilityName")) != null) {
-            return Mono.error(validationError);
+        if (virtualNetworkApplianceName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter virtualNetworkApplianceName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (capabilityName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter capabilityName is required and cannot be null."));
+        }
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkApplianceName, capabilityName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+            resourceGroupName, virtualNetworkApplianceName, capabilityName, contentType, accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Creates or updates a capability on a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @param parameters Parameters supplied to the create or update virtual network appliance capability operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of a capability enabled on a virtual network appliance.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VirtualNetworkApplianceCapabilityInner>, VirtualNetworkApplianceCapabilityInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String virtualNetworkApplianceName, String capabilityName,
@@ -324,7 +405,18 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             VirtualNetworkApplianceCapabilityInner.class, context);
     }
 
-    @Override
+    /**
+     * Creates or updates a capability on a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @param parameters Parameters supplied to the create or update virtual network appliance capability operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of a capability enabled on a virtual network appliance.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkApplianceCapabilityInner>, VirtualNetworkApplianceCapabilityInner>
         beginCreateOrUpdate(String resourceGroupName, String virtualNetworkApplianceName, String capabilityName,
@@ -333,7 +425,19 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates a capability on a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @param parameters Parameters supplied to the create or update virtual network appliance capability operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of a capability enabled on a virtual network appliance.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkApplianceCapabilityInner>, VirtualNetworkApplianceCapabilityInner>
         beginCreateOrUpdate(String resourceGroupName, String virtualNetworkApplianceName, String capabilityName,
@@ -344,7 +448,18 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Creates or updates a capability on a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @param parameters Parameters supplied to the create or update virtual network appliance capability operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a capability enabled on a virtual network appliance on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkApplianceCapabilityInner> createOrUpdateAsync(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName, VirtualNetworkApplianceCapabilityInner parameters) {
@@ -374,14 +489,37 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Creates or updates a capability on a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @param parameters Parameters supplied to the create or update virtual network appliance capability operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a capability enabled on a virtual network appliance.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkApplianceCapabilityInner createOrUpdate(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName, VirtualNetworkApplianceCapabilityInner parameters) {
         return createOrUpdateAsync(resourceGroupName, virtualNetworkApplianceName, capabilityName, parameters).block();
     }
 
-    @Override
+    /**
+     * Creates or updates a capability on a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @param parameters Parameters supplied to the create or update virtual network appliance capability operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a capability enabled on a virtual network appliance.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkApplianceCapabilityInner createOrUpdate(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName, VirtualNetworkApplianceCapabilityInner parameters,
@@ -390,26 +528,45 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             .block();
     }
 
-    @Override
+    /**
+     * Deletes the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualNetworkApplianceName, "virtualNetworkApplianceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capabilityName, "capabilityName")) != null) {
-            return Mono.error(validationError);
+        if (virtualNetworkApplianceName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter virtualNetworkApplianceName is required and cannot be null."));
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkApplianceName, capabilityName, context),
-            () -> this.client.getContext());
+        if (capabilityName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter capabilityName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        return FluxUtil
+            .withContext(
+                context -> service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                    resourceGroupName, virtualNetworkApplianceName, capabilityName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -427,25 +584,42 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualNetworkApplianceName, "virtualNetworkApplianceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(capabilityName, "capabilityName")) != null) {
-            return Mono.error(validationError);
+        if (virtualNetworkApplianceName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter virtualNetworkApplianceName is required and cannot be null."));
         }
+        if (capabilityName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter capabilityName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, virtualNetworkApplianceName, capabilityName, context);
+        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            virtualNetworkApplianceName, capabilityName, context);
     }
 
-    @Override
+    /**
+     * Deletes the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName,
         String virtualNetworkApplianceName, String capabilityName) {
@@ -477,14 +651,35 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             context);
     }
 
-    @Override
+    /**
+     * Deletes the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualNetworkApplianceName,
         String capabilityName) {
         return this.beginDeleteAsync(resourceGroupName, virtualNetworkApplianceName, capabilityName).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualNetworkApplianceName,
         String capabilityName, Context context) {
@@ -492,7 +687,17 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String virtualNetworkApplianceName, String capabilityName) {
         return beginDeleteAsync(resourceGroupName, virtualNetworkApplianceName, capabilityName).last()
@@ -518,13 +723,32 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualNetworkApplianceName, String capabilityName) {
         deleteAsync(resourceGroupName, virtualNetworkApplianceName, capabilityName).block();
     }
 
-    @Override
+    /**
+     * Deletes the specified capability of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param capabilityName The name of the virtual network appliance capability.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualNetworkApplianceName, String capabilityName,
         Context context) {
@@ -545,22 +769,30 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkApplianceCapabilityInner>> listSinglePageAsync(String resourceGroupName,
         String virtualNetworkApplianceName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualNetworkApplianceName, "virtualNetworkApplianceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                    resourceGroupName, virtualNetworkApplianceName, APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (virtualNetworkApplianceName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter virtualNetworkApplianceName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, virtualNetworkApplianceName, accept, context))
+            .<PagedResponse<VirtualNetworkApplianceCapabilityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -578,24 +810,42 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkApplianceCapabilityInner>> listSinglePageAsync(String resourceGroupName,
         String virtualNetworkApplianceName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(virtualNetworkApplianceName, "virtualNetworkApplianceName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
+        if (virtualNetworkApplianceName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter virtualNetworkApplianceName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                resourceGroupName, virtualNetworkApplianceName, APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+                virtualNetworkApplianceName, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets all capabilities of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all capabilities of a virtual network appliance as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<VirtualNetworkApplianceCapabilityInner> listAsync(String resourceGroupName,
         String virtualNetworkApplianceName) {
@@ -621,14 +871,33 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets all capabilities of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all capabilities of a virtual network appliance as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkApplianceCapabilityInner> list(String resourceGroupName,
         String virtualNetworkApplianceName) {
         return new PagedIterable<>(listAsync(resourceGroupName, virtualNetworkApplianceName));
     }
 
-    @Override
+    /**
+     * Gets all capabilities of a virtual network appliance.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param virtualNetworkApplianceName The name of the virtual network appliance.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return all capabilities of a virtual network appliance as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkApplianceCapabilityInner> list(String resourceGroupName,
         String virtualNetworkApplianceName, Context context) {
@@ -647,17 +916,18 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkApplianceCapabilityInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<VirtualNetworkApplianceCapabilityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -674,15 +944,17 @@ public final class VirtualNetworkApplianceCapabilitiesClientImpl implements Virt
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkApplianceCapabilityInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -197,8 +198,12 @@ public final class AzureActiveDirectory implements JsonSerializable<AzureActiveD
      * @throws IOException If an error occurs while reading the AzureActiveDirectory.
      */
     public static AzureActiveDirectory fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AzureActiveDirectory::new, (deserializedAzureActiveDirectory, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AzureActiveDirectory deserializedAzureActiveDirectory = new AzureActiveDirectory();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enabled".equals(fieldName)) {
                     deserializedAzureActiveDirectory.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("registration".equals(fieldName)) {
@@ -212,6 +217,9 @@ public final class AzureActiveDirectory implements JsonSerializable<AzureActiveD
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAzureActiveDirectory;
+        });
     }
 }

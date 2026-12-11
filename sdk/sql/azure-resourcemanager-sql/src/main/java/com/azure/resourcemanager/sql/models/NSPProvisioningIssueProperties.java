@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -125,8 +126,13 @@ public final class NSPProvisioningIssueProperties implements JsonSerializable<NS
      * @throws IOException If an error occurs while reading the NSPProvisioningIssueProperties.
      */
     public static NSPProvisioningIssueProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NSPProvisioningIssueProperties::new, (deserializedNSPProvisioningIssueProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NSPProvisioningIssueProperties deserializedNSPProvisioningIssueProperties
+                = new NSPProvisioningIssueProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("issueType".equals(fieldName)) {
                     deserializedNSPProvisioningIssueProperties.issueType = reader.getString();
                 } else if ("severity".equals(fieldName)) {
@@ -142,6 +148,9 @@ public final class NSPProvisioningIssueProperties implements JsonSerializable<NS
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNSPProvisioningIssueProperties;
+        });
     }
 }

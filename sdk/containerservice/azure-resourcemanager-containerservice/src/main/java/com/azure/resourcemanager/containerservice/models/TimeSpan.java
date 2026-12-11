@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -104,8 +105,12 @@ public final class TimeSpan implements JsonSerializable<TimeSpan> {
      * @throws IOException If an error occurs while reading the TimeSpan.
      */
     public static TimeSpan fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TimeSpan::new, (deserializedTimeSpan, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TimeSpan deserializedTimeSpan = new TimeSpan();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("start".equals(fieldName)) {
                     deserializedTimeSpan.start = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -115,6 +120,9 @@ public final class TimeSpan implements JsonSerializable<TimeSpan> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTimeSpan;
+        });
     }
 }

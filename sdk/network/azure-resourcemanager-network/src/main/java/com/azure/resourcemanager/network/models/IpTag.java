@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -127,8 +128,12 @@ public final class IpTag implements JsonSerializable<IpTag> {
      * @throws IOException If an error occurs while reading the IpTag.
      */
     public static IpTag fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader, IpTag::new,
-            (deserializedIpTag, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            IpTag deserializedIpTag = new IpTag();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("ipTagType".equals(fieldName)) {
                     deserializedIpTag.ipTagType = reader.getString();
                 } else if ("tag".equals(fieldName)) {
@@ -138,6 +143,9 @@ public final class IpTag implements JsonSerializable<IpTag> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedIpTag;
+        });
     }
 }

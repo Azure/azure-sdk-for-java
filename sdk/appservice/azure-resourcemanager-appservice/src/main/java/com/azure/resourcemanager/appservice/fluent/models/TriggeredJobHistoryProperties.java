@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.TriggeredJobRun;
 import java.io.IOException;
@@ -67,14 +68,22 @@ public final class TriggeredJobHistoryProperties implements JsonSerializable<Tri
      * @throws IOException If an error occurs while reading the TriggeredJobHistoryProperties.
      */
     public static TriggeredJobHistoryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TriggeredJobHistoryProperties::new, (deserializedTriggeredJobHistoryProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TriggeredJobHistoryProperties deserializedTriggeredJobHistoryProperties
+                = new TriggeredJobHistoryProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("runs".equals(fieldName)) {
                     List<TriggeredJobRun> runs = reader.readArray(reader1 -> TriggeredJobRun.fromJson(reader1));
                     deserializedTriggeredJobHistoryProperties.runs = runs;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTriggeredJobHistoryProperties;
+        });
     }
 }

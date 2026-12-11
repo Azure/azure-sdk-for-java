@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,14 +75,21 @@ public final class ManagedInstancePrivateEndpointProperty
      * @throws IOException If an error occurs while reading the ManagedInstancePrivateEndpointProperty.
      */
     public static ManagedInstancePrivateEndpointProperty fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedInstancePrivateEndpointProperty::new,
-            (deserializedManagedInstancePrivateEndpointProperty, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedInstancePrivateEndpointProperty deserializedManagedInstancePrivateEndpointProperty
+                = new ManagedInstancePrivateEndpointProperty();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedManagedInstancePrivateEndpointProperty.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedInstancePrivateEndpointProperty;
+        });
     }
 }

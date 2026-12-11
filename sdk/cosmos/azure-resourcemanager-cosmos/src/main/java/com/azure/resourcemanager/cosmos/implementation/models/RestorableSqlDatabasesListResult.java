@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.RestorableSqlDatabaseGetResultInner;
 import java.io.IOException;
@@ -81,9 +82,13 @@ public final class RestorableSqlDatabasesListResult implements JsonSerializable<
      * @throws IOException If an error occurs while reading the RestorableSqlDatabasesListResult.
      */
     public static RestorableSqlDatabasesListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorableSqlDatabasesListResult::new,
-            (deserializedRestorableSqlDatabasesListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorableSqlDatabasesListResult deserializedRestorableSqlDatabasesListResult
+                = new RestorableSqlDatabasesListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<RestorableSqlDatabaseGetResultInner> value
                         = reader.readArray(reader1 -> RestorableSqlDatabaseGetResultInner.fromJson(reader1));
@@ -93,6 +98,9 @@ public final class RestorableSqlDatabasesListResult implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorableSqlDatabasesListResult;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -141,8 +142,12 @@ public final class FileServiceUsageProperties implements JsonSerializable<FileSe
      * @throws IOException If an error occurs while reading the FileServiceUsageProperties.
      */
     public static FileServiceUsageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FileServiceUsageProperties::new, (deserializedFileServiceUsageProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FileServiceUsageProperties deserializedFileServiceUsageProperties = new FileServiceUsageProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("storageAccountLimits".equals(fieldName)) {
                     deserializedFileServiceUsageProperties.storageAccountLimits = AccountLimits.fromJson(reader);
                 } else if ("fileShareLimits".equals(fieldName)) {
@@ -157,6 +162,9 @@ public final class FileServiceUsageProperties implements JsonSerializable<FileSe
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFileServiceUsageProperties;
+        });
     }
 }

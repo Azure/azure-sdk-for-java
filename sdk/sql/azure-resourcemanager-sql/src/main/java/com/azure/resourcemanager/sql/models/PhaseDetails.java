@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -76,8 +77,12 @@ public final class PhaseDetails implements JsonSerializable<PhaseDetails> {
      * @throws IOException If an error occurs while reading the PhaseDetails.
      */
     public static PhaseDetails fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PhaseDetails::new, (deserializedPhaseDetails, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PhaseDetails deserializedPhaseDetails = new PhaseDetails();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("phase".equals(fieldName)) {
                     deserializedPhaseDetails.phase = Phase.fromString(reader.getString());
                 } else if ("phaseInformation".equals(fieldName)) {
@@ -86,6 +91,9 @@ public final class PhaseDetails implements JsonSerializable<PhaseDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPhaseDetails;
+        });
     }
 }

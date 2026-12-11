@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -221,8 +222,12 @@ public final class AutoHealTriggers implements JsonSerializable<AutoHealTriggers
      * @throws IOException If an error occurs while reading the AutoHealTriggers.
      */
     public static AutoHealTriggers fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AutoHealTriggers::new, (deserializedAutoHealTriggers, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AutoHealTriggers deserializedAutoHealTriggers = new AutoHealTriggers();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("requests".equals(fieldName)) {
                     deserializedAutoHealTriggers.requests = RequestsBasedTrigger.fromJson(reader);
                 } else if ("privateBytesInKB".equals(fieldName)) {
@@ -244,6 +249,9 @@ public final class AutoHealTriggers implements JsonSerializable<AutoHealTriggers
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAutoHealTriggers;
+        });
     }
 }

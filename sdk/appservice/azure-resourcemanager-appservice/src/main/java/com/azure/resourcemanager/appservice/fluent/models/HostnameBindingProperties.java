@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.AzureResourceType;
 import com.azure.resourcemanager.appservice.models.CustomHostnameDnsRecordType;
@@ -276,8 +277,12 @@ public final class HostnameBindingProperties implements JsonSerializable<Hostnam
      * @throws IOException If an error occurs while reading the HostnameBindingProperties.
      */
     public static HostnameBindingProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            HostnameBindingProperties::new, (deserializedHostnameBindingProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            HostnameBindingProperties deserializedHostnameBindingProperties = new HostnameBindingProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("siteName".equals(fieldName)) {
                     deserializedHostnameBindingProperties.siteName = reader.getString();
                 } else if ("domainId".equals(fieldName)) {
@@ -301,6 +306,9 @@ public final class HostnameBindingProperties implements JsonSerializable<Hostnam
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedHostnameBindingProperties;
+        });
     }
 }

@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.network.implementation;
 
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,10 +22,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.network.fluent.ManagementGroupNetworkManagerConnectionsClient;
 import com.azure.resourcemanager.network.fluent.models.NetworkManagerConnectionInner;
 import com.azure.resourcemanager.network.implementation.models.NetworkManagerConnectionListResult;
@@ -114,31 +112,38 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Get a specified connection created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a specified connection created by this management group along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkManagerConnectionInner>> getWithResponseAsync(String managementGroupId,
         String networkManagerConnectionName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
-            return Mono.error(validationError);
+        if (managementGroupId == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerConnectionName, "networkManagerConnectionName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerConnectionName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter networkManagerConnectionName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            managementGroupId, networkManagerConnectionName, APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, managementGroupId,
+                networkManagerConnectionName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -156,63 +161,112 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkManagerConnectionInner>> getWithResponseAsync(String managementGroupId,
         String networkManagerConnectionName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
-            return Mono.error(validationError);
+        if (managementGroupId == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerConnectionName, "networkManagerConnectionName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerConnectionName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter networkManagerConnectionName is required and cannot be null."));
         }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId,
-            networkManagerConnectionName, APPLICATION_JSON, context);
+        return service.get(this.client.getEndpoint(), apiVersion, managementGroupId, networkManagerConnectionName,
+            accept, context);
     }
 
-    @Override
+    /**
+     * Get a specified connection created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a specified connection created by this management group on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkManagerConnectionInner> getAsync(String managementGroupId, String networkManagerConnectionName) {
         return getWithResponseAsync(managementGroupId, networkManagerConnectionName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Get a specified connection created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a specified connection created by this management group along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkManagerConnectionInner> getWithResponse(String managementGroupId,
         String networkManagerConnectionName, Context context) {
         return getWithResponseAsync(managementGroupId, networkManagerConnectionName, context).block();
     }
 
-    @Override
+    /**
+     * Get a specified connection created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a specified connection created by this management group.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkManagerConnectionInner get(String managementGroupId, String networkManagerConnectionName) {
         return getWithResponse(managementGroupId, networkManagerConnectionName, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Create a network manager connection on this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @param parameters Network manager connection to be created/updated.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the Network Manager Connection resource along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkManagerConnectionInner>> createOrUpdateWithResponseAsync(String managementGroupId,
         String networkManagerConnectionName, NetworkManagerConnectionInner parameters) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
-            return Mono.error(validationError);
+        if (managementGroupId == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerConnectionName, "networkManagerConnectionName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerConnectionName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter networkManagerConnectionName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId, networkManagerConnectionName, APPLICATION_JSON,
-            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion, managementGroupId,
+                networkManagerConnectionName, contentType, accept, parameters, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -231,27 +285,42 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkManagerConnectionInner>> createOrUpdateWithResponseAsync(String managementGroupId,
         String networkManagerConnectionName, NetworkManagerConnectionInner parameters, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
-            return Mono.error(validationError);
+        if (managementGroupId == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerConnectionName, "networkManagerConnectionName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerConnectionName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter networkManagerConnectionName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
-            return Mono.error(validationError);
+        if (parameters == null) {
+            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
         } else {
             parameters.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId,
-            networkManagerConnectionName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, managementGroupId,
+            networkManagerConnectionName, contentType, accept, parameters, context);
     }
 
-    @Override
+    /**
+     * Create a network manager connection on this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @param parameters Network manager connection to be created/updated.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the Network Manager Connection resource on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkManagerConnectionInner> createOrUpdateAsync(String managementGroupId,
         String networkManagerConnectionName, NetworkManagerConnectionInner parameters) {
@@ -259,7 +328,18 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Create a network manager connection on this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @param parameters Network manager connection to be created/updated.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the Network Manager Connection resource along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkManagerConnectionInner> createOrUpdateWithResponse(String managementGroupId,
         String networkManagerConnectionName, NetworkManagerConnectionInner parameters, Context context) {
@@ -267,7 +347,17 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
             .block();
     }
 
-    @Override
+    /**
+     * Create a network manager connection on this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @param parameters Network manager connection to be created/updated.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the Network Manager Connection resource.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkManagerConnectionInner createOrUpdate(String managementGroupId, String networkManagerConnectionName,
         NetworkManagerConnectionInner parameters) {
@@ -275,21 +365,35 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
             .getValue();
     }
 
-    @Override
+    /**
+     * Delete specified pending connection created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String managementGroupId, String networkManagerConnectionName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
-            return Mono.error(validationError);
+        if (managementGroupId == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerConnectionName, "networkManagerConnectionName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerConnectionName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter networkManagerConnectionName is required and cannot be null."));
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            managementGroupId, networkManagerConnectionName, context), () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        return FluxUtil
+            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion, managementGroupId,
+                networkManagerConnectionName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -306,36 +410,66 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String managementGroupId, String networkManagerConnectionName,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
-            return Mono.error(validationError);
+        if (managementGroupId == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerConnectionName, "networkManagerConnectionName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerConnectionName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter networkManagerConnectionName is required and cannot be null."));
         }
+        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId,
-            networkManagerConnectionName, context);
+        return service.delete(this.client.getEndpoint(), apiVersion, managementGroupId, networkManagerConnectionName,
+            context);
     }
 
-    @Override
+    /**
+     * Delete specified pending connection created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String managementGroupId, String networkManagerConnectionName) {
         return deleteWithResponseAsync(managementGroupId, networkManagerConnectionName)
             .flatMap(ignored -> Mono.empty());
     }
 
-    @Override
+    /**
+     * Delete specified pending connection created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String managementGroupId, String networkManagerConnectionName,
         Context context) {
         return deleteWithResponseAsync(managementGroupId, networkManagerConnectionName, context).block();
     }
 
-    @Override
+    /**
+     * Delete specified pending connection created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param networkManagerConnectionName Name for the network manager connection.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String managementGroupId, String networkManagerConnectionName) {
         deleteWithResponse(managementGroupId, networkManagerConnectionName, Context.NONE);
@@ -359,19 +493,22 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkManagerConnectionInner>> listSinglePageAsync(String managementGroupId,
         Integer top, String skipToken) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
-            return Mono.error(validationError);
+        if (managementGroupId == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId, top, skipToken,
-                    APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, managementGroupId, top,
+                skipToken, accept, context))
+            .<PagedResponse<NetworkManagerConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -393,28 +530,51 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkManagerConnectionInner>> listSinglePageAsync(String managementGroupId,
         Integer top, String skipToken, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(managementGroupId, "managementGroupId")) != null) {
-            return Mono.error(validationError);
+        if (managementGroupId == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter managementGroupId is required and cannot be null."));
         }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, managementGroupId, top, skipToken,
-                APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.list(this.client.getEndpoint(), apiVersion, managementGroupId, top, skipToken, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * List all network manager connections created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param top An optional query parameter which specifies the maximum number of records to be returned by the
+     * server.
+     * @param skipToken SkipToken is only used if a previous operation returned a partial result. If a previous response
+     * contains a nextLink element, the value of the nextLink element will include a skipToken parameter that specifies
+     * a starting point to use for subsequent calls.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a NetworkManagerConnection list operation as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<NetworkManagerConnectionInner> listAsync(String managementGroupId, Integer top, String skipToken) {
         return new PagedFlux<>(() -> listSinglePageAsync(managementGroupId, top, skipToken),
             nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    @Override
+    /**
+     * List all network manager connections created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a NetworkManagerConnection list operation as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<NetworkManagerConnectionInner> listAsync(String managementGroupId) {
         final Integer top = null;
@@ -445,7 +605,16 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * List all network manager connections created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a NetworkManagerConnection list operation as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkManagerConnectionInner> list(String managementGroupId) {
         final Integer top = null;
@@ -453,7 +622,22 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
         return new PagedIterable<>(listAsync(managementGroupId, top, skipToken));
     }
 
-    @Override
+    /**
+     * List all network manager connections created by this management group.
+     * 
+     * @param managementGroupId The management group ID.
+     * @param top An optional query parameter which specifies the maximum number of records to be returned by the
+     * server.
+     * @param skipToken SkipToken is only used if a previous operation returned a partial result. If a previous response
+     * contains a nextLink element, the value of the nextLink element will include a skipToken parameter that specifies
+     * a starting point to use for subsequent calls.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a NetworkManagerConnection list operation as paginated response with
+     * {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkManagerConnectionInner> list(String managementGroupId, Integer top, String skipToken,
         Context context) {
@@ -472,17 +656,18 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkManagerConnectionInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<NetworkManagerConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -499,15 +684,17 @@ public final class ManagementGroupNetworkManagerConnectionsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkManagerConnectionInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

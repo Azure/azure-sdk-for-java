@@ -63,7 +63,7 @@ public final class BlobPropertiesInternalDownload implements BlobPropertiesInter
 
     @Override
     public byte[] getContentMd5() {
-        return ModelHelper.getBlobContentMd5(headers);
+        return headers.getContentMd5();
     }
 
     @Override
@@ -158,17 +158,17 @@ public final class BlobPropertiesInternalDownload implements BlobPropertiesInter
 
     @Override
     public AccessTier getAccessTier() {
-        return headers.getAccessTier();
+        return null;
     }
 
     @Override
     public Boolean isAccessTierInferred() {
-        return headers.isAccessTierInferred();
+        return null;
     }
 
     @Override
     public AccessTier getSmartAccessTier() {
-        return headers.getSmartAccessTier();
+        return null;
     }
 
     @Override
@@ -188,7 +188,7 @@ public final class BlobPropertiesInternalDownload implements BlobPropertiesInter
 
     @Override
     public OffsetDateTime getAccessTierChangeTime() {
-        return headers.getAccessTierChangeTime();
+        return null;
     }
 
     @Override

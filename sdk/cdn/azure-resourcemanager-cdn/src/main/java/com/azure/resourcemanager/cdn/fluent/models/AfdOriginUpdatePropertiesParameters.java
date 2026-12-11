@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cdn.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.models.CertificateNameCheckValidationMode;
 import com.azure.resourcemanager.cdn.models.EnabledState;
@@ -417,9 +418,13 @@ public final class AfdOriginUpdatePropertiesParameters
      * @throws IOException If an error occurs while reading the AfdOriginUpdatePropertiesParameters.
      */
     public static AfdOriginUpdatePropertiesParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AfdOriginUpdatePropertiesParameters::new,
-            (deserializedAfdOriginUpdatePropertiesParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AfdOriginUpdatePropertiesParameters deserializedAfdOriginUpdatePropertiesParameters
+                = new AfdOriginUpdatePropertiesParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("originGroupName".equals(fieldName)) {
                     deserializedAfdOriginUpdatePropertiesParameters.originGroupName = reader.getString();
                 } else if ("azureOrigin".equals(fieldName)) {
@@ -455,6 +460,9 @@ public final class AfdOriginUpdatePropertiesParameters
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAfdOriginUpdatePropertiesParameters;
+        });
     }
 }

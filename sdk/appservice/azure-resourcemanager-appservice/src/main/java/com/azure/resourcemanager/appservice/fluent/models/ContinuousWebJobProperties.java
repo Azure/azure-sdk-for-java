@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.ContinuousWebJobStatus;
 import com.azure.resourcemanager.appservice.models.WebJobType;
@@ -200,8 +201,12 @@ public final class ContinuousWebJobProperties implements JsonSerializable<Contin
      * @throws IOException If an error occurs while reading the ContinuousWebJobProperties.
      */
     public static ContinuousWebJobProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ContinuousWebJobProperties::new, (deserializedContinuousWebJobProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ContinuousWebJobProperties deserializedContinuousWebJobProperties = new ContinuousWebJobProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("status".equals(fieldName)) {
                     deserializedContinuousWebJobProperties.status
                         = ContinuousWebJobStatus.fromString(reader.getString());
@@ -227,6 +232,9 @@ public final class ContinuousWebJobProperties implements JsonSerializable<Contin
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedContinuousWebJobProperties;
+        });
     }
 }

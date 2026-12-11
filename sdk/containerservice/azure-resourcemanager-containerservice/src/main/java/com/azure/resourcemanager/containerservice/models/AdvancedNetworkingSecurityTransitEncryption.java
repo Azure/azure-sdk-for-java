@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,15 +79,22 @@ public final class AdvancedNetworkingSecurityTransitEncryption
      * @throws IOException If an error occurs while reading the AdvancedNetworkingSecurityTransitEncryption.
      */
     public static AdvancedNetworkingSecurityTransitEncryption fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AdvancedNetworkingSecurityTransitEncryption::new,
-            (deserializedAdvancedNetworkingSecurityTransitEncryption, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AdvancedNetworkingSecurityTransitEncryption deserializedAdvancedNetworkingSecurityTransitEncryption
+                = new AdvancedNetworkingSecurityTransitEncryption();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("type".equals(fieldName)) {
                     deserializedAdvancedNetworkingSecurityTransitEncryption.type
                         = TransitEncryptionType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAdvancedNetworkingSecurityTransitEncryption;
+        });
     }
 }

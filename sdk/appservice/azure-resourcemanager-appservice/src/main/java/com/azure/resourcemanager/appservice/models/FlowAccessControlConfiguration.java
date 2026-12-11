@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -164,8 +165,13 @@ public final class FlowAccessControlConfiguration implements JsonSerializable<Fl
      * @throws IOException If an error occurs while reading the FlowAccessControlConfiguration.
      */
     public static FlowAccessControlConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FlowAccessControlConfiguration::new, (deserializedFlowAccessControlConfiguration, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FlowAccessControlConfiguration deserializedFlowAccessControlConfiguration
+                = new FlowAccessControlConfiguration();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("triggers".equals(fieldName)) {
                     deserializedFlowAccessControlConfiguration.triggers
                         = FlowAccessControlConfigurationPolicy.fromJson(reader);
@@ -181,6 +187,9 @@ public final class FlowAccessControlConfiguration implements JsonSerializable<Fl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFlowAccessControlConfiguration;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,8 +100,12 @@ public final class VpnLinkBgpSettings implements JsonSerializable<VpnLinkBgpSett
      * @throws IOException If an error occurs while reading the VpnLinkBgpSettings.
      */
     public static VpnLinkBgpSettings fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VpnLinkBgpSettings::new, (deserializedVpnLinkBgpSettings, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VpnLinkBgpSettings deserializedVpnLinkBgpSettings = new VpnLinkBgpSettings();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("asn".equals(fieldName)) {
                     deserializedVpnLinkBgpSettings.asn = reader.getNullable(JsonReader::getLong);
                 } else if ("bgpPeeringAddress".equals(fieldName)) {
@@ -108,6 +113,9 @@ public final class VpnLinkBgpSettings implements JsonSerializable<VpnLinkBgpSett
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVpnLinkBgpSettings;
+        });
     }
 }

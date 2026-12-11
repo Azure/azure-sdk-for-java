@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import com.azure.resourcemanager.network.models.VirtualHubRouteV2;
@@ -120,9 +121,13 @@ public final class VirtualHubRouteTableV2Properties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the VirtualHubRouteTableV2Properties.
      */
     public static VirtualHubRouteTableV2Properties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VirtualHubRouteTableV2Properties::new,
-            (deserializedVirtualHubRouteTableV2Properties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VirtualHubRouteTableV2Properties deserializedVirtualHubRouteTableV2Properties
+                = new VirtualHubRouteTableV2Properties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("routes".equals(fieldName)) {
                     List<VirtualHubRouteV2> routes = reader.readArray(reader1 -> VirtualHubRouteV2.fromJson(reader1));
                     deserializedVirtualHubRouteTableV2Properties.routes = routes;
@@ -135,6 +140,9 @@ public final class VirtualHubRouteTableV2Properties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVirtualHubRouteTableV2Properties;
+        });
     }
 }

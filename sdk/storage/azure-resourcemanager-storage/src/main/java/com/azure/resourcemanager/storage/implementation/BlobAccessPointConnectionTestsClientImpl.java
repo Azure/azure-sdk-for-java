@@ -4,9 +4,6 @@
 
 package com.azure.resourcemanager.storage.implementation;
 
-import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -24,6 +21,7 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storage.fluent.BlobAccessPointConnectionTestsClient;
@@ -75,38 +73,51 @@ public final class BlobAccessPointConnectionTestsClientImpl implements BlobAcces
             @BodyParam("application/json") BlobAccessPointProposedConnectionTestRequest body, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    @Override
+    /**
+     * Test a proposed Blob Access Point connection before the configuration is created. The connection is validated in
+     * the context of the storage account in the request path, so no Blob Access Point configuration needs to exist
+     * beforehand.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of testing a Blob Access Point configuration connection along with {@link Response} on
+     * successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> testProposedConnectionWithResponseAsync(String resourceGroupName,
         String accountName, BlobAccessPointProposedConnectionTestRequest body) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(body, "body")) != null) {
-            return Mono.error(validationError);
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        }
+        if (body == null) {
+            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
         } else {
             body.validate();
         }
-        return withContext(context -> service.testProposedConnection(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.testProposedConnection(this.client.getEndpoint(),
+                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
+                contentType, accept, body, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -128,28 +139,47 @@ public final class BlobAccessPointConnectionTestsClientImpl implements BlobAcces
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> testProposedConnectionWithResponseAsync(String resourceGroupName,
         String accountName, BlobAccessPointProposedConnectionTestRequest body, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(body, "body")) != null) {
-            return Mono.error(validationError);
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        }
+        if (body == null) {
+            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
         } else {
             body.validate();
         }
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.testProposedConnection(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, APPLICATION_JSON, APPLICATION_JSON, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, contentType, accept, body, context);
     }
 
-    @Override
+    /**
+     * Test a proposed Blob Access Point connection before the configuration is created. The connection is validated in
+     * the context of the storage account in the request path, so no Blob Access Point configuration needs to exist
+     * beforehand.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of the result of testing a Blob Access Point configuration connection.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         PollerFlux<PollResult<BlobAccessPointConnectionTestResponseInner>, BlobAccessPointConnectionTestResponseInner>
@@ -192,7 +222,20 @@ public final class BlobAccessPointConnectionTestsClientImpl implements BlobAcces
                 BlobAccessPointConnectionTestResponseInner.class, context);
     }
 
-    @Override
+    /**
+     * Test a proposed Blob Access Point connection before the configuration is created. The connection is validated in
+     * the context of the storage account in the request path, so no Blob Access Point configuration needs to exist
+     * beforehand.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of the result of testing a Blob Access Point configuration connection.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<BlobAccessPointConnectionTestResponseInner>, BlobAccessPointConnectionTestResponseInner>
@@ -201,7 +244,21 @@ public final class BlobAccessPointConnectionTestsClientImpl implements BlobAcces
         return this.beginTestProposedConnectionAsync(resourceGroupName, accountName, body).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Test a proposed Blob Access Point connection before the configuration is created. The connection is validated in
+     * the context of the storage account in the request path, so no Blob Access Point configuration needs to exist
+     * beforehand.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of the result of testing a Blob Access Point configuration connection.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<BlobAccessPointConnectionTestResponseInner>, BlobAccessPointConnectionTestResponseInner>
@@ -210,7 +267,21 @@ public final class BlobAccessPointConnectionTestsClientImpl implements BlobAcces
         return this.beginTestProposedConnectionAsync(resourceGroupName, accountName, body, context).getSyncPoller();
     }
 
-    @Override
+    /**
+     * Test a proposed Blob Access Point connection before the configuration is created. The connection is validated in
+     * the context of the storage account in the request path, so no Blob Access Point configuration needs to exist
+     * beforehand.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of testing a Blob Access Point configuration connection on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<BlobAccessPointConnectionTestResponseInner> testProposedConnectionAsync(String resourceGroupName,
         String accountName, BlobAccessPointProposedConnectionTestRequest body) {
@@ -241,14 +312,41 @@ public final class BlobAccessPointConnectionTestsClientImpl implements BlobAcces
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Test a proposed Blob Access Point connection before the configuration is created. The connection is validated in
+     * the context of the storage account in the request path, so no Blob Access Point configuration needs to exist
+     * beforehand.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param body The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of testing a Blob Access Point configuration connection.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BlobAccessPointConnectionTestResponseInner testProposedConnection(String resourceGroupName,
         String accountName, BlobAccessPointProposedConnectionTestRequest body) {
         return testProposedConnectionAsync(resourceGroupName, accountName, body).block();
     }
 
-    @Override
+    /**
+     * Test a proposed Blob Access Point connection before the configuration is created. The connection is validated in
+     * the context of the storage account in the request path, so no Blob Access Point configuration needs to exist
+     * beforehand.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName The name of the storage account within the specified resource group. Storage account names
+     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
+     * @param body The content of the action request.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of testing a Blob Access Point configuration connection.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BlobAccessPointConnectionTestResponseInner testProposedConnection(String resourceGroupName,
         String accountName, BlobAccessPointProposedConnectionTestRequest body, Context context) {

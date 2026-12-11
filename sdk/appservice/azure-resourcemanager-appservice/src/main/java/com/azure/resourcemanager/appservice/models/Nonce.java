@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,8 +103,12 @@ public final class Nonce implements JsonSerializable<Nonce> {
      * @throws IOException If an error occurs while reading the Nonce.
      */
     public static Nonce fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            Nonce::new, (deserializedNonce, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Nonce deserializedNonce = new Nonce();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("validateNonce".equals(fieldName)) {
                     deserializedNonce.validateNonce = reader.getNullable(JsonReader::getBoolean);
                 } else if ("nonceExpirationInterval".equals(fieldName)) {
@@ -111,6 +116,9 @@ public final class Nonce implements JsonSerializable<Nonce> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNonce;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -89,8 +90,12 @@ public final class JobExecutionTarget implements JsonSerializable<JobExecutionTa
      * @throws IOException If an error occurs while reading the JobExecutionTarget.
      */
     public static JobExecutionTarget fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            JobExecutionTarget::new, (deserializedJobExecutionTarget, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            JobExecutionTarget deserializedJobExecutionTarget = new JobExecutionTarget();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("type".equals(fieldName)) {
                     deserializedJobExecutionTarget.type = JobTargetType.fromString(reader.getString());
                 } else if ("serverName".equals(fieldName)) {
@@ -100,6 +105,9 @@ public final class JobExecutionTarget implements JsonSerializable<JobExecutionTa
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedJobExecutionTarget;
+        });
     }
 }

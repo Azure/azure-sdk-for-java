@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -123,8 +124,12 @@ public final class EventResponseMessage implements JsonSerializable<EventRespons
      * @throws IOException If an error occurs while reading the EventResponseMessage.
      */
     public static EventResponseMessage fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            EventResponseMessage::new, (deserializedEventResponseMessage, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            EventResponseMessage deserializedEventResponseMessage = new EventResponseMessage();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("content".equals(fieldName)) {
                     deserializedEventResponseMessage.content = reader.getString();
                 } else if ("headers".equals(fieldName)) {
@@ -139,6 +144,9 @@ public final class EventResponseMessage implements JsonSerializable<EventRespons
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedEventResponseMessage;
+        });
     }
 }

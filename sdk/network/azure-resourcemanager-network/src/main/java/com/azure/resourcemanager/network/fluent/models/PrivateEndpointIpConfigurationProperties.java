@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -130,9 +131,13 @@ public final class PrivateEndpointIpConfigurationProperties
      * @throws IOException If an error occurs while reading the PrivateEndpointIpConfigurationProperties.
      */
     public static PrivateEndpointIpConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PrivateEndpointIpConfigurationProperties::new,
-            (deserializedPrivateEndpointIpConfigurationProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PrivateEndpointIpConfigurationProperties deserializedPrivateEndpointIpConfigurationProperties
+                = new PrivateEndpointIpConfigurationProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("groupId".equals(fieldName)) {
                     deserializedPrivateEndpointIpConfigurationProperties.groupId = reader.getString();
                 } else if ("memberName".equals(fieldName)) {
@@ -142,6 +147,9 @@ public final class PrivateEndpointIpConfigurationProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPrivateEndpointIpConfigurationProperties;
+        });
     }
 }

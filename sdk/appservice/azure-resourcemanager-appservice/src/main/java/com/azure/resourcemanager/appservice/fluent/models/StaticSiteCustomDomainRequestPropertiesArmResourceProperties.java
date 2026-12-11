@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,15 +77,22 @@ public final class StaticSiteCustomDomainRequestPropertiesArmResourceProperties
      */
     public static StaticSiteCustomDomainRequestPropertiesArmResourceProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            StaticSiteCustomDomainRequestPropertiesArmResourceProperties::new,
-            (deserializedStaticSiteCustomDomainRequestPropertiesArmResourceProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            StaticSiteCustomDomainRequestPropertiesArmResourceProperties deserializedStaticSiteCustomDomainRequestPropertiesArmResourceProperties
+                = new StaticSiteCustomDomainRequestPropertiesArmResourceProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("validationMethod".equals(fieldName)) {
                     deserializedStaticSiteCustomDomainRequestPropertiesArmResourceProperties.validationMethod
                         = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedStaticSiteCustomDomainRequestPropertiesArmResourceProperties;
+        });
     }
 }

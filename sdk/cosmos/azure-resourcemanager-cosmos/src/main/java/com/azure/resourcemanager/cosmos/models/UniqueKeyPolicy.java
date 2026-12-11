@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -81,14 +82,21 @@ public final class UniqueKeyPolicy implements JsonSerializable<UniqueKeyPolicy> 
      * @throws IOException If an error occurs while reading the UniqueKeyPolicy.
      */
     public static UniqueKeyPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            UniqueKeyPolicy::new, (deserializedUniqueKeyPolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            UniqueKeyPolicy deserializedUniqueKeyPolicy = new UniqueKeyPolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("uniqueKeys".equals(fieldName)) {
                     List<UniqueKey> uniqueKeys = reader.readArray(reader1 -> UniqueKey.fromJson(reader1));
                     deserializedUniqueKeyPolicy.uniqueKeys = uniqueKeys;
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedUniqueKeyPolicy;
+        });
     }
 }

@@ -4,8 +4,6 @@
 
 package com.azure.data.appconfiguration.implementation;
 
-import static com.azure.data.appconfiguration.implementation.ClientUtils.createPagedResponse;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -34,6 +32,7 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -682,26 +681,6 @@ public final class ConfigurationClientImpl {
             Context context);
     }
 
-    private static final String APPLICATION_VND_MICROSOFT_APPCONFIG_KEYSET_JSON_APPLICATION_PROBLEM_JSON
-        = "application/vnd.microsoft.appconfig.keyset+json, application/problem+json";
-
-    private static final String APPLICATION_VND_MICROSOFT_APPCONFIG_KVSET_JSON_APPLICATION_PROBLEM_JSON
-        = "application/vnd.microsoft.appconfig.kvset+json, application/problem+json";
-
-    private static final String APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON
-        = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
-
-    private static final String APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOTSET_JSON_APPLICATION_PROBLEM_JSON
-        = "application/vnd.microsoft.appconfig.snapshotset+json, application/problem+json";
-
-    private static final String APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOT_JSON_APPLICATION_PROBLEM_JSON
-        = "application/vnd.microsoft.appconfig.snapshot+json, application/problem+json";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private static final String APPLICATION_VND_MICROSOFT_APPCONFIG_LABELSET_JSON_APPLICATION_PROBLEM_JSON
-        = "application/vnd.microsoft.appconfig.labelset+json, application/problem+json";
-
     /**
      * Gets a list of keys.
      * <p><strong>Query Parameters</strong></p>
@@ -744,11 +723,12 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PagedResponse<BinaryData>> getKeysSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.keyset+json, application/problem+json";
         return FluxUtil
-            .withContext(context -> service.getKeys(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_VND_MICROSOFT_APPCONFIG_KEYSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "items"),
-                getNextLink(res.getValue(), "@nextLink"), null));
+            .withContext(context -> service.getKeys(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
+                requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null));
     }
 
     /**
@@ -842,10 +822,11 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PagedResponse<BinaryData> getKeysSinglePage(RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.keyset+json, application/problem+json";
         Response<BinaryData> res = service.getKeysSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_VND_MICROSOFT_APPCONFIG_KEYSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"),
-            null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null);
     }
 
     /**
@@ -1052,12 +1033,12 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PagedResponse<BinaryData>> listConfigurationSettingsSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.kvset+json, application/problem+json";
         return FluxUtil
-            .withContext(
-                context -> service.listConfigurationSettings(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                    APPLICATION_VND_MICROSOFT_APPCONFIG_KVSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "items"),
-                getNextLink(res.getValue(), "@nextLink"), null));
+            .withContext(context -> service.listConfigurationSettings(this.getEndpoint(),
+                this.getServiceVersion().getVersion(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null));
     }
 
     /**
@@ -1205,11 +1186,11 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PagedResponse<BinaryData> listConfigurationSettingsSinglePage(RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listConfigurationSettingsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_VND_MICROSOFT_APPCONFIG_KVSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"),
-            null);
+        final String accept = "application/vnd.microsoft.appconfig.kvset+json, application/problem+json";
+        Response<BinaryData> res = service.listConfigurationSettingsSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null);
     }
 
     /**
@@ -1482,9 +1463,9 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getKeyValueWithResponseAsync(String key, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.getKeyValue(this.getEndpoint(), this.getServiceVersion().getVersion(), key,
-                APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context));
+        final String accept = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
+        return FluxUtil.withContext(context -> service.getKeyValue(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), key, accept, requestOptions, context));
     }
 
     /**
@@ -1559,8 +1540,9 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getKeyValueWithResponse(String key, RequestOptions requestOptions) {
-        return service.getKeyValueSync(this.getEndpoint(), this.getServiceVersion().getVersion(), key,
-            APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
+        final String accept = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
+        return service.getKeyValueSync(this.getEndpoint(), this.getServiceVersion().getVersion(), key, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -1647,15 +1629,15 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> setConfigurationSettingWithResponseAsync(String key,
         RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return FluxUtil.withContext(
-            context -> service.setConfigurationSetting(this.getEndpoint(), this.getServiceVersion().getVersion(), key,
-                APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON, requestOptionsLocal, context));
+        return FluxUtil.withContext(context -> service.setConfigurationSetting(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), key, accept, requestOptionsLocal, context));
     }
 
     /**
@@ -1740,6 +1722,7 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> setConfigurationSettingWithResponse(String key, RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1747,7 +1730,7 @@ public final class ConfigurationClientImpl {
             }
         });
         return service.setConfigurationSettingSync(this.getEndpoint(), this.getServiceVersion().getVersion(), key,
-            APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON, requestOptionsLocal, Context.NONE);
+            accept, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -1811,9 +1794,9 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteConfigurationSettingWithResponseAsync(String key,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.deleteConfigurationSetting(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                key, APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context));
+        final String accept = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
+        return FluxUtil.withContext(context -> service.deleteConfigurationSetting(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), key, accept, requestOptions, context));
     }
 
     /**
@@ -1875,8 +1858,9 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteConfigurationSettingWithResponse(String key, RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
         return service.deleteConfigurationSettingSync(this.getEndpoint(), this.getServiceVersion().getVersion(), key,
-            APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
+            accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -2049,11 +2033,12 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PagedResponse<BinaryData>> getSnapshotsSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.snapshotset+json, application/problem+json";
         return FluxUtil
             .withContext(context -> service.getSnapshots(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOTSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "items"),
-                getNextLink(res.getValue(), "@nextLink"), null));
+                accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null));
     }
 
     /**
@@ -2191,11 +2176,11 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PagedResponse<BinaryData> getSnapshotsSinglePage(RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.snapshotset+json, application/problem+json";
         Response<BinaryData> res = service.getSnapshotsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOTSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions,
-            Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"),
-            null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null);
     }
 
     /**
@@ -2424,9 +2409,9 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSnapshotWithResponseAsync(String name, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.getSnapshot(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-                APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOT_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context));
+        final String accept = "application/vnd.microsoft.appconfig.snapshot+json, application/problem+json";
+        return FluxUtil.withContext(context -> service.getSnapshot(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
     }
 
     /**
@@ -2506,8 +2491,9 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSnapshotWithResponse(String name, RequestOptions requestOptions) {
-        return service.getSnapshotSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOT_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
+        final String accept = "application/vnd.microsoft.appconfig.snapshot+json, application/problem+json";
+        return service.getSnapshotSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -2547,8 +2533,9 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getOperationDetailsWithResponseAsync(String snapshot,
         RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getOperationDetails(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), snapshot, APPLICATION_JSON, requestOptions, context));
+            this.getServiceVersion().getVersion(), snapshot, accept, requestOptions, context));
     }
 
     /**
@@ -2586,8 +2573,9 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getOperationDetailsWithResponse(String snapshot, RequestOptions requestOptions) {
+        final String accept = "application/json";
         return service.getOperationDetailsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), snapshot,
-            APPLICATION_JSON, requestOptions, Context.NONE);
+            accept, requestOptions, Context.NONE);
     }
 
     /**
@@ -2677,10 +2665,9 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createSnapshotWithResponseAsync(String contentType, String name,
         BinaryData entity, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.createSnapshot(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                contentType, name, APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOT_JSON_APPLICATION_PROBLEM_JSON, entity,
-                requestOptions, context));
+        final String accept = "application/vnd.microsoft.appconfig.snapshot+json, application/problem+json";
+        return FluxUtil.withContext(context -> service.createSnapshot(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), contentType, name, accept, entity, requestOptions, context));
     }
 
     /**
@@ -2770,9 +2757,9 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createSnapshotWithResponse(String contentType, String name, BinaryData entity,
         RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.snapshot+json, application/problem+json";
         return service.createSnapshotSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, name,
-            APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOT_JSON_APPLICATION_PROBLEM_JSON, entity, requestOptions,
-            Context.NONE);
+            accept, entity, requestOptions, Context.NONE);
     }
 
     /**
@@ -3052,10 +3039,9 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateSnapshotWithResponseAsync(String contentType, String name,
         BinaryData entity, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.updateSnapshot(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                contentType, name, APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOT_JSON_APPLICATION_PROBLEM_JSON, entity,
-                requestOptions, context));
+        final String accept = "application/vnd.microsoft.appconfig.snapshot+json, application/problem+json";
+        return FluxUtil.withContext(context -> service.updateSnapshot(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), contentType, name, accept, entity, requestOptions, context));
     }
 
     /**
@@ -3139,9 +3125,9 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateSnapshotWithResponse(String contentType, String name, BinaryData entity,
         RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.snapshot+json, application/problem+json";
         return service.updateSnapshotSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, name,
-            APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOT_JSON_APPLICATION_PROBLEM_JSON, entity, requestOptions,
-            Context.NONE);
+            accept, entity, requestOptions, Context.NONE);
     }
 
     /**
@@ -3266,11 +3252,12 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PagedResponse<BinaryData>> getLabelsSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.labelset+json, application/problem+json";
         return FluxUtil
-            .withContext(context -> service.getLabels(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_VND_MICROSOFT_APPCONFIG_LABELSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "items"),
-                getNextLink(res.getValue(), "@nextLink"), null));
+            .withContext(context -> service.getLabels(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
+                requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null));
     }
 
     /**
@@ -3368,10 +3355,11 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PagedResponse<BinaryData> getLabelsSinglePage(RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.labelset+json, application/problem+json";
         Response<BinaryData> res = service.getLabelsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_VND_MICROSOFT_APPCONFIG_LABELSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"),
-            null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null);
     }
 
     /**
@@ -3578,9 +3566,9 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> putLockWithResponseAsync(String key, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.putLock(this.getEndpoint(), this.getServiceVersion().getVersion(), key,
-                APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context));
+        final String accept = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
+        return FluxUtil.withContext(context -> service.putLock(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), key, accept, requestOptions, context));
     }
 
     /**
@@ -3645,8 +3633,9 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> putLockWithResponse(String key, RequestOptions requestOptions) {
-        return service.putLockSync(this.getEndpoint(), this.getServiceVersion().getVersion(), key,
-            APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
+        final String accept = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
+        return service.putLockSync(this.getEndpoint(), this.getServiceVersion().getVersion(), key, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -3712,9 +3701,9 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteLockWithResponseAsync(String key, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.deleteLock(this.getEndpoint(), this.getServiceVersion().getVersion(), key,
-                APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context));
+        final String accept = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
+        return FluxUtil.withContext(context -> service.deleteLock(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), key, accept, requestOptions, context));
     }
 
     /**
@@ -3779,8 +3768,9 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteLockWithResponse(String key, RequestOptions requestOptions) {
-        return service.deleteLockSync(this.getEndpoint(), this.getServiceVersion().getVersion(), key,
-            APPLICATION_VND_MICROSOFT_APPCONFIG_KV_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
+        final String accept = "application/vnd.microsoft.appconfig.kv+json, application/problem+json";
+        return service.deleteLockSync(this.getEndpoint(), this.getServiceVersion().getVersion(), key, accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -3843,11 +3833,12 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PagedResponse<BinaryData>> getRevisionsSinglePageAsync(RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.kvset+json, application/problem+json";
         return FluxUtil
             .withContext(context -> service.getRevisions(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_VND_MICROSOFT_APPCONFIG_KVSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "items"),
-                getNextLink(res.getValue(), "@nextLink"), null));
+                accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null));
     }
 
     /**
@@ -3977,10 +3968,11 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PagedResponse<BinaryData> getRevisionsSinglePage(RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.kvset+json, application/problem+json";
         Response<BinaryData> res = service.getRevisionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_VND_MICROSOFT_APPCONFIG_KVSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"),
-            null);
+            accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null);
     }
 
     /**
@@ -4189,11 +4181,11 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PagedResponse<BinaryData>> getKeysNextSinglePageAsync(String nextLink, RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.keyset+json, application/problem+json";
         return FluxUtil
-            .withContext(context -> service.getKeysNext(nextLink, this.getEndpoint(),
-                APPLICATION_VND_MICROSOFT_APPCONFIG_KEYSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "items"),
-                getNextLink(res.getValue(), "@nextLink"), null));
+            .withContext(context -> service.getKeysNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null));
     }
 
     /**
@@ -4231,10 +4223,11 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PagedResponse<BinaryData> getKeysNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.getKeysNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_VND_MICROSOFT_APPCONFIG_KEYSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"),
-            null);
+        final String accept = "application/vnd.microsoft.appconfig.keyset+json, application/problem+json";
+        Response<BinaryData> res
+            = service.getKeysNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null);
     }
 
     /**
@@ -4289,11 +4282,12 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PagedResponse<BinaryData>> listConfigurationSettingsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.kvset+json, application/problem+json";
         return FluxUtil
-            .withContext(context -> service.listConfigurationSettingsNext(nextLink, this.getEndpoint(),
-                APPLICATION_VND_MICROSOFT_APPCONFIG_KVSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "items"),
-                getNextLink(res.getValue(), "@nextLink"), null));
+            .withContext(context -> service.listConfigurationSettingsNext(nextLink, this.getEndpoint(), accept,
+                requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null));
     }
 
     /**
@@ -4348,10 +4342,11 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PagedResponse<BinaryData> listConfigurationSettingsNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listConfigurationSettingsNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_VND_MICROSOFT_APPCONFIG_KVSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"),
-            null);
+        final String accept = "application/vnd.microsoft.appconfig.kvset+json, application/problem+json";
+        Response<BinaryData> res = service.listConfigurationSettingsNextSync(nextLink, this.getEndpoint(), accept,
+            requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null);
     }
 
     /**
@@ -4408,11 +4403,12 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PagedResponse<BinaryData>> getSnapshotsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.snapshotset+json, application/problem+json";
         return FluxUtil
-            .withContext(context -> service.getSnapshotsNext(nextLink, this.getEndpoint(),
-                APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOTSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "items"),
-                getNextLink(res.getValue(), "@nextLink"), null));
+            .withContext(
+                context -> service.getSnapshotsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null));
     }
 
     /**
@@ -4468,11 +4464,11 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PagedResponse<BinaryData> getSnapshotsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.getSnapshotsNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_VND_MICROSOFT_APPCONFIG_SNAPSHOTSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions,
-            Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"),
-            null);
+        final String accept = "application/vnd.microsoft.appconfig.snapshotset+json, application/problem+json";
+        Response<BinaryData> res
+            = service.getSnapshotsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null);
     }
 
     /**
@@ -4511,11 +4507,12 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PagedResponse<BinaryData>> getLabelsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.labelset+json, application/problem+json";
         return FluxUtil
-            .withContext(context -> service.getLabelsNext(nextLink, this.getEndpoint(),
-                APPLICATION_VND_MICROSOFT_APPCONFIG_LABELSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "items"),
-                getNextLink(res.getValue(), "@nextLink"), null));
+            .withContext(
+                context -> service.getLabelsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null));
     }
 
     /**
@@ -4553,10 +4550,11 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PagedResponse<BinaryData> getLabelsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.getLabelsNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_VND_MICROSOFT_APPCONFIG_LABELSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"),
-            null);
+        final String accept = "application/vnd.microsoft.appconfig.labelset+json, application/problem+json";
+        Response<BinaryData> res
+            = service.getLabelsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null);
     }
 
     /**
@@ -4605,11 +4603,12 @@ public final class ConfigurationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PagedResponse<BinaryData>> getRevisionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
+        final String accept = "application/vnd.microsoft.appconfig.kvset+json, application/problem+json";
         return FluxUtil
-            .withContext(context -> service.getRevisionsNext(nextLink, this.getEndpoint(),
-                APPLICATION_VND_MICROSOFT_APPCONFIG_KVSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "items"),
-                getNextLink(res.getValue(), "@nextLink"), null));
+            .withContext(
+                context -> service.getRevisionsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null));
     }
 
     /**
@@ -4657,10 +4656,11 @@ public final class ConfigurationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PagedResponse<BinaryData> getRevisionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.getRevisionsNextSync(nextLink, this.getEndpoint(),
-            APPLICATION_VND_MICROSOFT_APPCONFIG_KVSET_JSON_APPLICATION_PROBLEM_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"),
-            null);
+        final String accept = "application/vnd.microsoft.appconfig.kvset+json, application/problem+json";
+        Response<BinaryData> res
+            = service.getRevisionsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+            getValues(res.getValue(), "items"), getNextLink(res.getValue(), "@nextLink"), null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

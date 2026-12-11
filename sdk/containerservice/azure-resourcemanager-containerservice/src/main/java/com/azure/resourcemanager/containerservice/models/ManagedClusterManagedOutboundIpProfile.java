@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,9 +107,13 @@ public final class ManagedClusterManagedOutboundIpProfile
      * @throws IOException If an error occurs while reading the ManagedClusterManagedOutboundIpProfile.
      */
     public static ManagedClusterManagedOutboundIpProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterManagedOutboundIpProfile::new,
-            (deserializedManagedClusterManagedOutboundIpProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterManagedOutboundIpProfile deserializedManagedClusterManagedOutboundIpProfile
+                = new ManagedClusterManagedOutboundIpProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("count".equals(fieldName)) {
                     deserializedManagedClusterManagedOutboundIpProfile.count = reader.getNullable(JsonReader::getInt);
                 } else if ("countIPv6".equals(fieldName)) {
@@ -117,6 +122,9 @@ public final class ManagedClusterManagedOutboundIpProfile
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterManagedOutboundIpProfile;
+        });
     }
 }

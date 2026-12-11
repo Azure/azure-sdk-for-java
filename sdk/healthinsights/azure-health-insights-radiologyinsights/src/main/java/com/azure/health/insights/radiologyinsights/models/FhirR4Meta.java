@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -244,8 +245,11 @@ public final class FhirR4Meta implements JsonSerializable<FhirR4Meta> {
      */
     @Generated
     public static FhirR4Meta fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.health.insights.radiologyinsights.implementation.ClientUtils.readObject(jsonReader,
-            FhirR4Meta::new, (deserializedFhirR4Meta, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FhirR4Meta deserializedFhirR4Meta = new FhirR4Meta();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("versionId".equals(fieldName)) {
                     deserializedFhirR4Meta.versionId = reader.getString();
                 } else if ("lastUpdated".equals(fieldName)) {
@@ -264,6 +268,8 @@ public final class FhirR4Meta implements JsonSerializable<FhirR4Meta> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedFhirR4Meta;
+        });
     }
 }

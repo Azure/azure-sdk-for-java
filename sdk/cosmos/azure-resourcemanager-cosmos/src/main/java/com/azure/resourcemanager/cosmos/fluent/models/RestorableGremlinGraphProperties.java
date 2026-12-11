@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.RestorableGremlinGraphPropertiesResource;
 import java.io.IOException;
@@ -66,15 +67,22 @@ public final class RestorableGremlinGraphProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the RestorableGremlinGraphProperties.
      */
     public static RestorableGremlinGraphProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorableGremlinGraphProperties::new,
-            (deserializedRestorableGremlinGraphProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorableGremlinGraphProperties deserializedRestorableGremlinGraphProperties
+                = new RestorableGremlinGraphProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("resource".equals(fieldName)) {
                     deserializedRestorableGremlinGraphProperties.resource
                         = RestorableGremlinGraphPropertiesResource.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorableGremlinGraphProperties;
+        });
     }
 }

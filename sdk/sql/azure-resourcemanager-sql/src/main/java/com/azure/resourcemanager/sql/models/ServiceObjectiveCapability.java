@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -318,8 +319,12 @@ public final class ServiceObjectiveCapability implements JsonSerializable<Servic
      * @throws IOException If an error occurs while reading the ServiceObjectiveCapability.
      */
     public static ServiceObjectiveCapability fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ServiceObjectiveCapability::new, (deserializedServiceObjectiveCapability, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ServiceObjectiveCapability deserializedServiceObjectiveCapability = new ServiceObjectiveCapability();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedServiceObjectiveCapability.id
                         = reader.getNullable(nonNullReader -> UUID.fromString(nonNullReader.getString()));
@@ -374,6 +379,9 @@ public final class ServiceObjectiveCapability implements JsonSerializable<Servic
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedServiceObjectiveCapability;
+        });
     }
 }

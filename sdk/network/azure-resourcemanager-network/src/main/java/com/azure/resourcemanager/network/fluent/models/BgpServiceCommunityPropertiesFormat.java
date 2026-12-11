@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.BgpCommunity;
 import java.io.IOException;
@@ -84,9 +85,13 @@ public final class BgpServiceCommunityPropertiesFormat
      * @throws IOException If an error occurs while reading the BgpServiceCommunityPropertiesFormat.
      */
     public static BgpServiceCommunityPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BgpServiceCommunityPropertiesFormat::new,
-            (deserializedBgpServiceCommunityPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BgpServiceCommunityPropertiesFormat deserializedBgpServiceCommunityPropertiesFormat
+                = new BgpServiceCommunityPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("serviceName".equals(fieldName)) {
                     deserializedBgpServiceCommunityPropertiesFormat.serviceName = reader.getString();
                 } else if ("bgpCommunities".equals(fieldName)) {
@@ -95,6 +100,9 @@ public final class BgpServiceCommunityPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBgpServiceCommunityPropertiesFormat;
+        });
     }
 }

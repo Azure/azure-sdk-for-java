@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -134,8 +135,12 @@ public final class AdditionalCapabilities implements JsonSerializable<Additional
      * @throws IOException If an error occurs while reading the AdditionalCapabilities.
      */
     public static AdditionalCapabilities fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AdditionalCapabilities::new, (deserializedAdditionalCapabilities, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AdditionalCapabilities deserializedAdditionalCapabilities = new AdditionalCapabilities();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("ultraSSDEnabled".equals(fieldName)) {
                     deserializedAdditionalCapabilities.ultraSsdEnabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("hibernationEnabled".equals(fieldName)) {
@@ -146,6 +151,9 @@ public final class AdditionalCapabilities implements JsonSerializable<Additional
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAdditionalCapabilities;
+        });
     }
 }

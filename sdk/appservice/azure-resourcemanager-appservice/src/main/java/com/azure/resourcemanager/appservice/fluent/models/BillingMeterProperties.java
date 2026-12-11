@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -152,8 +153,12 @@ public final class BillingMeterProperties implements JsonSerializable<BillingMet
      * @throws IOException If an error occurs while reading the BillingMeterProperties.
      */
     public static BillingMeterProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BillingMeterProperties::new, (deserializedBillingMeterProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BillingMeterProperties deserializedBillingMeterProperties = new BillingMeterProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("meterId".equals(fieldName)) {
                     deserializedBillingMeterProperties.meterId = reader.getString();
                 } else if ("billingLocation".equals(fieldName)) {
@@ -171,6 +176,9 @@ public final class BillingMeterProperties implements JsonSerializable<BillingMet
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBillingMeterProperties;
+        });
     }
 }

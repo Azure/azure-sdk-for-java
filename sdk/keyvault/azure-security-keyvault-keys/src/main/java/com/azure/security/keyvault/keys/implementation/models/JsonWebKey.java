@@ -10,6 +10,7 @@ import com.azure.core.util.Base64Url;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.security.keyvault.keys.models.KeyCurveName;
 import com.azure.security.keyvault.keys.models.KeyType;
@@ -601,8 +602,12 @@ public final class JsonWebKey implements JsonSerializable<JsonWebKey> {
      */
     @Generated
     public static JsonWebKey fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.keys.implementation.ClientUtils.readObject(jsonReader, JsonWebKey::new,
-            (deserializedJsonWebKey, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            JsonWebKey deserializedJsonWebKey = new JsonWebKey();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("kid".equals(fieldName)) {
                     deserializedJsonWebKey.kid = reader.getString();
                 } else if ("kty".equals(fieldName)) {
@@ -651,6 +656,9 @@ public final class JsonWebKey implements JsonSerializable<JsonWebKey> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedJsonWebKey;
+        });
     }
 }

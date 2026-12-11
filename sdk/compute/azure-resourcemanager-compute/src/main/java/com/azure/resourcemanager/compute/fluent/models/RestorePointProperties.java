@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.ApiEntityReference;
 import com.azure.resourcemanager.compute.models.ConsistencyModeTypes;
@@ -268,8 +269,12 @@ public final class RestorePointProperties implements JsonSerializable<RestorePoi
      * @throws IOException If an error occurs while reading the RestorePointProperties.
      */
     public static RestorePointProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorePointProperties::new, (deserializedRestorePointProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorePointProperties deserializedRestorePointProperties = new RestorePointProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("excludeDisks".equals(fieldName)) {
                     List<ApiEntityReference> excludeDisks
                         = reader.readArray(reader1 -> ApiEntityReference.fromJson(reader1));
@@ -294,6 +299,9 @@ public final class RestorePointProperties implements JsonSerializable<RestorePoi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorePointProperties;
+        });
     }
 }

@@ -1,16 +1,14 @@
 # Release History
 
-## 1.4.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
+## 1.3.1 (2026-12-11)
 
 ### Other Changes
 
-- Upgraded `netty-codec-http` from `4.2.19.Final` to `4.2.21.Final`.
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `netty-codec-http` from `4.2.19.Final` to version `4.2.21.Final`.
+
 
 ## 1.3.0 (2026-11-04)
 

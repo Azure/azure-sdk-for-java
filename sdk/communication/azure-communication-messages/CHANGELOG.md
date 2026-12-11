@@ -1,14 +1,15 @@
 # Release History
 
-## 1.3.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
+## 1.2.2 (2026-12-11)
 
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-communication-common` from `1.4.9` to version `1.5.2`.
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
+
 
 ## 1.2.1 (2026-11-02)
 
@@ -16,9 +17,10 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-communication-common` from `1.4.9` to version `1.5.1`.
+- Upgraded `azure-communication-common` from `1.4.8` to version `1.5.1`.
 - Upgraded `azure-core` from `1.60.0` to version `1.61.0`.
 - Upgraded `azure-core-http-netty` from `1.16.8` to version `1.17.0`.
+
 
 ## 1.1.13 (2026-10-06)
 
@@ -26,9 +28,10 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-communication-common` from `1.4.8` to version `1.4.9`.
+- Upgraded `azure-communication-common` from `1.4.7` to version `1.4.9`.
 - Upgraded `azure-core` from `1.59.0` to version `1.60.0`.
 - Upgraded `azure-core-http-netty` from `1.16.6` to version `1.16.8`.
+
 
 ## 1.1.12 (2026-08-18)
 
@@ -38,7 +41,8 @@
 
 - Upgraded `azure-core` from `1.58.1` to version `1.59.0`.
 - Upgraded `azure-core-http-netty` from `1.16.5` to version `1.16.6`.
-- Upgraded `azure-communication-common` from `1.4.7` to version `1.4.8`.
+- Upgraded `azure-communication-common` from `1.4.6` to version `1.4.8`.
+
 
 ## 1.1.11 (2026-07-01)
 
@@ -50,6 +54,7 @@
 - Upgraded `azure-core-http-netty` from `1.16.4` to version `1.16.5`.
 - Upgraded `azure-communication-common` from `1.4.5` to version `1.4.7`.
 
+
 ## 1.1.10 (2026-05-05)
 
 ### Other Changes
@@ -59,6 +64,7 @@
 - Upgraded `azure-core-http-netty` from `1.16.3` to version `1.16.4`.
 - Upgraded `azure-communication-common` from `1.4.4` to version `1.4.6`.
 - Upgraded `azure-core` from `1.57.1` to version `1.58.0`.
+
 
 ## 1.1.9 (2026-01-29)
 
@@ -71,6 +77,7 @@
 - Upgraded `azure-core` from `1.57.0` to version `1.57.1`.
 - Upgraded `azure-communication-common` from `1.4.3` to version `1.4.4`.
 
+
 ## 1.1.8 (2025-10-27)
 
 ### Other Changes
@@ -79,7 +86,8 @@
 
 - Upgraded `azure-core` from `1.56.1` to version `1.57.0`.
 - Upgraded `azure-core-http-netty` from `1.16.1` to version `1.16.2`.
-- Upgraded `azure-communication-common` from `1.4.3` to version `1.4.4`.
+- Upgraded `azure-communication-common` from `1.4.2` to version `1.4.3`.
+
 
 ## 1.1.7 (2025-09-25)
 
@@ -87,9 +95,10 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-communication-common` from `1.4.2` to version `1.4.3`.
+- Upgraded `azure-communication-common` from `1.4.1` to version `1.4.2`.
 - Upgraded `azure-core` from `1.56.0` to version `1.56.1`.
 - Upgraded `azure-core-http-netty` from `1.16.0` to version `1.16.1`.
+
 
 ## 1.1.6 (2025-08-21)
 
@@ -99,7 +108,8 @@
 
 - Upgraded `azure-core` from `1.55.5` to version `1.56.0`.
 - Upgraded `azure-core-http-netty` from `1.15.13` to version `1.16.0`.
-- Upgraded `azure-communication-common` from `1.4.1` to version `1.4.2`.
+- Upgraded `azure-communication-common` from `1.4.0` to version `1.4.1`.
+
 
 ## 1.1.5 (2025-07-29)
 
@@ -109,7 +119,7 @@
 
 - Upgraded `azure-core` from `1.55.4` to version `1.55.5`.
 - Upgraded `azure-core-http-netty` from `1.15.12` to version `1.15.13`.
-- Upgraded `azure-communication-common` from `1.4.0` to version `1.4.1`.
+
 
 ## 1.1.4 (2025-06-19)
 
@@ -120,6 +130,7 @@
 - Upgraded `azure-communication-common` from `1.3.10` to version `1.4.0`.
 - Upgraded `azure-core-http-netty` from `1.15.11` to version `1.15.12`.
 - Upgraded `azure-core` from `1.55.3` to version `1.55.4`.
+
 
 ## 1.1.3 (2025-03-24)
 
@@ -132,6 +143,7 @@
 - Upgraded `azure-core-http-netty` from `1.15.10` to version `1.15.11`.
 - Upgraded `azure-core` from `1.55.2` to version `1.55.3`.
 
+
 ## 1.1.2 (2025-03-03)
 
 ### Other Changes
@@ -143,12 +155,6 @@
 - Upgraded `azure-json` from `1.3.0` to version `1.4.0`.
 - Upgraded `azure-core` from `1.54.1` to version `1.55.2`.
 
-## 1.2.0-beta.1 (2025-02-11)
-
-### Features Added
-- Added Interactive Message.
-- Added Reaction Message.
-- Added Sticker Message.
 
 ## 1.1.1 (2024-12-04)
 
@@ -160,10 +166,11 @@
 - Upgraded `azure-core-http-netty` from `1.15.5` to version `1.15.7`.
 - Upgraded `azure-communication-common` from `1.3.7` to version `1.3.8`.
 
+
 ## 1.1.0 (2024-10-23)
 
 ### Features Added
-- Added ImageNotificationContent to send image message.
+- Added ImageNotificationContent to send image messgae.
 - Added DocumentNotificationContent to send document message.
 - Added VideoNotificationContent to send video message.
 - Added AudioNotificationContent to  send audio message.
@@ -179,6 +186,7 @@
 - Upgraded `azure-communication-common` from `1.3.5` to version `1.3.7`.
 - Upgraded `azure-core` from `1.51.0` to version `1.52.0`.
 
+
 ## 1.0.6 (2024-08-24)
 
 ### Other Changes
@@ -188,6 +196,7 @@
 - Upgraded `azure-communication-common` from `1.3.4` to version `1.3.5`.
 - Upgraded `azure-core` from `1.50.0` to version `1.51.0`.
 - Upgraded `azure-core-http-netty` from `1.15.2` to version `1.15.3`.
+
 
 ## 1.0.5 (2024-07-26)
 
@@ -199,6 +208,7 @@
 - Upgraded `azure-communication-common` from `1.3.3` to version `1.3.4`.
 - Upgraded `azure-core` from `1.49.1` to version `1.50.0`.
 
+
 ## 1.0.4 (2024-06-27)
 
 ### Other Changes
@@ -208,6 +218,7 @@
 - Upgraded `azure-communication-common` from `1.3.3` to version `1.3.4`.
 - Upgraded `azure-core` from `1.49.0` to version `1.49.1`.
 - Upgraded `azure-core-http-netty` from `1.15.0` to version `1.15.1`.
+
 
 ## 1.0.3 (2024-05-28)
 
@@ -219,6 +230,7 @@
 - Upgraded `azure-core-http-netty` from `1.14.2` to version `1.15.0`.
 - Upgraded `azure-communication-common` from `1.3.2` to version `1.3.3`.
 
+
 ## 1.0.2 (2024-04-23)
 
 ### Other Changes
@@ -229,6 +241,7 @@
 - Upgraded `azure-core` from `1.47.0` to version `1.48.0`.
 - Upgraded `azure-core-http-netty` from `1.14.1` to version `1.14.2`.
 
+
 ## 1.0.1 (2024-03-20)
 
 ### Other Changes
@@ -238,6 +251,7 @@
 - Upgraded `azure-core-http-netty` from `1.14.0` to version `1.14.1`.
 - Upgraded `azure-core` from `1.46.0` to version `1.47.0`.
 - Upgraded `azure-communication-common` from `1.3.0` to version `1.3.1`.
+
 
 ## 1.0.0 (2024-02-29)
 

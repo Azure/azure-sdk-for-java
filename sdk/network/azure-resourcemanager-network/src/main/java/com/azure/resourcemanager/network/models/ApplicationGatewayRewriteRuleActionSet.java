@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -141,9 +142,13 @@ public final class ApplicationGatewayRewriteRuleActionSet
      * @throws IOException If an error occurs while reading the ApplicationGatewayRewriteRuleActionSet.
      */
     public static ApplicationGatewayRewriteRuleActionSet fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ApplicationGatewayRewriteRuleActionSet::new,
-            (deserializedApplicationGatewayRewriteRuleActionSet, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ApplicationGatewayRewriteRuleActionSet deserializedApplicationGatewayRewriteRuleActionSet
+                = new ApplicationGatewayRewriteRuleActionSet();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("requestHeaderConfigurations".equals(fieldName)) {
                     List<ApplicationGatewayHeaderConfiguration> requestHeaderConfigurations
                         = reader.readArray(reader1 -> ApplicationGatewayHeaderConfiguration.fromJson(reader1));
@@ -160,6 +165,9 @@ public final class ApplicationGatewayRewriteRuleActionSet
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedApplicationGatewayRewriteRuleActionSet;
+        });
     }
 }

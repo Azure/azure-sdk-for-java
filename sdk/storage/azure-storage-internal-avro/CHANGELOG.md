@@ -1,32 +1,20 @@
 # Release History
 
-## 12.23.0-beta.2 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
-
-### Other Changes
-
-## 12.23.0-beta.1 (2026-11-05)
-
-### Features Added
-- Added support for service version 2027-03-07.
+## 12.22.3 (2026-12-11)
 
 ### Other Changes
 
 #### Dependency Updates
 
-- Upgraded `azure-storage-common` from `12.36.2` to version `12.37.0-beta.1`.
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-storage-common` from `12.36.2` to version `12.36.3`.
+
 
 ## 12.22.2 (2026-11-03)
 
 ### Other Changes
 
 #### Dependency Updates
-
 - Upgraded `azure-storage-common` from `12.36.1` to version `12.36.2`.
 
 ## 12.22.1 (2026-11-02)
@@ -55,14 +43,6 @@
 #### Dependency Updates
 - Upgraded `azure-core` from `1.59.0` to version `1.60.0`.
 - Upgraded `azure-storage-common` from `12.34.1` to version `12.35.0`.
-
-## 12.20.2 (2026-10-06)
-
-### Other Changes
-
-#### Dependency Updates
-- Upgraded `azure-storage-common` from `12.34.1` to version `12.34.2`.
-- Upgraded `azure-core` from `1.59.0` to version `1.60.0`.
 
 ## 12.20.1 (2026-08-18)
 

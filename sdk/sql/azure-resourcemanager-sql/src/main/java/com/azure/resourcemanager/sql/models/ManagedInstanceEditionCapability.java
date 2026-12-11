@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -139,9 +140,13 @@ public final class ManagedInstanceEditionCapability implements JsonSerializable<
      * @throws IOException If an error occurs while reading the ManagedInstanceEditionCapability.
      */
     public static ManagedInstanceEditionCapability fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedInstanceEditionCapability::new,
-            (deserializedManagedInstanceEditionCapability, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedInstanceEditionCapability deserializedManagedInstanceEditionCapability
+                = new ManagedInstanceEditionCapability();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedManagedInstanceEditionCapability.name = reader.getString();
                 } else if ("isGeneralPurposeV2".equals(fieldName)) {
@@ -164,6 +169,9 @@ public final class ManagedInstanceEditionCapability implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedInstanceEditionCapability;
+        });
     }
 }

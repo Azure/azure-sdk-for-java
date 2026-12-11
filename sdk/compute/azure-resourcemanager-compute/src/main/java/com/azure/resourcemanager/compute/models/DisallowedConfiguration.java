@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,13 +63,20 @@ public final class DisallowedConfiguration implements JsonSerializable<Disallowe
      * @throws IOException If an error occurs while reading the DisallowedConfiguration.
      */
     public static DisallowedConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DisallowedConfiguration::new, (deserializedDisallowedConfiguration, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DisallowedConfiguration deserializedDisallowedConfiguration = new DisallowedConfiguration();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("vmDiskType".equals(fieldName)) {
                     deserializedDisallowedConfiguration.vmDiskType = VmDiskTypes.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDisallowedConfiguration;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -108,8 +109,12 @@ public final class Action implements JsonSerializable<Action> {
      * @throws IOException If an error occurs while reading the Action.
      */
     public static Action fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader, Action::new,
-            (deserializedAction, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Action deserializedAction = new Action();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("type".equals(fieldName)) {
                     deserializedAction.type = RouteMapActionType.fromString(reader.getString());
                 } else if ("parameters".equals(fieldName)) {
@@ -118,6 +123,9 @@ public final class Action implements JsonSerializable<Action> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAction;
+        });
     }
 }

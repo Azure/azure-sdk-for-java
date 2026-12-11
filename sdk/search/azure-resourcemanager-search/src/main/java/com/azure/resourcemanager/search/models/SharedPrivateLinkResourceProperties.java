@@ -7,6 +7,7 @@ package com.azure.resourcemanager.search.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -217,9 +218,13 @@ public final class SharedPrivateLinkResourceProperties
      * @throws IOException If an error occurs while reading the SharedPrivateLinkResourceProperties.
      */
     public static SharedPrivateLinkResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.search.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SharedPrivateLinkResourceProperties::new,
-            (deserializedSharedPrivateLinkResourceProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SharedPrivateLinkResourceProperties deserializedSharedPrivateLinkResourceProperties
+                = new SharedPrivateLinkResourceProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("privateLinkResourceId".equals(fieldName)) {
                     deserializedSharedPrivateLinkResourceProperties.privateLinkResourceId = reader.getString();
                 } else if ("groupId".equals(fieldName)) {
@@ -237,6 +242,9 @@ public final class SharedPrivateLinkResourceProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSharedPrivateLinkResourceProperties;
+        });
     }
 }

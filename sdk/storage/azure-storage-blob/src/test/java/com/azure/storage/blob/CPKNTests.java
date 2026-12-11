@@ -11,7 +11,6 @@ import com.azure.storage.blob.models.BlobItem;
 import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.blob.models.BlockBlobItem;
 import com.azure.storage.blob.models.CustomerProvidedKey;
-import com.azure.storage.blob.models.ListBlobsOptions;
 import com.azure.storage.blob.models.PageBlobItem;
 import com.azure.storage.blob.models.PageRange;
 import com.azure.storage.blob.options.BlobCopyFromUrlOptions;
@@ -102,8 +101,7 @@ public class CPKNTests extends BlobTestBase {
         AppendBlobClient cpknAppendBlob = cpkncesContainer.getBlobClient(generateBlobName()).getAppendBlobClient();
         cpknAppendBlob.create();
 
-        ListBlobsOptions options = new ListBlobsOptions();
-        Iterator<BlobItem> items = cpkncesContainer.listBlobs(options, null).iterator();
+        Iterator<BlobItem> items = cpkncesContainer.listBlobs().iterator();
 
         BlobItem blob = items.next();
         Assertions.assertFalse(items.hasNext());
@@ -120,8 +118,7 @@ public class CPKNTests extends BlobTestBase {
         AppendBlobClient cpknAppendBlob = cpkncesContainer.getBlobClient(generateBlobName()).getAppendBlobClient();
         cpknAppendBlob.create();
 
-        ListBlobsOptions options = new ListBlobsOptions().setPrefix("");
-        Iterator<BlobItem> items = cpkncesContainer.listBlobsByHierarchy("/", options, null).iterator();
+        Iterator<BlobItem> items = cpkncesContainer.listBlobsByHierarchy("").iterator();
 
         BlobItem blob = items.next();
         Assertions.assertFalse(items.hasNext());

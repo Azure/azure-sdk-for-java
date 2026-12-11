@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,9 +109,13 @@ public final class ExpressRouteFailoverConnectionResourceDetails
      * @throws IOException If an error occurs while reading the ExpressRouteFailoverConnectionResourceDetails.
      */
     public static ExpressRouteFailoverConnectionResourceDetails fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ExpressRouteFailoverConnectionResourceDetails::new,
-            (deserializedExpressRouteFailoverConnectionResourceDetails, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ExpressRouteFailoverConnectionResourceDetails deserializedExpressRouteFailoverConnectionResourceDetails
+                = new ExpressRouteFailoverConnectionResourceDetails();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("nrpResourceUri".equals(fieldName)) {
                     deserializedExpressRouteFailoverConnectionResourceDetails.nrpResourceUri = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -123,6 +128,9 @@ public final class ExpressRouteFailoverConnectionResourceDetails
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedExpressRouteFailoverConnectionResourceDetails;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.keyvault.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.keyvault.models.MhsmPrivateEndpoint;
 import com.azure.resourcemanager.keyvault.models.MhsmPrivateLinkServiceConnectionState;
@@ -124,9 +125,13 @@ public final class MhsmPrivateEndpointConnectionProperties
      * @throws IOException If an error occurs while reading the MhsmPrivateEndpointConnectionProperties.
      */
     public static MhsmPrivateEndpointConnectionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
-            MhsmPrivateEndpointConnectionProperties::new,
-            (deserializedMhsmPrivateEndpointConnectionProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            MhsmPrivateEndpointConnectionProperties deserializedMhsmPrivateEndpointConnectionProperties
+                = new MhsmPrivateEndpointConnectionProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("privateEndpoint".equals(fieldName)) {
                     deserializedMhsmPrivateEndpointConnectionProperties.privateEndpoint
                         = MhsmPrivateEndpoint.fromJson(reader);
@@ -139,6 +144,9 @@ public final class MhsmPrivateEndpointConnectionProperties
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedMhsmPrivateEndpointConnectionProperties;
+        });
     }
 }

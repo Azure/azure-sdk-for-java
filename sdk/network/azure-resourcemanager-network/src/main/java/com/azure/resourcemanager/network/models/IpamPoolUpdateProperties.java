@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -163,8 +164,12 @@ public final class IpamPoolUpdateProperties implements JsonSerializable<IpamPool
      * @throws IOException If an error occurs while reading the IpamPoolUpdateProperties.
      */
     public static IpamPoolUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            IpamPoolUpdateProperties::new, (deserializedIpamPoolUpdateProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            IpamPoolUpdateProperties deserializedIpamPoolUpdateProperties = new IpamPoolUpdateProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("description".equals(fieldName)) {
                     deserializedIpamPoolUpdateProperties.description = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -176,6 +181,9 @@ public final class IpamPoolUpdateProperties implements JsonSerializable<IpamPool
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedIpamPoolUpdateProperties;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -136,9 +137,13 @@ public final class NetworkVirtualApplianceBootDiagnosticParameters
      * @throws IOException If an error occurs while reading the NetworkVirtualApplianceBootDiagnosticParameters.
      */
     public static NetworkVirtualApplianceBootDiagnosticParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkVirtualApplianceBootDiagnosticParameters::new,
-            (deserializedNetworkVirtualApplianceBootDiagnosticParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkVirtualApplianceBootDiagnosticParameters deserializedNetworkVirtualApplianceBootDiagnosticParameters
+                = new NetworkVirtualApplianceBootDiagnosticParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("instanceId".equals(fieldName)) {
                     deserializedNetworkVirtualApplianceBootDiagnosticParameters.instanceId
                         = reader.getNullable(JsonReader::getInt);
@@ -151,6 +156,9 @@ public final class NetworkVirtualApplianceBootDiagnosticParameters
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkVirtualApplianceBootDiagnosticParameters;
+        });
     }
 }

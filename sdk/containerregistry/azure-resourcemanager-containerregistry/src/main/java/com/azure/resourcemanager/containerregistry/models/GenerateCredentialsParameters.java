@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -131,8 +132,13 @@ public final class GenerateCredentialsParameters implements JsonSerializable<Gen
      * @throws IOException If an error occurs while reading the GenerateCredentialsParameters.
      */
     public static GenerateCredentialsParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            GenerateCredentialsParameters::new, (deserializedGenerateCredentialsParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            GenerateCredentialsParameters deserializedGenerateCredentialsParameters
+                = new GenerateCredentialsParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("tokenId".equals(fieldName)) {
                     deserializedGenerateCredentialsParameters.tokenId = reader.getString();
                 } else if ("expiry".equals(fieldName)) {
@@ -143,6 +149,9 @@ public final class GenerateCredentialsParameters implements JsonSerializable<Gen
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedGenerateCredentialsParameters;
+        });
     }
 }

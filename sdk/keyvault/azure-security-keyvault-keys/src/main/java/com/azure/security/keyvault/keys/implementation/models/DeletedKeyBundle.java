@@ -8,6 +8,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Instant;
@@ -188,8 +189,12 @@ public final class DeletedKeyBundle implements JsonSerializable<DeletedKeyBundle
      */
     @Generated
     public static DeletedKeyBundle fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.keys.implementation.ClientUtils.readObject(jsonReader, DeletedKeyBundle::new,
-            (deserializedDeletedKeyBundle, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DeletedKeyBundle deserializedDeletedKeyBundle = new DeletedKeyBundle();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("key".equals(fieldName)) {
                     deserializedDeletedKeyBundle.key = JsonWebKey.fromJson(reader);
                 } else if ("attributes".equals(fieldName)) {
@@ -210,6 +215,9 @@ public final class DeletedKeyBundle implements JsonSerializable<DeletedKeyBundle
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDeletedKeyBundle;
+        });
     }
 }

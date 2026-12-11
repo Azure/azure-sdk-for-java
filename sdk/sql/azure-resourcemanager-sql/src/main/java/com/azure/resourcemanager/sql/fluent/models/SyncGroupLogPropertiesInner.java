@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.SyncGroupLogType;
 import java.io.IOException;
@@ -135,8 +136,12 @@ public final class SyncGroupLogPropertiesInner implements JsonSerializable<SyncG
      * @throws IOException If an error occurs while reading the SyncGroupLogPropertiesInner.
      */
     public static SyncGroupLogPropertiesInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SyncGroupLogPropertiesInner::new, (deserializedSyncGroupLogPropertiesInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SyncGroupLogPropertiesInner deserializedSyncGroupLogPropertiesInner = new SyncGroupLogPropertiesInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("timestamp".equals(fieldName)) {
                     deserializedSyncGroupLogPropertiesInner.timestamp = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -154,6 +159,9 @@ public final class SyncGroupLogPropertiesInner implements JsonSerializable<SyncG
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSyncGroupLogPropertiesInner;
+        });
     }
 }

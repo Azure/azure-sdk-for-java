@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -60,13 +61,18 @@ public final class DevBoxStorageProfile implements JsonSerializable<DevBoxStorag
      */
     @Generated
     public static DevBoxStorageProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.developer.devcenter.implementation.ClientUtils.readObject(jsonReader,
-            DevBoxStorageProfile::new, (deserializedDevBoxStorageProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DevBoxStorageProfile deserializedDevBoxStorageProfile = new DevBoxStorageProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("osDisk".equals(fieldName)) {
                     deserializedDevBoxStorageProfile.osDisk = OsDisk.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedDevBoxStorageProfile;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.fluent.models.PacketCaptureResultInner;
 import java.io.IOException;
@@ -82,8 +83,12 @@ public final class PacketCaptureListResult implements JsonSerializable<PacketCap
      * @throws IOException If an error occurs while reading the PacketCaptureListResult.
      */
     public static PacketCaptureListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PacketCaptureListResult::new, (deserializedPacketCaptureListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PacketCaptureListResult deserializedPacketCaptureListResult = new PacketCaptureListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<PacketCaptureResultInner> value
                         = reader.readArray(reader1 -> PacketCaptureResultInner.fromJson(reader1));
@@ -93,6 +98,9 @@ public final class PacketCaptureListResult implements JsonSerializable<PacketCap
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPacketCaptureListResult;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.SshPublicKey;
 import java.io.IOException;
@@ -82,8 +83,12 @@ public final class LocalUserKeysInner implements JsonSerializable<LocalUserKeysI
      * @throws IOException If an error occurs while reading the LocalUserKeysInner.
      */
     public static LocalUserKeysInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            LocalUserKeysInner::new, (deserializedLocalUserKeysInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            LocalUserKeysInner deserializedLocalUserKeysInner = new LocalUserKeysInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sshAuthorizedKeys".equals(fieldName)) {
                     List<SshPublicKey> sshAuthorizedKeys = reader.readArray(reader1 -> SshPublicKey.fromJson(reader1));
                     deserializedLocalUserKeysInner.sshAuthorizedKeys = sshAuthorizedKeys;
@@ -92,6 +97,9 @@ public final class LocalUserKeysInner implements JsonSerializable<LocalUserKeysI
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLocalUserKeysInner;
+        });
     }
 }

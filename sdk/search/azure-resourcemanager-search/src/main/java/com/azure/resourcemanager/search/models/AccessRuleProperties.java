@@ -7,6 +7,7 @@ package com.azure.resourcemanager.search.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -163,8 +164,12 @@ public final class AccessRuleProperties implements JsonSerializable<AccessRulePr
      * @throws IOException If an error occurs while reading the AccessRuleProperties.
      */
     public static AccessRuleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.search.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AccessRuleProperties::new, (deserializedAccessRuleProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AccessRuleProperties deserializedAccessRuleProperties = new AccessRuleProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("direction".equals(fieldName)) {
                     deserializedAccessRuleProperties.direction = AccessRuleDirection.fromString(reader.getString());
                 } else if ("addressPrefixes".equals(fieldName)) {
@@ -190,6 +195,9 @@ public final class AccessRuleProperties implements JsonSerializable<AccessRulePr
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAccessRuleProperties;
+        });
     }
 }

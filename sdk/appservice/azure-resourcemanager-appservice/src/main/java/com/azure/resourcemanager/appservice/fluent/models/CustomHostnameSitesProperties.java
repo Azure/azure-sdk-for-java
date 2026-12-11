@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -97,8 +98,13 @@ public final class CustomHostnameSitesProperties implements JsonSerializable<Cus
      * @throws IOException If an error occurs while reading the CustomHostnameSitesProperties.
      */
     public static CustomHostnameSitesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CustomHostnameSitesProperties::new, (deserializedCustomHostnameSitesProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CustomHostnameSitesProperties deserializedCustomHostnameSitesProperties
+                = new CustomHostnameSitesProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("customHostname".equals(fieldName)) {
                     deserializedCustomHostnameSitesProperties.customHostname = reader.getString();
                 } else if ("region".equals(fieldName)) {
@@ -110,6 +116,9 @@ public final class CustomHostnameSitesProperties implements JsonSerializable<Cus
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCustomHostnameSitesProperties;
+        });
     }
 }

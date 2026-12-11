@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.CircuitMetadataMap;
 import com.azure.resourcemanager.network.models.GatewayRouteSet;
@@ -148,9 +149,13 @@ public final class GatewayRouteSetsInformationInner implements JsonSerializable<
      * @throws IOException If an error occurs while reading the GatewayRouteSetsInformationInner.
      */
     public static GatewayRouteSetsInformationInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            GatewayRouteSetsInformationInner::new,
-            (deserializedGatewayRouteSetsInformationInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            GatewayRouteSetsInformationInner deserializedGatewayRouteSetsInformationInner
+                = new GatewayRouteSetsInformationInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("lastComputedTime".equals(fieldName)) {
                     deserializedGatewayRouteSetsInformationInner.lastComputedTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -169,6 +174,9 @@ public final class GatewayRouteSetsInformationInner implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedGatewayRouteSetsInformationInner;
+        });
     }
 }

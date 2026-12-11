@@ -1,14 +1,13 @@
 # Release History
 
-## 1.4.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
+## 1.3.2 (2026-12-11)
 
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+
 
 ## 1.3.1 (2026-11-02)
 
@@ -18,6 +17,7 @@
 
 - Upgraded `azure-core` from `1.60.0` to version `1.61.0`.
 - Upgraded `nimbus-jose-jwt` from `9.37.3` to version `9.37.4`.
+
 
 ## 1.2.0 (2026-10-07)
 

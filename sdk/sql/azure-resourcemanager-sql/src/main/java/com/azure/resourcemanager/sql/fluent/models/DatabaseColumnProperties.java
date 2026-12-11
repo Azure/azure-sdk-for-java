@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.ColumnDataType;
 import com.azure.resourcemanager.sql.models.TableTemporalType;
@@ -109,8 +110,12 @@ public final class DatabaseColumnProperties implements JsonSerializable<Database
      * @throws IOException If an error occurs while reading the DatabaseColumnProperties.
      */
     public static DatabaseColumnProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DatabaseColumnProperties::new, (deserializedDatabaseColumnProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DatabaseColumnProperties deserializedDatabaseColumnProperties = new DatabaseColumnProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("columnType".equals(fieldName)) {
                     deserializedDatabaseColumnProperties.columnType = ColumnDataType.fromString(reader.getString());
                 } else if ("temporalType".equals(fieldName)) {
@@ -123,6 +128,9 @@ public final class DatabaseColumnProperties implements JsonSerializable<Database
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDatabaseColumnProperties;
+        });
     }
 }

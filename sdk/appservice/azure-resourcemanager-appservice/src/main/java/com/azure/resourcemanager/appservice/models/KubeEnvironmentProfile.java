@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,8 +102,12 @@ public final class KubeEnvironmentProfile implements JsonSerializable<KubeEnviro
      * @throws IOException If an error occurs while reading the KubeEnvironmentProfile.
      */
     public static KubeEnvironmentProfile fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            KubeEnvironmentProfile::new, (deserializedKubeEnvironmentProfile, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            KubeEnvironmentProfile deserializedKubeEnvironmentProfile = new KubeEnvironmentProfile();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedKubeEnvironmentProfile.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -112,6 +117,9 @@ public final class KubeEnvironmentProfile implements JsonSerializable<KubeEnviro
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedKubeEnvironmentProfile;
+        });
     }
 }

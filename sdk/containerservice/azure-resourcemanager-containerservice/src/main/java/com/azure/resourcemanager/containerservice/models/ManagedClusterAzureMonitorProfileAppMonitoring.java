@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -158,9 +159,13 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoring
      * @throws IOException If an error occurs while reading the ManagedClusterAzureMonitorProfileAppMonitoring.
      */
     public static ManagedClusterAzureMonitorProfileAppMonitoring fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterAzureMonitorProfileAppMonitoring::new,
-            (deserializedManagedClusterAzureMonitorProfileAppMonitoring, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterAzureMonitorProfileAppMonitoring deserializedManagedClusterAzureMonitorProfileAppMonitoring
+                = new ManagedClusterAzureMonitorProfileAppMonitoring();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("autoInstrumentation".equals(fieldName)) {
                     deserializedManagedClusterAzureMonitorProfileAppMonitoring.autoInstrumentation
                         = ManagedClusterAzureMonitorProfileAppMonitoringAutoInstrumentation.fromJson(reader);
@@ -173,6 +178,9 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoring
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterAzureMonitorProfileAppMonitoring;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.ChangeFeed;
 import com.azure.resourcemanager.storage.models.CorsRules;
@@ -349,8 +350,13 @@ public final class BlobServicePropertiesProperties implements JsonSerializable<B
      * @throws IOException If an error occurs while reading the BlobServicePropertiesProperties.
      */
     public static BlobServicePropertiesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BlobServicePropertiesProperties::new, (deserializedBlobServicePropertiesProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BlobServicePropertiesProperties deserializedBlobServicePropertiesProperties
+                = new BlobServicePropertiesProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("cors".equals(fieldName)) {
                     deserializedBlobServicePropertiesProperties.cors = CorsRules.fromJson(reader);
                 } else if ("defaultServiceVersion".equals(fieldName)) {
@@ -380,6 +386,9 @@ public final class BlobServicePropertiesProperties implements JsonSerializable<B
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBlobServicePropertiesProperties;
+        });
     }
 }

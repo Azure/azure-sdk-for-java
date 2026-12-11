@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.network.implementation;
 
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,11 +22,13 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.ReachabilityAnalysisRunsClient;
@@ -128,45 +126,50 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
-
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
+    /**
+     * Gets Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return reachability Analysis Run along with {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ReachabilityAnalysisRunInner>> getWithResponseAsync(String resourceGroupName,
         String networkManagerName, String workspaceName, String reachabilityAnalysisRunName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workspaceName, "workspaceName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(reachabilityAnalysisRunName, "reachabilityAnalysisRunName")) != null) {
-            return Mono.error(validationError);
+        if (workspaceName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workspaceName is required and cannot be null."));
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, workspaceName,
-            reachabilityAnalysisRunName, APPLICATION_JSON, context), () -> this.client.getContext());
+        if (reachabilityAnalysisRunName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter reachabilityAnalysisRunName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, networkManagerName, workspaceName, reachabilityAnalysisRunName, accept, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -185,29 +188,48 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ReachabilityAnalysisRunInner>> getWithResponseAsync(String resourceGroupName,
         String networkManagerName, String workspaceName, String reachabilityAnalysisRunName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workspaceName, "workspaceName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(reachabilityAnalysisRunName, "reachabilityAnalysisRunName")) != null) {
-            return Mono.error(validationError);
+        if (workspaceName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workspaceName is required and cannot be null."));
         }
+        if (reachabilityAnalysisRunName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter reachabilityAnalysisRunName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, workspaceName,
-            reachabilityAnalysisRunName, APPLICATION_JSON, context);
+        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            networkManagerName, workspaceName, reachabilityAnalysisRunName, accept, context);
     }
 
-    @Override
+    /**
+     * Gets Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return reachability Analysis Run on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ReachabilityAnalysisRunInner> getAsync(String resourceGroupName, String networkManagerName,
         String workspaceName, String reachabilityAnalysisRunName) {
@@ -215,7 +237,19 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Gets Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return reachability Analysis Run along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ReachabilityAnalysisRunInner> getWithResponse(String resourceGroupName, String networkManagerName,
         String workspaceName, String reachabilityAnalysisRunName, Context context) {
@@ -223,7 +257,18 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             context).block();
     }
 
-    @Override
+    /**
+     * Gets Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return reachability Analysis Run.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReachabilityAnalysisRunInner get(String resourceGroupName, String networkManagerName, String workspaceName,
         String reachabilityAnalysisRunName) {
@@ -231,37 +276,60 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Creates Reachability Analysis Runs.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @param body Analysis Run resource object to create/update.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return configuration information for analysis run along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ReachabilityAnalysisRunInner>> createWithResponseAsync(String resourceGroupName,
         String networkManagerName, String workspaceName, String reachabilityAnalysisRunName,
         ReachabilityAnalysisRunInner body) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workspaceName, "workspaceName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(reachabilityAnalysisRunName, "reachabilityAnalysisRunName")) != null) {
-            return Mono.error(validationError);
+        if (workspaceName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workspaceName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(body, "body")) != null) {
-            return Mono.error(validationError);
+        if (reachabilityAnalysisRunName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter reachabilityAnalysisRunName is required and cannot be null."));
+        }
+        if (body == null) {
+            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
         } else {
             body.validate();
         }
-        return withContext(
-            context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.create(this.client.getEndpoint(), apiVersion,
                 this.client.getSubscriptionId(), resourceGroupName, networkManagerName, workspaceName,
-                reachabilityAnalysisRunName, APPLICATION_JSON, APPLICATION_JSON, body, context),
-            () -> this.client.getContext());
+                reachabilityAnalysisRunName, contentType, accept, body, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -283,34 +351,55 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
     private Mono<Response<ReachabilityAnalysisRunInner>> createWithResponseAsync(String resourceGroupName,
         String networkManagerName, String workspaceName, String reachabilityAnalysisRunName,
         ReachabilityAnalysisRunInner body, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workspaceName, "workspaceName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(reachabilityAnalysisRunName, "reachabilityAnalysisRunName")) != null) {
-            return Mono.error(validationError);
+        if (workspaceName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workspaceName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(body, "body")) != null) {
-            return Mono.error(validationError);
+        if (reachabilityAnalysisRunName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter reachabilityAnalysisRunName is required and cannot be null."));
+        }
+        if (body == null) {
+            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
         } else {
             body.validate();
         }
+        final String apiVersion = "2026-05-01";
+        final String contentType = "application/json";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, workspaceName,
-            reachabilityAnalysisRunName, APPLICATION_JSON, APPLICATION_JSON, body, context);
+        return service.create(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            networkManagerName, workspaceName, reachabilityAnalysisRunName, contentType, accept, body, context);
     }
 
-    @Override
+    /**
+     * Creates Reachability Analysis Runs.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @param body Analysis Run resource object to create/update.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return configuration information for analysis run on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ReachabilityAnalysisRunInner> createAsync(String resourceGroupName, String networkManagerName,
         String workspaceName, String reachabilityAnalysisRunName, ReachabilityAnalysisRunInner body) {
@@ -318,7 +407,20 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             reachabilityAnalysisRunName, body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    @Override
+    /**
+     * Creates Reachability Analysis Runs.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @param body Analysis Run resource object to create/update.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return configuration information for analysis run along with {@link Response}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ReachabilityAnalysisRunInner> createWithResponse(String resourceGroupName,
         String networkManagerName, String workspaceName, String reachabilityAnalysisRunName,
@@ -327,7 +429,19 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             reachabilityAnalysisRunName, body, context).block();
     }
 
-    @Override
+    /**
+     * Creates Reachability Analysis Runs.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @param body Analysis Run resource object to create/update.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return configuration information for analysis run.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReachabilityAnalysisRunInner create(String resourceGroupName, String networkManagerName,
         String workspaceName, String reachabilityAnalysisRunName, ReachabilityAnalysisRunInner body) {
@@ -335,29 +449,50 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             body, Context.NONE).getValue();
     }
 
-    @Override
+    /**
+     * Deletes Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String networkManagerName,
         String workspaceName, String reachabilityAnalysisRunName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workspaceName, "workspaceName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(reachabilityAnalysisRunName, "reachabilityAnalysisRunName")) != null) {
-            return Mono.error(validationError);
+        if (workspaceName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workspaceName is required and cannot be null."));
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, workspaceName,
-            reachabilityAnalysisRunName, context), () -> this.client.getContext());
+        if (reachabilityAnalysisRunName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter reachabilityAnalysisRunName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        return FluxUtil
+            .withContext(
+                context -> service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                    resourceGroupName, networkManagerName, workspaceName, reachabilityAnalysisRunName, context))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -376,29 +511,47 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkManagerName, String workspaceName, String reachabilityAnalysisRunName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workspaceName, "workspaceName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(reachabilityAnalysisRunName, "reachabilityAnalysisRunName")) != null) {
-            return Mono.error(validationError);
+        if (workspaceName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workspaceName is required and cannot be null."));
         }
+        if (reachabilityAnalysisRunName == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter reachabilityAnalysisRunName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, workspaceName,
-            reachabilityAnalysisRunName, context);
+        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+            networkManagerName, workspaceName, reachabilityAnalysisRunName, context);
     }
 
-    @Override
+    /**
+     * Deletes Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String networkManagerName,
         String workspaceName, String reachabilityAnalysisRunName) {
@@ -431,7 +584,18 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             context);
     }
 
-    @Override
+    /**
+     * Deletes Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkManagerName,
         String workspaceName, String reachabilityAnalysisRunName) {
@@ -439,7 +603,19 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of long-running operation.
+     */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkManagerName,
         String workspaceName, String reachabilityAnalysisRunName, Context context) {
@@ -449,7 +625,18 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             .getSyncPoller();
     }
 
-    @Override
+    /**
+     * Deletes Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String networkManagerName, String workspaceName,
         String reachabilityAnalysisRunName) {
@@ -478,14 +665,35 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    @Override
+    /**
+     * Deletes Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkManagerName, String workspaceName,
         String reachabilityAnalysisRunName) {
         deleteAsync(resourceGroupName, networkManagerName, workspaceName, reachabilityAnalysisRunName).block();
     }
 
-    @Override
+    /**
+     * Deletes Reachability Analysis Run.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param reachabilityAnalysisRunName Reachability Analysis Run name.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkManagerName, String workspaceName,
         String reachabilityAnalysisRunName, Context context) {
@@ -513,26 +721,34 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
     private Mono<PagedResponse<ReachabilityAnalysisRunInner>> listSinglePageAsync(String resourceGroupName,
         String networkManagerName, String workspaceName, String skipToken, Integer skip, Integer top, String sortKey,
         String sortValue) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workspaceName, "workspaceName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                    resourceGroupName, networkManagerName, workspaceName, skipToken, skip, top, sortKey, sortValue,
-                    APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (workspaceName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workspaceName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
+                resourceGroupName, networkManagerName, workspaceName, skipToken, skip, top, sortKey, sortValue, accept,
+                context))
+            .<PagedResponse<ReachabilityAnalysisRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -557,28 +773,51 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
     private Mono<PagedResponse<ReachabilityAnalysisRunInner>> listSinglePageAsync(String resourceGroupName,
         String networkManagerName, String workspaceName, String skipToken, Integer skip, Integer top, String sortKey,
         String sortValue, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(workspaceName, "workspaceName")) != null) {
-            return Mono.error(validationError);
+        if (networkManagerName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
         }
+        if (workspaceName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter workspaceName is required and cannot be null."));
+        }
+        final String apiVersion = "2026-05-01";
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
-                resourceGroupName, networkManagerName, workspaceName, skipToken, skip, top, sortKey, sortValue,
-                APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
+                networkManagerName, workspaceName, skipToken, skip, top, sortKey, sortValue, accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Gets list of Reachability Analysis Runs.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param skipToken Optional skip token.
+     * @param skip Optional num entries to skip.
+     * @param top Optional num entries to show.
+     * @param sortKey Optional key by which to sort.
+     * @param sortValue Optional sort value for pagination.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of Reachability Analysis Runs as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ReachabilityAnalysisRunInner> listAsync(String resourceGroupName, String networkManagerName,
         String workspaceName, String skipToken, Integer skip, Integer top, String sortKey, String sortValue) {
@@ -586,7 +825,17 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             skipToken, skip, top, sortKey, sortValue), nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    @Override
+    /**
+     * Gets list of Reachability Analysis Runs.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of Reachability Analysis Runs as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ReachabilityAnalysisRunInner> listAsync(String resourceGroupName, String networkManagerName,
         String workspaceName) {
@@ -624,7 +873,17 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             skipToken, skip, top, sortKey, sortValue, context), nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Gets list of Reachability Analysis Runs.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of Reachability Analysis Runs as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ReachabilityAnalysisRunInner> list(String resourceGroupName, String networkManagerName,
         String workspaceName) {
@@ -637,7 +896,23 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
             listAsync(resourceGroupName, networkManagerName, workspaceName, skipToken, skip, top, sortKey, sortValue));
     }
 
-    @Override
+    /**
+     * Gets list of Reachability Analysis Runs.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param networkManagerName The name of the network manager.
+     * @param workspaceName The name of the resource.
+     * @param skipToken Optional skip token.
+     * @param skip Optional num entries to skip.
+     * @param top Optional num entries to show.
+     * @param sortKey Optional key by which to sort.
+     * @param sortValue Optional sort value for pagination.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of Reachability Analysis Runs as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ReachabilityAnalysisRunInner> list(String resourceGroupName, String networkManagerName,
         String workspaceName, String skipToken, Integer skip, Integer top, String sortKey, String sortValue,
@@ -660,17 +935,18 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReachabilityAnalysisRunInner>> listNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<ReachabilityAnalysisRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -689,15 +965,17 @@ public final class ReachabilityAnalysisRunsClientImpl implements ReachabilityAna
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReachabilityAnalysisRunInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

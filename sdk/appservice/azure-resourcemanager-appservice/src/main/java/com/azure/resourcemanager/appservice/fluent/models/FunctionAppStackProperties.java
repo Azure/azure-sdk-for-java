@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.FunctionAppMajorVersion;
 import com.azure.resourcemanager.appservice.models.StackPreferredOs;
@@ -109,8 +110,12 @@ public final class FunctionAppStackProperties implements JsonSerializable<Functi
      * @throws IOException If an error occurs while reading the FunctionAppStackProperties.
      */
     public static FunctionAppStackProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FunctionAppStackProperties::new, (deserializedFunctionAppStackProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FunctionAppStackProperties deserializedFunctionAppStackProperties = new FunctionAppStackProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("displayText".equals(fieldName)) {
                     deserializedFunctionAppStackProperties.displayText = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -125,6 +130,9 @@ public final class FunctionAppStackProperties implements JsonSerializable<Functi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFunctionAppStackProperties;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.fluent.models.ManagedDatabaseProperties;
 import java.io.IOException;
@@ -593,8 +594,12 @@ public final class ManagedDatabaseUpdate implements JsonSerializable<ManagedData
      * @throws IOException If an error occurs while reading the ManagedDatabaseUpdate.
      */
     public static ManagedDatabaseUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedDatabaseUpdate::new, (deserializedManagedDatabaseUpdate, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedDatabaseUpdate deserializedManagedDatabaseUpdate = new ManagedDatabaseUpdate();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("properties".equals(fieldName)) {
                     deserializedManagedDatabaseUpdate.innerProperties = ManagedDatabaseProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -603,6 +608,9 @@ public final class ManagedDatabaseUpdate implements JsonSerializable<ManagedData
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedDatabaseUpdate;
+        });
     }
 }

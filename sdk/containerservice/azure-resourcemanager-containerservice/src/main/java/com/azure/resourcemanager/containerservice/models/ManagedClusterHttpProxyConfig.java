@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -30,12 +31,6 @@ public final class ManagedClusterHttpProxyConfig implements JsonSerializable<Man
      * The endpoints that should not go through proxy.
      */
     private List<String> noProxy;
-
-    /*
-     * A read-only list of all endpoints for which traffic should not be sent to the proxy. This list is a superset of
-     * noProxy and values injected by AKS.
-     */
-    private List<String> effectiveNoProxy;
 
     /*
      * Alternative CA cert to use for connecting to proxy servers.
@@ -115,16 +110,6 @@ public final class ManagedClusterHttpProxyConfig implements JsonSerializable<Man
     }
 
     /**
-     * Get the effectiveNoProxy property: A read-only list of all endpoints for which traffic should not be sent to the
-     * proxy. This list is a superset of noProxy and values injected by AKS.
-     * 
-     * @return the effectiveNoProxy value.
-     */
-    public List<String> effectiveNoProxy() {
-        return this.effectiveNoProxy;
-    }
-
-    /**
      * Get the trustedCa property: Alternative CA cert to use for connecting to proxy servers.
      * 
      * @return the trustedCa value.
@@ -197,8 +182,13 @@ public final class ManagedClusterHttpProxyConfig implements JsonSerializable<Man
      * @throws IOException If an error occurs while reading the ManagedClusterHttpProxyConfig.
      */
     public static ManagedClusterHttpProxyConfig fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedClusterHttpProxyConfig::new, (deserializedManagedClusterHttpProxyConfig, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedClusterHttpProxyConfig deserializedManagedClusterHttpProxyConfig
+                = new ManagedClusterHttpProxyConfig();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("httpProxy".equals(fieldName)) {
                     deserializedManagedClusterHttpProxyConfig.httpProxy = reader.getString();
                 } else if ("httpsProxy".equals(fieldName)) {
@@ -206,9 +196,6 @@ public final class ManagedClusterHttpProxyConfig implements JsonSerializable<Man
                 } else if ("noProxy".equals(fieldName)) {
                     List<String> noProxy = reader.readArray(reader1 -> reader1.getString());
                     deserializedManagedClusterHttpProxyConfig.noProxy = noProxy;
-                } else if ("effectiveNoProxy".equals(fieldName)) {
-                    List<String> effectiveNoProxy = reader.readArray(reader1 -> reader1.getString());
-                    deserializedManagedClusterHttpProxyConfig.effectiveNoProxy = effectiveNoProxy;
                 } else if ("trustedCa".equals(fieldName)) {
                     deserializedManagedClusterHttpProxyConfig.trustedCa = reader.getString();
                 } else if ("enabled".equals(fieldName)) {
@@ -216,6 +203,9 @@ public final class ManagedClusterHttpProxyConfig implements JsonSerializable<Man
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedClusterHttpProxyConfig;
+        });
     }
 }

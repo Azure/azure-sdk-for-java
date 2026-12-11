@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -100,8 +101,13 @@ public final class CustomDnsConfigPropertiesFormat implements JsonSerializable<C
      * @throws IOException If an error occurs while reading the CustomDnsConfigPropertiesFormat.
      */
     public static CustomDnsConfigPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CustomDnsConfigPropertiesFormat::new, (deserializedCustomDnsConfigPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CustomDnsConfigPropertiesFormat deserializedCustomDnsConfigPropertiesFormat
+                = new CustomDnsConfigPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("fqdn".equals(fieldName)) {
                     deserializedCustomDnsConfigPropertiesFormat.fqdn = reader.getString();
                 } else if ("ipAddresses".equals(fieldName)) {
@@ -110,6 +116,9 @@ public final class CustomDnsConfigPropertiesFormat implements JsonSerializable<C
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCustomDnsConfigPropertiesFormat;
+        });
     }
 }

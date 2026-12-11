@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,8 +108,12 @@ public final class LifetimeActionsTrigger implements JsonSerializable<LifetimeAc
      */
     @Generated
     public static LifetimeActionsTrigger fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.keys.implementation.ClientUtils.readObject(jsonReader,
-            LifetimeActionsTrigger::new, (deserializedLifetimeActionsTrigger, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            LifetimeActionsTrigger deserializedLifetimeActionsTrigger = new LifetimeActionsTrigger();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("timeAfterCreate".equals(fieldName)) {
                     deserializedLifetimeActionsTrigger.timeAfterCreate = reader.getString();
                 } else if ("timeBeforeExpiry".equals(fieldName)) {
@@ -116,6 +121,9 @@ public final class LifetimeActionsTrigger implements JsonSerializable<LifetimeAc
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLifetimeActionsTrigger;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -87,8 +88,12 @@ public final class VerifierWorkspaceProperties implements JsonSerializable<Verif
      * @throws IOException If an error occurs while reading the VerifierWorkspaceProperties.
      */
     public static VerifierWorkspaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            VerifierWorkspaceProperties::new, (deserializedVerifierWorkspaceProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            VerifierWorkspaceProperties deserializedVerifierWorkspaceProperties = new VerifierWorkspaceProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("description".equals(fieldName)) {
                     deserializedVerifierWorkspaceProperties.description = reader.getString();
                 } else if ("provisioningState".equals(fieldName)) {
@@ -97,6 +102,9 @@ public final class VerifierWorkspaceProperties implements JsonSerializable<Verif
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedVerifierWorkspaceProperties;
+        });
     }
 }

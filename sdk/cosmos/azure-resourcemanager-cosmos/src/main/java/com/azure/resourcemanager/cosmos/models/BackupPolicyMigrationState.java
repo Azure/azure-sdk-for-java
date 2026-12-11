@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -129,8 +130,12 @@ public final class BackupPolicyMigrationState implements JsonSerializable<Backup
      * @throws IOException If an error occurs while reading the BackupPolicyMigrationState.
      */
     public static BackupPolicyMigrationState fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BackupPolicyMigrationState::new, (deserializedBackupPolicyMigrationState, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BackupPolicyMigrationState deserializedBackupPolicyMigrationState = new BackupPolicyMigrationState();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("status".equals(fieldName)) {
                     deserializedBackupPolicyMigrationState.status
                         = BackupPolicyMigrationStatus.fromString(reader.getString());
@@ -142,6 +147,9 @@ public final class BackupPolicyMigrationState implements JsonSerializable<Backup
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBackupPolicyMigrationState;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.fluent.models.TokenUpdateProperties;
 import java.io.IOException;
@@ -135,13 +136,20 @@ public final class TokenUpdateParameters implements JsonSerializable<TokenUpdate
      * @throws IOException If an error occurs while reading the TokenUpdateParameters.
      */
     public static TokenUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            TokenUpdateParameters::new, (deserializedTokenUpdateParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            TokenUpdateParameters deserializedTokenUpdateParameters = new TokenUpdateParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("properties".equals(fieldName)) {
                     deserializedTokenUpdateParameters.innerProperties = TokenUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedTokenUpdateParameters;
+        });
     }
 }

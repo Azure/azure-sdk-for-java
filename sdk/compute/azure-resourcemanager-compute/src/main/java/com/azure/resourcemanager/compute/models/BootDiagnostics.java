@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,8 +105,12 @@ public final class BootDiagnostics implements JsonSerializable<BootDiagnostics> 
      * @throws IOException If an error occurs while reading the BootDiagnostics.
      */
     public static BootDiagnostics fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            BootDiagnostics::new, (deserializedBootDiagnostics, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BootDiagnostics deserializedBootDiagnostics = new BootDiagnostics();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("enabled".equals(fieldName)) {
                     deserializedBootDiagnostics.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("storageUri".equals(fieldName)) {
@@ -113,6 +118,9 @@ public final class BootDiagnostics implements JsonSerializable<BootDiagnostics> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedBootDiagnostics;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,15 +79,22 @@ public final class NetworkVirtualApplianceCommitMigrationRequest
      * @throws IOException If an error occurs while reading the NetworkVirtualApplianceCommitMigrationRequest.
      */
     public static NetworkVirtualApplianceCommitMigrationRequest fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NetworkVirtualApplianceCommitMigrationRequest::new,
-            (deserializedNetworkVirtualApplianceCommitMigrationRequest, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NetworkVirtualApplianceCommitMigrationRequest deserializedNetworkVirtualApplianceCommitMigrationRequest
+                = new NetworkVirtualApplianceCommitMigrationRequest();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("properties".equals(fieldName)) {
                     deserializedNetworkVirtualApplianceCommitMigrationRequest.properties
                         = NetworkVirtualApplianceCommitMigrationProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNetworkVirtualApplianceCommitMigrationRequest;
+        });
     }
 }

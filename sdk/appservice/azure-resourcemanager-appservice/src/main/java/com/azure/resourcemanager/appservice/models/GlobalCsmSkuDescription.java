@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.fluent.models.CapabilityInner;
 import java.io.IOException;
@@ -160,8 +161,12 @@ public final class GlobalCsmSkuDescription implements JsonSerializable<GlobalCsm
      * @throws IOException If an error occurs while reading the GlobalCsmSkuDescription.
      */
     public static GlobalCsmSkuDescription fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            GlobalCsmSkuDescription::new, (deserializedGlobalCsmSkuDescription, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            GlobalCsmSkuDescription deserializedGlobalCsmSkuDescription = new GlobalCsmSkuDescription();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedGlobalCsmSkuDescription.name = reader.getString();
                 } else if ("tier".equals(fieldName)) {
@@ -181,6 +186,9 @@ public final class GlobalCsmSkuDescription implements JsonSerializable<GlobalCsm
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedGlobalCsmSkuDescription;
+        });
     }
 }

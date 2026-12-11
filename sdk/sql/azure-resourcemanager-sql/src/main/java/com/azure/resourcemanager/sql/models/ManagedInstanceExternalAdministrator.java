@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Objects;
@@ -207,9 +208,13 @@ public final class ManagedInstanceExternalAdministrator
      * @throws IOException If an error occurs while reading the ManagedInstanceExternalAdministrator.
      */
     public static ManagedInstanceExternalAdministrator fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ManagedInstanceExternalAdministrator::new,
-            (deserializedManagedInstanceExternalAdministrator, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ManagedInstanceExternalAdministrator deserializedManagedInstanceExternalAdministrator
+                = new ManagedInstanceExternalAdministrator();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("administratorType".equals(fieldName)) {
                     deserializedManagedInstanceExternalAdministrator.administratorType
                         = AdministratorType.fromString(reader.getString());
@@ -230,6 +235,9 @@ public final class ManagedInstanceExternalAdministrator
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedManagedInstanceExternalAdministrator;
+        });
     }
 }

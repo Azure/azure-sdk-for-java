@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.search.models.ComputeType;
 import com.azure.resourcemanager.search.models.DataPlaneAuthOptions;
@@ -627,8 +628,12 @@ public final class SearchServiceProperties implements JsonSerializable<SearchSer
      * @throws IOException If an error occurs while reading the SearchServiceProperties.
      */
     public static SearchServiceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.search.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SearchServiceProperties::new, (deserializedSearchServiceProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SearchServiceProperties deserializedSearchServiceProperties = new SearchServiceProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("replicaCount".equals(fieldName)) {
                     deserializedSearchServiceProperties.replicaCount = reader.getNullable(JsonReader::getInt);
                 } else if ("partitionCount".equals(fieldName)) {
@@ -686,6 +691,9 @@ public final class SearchServiceProperties implements JsonSerializable<SearchSer
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSearchServiceProperties;
+        });
     }
 }

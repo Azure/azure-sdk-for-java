@@ -7,6 +7,7 @@ package com.azure.resourcemanager.search.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,8 +78,12 @@ public final class QuotaUsageResultName implements JsonSerializable<QuotaUsageRe
      * @throws IOException If an error occurs while reading the QuotaUsageResultName.
      */
     public static QuotaUsageResultName fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.search.implementation.ResourceManagerUtils.readObject(jsonReader,
-            QuotaUsageResultName::new, (deserializedQuotaUsageResultName, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            QuotaUsageResultName deserializedQuotaUsageResultName = new QuotaUsageResultName();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     deserializedQuotaUsageResultName.value = reader.getString();
                 } else if ("localizedValue".equals(fieldName)) {
@@ -86,6 +91,9 @@ public final class QuotaUsageResultName implements JsonSerializable<QuotaUsageRe
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedQuotaUsageResultName;
+        });
     }
 }

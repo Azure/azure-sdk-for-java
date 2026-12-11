@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -159,9 +160,13 @@ public final class CertificateIssuerUpdateParameters implements JsonSerializable
      */
     @Generated
     public static CertificateIssuerUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader,
-            CertificateIssuerUpdateParameters::new,
-            (deserializedCertificateIssuerUpdateParameters, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CertificateIssuerUpdateParameters deserializedCertificateIssuerUpdateParameters
+                = new CertificateIssuerUpdateParameters();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("provider".equals(fieldName)) {
                     deserializedCertificateIssuerUpdateParameters.provider = reader.getString();
                 } else if ("credentials".equals(fieldName)) {
@@ -174,6 +179,9 @@ public final class CertificateIssuerUpdateParameters implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCertificateIssuerUpdateParameters;
+        });
     }
 }

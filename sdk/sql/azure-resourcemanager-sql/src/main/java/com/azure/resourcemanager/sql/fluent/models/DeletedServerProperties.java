@@ -8,6 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -33,19 +34,9 @@ public final class DeletedServerProperties implements JsonSerializable<DeletedSe
     private String originalId;
 
     /*
-     * The resource group of the original server before deletion.
-     */
-    private String originalResourceGroup;
-
-    /*
      * The fully qualified domain name of the server.
      */
     private String fullyQualifiedDomainName;
-
-    /*
-     * The date and time when the deleted server will be permanently deleted (purged).
-     */
-    private OffsetDateTime scheduledPurgeTime;
 
     /**
      * Creates an instance of DeletedServerProperties class.
@@ -81,31 +72,12 @@ public final class DeletedServerProperties implements JsonSerializable<DeletedSe
     }
 
     /**
-     * Get the originalResourceGroup property: The resource group of the original server before deletion.
-     * 
-     * @return the originalResourceGroup value.
-     */
-    public String originalResourceGroup() {
-        return this.originalResourceGroup;
-    }
-
-    /**
      * Get the fullyQualifiedDomainName property: The fully qualified domain name of the server.
      * 
      * @return the fullyQualifiedDomainName value.
      */
     public String fullyQualifiedDomainName() {
         return this.fullyQualifiedDomainName;
-    }
-
-    /**
-     * Get the scheduledPurgeTime property: The date and time when the deleted server will be permanently deleted
-     * (purged).
-     * 
-     * @return the scheduledPurgeTime value.
-     */
-    public OffsetDateTime scheduledPurgeTime() {
-        return this.scheduledPurgeTime;
     }
 
     /**
@@ -134,8 +106,12 @@ public final class DeletedServerProperties implements JsonSerializable<DeletedSe
      * @throws IOException If an error occurs while reading the DeletedServerProperties.
      */
     public static DeletedServerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DeletedServerProperties::new, (deserializedDeletedServerProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DeletedServerProperties deserializedDeletedServerProperties = new DeletedServerProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("version".equals(fieldName)) {
                     deserializedDeletedServerProperties.version = reader.getString();
                 } else if ("deletionTime".equals(fieldName)) {
@@ -143,16 +119,14 @@ public final class DeletedServerProperties implements JsonSerializable<DeletedSe
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("originalId".equals(fieldName)) {
                     deserializedDeletedServerProperties.originalId = reader.getString();
-                } else if ("originalResourceGroup".equals(fieldName)) {
-                    deserializedDeletedServerProperties.originalResourceGroup = reader.getString();
                 } else if ("fullyQualifiedDomainName".equals(fieldName)) {
                     deserializedDeletedServerProperties.fullyQualifiedDomainName = reader.getString();
-                } else if ("scheduledPurgeTime".equals(fieldName)) {
-                    deserializedDeletedServerProperties.scheduledPurgeTime = reader
-                        .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDeletedServerProperties;
+        });
     }
 }

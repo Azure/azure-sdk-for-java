@@ -7,6 +7,7 @@ package com.azure.resourcemanager.storage.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.fluent.models.UsageInner;
 import java.io.IOException;
@@ -82,8 +83,12 @@ public final class UsageListResult implements JsonSerializable<UsageListResult> 
      * @throws IOException If an error occurs while reading the UsageListResult.
      */
     public static UsageListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
-            UsageListResult::new, (deserializedUsageListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            UsageListResult deserializedUsageListResult = new UsageListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<UsageInner> value = reader.readArray(reader1 -> UsageInner.fromJson(reader1));
                     deserializedUsageListResult.value = value;
@@ -92,6 +97,9 @@ public final class UsageListResult implements JsonSerializable<UsageListResult> 
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedUsageListResult;
+        });
     }
 }

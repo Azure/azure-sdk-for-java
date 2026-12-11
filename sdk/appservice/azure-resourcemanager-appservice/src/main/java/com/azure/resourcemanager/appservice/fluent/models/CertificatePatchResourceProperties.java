@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.HostingEnvironmentProfile;
 import com.azure.resourcemanager.appservice.models.KeyVaultSecretStatus;
@@ -437,9 +438,13 @@ public final class CertificatePatchResourceProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the CertificatePatchResourceProperties.
      */
     public static CertificatePatchResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            CertificatePatchResourceProperties::new,
-            (deserializedCertificatePatchResourceProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            CertificatePatchResourceProperties deserializedCertificatePatchResourceProperties
+                = new CertificatePatchResourceProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("password".equals(fieldName)) {
                     deserializedCertificatePatchResourceProperties.password = reader.getString();
                 } else if ("friendlyName".equals(fieldName)) {
@@ -490,6 +495,9 @@ public final class CertificatePatchResourceProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedCertificatePatchResourceProperties;
+        });
     }
 }

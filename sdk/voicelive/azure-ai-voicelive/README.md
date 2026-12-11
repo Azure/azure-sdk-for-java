@@ -47,7 +47,7 @@ First, add the Azure Identity package:
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-identity</artifactId>
-    <version>1.18.1</version>
+    <version>1.19.0</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})

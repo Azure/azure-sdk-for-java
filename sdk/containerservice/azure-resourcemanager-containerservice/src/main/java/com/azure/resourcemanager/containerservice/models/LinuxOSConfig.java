@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,8 +171,12 @@ public final class LinuxOSConfig implements JsonSerializable<LinuxOSConfig> {
      * @throws IOException If an error occurs while reading the LinuxOSConfig.
      */
     public static LinuxOSConfig fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            LinuxOSConfig::new, (deserializedLinuxOSConfig, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            LinuxOSConfig deserializedLinuxOSConfig = new LinuxOSConfig();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("sysctls".equals(fieldName)) {
                     deserializedLinuxOSConfig.sysctls = SysctlConfig.fromJson(reader);
                 } else if ("transparentHugePageEnabled".equals(fieldName)) {
@@ -183,6 +188,9 @@ public final class LinuxOSConfig implements JsonSerializable<LinuxOSConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLinuxOSConfig;
+        });
     }
 }

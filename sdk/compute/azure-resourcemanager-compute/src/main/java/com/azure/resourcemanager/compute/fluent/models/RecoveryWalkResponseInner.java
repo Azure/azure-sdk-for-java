@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,8 +77,12 @@ public final class RecoveryWalkResponseInner implements JsonSerializable<Recover
      * @throws IOException If an error occurs while reading the RecoveryWalkResponseInner.
      */
     public static RecoveryWalkResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RecoveryWalkResponseInner::new, (deserializedRecoveryWalkResponseInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RecoveryWalkResponseInner deserializedRecoveryWalkResponseInner = new RecoveryWalkResponseInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("walkPerformed".equals(fieldName)) {
                     deserializedRecoveryWalkResponseInner.walkPerformed = reader.getNullable(JsonReader::getBoolean);
                 } else if ("nextPlatformUpdateDomain".equals(fieldName)) {
@@ -86,6 +91,9 @@ public final class RecoveryWalkResponseInner implements JsonSerializable<Recover
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRecoveryWalkResponseInner;
+        });
     }
 }

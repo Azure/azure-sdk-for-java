@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -126,8 +127,12 @@ public final class Parameter implements JsonSerializable<Parameter> {
      * @throws IOException If an error occurs while reading the Parameter.
      */
     public static Parameter fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            Parameter::new, (deserializedParameter, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Parameter deserializedParameter = new Parameter();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("routePrefix".equals(fieldName)) {
                     List<String> routePrefix = reader.readArray(reader1 -> reader1.getString());
                     deserializedParameter.routePrefix = routePrefix;
@@ -140,6 +145,9 @@ public final class Parameter implements JsonSerializable<Parameter> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedParameter;
+        });
     }
 }

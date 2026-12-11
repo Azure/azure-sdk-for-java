@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -132,9 +133,13 @@ public final class AzureBlobStorageApplicationLogsConfig
      * @throws IOException If an error occurs while reading the AzureBlobStorageApplicationLogsConfig.
      */
     public static AzureBlobStorageApplicationLogsConfig fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AzureBlobStorageApplicationLogsConfig::new,
-            (deserializedAzureBlobStorageApplicationLogsConfig, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AzureBlobStorageApplicationLogsConfig deserializedAzureBlobStorageApplicationLogsConfig
+                = new AzureBlobStorageApplicationLogsConfig();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("level".equals(fieldName)) {
                     deserializedAzureBlobStorageApplicationLogsConfig.level = LogLevel.fromString(reader.getString());
                 } else if ("sasUrl".equals(fieldName)) {
@@ -145,6 +150,9 @@ public final class AzureBlobStorageApplicationLogsConfig
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAzureBlobStorageApplicationLogsConfig;
+        });
     }
 }

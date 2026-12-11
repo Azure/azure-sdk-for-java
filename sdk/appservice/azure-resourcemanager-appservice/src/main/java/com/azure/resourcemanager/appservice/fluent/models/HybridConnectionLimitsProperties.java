@@ -7,6 +7,7 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,9 +76,13 @@ public final class HybridConnectionLimitsProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the HybridConnectionLimitsProperties.
      */
     public static HybridConnectionLimitsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
-            HybridConnectionLimitsProperties::new,
-            (deserializedHybridConnectionLimitsProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            HybridConnectionLimitsProperties deserializedHybridConnectionLimitsProperties
+                = new HybridConnectionLimitsProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("current".equals(fieldName)) {
                     deserializedHybridConnectionLimitsProperties.current = reader.getNullable(JsonReader::getInt);
                 } else if ("maximum".equals(fieldName)) {
@@ -85,6 +90,9 @@ public final class HybridConnectionLimitsProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedHybridConnectionLimitsProperties;
+        });
     }
 }

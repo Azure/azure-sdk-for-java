@@ -8,6 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AfcConfiguration;
 import com.azure.resourcemanager.network.models.AzureFirewallApplicationRuleCollection;
@@ -512,8 +513,13 @@ public final class AzureFirewallPropertiesFormat implements JsonSerializable<Azu
      * @throws IOException If an error occurs while reading the AzureFirewallPropertiesFormat.
      */
     public static AzureFirewallPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AzureFirewallPropertiesFormat::new, (deserializedAzureFirewallPropertiesFormat, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AzureFirewallPropertiesFormat deserializedAzureFirewallPropertiesFormat
+                = new AzureFirewallPropertiesFormat();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("applicationRuleCollections".equals(fieldName)) {
                     List<AzureFirewallApplicationRuleCollection> applicationRuleCollections
                         = reader.readArray(reader1 -> AzureFirewallApplicationRuleCollection.fromJson(reader1));
@@ -568,6 +574,9 @@ public final class AzureFirewallPropertiesFormat implements JsonSerializable<Azu
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAzureFirewallPropertiesFormat;
+        });
     }
 }

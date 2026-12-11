@@ -7,6 +7,7 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,8 +104,12 @@ public final class DatabaseUsageProperties implements JsonSerializable<DatabaseU
      * @throws IOException If an error occurs while reading the DatabaseUsageProperties.
      */
     public static DatabaseUsageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DatabaseUsageProperties::new, (deserializedDatabaseUsageProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DatabaseUsageProperties deserializedDatabaseUsageProperties = new DatabaseUsageProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("displayName".equals(fieldName)) {
                     deserializedDatabaseUsageProperties.displayName = reader.getString();
                 } else if ("currentValue".equals(fieldName)) {
@@ -116,6 +121,9 @@ public final class DatabaseUsageProperties implements JsonSerializable<DatabaseU
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDatabaseUsageProperties;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,8 +93,12 @@ public final class NatRulePortMapping implements JsonSerializable<NatRulePortMap
      * @throws IOException If an error occurs while reading the NatRulePortMapping.
      */
     public static NatRulePortMapping fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NatRulePortMapping::new, (deserializedNatRulePortMapping, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            NatRulePortMapping deserializedNatRulePortMapping = new NatRulePortMapping();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("inboundNatRuleName".equals(fieldName)) {
                     deserializedNatRulePortMapping.inboundNatRuleName = reader.getString();
                 } else if ("frontendPort".equals(fieldName)) {
@@ -103,6 +108,9 @@ public final class NatRulePortMapping implements JsonSerializable<NatRulePortMap
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedNatRulePortMapping;
+        });
     }
 }

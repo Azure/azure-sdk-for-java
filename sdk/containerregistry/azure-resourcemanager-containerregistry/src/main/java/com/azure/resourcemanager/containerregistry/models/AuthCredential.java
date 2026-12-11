@@ -7,6 +7,7 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -142,8 +143,12 @@ public final class AuthCredential implements JsonSerializable<AuthCredential> {
      * @throws IOException If an error occurs while reading the AuthCredential.
      */
     public static AuthCredential fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
-            AuthCredential::new, (deserializedAuthCredential, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AuthCredential deserializedAuthCredential = new AuthCredential();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("name".equals(fieldName)) {
                     deserializedAuthCredential.name = CredentialName.fromString(reader.getString());
                 } else if ("usernameSecretIdentifier".equals(fieldName)) {
@@ -155,6 +160,9 @@ public final class AuthCredential implements JsonSerializable<AuthCredential> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedAuthCredential;
+        });
     }
 }
