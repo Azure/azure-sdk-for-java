@@ -304,4 +304,13 @@ public final class LoadTestManager {
     public LoadTestClient serviceClient() {
         return this.clientObject;
     }
+
+    /**
+     * Exposes a mock API for the API Review Hub label smoke test.
+     *
+     * @return the fixture identifier
+     */
+    public String apiReviewSmokeTest() {
+        return "load-testing-arm";
+    }
 }
