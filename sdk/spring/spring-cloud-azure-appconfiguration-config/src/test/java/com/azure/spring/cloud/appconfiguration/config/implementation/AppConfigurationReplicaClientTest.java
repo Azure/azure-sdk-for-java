@@ -325,11 +325,23 @@ public class AppConfigurationReplicaClientTest {
 
         client.updateSyncToken(fakeToken);
         verify(clientMock, times(1)).updateSyncToken(Mockito.eq(fakeToken));
+        Mockito.verifyNoInteractions(featureFlagClient);
         reset(clientMock);
 
         client.updateSyncToken(null);
-        verify(clientMock, times(0)).updateSyncToken(Mockito.eq(fakeToken));
-        Mockito.verifyNoInteractions(featureFlagClient);
+        client.updateSyncToken("");
+        client.updateSyncToken(" ");
+        Mockito.verifyNoInteractions(clientMock, featureFlagClient);
+    }
+
+    @Test
+    public void updateSyncTokenWithoutFeatureFlagClientTest() {
+        AppConfigurationReplicaClient client = new AppConfigurationReplicaClient(endpoint, endpoint, clientMock,
+            new TracingInfo(false, 0, Configuration.getGlobalConfiguration()));
+
+        client.updateSyncToken("fake_sync_token");
+
+        verify(clientMock).updateSyncToken("fake_sync_token");
     }
 
     @Test

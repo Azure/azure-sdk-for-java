@@ -18,7 +18,6 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -95,12 +94,9 @@ class FeatureFlagLoader {
             keyFilter = FEATURE_FLAG_PREFIX + customKeyFilter;
         }
 
-        List<String> labels = new ArrayList<>(Arrays.asList(labelFilter));
-        Collections.reverse(labels);
-
         Context featureFlagContext = context.addData("FeatureFlagTracing", tracing);
 
-        for (String label : labels) {
+        for (String label : labelFilter) {
             SettingSelector settingSelector = new SettingSelector().setKeyFilter(keyFilter).setLabelFilter(label);
 
             if (tagsFilter != null && !tagsFilter.isEmpty()) {
@@ -118,7 +114,7 @@ class FeatureFlagLoader {
      *
      * @param replicaClient the active replica client
      * @param selector the Spring feature flag selector
-     * @param labelFilter selected labels in Spring priority order
+     * @param labelFilter selected labels in load order, from lowest to highest priority
      * @param tagsFilter selected tags
      * @param context request context
      * @return the selectors with page ETags captured from the load
@@ -126,14 +122,11 @@ class FeatureFlagLoader {
     List<FeatureFlagSelector> loadEnhancedFeatureFlags(AppConfigurationReplicaClient replicaClient,
         FeatureFlagKeyValueSelector selector, String[] labelFilter, List<String> tagsFilter, Context context) {
         List<FeatureFlagSelector> watchedSelectors = new ArrayList<>();
-        List<String> labels = new ArrayList<>(Arrays.asList(labelFilter));
-        Collections.reverse(labels);
-
         String nameFilter = StringUtils.hasText(selector.getNameFilter())
             ? selector.getNameFilter() : selector.getKeyFilter();
         Context featureFlagContext = context.addData("FeatureFlagTracing", tracing);
 
-        for (String label : labels) {
+        for (String label : labelFilter) {
             FeatureFlagSelector featureFlagSelector = new FeatureFlagSelector().setLabelFilter(label);
             if (StringUtils.hasText(nameFilter)) {
                 featureFlagSelector.setNameFilter(nameFilter);

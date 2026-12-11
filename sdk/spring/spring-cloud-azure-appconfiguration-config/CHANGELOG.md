@@ -5,7 +5,7 @@
 ### Features Added
 
 - Added support for Snapshot References in App Configuration stores. Snapshot reference settings are now automatically resolved, loading the referenced snapshot's configuration settings as properties.
-- Added support for loading dedicated feature flag resources alongside key-value feature flags. Dedicated resources take precedence when names overlap and are included in feature flag refresh checks. Customize their clients using the `FeatureFlagClientBuilder` overload of `ConfigurationClientCustomizer`, independently of configuration-client bootstrap customizers.
+- Added support for loading dedicated feature flag resources alongside key-value feature flags. Dedicated resources take precedence when names overlap and are included in polling refresh checks, but do not support push refresh. Customize their clients using the `FeatureFlagClientBuilder` overload of `ConfigurationClientCustomizer`, independently of configuration-client bootstrap customizers.
 
 ### Breaking Changes
 

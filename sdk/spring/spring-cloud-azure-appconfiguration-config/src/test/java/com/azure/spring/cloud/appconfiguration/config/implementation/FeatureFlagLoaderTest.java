@@ -319,8 +319,8 @@ public class FeatureFlagLoaderTest {
         List<String> profiles = List.of("dev", "prod");
         FeatureFlagKeyValueSelector selector = new FeatureFlagKeyValueSelector().setLabelFilter(configuredLabels);
         List<String> expectedLabels = "dev,".equals(configuredLabels) ? List.of("dev", "\0") : profiles;
-        String[] labelsInSpringPriority = selector.getLabelFilter(profiles);
-        assertEquals(List.of(expectedLabels.get(1), expectedLabels.get(0)), Arrays.asList(labelsInSpringPriority));
+        String[] labelsInLoadOrder = selector.getLabelFilter(profiles);
+        assertEquals(expectedLabels, Arrays.asList(labelsInLoadOrder));
         when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any())).thenAnswer(invocation -> {
             SettingSelector settingSelector = invocation.getArgument(0);
             FeatureFlagConfigurationSetting flag = new FeatureFlagConfigurationSetting("Beta", true);
@@ -329,7 +329,7 @@ public class FeatureFlagLoaderTest {
         });
 
         featureFlagLoader.loadFeatureFlags(clientMock, selector.getKeyFilter(),
-            labelsInSpringPriority, null, context);
+            labelsInLoadOrder, null, context);
 
         ArgumentCaptor<SettingSelector> keyValueSelectors = ArgumentCaptor.forClass(SettingSelector.class);
         Mockito.verify(clientMock, Mockito.times(2)).listSettingsByPage(keyValueSelectors.capture(), Mockito.any());
@@ -343,7 +343,7 @@ public class FeatureFlagLoaderTest {
         });
 
         List<FeatureFlagSelector> watchedSelectors = featureFlagLoader.loadEnhancedFeatureFlags(clientMock, selector,
-            labelsInSpringPriority, null, context);
+            labelsInLoadOrder, null, context);
 
         assertEquals(expectedLabels, watchedSelectors.stream().map(FeatureFlagSelector::getLabelFilter).toList());
         assertEquals(expectedLabels.get(1), featureFlagLoader.getFeatureFlags().get(0).getDescription());

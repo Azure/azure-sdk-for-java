@@ -96,7 +96,8 @@ spring.cloud.azure.appconfiguration.stores[0].feature-flags.selects[0].name-filt
 spring.cloud.azure.appconfiguration.stores[0].feature-flags.selects[0].label-filter | The label used to indicate which feature flags will be loaded. When unset, the active Spring profiles are used as labels; if no profiles are active, only feature flags with no label are loaded. | No | null (resolved to `${spring.profiles.active}` or `\0`)
 spring.cloud.azure.appconfiguration.stores[0].feature-flags.selects[0].tags-filter | List of tag-based filters in the form `tagName=tagValue`. When multiple entries are provided they are combined using AND logic. | No | null
 
-When feature flag loading is enabled, both key-value feature flags and dedicated feature flag resources are loaded. Dedicated resources take precedence when a flag name is present in both formats. The selectors above filter both resource types, and refresh checks detect changes in either.
+When feature flag loading is enabled, both key-value feature flags and dedicated feature flag resources are loaded. Dedicated resources take precedence when a flag name is present in both formats. The selectors above filter both resource types, and polling refresh checks detect changes in either. Dedicated feature flag resources do not support push refresh.
+When multiple labels are configured, they are loaded in the configured order, and the last label wins for duplicate flag names within each resource type.
 
 ### Basic usage
 

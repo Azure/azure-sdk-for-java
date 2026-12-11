@@ -322,6 +322,7 @@ class AppConfigurationReplicaClient {
      */
     void updateSyncToken(String syncToken) {
         if (StringUtils.hasText(syncToken)) {
+            // Dedicated feature flags do not support push refresh, so only update the configuration client.
             client.updateSyncToken(syncToken);
         }
     }
