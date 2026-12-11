@@ -175,8 +175,7 @@ public final class MonitorQueryLogsClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> executeWithResourceId(@HostParam("endpoint") String endpoint,
-            @HostParam("apiVersion") String apiVersion,
-            @PathParam(value = "resourceId", encoded = true) String resourceId,
+            @HostParam("apiVersion") String apiVersion, @PathParam("resourceId") String resourceId,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
             @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
@@ -187,8 +186,7 @@ public final class MonitorQueryLogsClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> executeWithResourceIdSync(@HostParam("endpoint") String endpoint,
-            @HostParam("apiVersion") String apiVersion,
-            @PathParam(value = "resourceId", encoded = true) String resourceId,
+            @HostParam("apiVersion") String apiVersion, @PathParam("resourceId") String resourceId,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
             @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
@@ -214,8 +212,6 @@ public final class MonitorQueryLogsClientImpl {
             @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
     }
-
-    private static final String APPLICATION_JSON = "application/json";
 
     /**
      * Execute an Analytics query
@@ -313,9 +309,10 @@ public final class MonitorQueryLogsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> executeWithResponseAsync(String workspaceId, BinaryData body,
         RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.execute(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                workspaceId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.execute(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), workspaceId, contentType, accept, body, requestOptions, context));
     }
 
     /**
@@ -413,8 +410,10 @@ public final class MonitorQueryLogsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> executeWithResponse(String workspaceId, BinaryData body,
         RequestOptions requestOptions) {
-        return service.executeSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workspaceId,
-            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return service.executeSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workspaceId, contentType,
+            accept, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -513,9 +512,10 @@ public final class MonitorQueryLogsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> executeWithResourceIdWithResponseAsync(String resourceId, BinaryData body,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.executeWithResourceId(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                resourceId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.executeWithResourceId(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), resourceId, contentType, accept, body, requestOptions, context));
     }
 
     /**
@@ -613,8 +613,10 @@ public final class MonitorQueryLogsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> executeWithResourceIdWithResponse(String resourceId, BinaryData body,
         RequestOptions requestOptions) {
+        final String contentType = "application/json";
+        final String accept = "application/json";
         return service.executeWithResourceIdSync(this.getEndpoint(), this.getServiceVersion().getVersion(), resourceId,
-            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
+            contentType, accept, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -724,8 +726,10 @@ public final class MonitorQueryLogsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> batchWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
+        final String contentType = "application/json";
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.batch(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
+            contentType, accept, body, requestOptions, context));
     }
 
     /**
@@ -835,7 +839,9 @@ public final class MonitorQueryLogsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> batchWithResponse(BinaryData body, RequestOptions requestOptions) {
-        return service.batchSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
-            APPLICATION_JSON, body, requestOptions, Context.NONE);
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return service.batchSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, accept, body,
+            requestOptions, Context.NONE);
     }
 }

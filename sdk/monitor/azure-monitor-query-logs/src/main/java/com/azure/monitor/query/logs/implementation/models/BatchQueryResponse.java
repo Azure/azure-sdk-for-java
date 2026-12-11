@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -112,8 +113,11 @@ public final class BatchQueryResponse implements JsonSerializable<BatchQueryResp
      */
     @Generated
     public static BatchQueryResponse fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.monitor.query.logs.implementation.ClientUtils.readObject(jsonReader, BatchQueryResponse::new,
-            (deserializedBatchQueryResponse, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            BatchQueryResponse deserializedBatchQueryResponse = new BatchQueryResponse();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("id".equals(fieldName)) {
                     deserializedBatchQueryResponse.id = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -126,6 +130,8 @@ public final class BatchQueryResponse implements JsonSerializable<BatchQueryResp
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedBatchQueryResponse;
+        });
     }
 }
