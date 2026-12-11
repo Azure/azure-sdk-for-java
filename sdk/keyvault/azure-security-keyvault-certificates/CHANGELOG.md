@@ -1,5 +1,15 @@
 # Release History
 
+## 4.11.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
+
+
 ## 4.11.2 (2026-12-08)
 
 ### Bugs Fixed
