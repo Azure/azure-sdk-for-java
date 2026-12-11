@@ -142,13 +142,14 @@ public class SessionTokenHelper {
     public static void recordUnmatchedSessionToken(
         RxDocumentServiceRequest request, String globalSessionToken, String partitionKeyRangeId) {
 
-        String evaluationResult = "The session token : " + globalSessionToken + " for pkRangeId : " + partitionKeyRangeId +
-            " and collectionRid : " + request.requestContext.resolvedCollectionRid + " could not be evaluated, " +
-            "the request will fallback " +
-            "to eventual consistency.";
-        request.requestContext.getSessionTokenEvaluationResults().add(evaluationResult);
         if (Configs.shouldLogIncorrectlyMappedSessionToken()) {
-            logger.warn(evaluationResult);
+            int tokenLength = globalSessionToken != null ? globalSessionToken.length() : 0;
+            logger.warn(
+                "The session token (length={}) for pkRangeId : {} and collectionRid : {} could not be evaluated, "
+                    + "the request will fallback to eventual consistency.",
+                tokenLength,
+                partitionKeyRangeId,
+                request.requestContext.resolvedCollectionRid);
         }
     }
 

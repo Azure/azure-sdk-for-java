@@ -1466,7 +1466,7 @@ public class RxGatewayStoreModelTest {
         } else {
             assertThat(request.requestContext.resolvedPartitionKeyRange).isNull();
             assertThat(request.requestContext.sessionToken).isNull();
-            assertThat(request.requestContext.getSessionTokenEvaluationResults()).hasSize(1);
+            assertThat(request.requestContext.getSessionTokenEvaluationResults()).isEmpty();
         }
     }
 
@@ -1604,8 +1604,7 @@ public class RxGatewayStoreModelTest {
         assertThat(request.requestContext.sessionToken).as(description).isNull();
         assertThat(request.requestContext.getSessionTokenEvaluationResults())
             .as(description)
-            .hasSize(1)
-            .allSatisfy(entry -> assertThat(entry).contains(originalToken, "could not be evaluated"));
+            .isEmpty();
         Mockito.verify(rangeCache, Mockito.times(1)).tryLookupAsync(
             Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any());
     }

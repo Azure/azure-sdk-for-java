@@ -405,11 +405,12 @@ public class GatewayCompoundSessionTokenE2ETest {
                     ObjectNode.class).block(WAIT);
                 assertThat(response.getItem().get("version")).isEqualTo(item.get("version"));
                 assertExpectedTransportUsed(response.getDiagnostics());
+                String diagnosticsText = response.getDiagnostics().toString();
+                assertThat(diagnosticsText).doesNotContain("could not be evaluated");
+                assertThat(diagnosticsText).doesNotContain(original);
                 if (!includeTargetProgress) {
-                    assertThat(response.getDiagnostics().toString()).contains("could not be evaluated");
                     assertThat(recorder.wireTokens).containsExactly((String) null);
                 } else {
-                    assertThat(response.getDiagnostics().toString()).doesNotContain("could not be evaluated");
                     assertThat(recorder.wireTokens)
                         .containsExactly(target.getKey() + ":" + tokens.get(target.getKey()).convertToString());
                 }
@@ -439,7 +440,9 @@ public class GatewayCompoundSessionTokenE2ETest {
                     ObjectNode.class).block(WAIT);
                 assertThat(response.getItem().get("version")).isEqualTo(item.get("version"));
                 assertExpectedTransportUsed(response.getDiagnostics());
-                assertThat(response.getDiagnostics().toString()).contains("could not be evaluated");
+                String diagnosticsText = response.getDiagnostics().toString();
+                assertThat(diagnosticsText).doesNotContain("could not be evaluated");
+                assertThat(diagnosticsText).doesNotContain(duplicateTargetToken);
                 assertThat(options.getSessionToken()).isEqualTo(duplicateTargetToken);
                 assertThat(recorder.wireTokens).containsExactly((String) null);
             }
@@ -460,9 +463,12 @@ public class GatewayCompoundSessionTokenE2ETest {
                     .collect(Collectors.toList());
                 assertThat(actualIds).containsExactlyInAnyOrderElementsOf(
                     items.stream().map(doc -> doc.get("id").asText()).collect(Collectors.toList()));
-                assertThat(pages).allSatisfy(p -> assertExpectedTransportUsed(p.getCosmosDiagnostics()));
-                assertThat(pages).anySatisfy(p ->
-                    assertThat(p.getCosmosDiagnostics().toString()).contains("could not be evaluated"));
+                assertThat(pages).allSatisfy(p -> {
+                    assertExpectedTransportUsed(p.getCosmosDiagnostics());
+                    String pageDiag = p.getCosmosDiagnostics().toString();
+                    assertThat(pageDiag).doesNotContain("could not be evaluated");
+                    assertThat(pageDiag).doesNotContain(oversizedUnscopableToken);
+                });
                 assertThat(recorder.wireTokens).isNotEmpty();
                 assertThat(recorder.wireTokens).allSatisfy(wireToken -> assertThat(wireToken).isNull());
             }
@@ -680,14 +686,13 @@ public class GatewayCompoundSessionTokenE2ETest {
             List<FeedResponse<ObjectNode>> pages = container.queryItems("SELECT * FROM c", options, ObjectNode.class)
                 .byPage(2).collectList().block(WAIT);
             List<String> actualIds = new ArrayList<>();
-            boolean sawFallback = false;
             for (FeedResponse<ObjectNode> page : pages) {
                 assertExpectedTransportUsed(page.getCosmosDiagnostics());
-                sawFallback |= page.getCosmosDiagnostics().toString().contains("could not be evaluated");
+                String pageDiag = page.getCosmosDiagnostics().toString();
+                assertThat(pageDiag).doesNotContain("could not be evaluated");
+                assertThat(pageDiag).doesNotContain(originalToken);
                 page.getResults().forEach(item -> actualIds.add(item.get("id").asText()));
             }
-            assertThat(sawFallback).as("Only an intentionally unscopable range should report fallback")
-                .isEqualTo(progress.containsValue(null));
             assertThat(actualIds).containsExactlyInAnyOrderElementsOf(expectedIds);
             assertThat(recorder.rangeIds).as("Distinct physical targets entering transport")
                 .hasSize(expectedRangeCount);
@@ -881,10 +886,7 @@ public class GatewayCompoundSessionTokenE2ETest {
                 assertThat(progress).containsKey(rangeId);
                 ISessionToken expectedProgress = progress.get(rangeId);
                 assertThat(request.requestContext.sessionToken).isEqualTo(expectedProgress);
-                if (expectedProgress == null) {
-                    assertThat(request.requestContext.getSessionTokenEvaluationResults())
-                        .anySatisfy(result -> assertThat(result).contains(originalToken, "pkRangeId : " + rangeId));
-                }
+                assertThat(request.requestContext.getSessionTokenEvaluationResults()).isEmpty();
 
                 if (thinClient) {
                     String expectedRntbdToken = expectedProgress == null

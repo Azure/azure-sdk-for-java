@@ -115,6 +115,17 @@ public class SessionTokenHelperTests {
     }
 
     @Test(groups = "unit")
+    public void recordUnmatchedSessionTokenDoesNotPopulateDiagnostics() {
+        RxDocumentServiceRequest request = request();
+        request.requestContext.resolvedCollectionRid = "rid";
+
+        SessionTokenHelper.recordUnmatchedSessionToken(request, "0:1#10#1=10,2:1#20#1=20", "1");
+        SessionTokenHelper.recordUnmatchedSessionToken(request, null, "1");
+
+        assertThat(request.requestContext.getSessionTokenEvaluationResults()).isEmpty();
+    }
+
+    @Test(groups = "unit")
     public void setterRecordsNoMatchAndClearsProgressWithoutAmbientSubstitution() {
         RxDocumentServiceRequest request = request();
         request.requestContext.resolvedCollectionRid = "rid";
