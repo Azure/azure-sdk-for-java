@@ -7,8 +7,8 @@
 
 #### `models.AzureFileVolume` was modified
 
-* `userAssignedIdentityClientId()` was removed
 * `withUserAssignedIdentityClientId(java.lang.String)` was removed
+* `userAssignedIdentityClientId()` was removed
 
 ### Features Added
 
@@ -16,8 +16,8 @@
 
 #### `models.AzureFileVolume` was modified
 
-* `userManagedIdentityClientId()` was added
 * `withUserManagedIdentityClientId(java.lang.String)` was added
+* `userManagedIdentityClientId()` was added
 
 ## 2.55.0 (2026-11-06)
 
