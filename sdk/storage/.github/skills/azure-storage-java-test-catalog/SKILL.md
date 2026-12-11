@@ -1,0 +1,81 @@
+---
+name: azure-storage-java-test-catalog
+description: 'Map .NET Storage tests to Java and implement missing coverage. Use when planning feature-parity coverage, preserving live-only cases, or porting API, unit, and production-wiring tests into the existing Java test layout.'
+---
+
+# Map and implement parity tests
+
+Read the [execution boundaries](../README.md#execution-boundaries).
+
+## Inputs and modes
+
+Use the complete source test inventory and Java source/test convention survey.
+In **plan mode**, produce the mapping before implementation without editing
+tests. In **implement mode**, use that mapping to add coverage against the
+finished production path. If implementation changes the plan, update it
+explicitly rather than dropping a case.
+
+## Plan mode
+
+1. Inspect every changed .NET test method and its parameterized cases, including
+   unit, mock/wiring, recorded, live-only, and failure-path tests. Carry forward
+   the source's live-only reasons and relevant test setup.
+
+2. Build a mapping in the session store:
+
+   | Source test/cases | Java class and method | Mode | Production behavior asserted | Status or exclusion reason |
+   |---|---|---|---|---|
+   | Actual source symbols | Existing or planned symbols | Unit / recorded / live-only | Concrete request, result, or failure | Existing / planned / excluded |
+
+   One Java parameterized test may cover several .NET cases, but identify the
+   actual cases. An exclusion needs evidence, not merely a missing fixture.
+
+3. Read existing operation tests before choosing placement. Prefer the module's
+   shared per-client classes for ordinary operations and its established
+   dedicated classes for cross-cutting features. Create a new class only when
+   there is no suitable existing home or the test is a distinct wiring concern.
+
+4. Include separate sync and async paths when both changed, sibling modules
+   sharing the implementation, new/old service versions, omitted values,
+   error behavior, and relevant request/response mappings. Preserve a .NET
+   `[LiveOnly]` case using the Java module's `@LiveOnly` convention and reason;
+   do not quietly convert it into a playback-only test.
+
+5. Produce explicit Maven selectors for the planned classes/methods, expected
+   cases, and resource capabilities. Do not select an entire module by default.
+
+### Plan-mode done signal
+
+Every changed source case maps to existing coverage, planned coverage, or an
+explained exclusion; Java placement, selectors, and recording/live requirements
+are known.
+
+## Implement mode
+
+1. Implement the mapped tests against production clients and shared helpers.
+   A helper-only test is not a substitute for proving the actual client's
+   routing, policy, caching, or response-construction behavior.
+
+2. For request capture, check the existing test-shared `WireTapHttpClient` and
+   fake HTTP response helpers before adding another capture abstraction.
+   Prefer a narrow fake transport or collaborator over mocking an entire
+   concrete client. Match the repository's JUnit and test-proxy conventions.
+
+3. Assert the real behavior: headers and payloads, correct endpoint or selected
+   response, failures, omitted/default values, and cross-call isolation where
+   relevant. Keep test IDs, clocks, and resource names deterministic using
+   established helpers so the same test can replay.
+
+4. Compile production and test sources for the selected modules. During
+   iteration do not run unrelated suites or record tests just to address a
+   compilation failure. Update the catalog with actual Java method names.
+
+5. Hand the exact selectors, expected test counts, live-only cases, and account
+   capabilities to
+   [azure-storage-test-recording](../azure-storage-test-recording/SKILL.md).
+
+### Implement-mode done signal
+
+The catalog names actual, compiled Java tests for every non-excluded case.
+Report remaining gaps explicitly. Tests are not yet considered verified until
+the selected executions and applicable playback have succeeded.

@@ -1,0 +1,82 @@
+---
+name: azure-storage-java-codegen
+description: 'Survey a Java Storage module and synchronize its generated layer with a feature specification. Use when pinning Storage Swagger or TypeSpec inputs, regenerating REST clients/models, or checking generation reproducibility during feature parity.'
+---
+
+# Synchronize the Java generated layer
+
+Read the [execution boundaries](../README.md#execution-boundaries).
+
+## Inputs
+
+The source analysis, exact spec revision and service version, target Java
+modules, verified STG base, and feature branch name. Generation is not a reason
+to change package versions or add changelog entries.
+
+## Steps
+
+1. Inspect remotes, branch ancestry, and existing changes. Create the feature
+   branch from `feature/storage/stg<NUMBER>base`, not `main` or another feature.
+   Reuse an existing feature branch only after checking its history. Do not
+   switch over unrelated changes or push a branch without authorization.
+
+2. Read applicable service/package skills and inspect the real client, builder,
+   options/model, generated, customization, and test files. Record sync/async/base
+   relationships, generated ownership, and shared per-client test placement.
+   Do not assume every file under `implementation` is generated or every
+   public model is handwritten; inspect headers and generator configuration.
+
+3. Determine generation per module:
+
+   - **TypeSpec:** follow the repository's
+     [local SDK workflow](../../../../../.github/skills/azsdk-common-generate-sdk-locally/SKILL.md).
+     Verify `tsp-location.yaml` and the spec revision. Keep generation scoped
+     to the generated layer and build; testing is covered by later parity
+     steps, while version/changelog rollups remain separate workflows.
+   - **Swagger:** inspect `swagger/README.md` and its pinned tooling,
+     `input-file`, `custom-types`, and customization class. Use the module's
+     `swagger/Update-Codegeneration.ps1` when present, rather than inventing
+     a parallel generator command.
+   - **No generation configuration:** identify the module's actual source of
+     generated functionality, such as a handwritten wrapper over another
+     module. Record why regeneration is not applicable there.
+
+4. Pin the specification that implements the source feature. When .NET uses
+   TypeSpec but Java still consumes handwritten Swagger, verify the semantic
+   port instead of substituting an unrelated generated JSON file or blindly
+   reusing a URL. If the required port is missing, use
+   [azure-storage-swagger-feature-branch](../azure-storage-swagger-feature-branch/SKILL.md)
+   and stop generated-layer work until a usable spec exists.
+   Mark an unmerged spec revision as provisional.
+
+5. Run the existing generator with its pinned dependencies and required JDK.
+   Java 8 source compatibility does not mean the generator runs on Java 8.
+   Inspect the actual error for missing tooling; do not change generator
+   versions just to make a local run succeed.
+
+6. Inspect real before/after differences. Separate line-ending noise from
+   content changes without discarding unrelated edits. Verify REST parameters,
+   response headers, model mappings, and promoted public types. If promotion
+   leaves an obsolete internal type, inspect its references and remove only a
+   confirmed duplicate introduced by this generation.
+
+7. Fix spec/configuration/customization inputs, never generator-owned output.
+   Regenerate after each such fix. Compile the selected modules and dependencies
+   using existing Maven tooling, for example from the Java repository root:
+
+   ```powershell
+   mvn -f sdk\storage\pom.xml -pl "com.azure:<module>" -am test-compile `
+     "-DskipTests" "-Dspotless.skip=true"
+   ```
+
+   Run the same generation command a second time and compare against the
+   first output. Any unexplained content change is a reproducibility issue.
+   Keep generated output and its input/customization changes distinguishable
+   from the upcoming handwritten implementation; commit only if authorized.
+
+## Done signal
+
+Return the branch/base, Java convention survey, exact generation command and
+input revision, changed generated surfaces, compile result, and second-run
+comparison. State which modules legitimately required no regeneration and why.
+Unresolved spec ownership or regeneration drift blocks this step.
