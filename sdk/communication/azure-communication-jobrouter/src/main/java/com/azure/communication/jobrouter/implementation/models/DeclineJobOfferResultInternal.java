@@ -5,47 +5,17 @@ package com.azure.communication.jobrouter.implementation.models;
 
 import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
-import com.azure.json.JsonReader;
-import com.azure.json.JsonSerializable;
-import com.azure.json.JsonWriter;
-import java.io.IOException;
 
 /**
  * Response payload from declining a job.
  */
 @Immutable
-public final class DeclineJobOfferResultInternal implements JsonSerializable<DeclineJobOfferResultInternal> {
+public final class DeclineJobOfferResultInternal {
 
     /**
      * Creates an instance of DeclineJobOfferResultInternal class.
      */
     @Generated
     private DeclineJobOfferResultInternal() {
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Generated
-    @Override
-    public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
-        jsonWriter.writeStartObject();
-        return jsonWriter.writeEndObject();
-    }
-
-    /**
-     * Reads an instance of DeclineJobOfferResultInternal from the JsonReader.
-     *
-     * @param jsonReader The JsonReader being read.
-     * @return An instance of DeclineJobOfferResultInternal if the JsonReader was pointing to an instance of it, or null
-     * if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the DeclineJobOfferResultInternal.
-     */
-    @Generated
-    public static DeclineJobOfferResultInternal fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.communication.jobrouter.implementation.ClientUtils.readObject(jsonReader,
-            DeclineJobOfferResultInternal::new, (deserializedDeclineJobOfferResultInternal, fieldName, reader) -> {
-                reader.skipChildren();
-            });
     }
 }
