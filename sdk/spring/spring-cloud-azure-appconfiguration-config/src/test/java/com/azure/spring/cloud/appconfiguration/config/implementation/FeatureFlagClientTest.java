@@ -17,17 +17,25 @@ import static com.azure.spring.cloud.appconfiguration.config.implementation.Test
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -91,6 +99,23 @@ public class FeatureFlagClientTest {
             emptyLabelList, null,
             context);
         assertEquals(0, featureFlagClient.getFeatureFlags().size());
+    }
+
+    @Test
+    public void skipsMalformedJsonWithoutDiscardingValidFeatureFlags() {
+        FeatureFlagConfigurationSetting malformed = mock(FeatureFlagConfigurationSetting.class);
+        when(malformed.getKey()).thenReturn(".appconfig.featureflag/Broken");
+        when(malformed.getContentType()).thenReturn(FEATURE_FLAG_CONTENT_TYPE);
+        when(malformed.getClientFilters()).thenReturn(List.of());
+        when(malformed.getValue()).thenReturn("{");
+
+        featureFlagClient.processFeatureFlags(List.of(new FeatureFlagConfigurationSetting("Valid", true), malformed),
+            TEST_ENDPOINT);
+
+        List<Feature> features = featureFlagClient.getFeatureFlags();
+        assertEquals(1, features.size());
+        assertTrue(features.get(0).isEnabled());
+        assertEquals("Valid", features.get(0).getId());
     }
 
     @Test
@@ -235,6 +260,109 @@ public class FeatureFlagClientTest {
 
         Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
         assertEquals("wGzzPy4qGy92SHnMtSvY", feature.getTelemetry().getMetadata().get("AllocationId"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "3,4n67n68lkHiV-mXQ9pR4", "4,QpL9Zm0QOhslVAkM2l4v" })
+    public void testAllocationIdWithVariantDefinitions(int size, String expectedAllocationId) {
+        List<String> variantDefinitions = List.of(
+            "[{\"name\":\"Unused\",\"configuration_value\":{\"ignored\":true}},"
+                + "{\"name\":\"Blue\",\"configuration_value\":{\"title\":\"Blue theme\",\"size\":" + size + "}}]",
+            "[{\"configuration_value\":{\"size\":" + size + ",\"title\":\"Blue theme\"},\"name\":\"Blue\"},"
+                + "{\"name\":\"Unused\",\"configuration_value\":{\"ignored\":false}}]");
+
+        for (String variants : variantDefinitions) {
+            String flagValue = "{\"allocation\":{\"seed\":\"synthetic-seed\",\"default_when_enabled\":\"Blue\","
+                + "\"percentile\":[{\"variant\":\"Blue\",\"from\":0,\"to\":100}]},"
+                + "\"telemetry\":{\"enabled\":true},\"variants\":" + variants + "}";
+            FeatureFlagConfigurationSetting featureFlag = createItemFeatureFlag(
+                ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
+
+            Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+
+            assertEquals(expectedAllocationId, feature.getTelemetry().getMetadata().get("AllocationId"));
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("allocationIdReferenceVectors")
+    public void allocationIdMatchesDotNetProvider(String flagValue, String expectedAllocationId) {
+        FeatureFlagConfigurationSetting featureFlag = createItemFeatureFlag(
+            ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
+
+        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+
+        assertEquals(expectedAllocationId, feature.getTelemetry().getMetadata().get("AllocationId"));
+    }
+
+    // Fixed vectors from the .NET provider's FeatureManagementTests.WithAllocationId.
+    private static Stream<Arguments> allocationIdReferenceVectors() {
+        return Stream.of(
+            Arguments.of("{\"variants\":[{\"name\":\"True_Override\",\"configuration_value\":\"default\","
+                + "\"status_override\":\"Disabled\"}],\"allocation\":{\"default_when_enabled\":\"True_Override\"},"
+                + "\"telemetry\":{\"enabled\":true}}", "MExY1waco2tqen4EcJKK"),
+            Arguments.of("{\"variants\":[{\"name\":\"True_Override\",\"configuration_value\":{"
+                + "\"someOtherKey\":{\"someSubKey\":\"someSubValue\"},\"someKey4\":[3,1,4,true],"
+                + "\"someKey\":\"someValue\",\"someKey3\":3.14,\"someKey2\":3}}],"
+                + "\"allocation\":{\"default_when_enabled\":\"True_Override\","
+                + "\"percentile\":[{\"variant\":\"True_Override\",\"from\":0,\"to\":100}]},"
+                + "\"telemetry\":{\"enabled\":true}}", "YsdJ4pQpmhYa8KEhRLUn"),
+            Arguments.of("{\"variants\":[{\"name\":\"On\",\"configuration_value\":true},"
+                + "{\"name\":\"Off\",\"configuration_value\":false}],"
+                + "\"allocation\":{\"percentile\":[{\"variant\":\"On\",\"from\":0,\"to\":50},"
+                + "{\"variant\":\"Off\",\"from\":50,\"to\":100}],"
+                + "\"default_when_enabled\":\"Off\",\"default_when_disabled\":\"Off\"},"
+                + "\"telemetry\":{\"enabled\":true}}", "L0m7_ulkdsaQmz6dSw4r"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("variantValueComparisons")
+    public void allocationIdReflectsVariantValues(String firstValue, String secondValue, boolean equivalent) {
+        String firstId = allocationIdForVariantValue(firstValue);
+        String secondId = allocationIdForVariantValue(secondValue);
+
+        if (equivalent) {
+            assertEquals(firstId, secondId);
+        } else {
+            assertNotEquals(firstId, secondId);
+        }
+    }
+
+    private static Stream<Arguments> variantValueComparisons() {
+        return Stream.of(
+            Arguments.of("\"A\"", "\"B\"", false),
+            Arguments.of("1", "2", false),
+            Arguments.of("true", "false", false),
+            Arguments.of("[1,2]", "[2,1]", false),
+            Arguments.of("{\"nested\":{\"a\":1,\"b\":2}}", "{\"nested\":{\"b\":2,\"a\":1}}", true),
+            Arguments.of("[{\"a\":1,\"b\":2},null]", "[{\"b\":2,\"a\":1},null]", true),
+            Arguments.of(null, "null", true),
+            Arguments.of("null", "\"\"", false));
+    }
+
+    private static String allocationIdForVariantValue(String value) {
+        String flagValue = "{\"variants\":[{\"name\":\"Blue\""
+            + (value == null ? "" : ",\"configuration_value\":" + value)
+            + "}],\"allocation\":{\"default_when_enabled\":\"Blue\"},\"telemetry\":{\"enabled\":true}}";
+        FeatureFlagConfigurationSetting featureFlag = createItemFeatureFlag(
+            ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
+        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+        return feature.getTelemetry().getMetadata().get("AllocationId");
+    }
+
+    @Test
+    public void testVariantsWithTelemetryDisabled() {
+        String flagValue = "{\"variants\":[{\"name\":\"Blue\",\"configuration_value\":{\"size\":3}}],"
+            + "\"allocation\":{\"default_when_enabled\":\"Blue\"},"
+            + "\"telemetry\":{\"enabled\":false,\"metadata\":{\"source\":\"synthetic\"}}}";
+        FeatureFlagConfigurationSetting featureFlag = createItemFeatureFlag(
+            ".appconfig.featureflag/", "TestFeature", flagValue, FEATURE_LABEL, FEATURE_FLAG_CONTENT_TYPE, TEST_E_TAG);
+
+        Feature feature = FeatureFlagClient.createFeature(featureFlag, TEST_ENDPOINT);
+
+        assertEquals(Map.of("size", 3), feature.getVariants().get(0).getConfigurationValue());
+        assertFalse(feature.getTelemetry().isEnabled());
+        assertEquals(Map.of("source", "synthetic"), feature.getTelemetry().getMetadata());
     }
 
     @Test
