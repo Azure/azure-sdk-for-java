@@ -181,6 +181,38 @@ exit 1
         }
     }
 
+    It 'uses the exact package path when artifact IDs are duplicated' {
+        $duplicate = Join-Path $root 'sdk' 'test-v2' 'azure-example'
+        New-Item -ItemType Directory -Path $duplicate -Force | Out-Null
+        Copy-Item -LiteralPath (Join-Path $package 'pom.xml') -Destination $duplicate
+
+        {
+            & $script:GenerateScript -RepositoryRoot $root -PackagePath 'sdk/test/azure-example' `
+                -PackageName azure-example -ToolJar $tool -OutputDirectory $script:Output -WhatIf
+        } | Should -Not -Throw
+    }
+
+    It 'requires the exact package path to match a qualified Maven coordinate' {
+        Set-Content -LiteralPath (Join-Path $package 'pom.xml') -Value (
+            '<project><parent><groupId>com.azure</groupId></parent><artifactId>azure-example</artifactId><version>1.0.0</version></project>'
+        )
+        $otherPackage = Join-Path $root 'sdk' 'test-v2' 'azure-example'
+        New-Item -ItemType Directory -Path $otherPackage -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $otherPackage 'pom.xml') -Value (
+            '<project><groupId>com.azure.v2</groupId><artifactId>azure-example</artifactId><version>1.0.0</version></project>'
+        )
+
+        & $script:GenerateScript -RepositoryRoot $root -PackagePath 'sdk/test/azure-example' `
+            -PackageName 'com.azure:azure-example' -ToolJar $tool -SourcesJar $sources -OutputDirectory $script:Output
+
+        {
+            & $script:GenerateScript -RepositoryRoot $root -PackagePath 'sdk/test/azure-example' `
+                -PackageName 'com.azure.v2:azure-example' -ToolJar $tool -SourcesJar $sources -OutputDirectory $script:Output
+        } | Should -Throw '*expected group ID*'
+        Should -Invoke java -Times 1 -Exactly
+        Should -Invoke java -Times 1 -ParameterFilter { $args -contains 'sdk/test/azure-example' }
+    }
+
     It 'preserves an existing bundle when the source version is stale' {
         New-Item -ItemType Directory -Path $script:Output -Force | Out-Null
         Set-Content -LiteralPath (Join-Path $script:Output 'api.md') -Value 'previous API'
