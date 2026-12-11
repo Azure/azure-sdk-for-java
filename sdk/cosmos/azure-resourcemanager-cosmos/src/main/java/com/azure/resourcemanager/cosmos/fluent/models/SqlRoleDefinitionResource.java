@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.Permission;
 import com.azure.resourcemanager.cosmos.models.RoleDefinitionType;
@@ -169,8 +170,12 @@ public final class SqlRoleDefinitionResource implements JsonSerializable<SqlRole
      * @throws IOException If an error occurs while reading the SqlRoleDefinitionResource.
      */
     public static SqlRoleDefinitionResource fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SqlRoleDefinitionResource::new, (deserializedSqlRoleDefinitionResource, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SqlRoleDefinitionResource deserializedSqlRoleDefinitionResource = new SqlRoleDefinitionResource();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("roleName".equals(fieldName)) {
                     deserializedSqlRoleDefinitionResource.roleName = reader.getString();
                 } else if ("type".equals(fieldName)) {
@@ -184,6 +189,9 @@ public final class SqlRoleDefinitionResource implements JsonSerializable<SqlRole
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSqlRoleDefinitionResource;
+        });
     }
 }

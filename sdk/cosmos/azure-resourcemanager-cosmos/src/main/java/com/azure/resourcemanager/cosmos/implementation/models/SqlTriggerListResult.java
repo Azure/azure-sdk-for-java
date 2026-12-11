@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.SqlTriggerGetResultsInner;
 import java.io.IOException;
@@ -81,8 +82,12 @@ public final class SqlTriggerListResult implements JsonSerializable<SqlTriggerLi
      * @throws IOException If an error occurs while reading the SqlTriggerListResult.
      */
     public static SqlTriggerListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SqlTriggerListResult::new, (deserializedSqlTriggerListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SqlTriggerListResult deserializedSqlTriggerListResult = new SqlTriggerListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<SqlTriggerGetResultsInner> value
                         = reader.readArray(reader1 -> SqlTriggerGetResultsInner.fromJson(reader1));
@@ -92,6 +97,9 @@ public final class SqlTriggerListResult implements JsonSerializable<SqlTriggerLi
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSqlTriggerListResult;
+        });
     }
 }

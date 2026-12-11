@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,13 +63,20 @@ public final class ContinuousBackupInformation implements JsonSerializable<Conti
      * @throws IOException If an error occurs while reading the ContinuousBackupInformation.
      */
     public static ContinuousBackupInformation fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            ContinuousBackupInformation::new, (deserializedContinuousBackupInformation, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ContinuousBackupInformation deserializedContinuousBackupInformation = new ContinuousBackupInformation();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("latestRestorableTimestamp".equals(fieldName)) {
                     deserializedContinuousBackupInformation.latestRestorableTimestamp = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedContinuousBackupInformation;
+        });
     }
 }

@@ -4,10 +4,6 @@
 
 package com.azure.resourcemanager.cosmos.implementation;
 
-import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.createPagedResponse;
-import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.validateNotNull;
-import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.withContext;
-
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -23,10 +19,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
+import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
+import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cosmos.fluent.PartitionKeyRangeIdRegionsClient;
 import com.azure.resourcemanager.cosmos.fluent.models.PartitionMetricInner;
 import com.azure.resourcemanager.cosmos.implementation.models.PartitionMetricListResult;
@@ -85,20 +83,6 @@ public final class PartitionKeyRangeIdRegionsClientImpl implements PartitionKeyR
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
-    private IllegalArgumentException validateClientProperties() {
-        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-        if (error != null) {
-            return error;
-        }
-        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
-    }
-
-    private IllegalArgumentException validateClientProperties2() {
-        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
     /**
      * Retrieves the metrics determined by the given filter for the given partition key range id and region.
      * 
@@ -121,38 +105,45 @@ public final class PartitionKeyRangeIdRegionsClientImpl implements PartitionKeyR
     private Mono<PagedResponse<PartitionMetricInner>> listMetricsSinglePageAsync(String resourceGroupName,
         String accountName, String region, String databaseRid, String collectionRid, String partitionKeyRangeId,
         String filter) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(region, "region")) != null) {
-            return Mono.error(validationError);
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(databaseRid, "databaseRid")) != null) {
-            return Mono.error(validationError);
+        if (region == null) {
+            return Mono.error(new IllegalArgumentException("Parameter region is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(collectionRid, "collectionRid")) != null) {
-            return Mono.error(validationError);
+        if (databaseRid == null) {
+            return Mono.error(new IllegalArgumentException("Parameter databaseRid is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(partitionKeyRangeId, "partitionKeyRangeId")) != null) {
-            return Mono.error(validationError);
+        if (collectionRid == null) {
+            return Mono.error(new IllegalArgumentException("Parameter collectionRid is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(filter, "filter")) != null) {
-            return Mono.error(validationError);
+        if (partitionKeyRangeId == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter partitionKeyRangeId is required and cannot be null."));
         }
-        return withContext(
-            context -> service
-                .listMetrics(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    resourceGroupName, accountName, region, databaseRid, collectionRid, partitionKeyRangeId, filter,
-                    APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        if (filter == null) {
+            return Mono.error(new IllegalArgumentException("Parameter filter is required and cannot be null."));
+        }
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listMetrics(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, region, databaseRid, collectionRid,
+                partitionKeyRangeId, filter, accept, context))
+            .<PagedResponse<PartitionMetricInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -178,40 +169,64 @@ public final class PartitionKeyRangeIdRegionsClientImpl implements PartitionKeyR
     private Mono<PagedResponse<PartitionMetricInner>> listMetricsSinglePageAsync(String resourceGroupName,
         String accountName, String region, String databaseRid, String collectionRid, String partitionKeyRangeId,
         String filter, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
-            return Mono.error(validationError);
+        if (this.client.getSubscriptionId() == null) {
+            return Mono.error(new IllegalArgumentException(
+                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
-            return Mono.error(validationError);
+        if (resourceGroupName == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(region, "region")) != null) {
-            return Mono.error(validationError);
+        if (accountName == null) {
+            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(databaseRid, "databaseRid")) != null) {
-            return Mono.error(validationError);
+        if (region == null) {
+            return Mono.error(new IllegalArgumentException("Parameter region is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(collectionRid, "collectionRid")) != null) {
-            return Mono.error(validationError);
+        if (databaseRid == null) {
+            return Mono.error(new IllegalArgumentException("Parameter databaseRid is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(partitionKeyRangeId, "partitionKeyRangeId")) != null) {
-            return Mono.error(validationError);
+        if (collectionRid == null) {
+            return Mono.error(new IllegalArgumentException("Parameter collectionRid is required and cannot be null."));
         }
-        if ((validationError = validateNotNull(filter, "filter")) != null) {
-            return Mono.error(validationError);
+        if (partitionKeyRangeId == null) {
+            return Mono
+                .error(new IllegalArgumentException("Parameter partitionKeyRangeId is required and cannot be null."));
         }
+        if (filter == null) {
+            return Mono.error(new IllegalArgumentException("Parameter filter is required and cannot be null."));
+        }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listMetrics(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, region, databaseRid, collectionRid, partitionKeyRangeId, filter,
-                APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, accountName, region, databaseRid, collectionRid, partitionKeyRangeId, filter, accept,
+                context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    @Override
+    /**
+     * Retrieves the metrics determined by the given filter for the given partition key range id and region.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName Cosmos DB database account name.
+     * @param region Cosmos DB region, with spaces between words and each word capitalized.
+     * @param databaseRid Cosmos DB database rid.
+     * @param collectionRid Cosmos DB collection rid.
+     * @param partitionKeyRangeId Partition Key Range Id for which to get data.
+     * @param filter An OData filter expression that describes a subset of metrics to return. The parameters that can be
+     * filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and
+     * timeGrain. The supported operator is eq.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response to a list partition metrics request as paginated response with {@link PagedFlux}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<PartitionMetricInner> listMetricsAsync(String resourceGroupName, String accountName, String region,
         String databaseRid, String collectionRid, String partitionKeyRangeId, String filter) {
@@ -246,7 +261,23 @@ public final class PartitionKeyRangeIdRegionsClientImpl implements PartitionKeyR
             nextLink -> listMetricsNextSinglePageAsync(nextLink, context));
     }
 
-    @Override
+    /**
+     * Retrieves the metrics determined by the given filter for the given partition key range id and region.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName Cosmos DB database account name.
+     * @param region Cosmos DB region, with spaces between words and each word capitalized.
+     * @param databaseRid Cosmos DB database rid.
+     * @param collectionRid Cosmos DB collection rid.
+     * @param partitionKeyRangeId Partition Key Range Id for which to get data.
+     * @param filter An OData filter expression that describes a subset of metrics to return. The parameters that can be
+     * filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and
+     * timeGrain. The supported operator is eq.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response to a list partition metrics request as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PartitionMetricInner> listMetrics(String resourceGroupName, String accountName, String region,
         String databaseRid, String collectionRid, String partitionKeyRangeId, String filter) {
@@ -254,7 +285,24 @@ public final class PartitionKeyRangeIdRegionsClientImpl implements PartitionKeyR
             partitionKeyRangeId, filter));
     }
 
-    @Override
+    /**
+     * Retrieves the metrics determined by the given filter for the given partition key range id and region.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param accountName Cosmos DB database account name.
+     * @param region Cosmos DB region, with spaces between words and each word capitalized.
+     * @param databaseRid Cosmos DB database rid.
+     * @param collectionRid Cosmos DB collection rid.
+     * @param partitionKeyRangeId Partition Key Range Id for which to get data.
+     * @param filter An OData filter expression that describes a subset of metrics to return. The parameters that can be
+     * filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and
+     * timeGrain. The supported operator is eq.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response to a list partition metrics request as paginated response with {@link PagedIterable}.
+     */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PartitionMetricInner> listMetrics(String resourceGroupName, String accountName, String region,
         String databaseRid, String collectionRid, String partitionKeyRangeId, String filter, Context context) {
@@ -274,17 +322,19 @@ public final class PartitionKeyRangeIdRegionsClientImpl implements PartitionKeyR
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PartitionMetricInner>> listMetricsNextSinglePageAsync(String nextLink) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
-        return withContext(
-            context -> service.listMetricsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
-            () -> this.client.getContext());
+        final String accept = "application/json";
+        return FluxUtil
+            .withContext(context -> service.listMetricsNext(nextLink, this.client.getEndpoint(), accept, context))
+            .<PagedResponse<PartitionMetricInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
+                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
+            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
     }
 
     /**
@@ -300,15 +350,17 @@ public final class PartitionKeyRangeIdRegionsClientImpl implements PartitionKeyR
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PartitionMetricInner>> listMetricsNextSinglePageAsync(String nextLink, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
-            return Mono.error(validationError);
+        if (nextLink == null) {
+            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
         }
-        if ((validationError = validateClientProperties2()) != null) {
-            return Mono.error(validationError);
+        if (this.client.getEndpoint() == null) {
+            return Mono.error(
+                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
         }
+        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listMetricsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
-            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listMetricsNext(nextLink, this.client.getEndpoint(), accept, context)
+            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
+                res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

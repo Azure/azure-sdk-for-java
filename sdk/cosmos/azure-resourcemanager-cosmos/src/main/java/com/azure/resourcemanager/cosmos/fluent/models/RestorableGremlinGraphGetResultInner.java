@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.RestorableGremlinGraphPropertiesResource;
 import java.io.IOException;
@@ -118,9 +119,13 @@ public final class RestorableGremlinGraphGetResultInner
      * @throws IOException If an error occurs while reading the RestorableGremlinGraphGetResultInner.
      */
     public static RestorableGremlinGraphGetResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorableGremlinGraphGetResultInner::new,
-            (deserializedRestorableGremlinGraphGetResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorableGremlinGraphGetResultInner deserializedRestorableGremlinGraphGetResultInner
+                = new RestorableGremlinGraphGetResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("properties".equals(fieldName)) {
                     deserializedRestorableGremlinGraphGetResultInner.innerProperties
                         = RestorableGremlinGraphProperties.fromJson(reader);
@@ -133,6 +138,9 @@ public final class RestorableGremlinGraphGetResultInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorableGremlinGraphGetResultInner;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -121,8 +122,12 @@ public final class FailoverPolicy implements JsonSerializable<FailoverPolicy> {
      * @throws IOException If an error occurs while reading the FailoverPolicy.
      */
     public static FailoverPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            FailoverPolicy::new, (deserializedFailoverPolicy, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            FailoverPolicy deserializedFailoverPolicy = new FailoverPolicy();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedFailoverPolicy.id = reader.getString();
                 } else if ("locationName".equals(fieldName)) {
@@ -132,6 +137,9 @@ public final class FailoverPolicy implements JsonSerializable<FailoverPolicy> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedFailoverPolicy;
+        });
     }
 }

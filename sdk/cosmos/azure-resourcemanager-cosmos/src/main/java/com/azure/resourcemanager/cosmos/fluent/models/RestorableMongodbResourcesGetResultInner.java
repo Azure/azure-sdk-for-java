@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -122,9 +123,13 @@ public final class RestorableMongodbResourcesGetResultInner
      * @throws IOException If an error occurs while reading the RestorableMongodbResourcesGetResultInner.
      */
     public static RestorableMongodbResourcesGetResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RestorableMongodbResourcesGetResultInner::new,
-            (deserializedRestorableMongodbResourcesGetResultInner, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            RestorableMongodbResourcesGetResultInner deserializedRestorableMongodbResourcesGetResultInner
+                = new RestorableMongodbResourcesGetResultInner();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedRestorableMongodbResourcesGetResultInner.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -139,6 +144,9 @@ public final class RestorableMongodbResourcesGetResultInner
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedRestorableMongodbResourcesGetResultInner;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,8 +104,13 @@ public final class DatabaseAccountConnectionString implements JsonSerializable<D
      * @throws IOException If an error occurs while reading the DatabaseAccountConnectionString.
      */
     public static DatabaseAccountConnectionString fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            DatabaseAccountConnectionString::new, (deserializedDatabaseAccountConnectionString, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            DatabaseAccountConnectionString deserializedDatabaseAccountConnectionString
+                = new DatabaseAccountConnectionString();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("connectionString".equals(fieldName)) {
                     deserializedDatabaseAccountConnectionString.connectionString = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -116,6 +122,9 @@ public final class DatabaseAccountConnectionString implements JsonSerializable<D
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedDatabaseAccountConnectionString;
+        });
     }
 }

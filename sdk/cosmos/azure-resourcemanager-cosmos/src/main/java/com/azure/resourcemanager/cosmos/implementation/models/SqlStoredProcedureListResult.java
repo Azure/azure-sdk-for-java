@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.SqlStoredProcedureGetResultsInner;
 import java.io.IOException;
@@ -81,8 +82,12 @@ public final class SqlStoredProcedureListResult implements JsonSerializable<SqlS
      * @throws IOException If an error occurs while reading the SqlStoredProcedureListResult.
      */
     public static SqlStoredProcedureListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SqlStoredProcedureListResult::new, (deserializedSqlStoredProcedureListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SqlStoredProcedureListResult deserializedSqlStoredProcedureListResult = new SqlStoredProcedureListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<SqlStoredProcedureGetResultsInner> value
                         = reader.readArray(reader1 -> SqlStoredProcedureGetResultsInner.fromJson(reader1));
@@ -92,6 +97,9 @@ public final class SqlStoredProcedureListResult implements JsonSerializable<SqlS
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSqlStoredProcedureListResult;
+        });
     }
 }

@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -115,9 +116,13 @@ public final class PrivateLinkServiceConnectionStateProperty
      * @throws IOException If an error occurs while reading the PrivateLinkServiceConnectionStateProperty.
      */
     public static PrivateLinkServiceConnectionStateProperty fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            PrivateLinkServiceConnectionStateProperty::new,
-            (deserializedPrivateLinkServiceConnectionStateProperty, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            PrivateLinkServiceConnectionStateProperty deserializedPrivateLinkServiceConnectionStateProperty
+                = new PrivateLinkServiceConnectionStateProperty();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("status".equals(fieldName)) {
                     deserializedPrivateLinkServiceConnectionStateProperty.status = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -127,6 +132,9 @@ public final class PrivateLinkServiceConnectionStateProperty
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedPrivateLinkServiceConnectionStateProperty;
+        });
     }
 }

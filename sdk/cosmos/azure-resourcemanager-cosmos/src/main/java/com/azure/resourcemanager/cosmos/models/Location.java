@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -177,8 +178,12 @@ public final class Location implements JsonSerializable<Location> {
      * @throws IOException If an error occurs while reading the Location.
      */
     public static Location fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            Location::new, (deserializedLocation, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            Location deserializedLocation = new Location();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("id".equals(fieldName)) {
                     deserializedLocation.id = reader.getString();
                 } else if ("locationName".equals(fieldName)) {
@@ -194,6 +199,9 @@ public final class Location implements JsonSerializable<Location> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedLocation;
+        });
     }
 }

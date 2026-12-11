@@ -7,6 +7,7 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.SqlStoredProcedureGetPropertiesResource;
 import java.io.IOException;
@@ -66,14 +67,22 @@ public final class SqlStoredProcedureGetProperties implements JsonSerializable<S
      * @throws IOException If an error occurs while reading the SqlStoredProcedureGetProperties.
      */
     public static SqlStoredProcedureGetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
-            SqlStoredProcedureGetProperties::new, (deserializedSqlStoredProcedureGetProperties, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            SqlStoredProcedureGetProperties deserializedSqlStoredProcedureGetProperties
+                = new SqlStoredProcedureGetProperties();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("resource".equals(fieldName)) {
                     deserializedSqlStoredProcedureGetProperties.resource
                         = SqlStoredProcedureGetPropertiesResource.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedSqlStoredProcedureGetProperties;
+        });
     }
 }
