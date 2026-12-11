@@ -7,6 +7,7 @@ package com.azure.resourcemanager.search.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.search.fluent.models.QuotaUsageResultInner;
 import java.io.IOException;
@@ -82,8 +83,12 @@ public final class QuotaUsagesListResult implements JsonSerializable<QuotaUsages
      * @throws IOException If an error occurs while reading the QuotaUsagesListResult.
      */
     public static QuotaUsagesListResult fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.resourcemanager.search.implementation.ResourceManagerUtils.readObject(jsonReader,
-            QuotaUsagesListResult::new, (deserializedQuotaUsagesListResult, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            QuotaUsagesListResult deserializedQuotaUsagesListResult = new QuotaUsagesListResult();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
+
                 if ("value".equals(fieldName)) {
                     List<QuotaUsageResultInner> value
                         = reader.readArray(reader1 -> QuotaUsageResultInner.fromJson(reader1));
@@ -93,6 +98,9 @@ public final class QuotaUsagesListResult implements JsonSerializable<QuotaUsages
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+
+            return deserializedQuotaUsagesListResult;
+        });
     }
 }
