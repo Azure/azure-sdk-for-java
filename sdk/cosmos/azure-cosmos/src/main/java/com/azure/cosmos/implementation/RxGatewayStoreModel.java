@@ -507,7 +507,6 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
 
         PartitionKeyRange range = request.requestContext.resolvedPartitionKeyRange;
         if (range == null || routingMap.tryGetRangeByPartitionKeyRangeId(range.getId()) != range) {
-            range = null;
             PartitionKeyRangeIdentity pkRangeIdentity = request.getPartitionKeyRangeIdentity();
             if (pkRangeIdentity == null) {
                 String pkRangeIdHeader = request.getHeaders().get(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID);
