@@ -222,8 +222,6 @@ public final class TextTranslationClientImpl {
             Context context);
     }
 
-    private static final String APPLICATION_JSON = "application/json";
-
     /**
      * Gets the set of languages currently supported by other operations of the Translator.
      * <p><strong>Query Parameters</strong></p>
@@ -323,8 +321,9 @@ public final class TextTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSupportedLanguagesWithResponseAsync(RequestOptions requestOptions) {
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSupportedLanguages(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
+            this.getServiceVersion().getVersion(), accept, requestOptions, context));
     }
 
     /**
@@ -426,8 +425,9 @@ public final class TextTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSupportedLanguagesWithResponse(RequestOptions requestOptions) {
-        return service.getSupportedLanguagesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
+        final String accept = "application/json";
+        return service.getSupportedLanguagesSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -533,9 +533,10 @@ public final class TextTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> translateWithResponseAsync(BinaryData translateInput,
         RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.translate(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                APPLICATION_JSON, APPLICATION_JSON, translateInput, requestOptions, context));
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return FluxUtil.withContext(context -> service.translate(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), contentType, accept, translateInput, requestOptions, context));
     }
 
     /**
@@ -640,8 +641,10 @@ public final class TextTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> translateWithResponse(BinaryData translateInput, RequestOptions requestOptions) {
-        return service.translateSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
-            APPLICATION_JSON, translateInput, requestOptions, Context.NONE);
+        final String contentType = "application/json";
+        final String accept = "application/json";
+        return service.translateSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, accept,
+            translateInput, requestOptions, Context.NONE);
     }
 
     /**
@@ -712,9 +715,10 @@ public final class TextTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> transliterateWithResponseAsync(String language, String fromScript,
         String toScript, BinaryData transliterateInput, RequestOptions requestOptions) {
+        final String contentType = "application/json";
+        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.transliterate(this.getEndpoint(), language, fromScript, toScript,
-            this.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON, transliterateInput,
-            requestOptions, context));
+            this.getServiceVersion().getVersion(), contentType, accept, transliterateInput, requestOptions, context));
     }
 
     /**
@@ -784,8 +788,10 @@ public final class TextTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> transliterateWithResponse(String language, String fromScript, String toScript,
         BinaryData transliterateInput, RequestOptions requestOptions) {
+        final String contentType = "application/json";
+        final String accept = "application/json";
         return service.transliterateSync(this.getEndpoint(), language, fromScript, toScript,
-            this.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON, transliterateInput,
-            requestOptions, Context.NONE);
+            this.getServiceVersion().getVersion(), contentType, accept, transliterateInput, requestOptions,
+            Context.NONE);
     }
 }
