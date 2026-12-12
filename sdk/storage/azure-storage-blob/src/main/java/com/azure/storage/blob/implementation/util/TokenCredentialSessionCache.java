@@ -84,8 +84,7 @@ final class TokenCredentialSessionCache extends SessionCache {
             return;
         }
         String key = cacheKey(context);
-        ContainerEntry entry
-            = containerEntries.computeIfPresent(key, (ignored, cache) -> cache.retain());
+        ContainerEntry entry = containerEntries.computeIfPresent(key, (ignored, cache) -> cache.retain());
         if (entry != null) {
             try {
                 entry.cache.forceRefreshValueInBackground();

@@ -611,7 +611,8 @@ public class TokenCredentialSessionCacheTests {
             }
             sweepWithAnotherContainer();
             assertSame(entry, sessionCaches().get(ACCOUNT_NAME + "/" + CONTAINER_A));
-            CompletableFuture<SessionCredential> second = sessionCache.getSessionAsync(contextFor(CONTAINER_A)).toFuture();
+            CompletableFuture<SessionCredential> second
+                = sessionCache.getSessionAsync(contextFor(CONTAINER_A)).toFuture();
             resume.countDown();
             CompletableFuture<SessionCredential> firstResult = first.get(5, TimeUnit.SECONDS);
             assertFalse(firstResult.isDone());

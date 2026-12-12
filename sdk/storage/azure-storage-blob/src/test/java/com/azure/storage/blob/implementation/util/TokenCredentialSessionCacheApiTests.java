@@ -160,8 +160,7 @@ public class TokenCredentialSessionCacheApiTests extends BlobTestBase {
         TokenCredentialSessionCache sessionCache = new TokenCredentialSessionCache(Clock.systemUTC());
 
         StepVerifier
-            .create(
-                sessionCache.getSessionAsync(contextFor(ccAsync.getBlobContainerName(), sasCc.getHttpPipeline())))
+            .create(sessionCache.getSessionAsync(contextFor(ccAsync.getBlobContainerName(), sasCc.getHttpPipeline())))
             .assertNext(credential -> {
                 assertNotNull(credential);
                 assertNotNull(credential.getSessionToken());

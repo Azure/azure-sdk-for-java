@@ -25,8 +25,7 @@ public final class SessionContextAccessor {
 
         TokenCredential getCredential(SessionContext context);
 
-        <T> T getOrCreateSessionCache(SessionContext context, Class<T> cacheType,
-            Supplier<? extends T> cacheFactory);
+        <T> T getOrCreateSessionCache(SessionContext context, Class<T> cacheType, Supplier<? extends T> cacheFactory);
     }
 
     /**

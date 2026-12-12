@@ -170,8 +170,7 @@ public final class BuilderHelper {
                 // The cache is owned by the context, so every client sharing the context shares sessions.
                 SessionCache sessionCache = SessionContextAccessor.getOrCreateSessionCache(sessionContext,
                     SessionCache.class, () -> new TokenCredentialSessionCache(Clock.systemUTC()));
-                policies
-                    .add(new SessionAuthenticationPolicy(bearerPolicy, sessionCache, sessionAcquirer, sessionMode));
+                policies.add(new SessionAuthenticationPolicy(bearerPolicy, sessionCache, sessionAcquirer, sessionMode));
             }
         }
 

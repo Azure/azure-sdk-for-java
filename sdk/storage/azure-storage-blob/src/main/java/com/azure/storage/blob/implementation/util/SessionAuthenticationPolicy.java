@@ -77,8 +77,8 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
      * @param sessionAcquirer the acquirer bound to the pipeline that contains this policy.
      * @param sessionMode the resolved session authentication mode.
      */
-    SessionAuthenticationPolicy(StorageBearerTokenChallengeAuthorizationPolicy bearerPolicy,
-        SessionCache sessionCache, SessionAcquirer sessionAcquirer, SessionMode sessionMode) {
+    SessionAuthenticationPolicy(StorageBearerTokenChallengeAuthorizationPolicy bearerPolicy, SessionCache sessionCache,
+        SessionAcquirer sessionAcquirer, SessionMode sessionMode) {
         this(bearerPolicy, sessionCache, sessionAcquirer, sessionMode, Clock.systemUTC());
     }
 
@@ -91,8 +91,8 @@ final class SessionAuthenticationPolicy implements HttpPipelinePolicy {
      * @param sessionMode the resolved session authentication mode.
      * @param clock the clock used for signing.
      */
-    SessionAuthenticationPolicy(StorageBearerTokenChallengeAuthorizationPolicy bearerPolicy,
-        SessionCache sessionCache, SessionAcquirer sessionAcquirer, SessionMode sessionMode, Clock clock) {
+    SessionAuthenticationPolicy(StorageBearerTokenChallengeAuthorizationPolicy bearerPolicy, SessionCache sessionCache,
+        SessionAcquirer sessionAcquirer, SessionMode sessionMode, Clock clock) {
         this.bearerPolicy = Objects.requireNonNull(bearerPolicy, "'bearerPolicy' cannot be null.");
         this.sessionCache = Objects.requireNonNull(sessionCache, "'sessionCache' cannot be null.");
         this.sessionAcquirer = Objects.requireNonNull(sessionAcquirer, "'sessionAcquirer' cannot be null.");

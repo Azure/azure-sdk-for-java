@@ -755,9 +755,8 @@ public class SessionTests {
         sendSessionResponseSync(request, 200);
 
         assertTrue(isSessionAuthenticated(request));
-        verify(sessionCache)
-            .getSession(argThat(context -> "testaccount".equals(context.getAcquirer().getAccountName())
-                && isForBlob(context)));
+        verify(sessionCache).getSession(
+            argThat(context -> "testaccount".equals(context.getAcquirer().getAccountName()) && isForBlob(context)));
         verify(sessionCache, never()).getSessionAsync(any());
         verify(bearerPolicy, never()).processSync(any(), any());
     }
@@ -783,8 +782,7 @@ public class SessionTests {
         when(sessionCache.getSessionAsync(any())).thenReturn(Mono.error(failure));
         HttpPipelineNextSyncPolicy next = mock(HttpPipelineNextSyncPolicy.class);
 
-        assertSame(failure,
-            assertThrows(IllegalStateException.class, () -> policy.processSync(createContext(), next)));
+        assertSame(failure, assertThrows(IllegalStateException.class, () -> policy.processSync(createContext(), next)));
 
         verify(sessionCache).getSession(any());
         verify(sessionCache).getSessionAsync(any());
@@ -802,9 +800,8 @@ public class SessionTests {
         }).verifyComplete();
 
         assertTrue(isSessionAuthenticated(request));
-        verify(sessionCache)
-            .getSessionAsync(argThat(context -> "testaccount".equals(context.getAcquirer().getAccountName())
-                && isForBlob(context)));
+        verify(sessionCache).getSessionAsync(
+            argThat(context -> "testaccount".equals(context.getAcquirer().getAccountName()) && isForBlob(context)));
         verify(sessionCache, never()).getSession(any());
         verify(bearerPolicy, never()).process(any(), any());
     }
@@ -1319,8 +1316,9 @@ public class SessionTests {
             URL url = new URL("https://testaccount.blob.core.windows.net/container/blob");
 
             assertThrows(NullPointerException.class, () -> new SessionRequestContext(null, acquirer, Context.NONE));
-            assertThrows(IllegalArgumentException.class, () -> new SessionRequestContext(
-                new URL("https://testaccount.blob.core.windows.net"), acquirer, Context.NONE));
+            assertThrows(IllegalArgumentException.class,
+                () -> new SessionRequestContext(new URL("https://testaccount.blob.core.windows.net"), acquirer,
+                    Context.NONE));
             assertThrows(NullPointerException.class, () -> new SessionRequestContext(url, null, Context.NONE));
             assertThrows(NullPointerException.class, () -> new SessionRequestContext(url, acquirer, null));
 
@@ -1522,8 +1520,7 @@ public class SessionTests {
     }
 
     private SessionAuthenticationPolicy createPolicy(Clock clock) {
-        return new SessionAuthenticationPolicy(bearerPolicy, sessionCache, testAcquirer(), SessionMode.ENABLED,
-            clock);
+        return new SessionAuthenticationPolicy(bearerPolicy, sessionCache, testAcquirer(), SessionMode.ENABLED, clock);
     }
 
     private static SessionAcquirer testAcquirer() {
