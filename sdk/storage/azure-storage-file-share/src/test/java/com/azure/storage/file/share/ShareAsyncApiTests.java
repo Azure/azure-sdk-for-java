@@ -1265,6 +1265,22 @@ public class ShareAsyncApiTests extends FileShareTestBase {
         }
     }
 
+    @RequiredServiceVersion(clazz = ShareServiceVersion.class, min = "2026-06-06")
+    @Test
+    public void getPropertiesChangeFeedEnabledOn() {
+        ShareAsyncClient client = premiumFileServiceAsyncClient.getShareAsyncClient(shareName);
+        client.create().block();
+        try {
+            StepVerifier.create(client.setProperties(new ShareSetPropertiesOptions().setChangeFeedEnabled(true))
+                .then(client.getProperties())).assertNext(properties -> {
+                    assertTrue(properties.isChangeFeedEnabled());
+                    assertNotNull(properties.getChangeFeedEnabledOn());
+                }).verifyComplete();
+        } finally {
+            client.delete().block();
+        }
+    }
+
     @PlaybackOnly
     @RequiredServiceVersion(clazz = ShareServiceVersion.class, min = "2025-01-05")
     @Test

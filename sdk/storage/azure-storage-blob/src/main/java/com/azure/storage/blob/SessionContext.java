@@ -18,10 +18,11 @@ import java.util.function.Supplier;
  * The context is applied when a client builder constructs a pipeline with a {@link TokenCredential}; a supplied
  * {@link com.azure.core.http.HttpPipeline} is used unchanged. The default mode is {@link SessionMode#AUTO}, which
  * currently disables sessions. Set {@link #setSessionMode(SessionMode)} to {@link SessionMode#ENABLED} to enable them.
- * Session authentication applies only to eligible GET blob requests. Other requests, and requests for which session
- * acquisition fails, use bearer token authentication. Session-signed requests rejected with HTTP 401 are retried with
- * bearer token authentication. Data Lake clients use sessions only through their underlying Blob pipeline, not the DFS
- * pipeline.
+ * Session authentication applies only to eligible GET blob requests. Other requests use bearer token authentication,
+ * as do eligible requests for a container whose session acquisition failed with HTTP 403, 5xx, or HTTP 400 with the
+ * {@code FeatureNotEnabled} error code. Other session acquisition failures are thrown to the caller. Session-signed
+ * requests rejected with HTTP 401 are retried with bearer token authentication. Data Lake clients use sessions only
+ * through their underlying Blob pipeline, not the DFS pipeline.
  * <p>
  * Session-enabled clients built with the same context instance share a session cache, including clients built
  * later. Reuse this instance across clients targeting the same endpoint with compatible identity and network
@@ -60,8 +61,8 @@ public final class SessionContext {
     private String accountName;
     private final String endpoint;
     private final TokenCredential credential;
-    private final Lock sessionProviderLock = new ReentrantLock();
-    private Object sessionProvider;
+    private final Lock sessionCacheLock = new ReentrantLock();
+    private Object sessionCache;
 
     static {
         SessionContextAccessor.setAccessor(new SessionContextAccessor.SessionContextAccessorImpl() {
@@ -76,9 +77,9 @@ public final class SessionContext {
             }
 
             @Override
-            public <T> T getOrCreateSessionProvider(SessionContext context, Class<T> providerType,
-                Supplier<? extends T> providerFactory) {
-                return context.getOrCreateSessionProvider(providerType, providerFactory);
+            public <T> T getOrCreateSessionCache(SessionContext context, Class<T> cacheType,
+                Supplier<? extends T> cacheFactory) {
+                return context.getOrCreateSessionCache(cacheType, cacheFactory);
             }
         });
     }
@@ -156,19 +157,19 @@ public final class SessionContext {
         return this;
     }
 
-    <T> T getOrCreateSessionProvider(Class<T> providerType, Supplier<? extends T> providerFactory) {
-        sessionProviderLock.lock();
+    <T> T getOrCreateSessionCache(Class<T> cacheType, Supplier<? extends T> cacheFactory) {
+        sessionCacheLock.lock();
         try {
-            if (sessionProvider == null) {
-                sessionProvider = Objects.requireNonNull(providerFactory.get(), "'providerFactory' returned null.");
+            if (sessionCache == null) {
+                sessionCache = Objects.requireNonNull(cacheFactory.get(), "'cacheFactory' returned null.");
             }
-            if (!providerType.isInstance(sessionProvider)) {
+            if (!cacheType.isInstance(sessionCache)) {
                 throw LOGGER.logExceptionAsError(
-                    new IllegalStateException("Session provider was initialized with an incompatible type."));
+                    new IllegalStateException("Session cache was initialized with an incompatible type."));
             }
-            return providerType.cast(sessionProvider);
+            return cacheType.cast(sessionCache);
         } finally {
-            sessionProviderLock.unlock();
+            sessionCacheLock.unlock();
         }
     }
 

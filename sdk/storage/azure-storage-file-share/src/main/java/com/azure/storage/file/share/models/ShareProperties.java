@@ -191,6 +191,8 @@ public final class ShareProperties implements XmlSerializable<ShareProperties> {
      */
     private String changeFeedBlobContainerName;
 
+    private OffsetDateTime changeFeedEnabledOn;
+
     /**
      * Creates a new instance of {@link ShareProperties}.
      */
@@ -935,6 +937,28 @@ public final class ShareProperties implements XmlSerializable<ShareProperties> {
      */
     public ShareProperties setChangeFeedBlobContainerName(String changeFeedBlobContainerName) {
         this.changeFeedBlobContainerName = changeFeedBlobContainerName;
+        return this;
+    }
+
+    /**
+     * Gets the time at which change feed was last enabled on the share. If change feed has been enabled multiple times,
+     * this reflects the most recent time it was enabled.
+     *
+     * @return the most recent change feed enablement time, or {@code null} if not returned by the service.
+     */
+    public OffsetDateTime getChangeFeedEnabledOn() {
+        return changeFeedEnabledOn;
+    }
+
+    /**
+     * Sets the time at which change feed was last enabled on the share. If change feed has been enabled multiple times,
+     * this reflects the most recent time it was enabled.
+     *
+     * @param changeFeedEnabledOn the most recent change feed enablement time, or {@code null} if unavailable.
+     * @return the ShareProperties object itself.
+     */
+    public ShareProperties setChangeFeedEnabledOn(OffsetDateTime changeFeedEnabledOn) {
+        this.changeFeedEnabledOn = changeFeedEnabledOn;
         return this;
     }
 

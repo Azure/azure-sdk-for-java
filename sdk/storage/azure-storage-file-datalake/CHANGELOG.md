@@ -6,6 +6,9 @@
 - Added support for service version 2026-12-06.
 
 ### Breaking Changes
+- When session authentication is enabled, session acquisition failures other than HTTP 403, 5xx, or HTTP 400 with the
+  `FeatureNotEnabled` error code are now thrown to the caller. Previously, the request silently fell back to bearer
+  token authentication.
 
 ### Bugs Fixed
 - Fixed `getContentMd5()` on the `PathProperties` returned by `readToFile`, `readToFileWithResponse`, and
