@@ -147,9 +147,10 @@ Describe 'Java manual release-plan ID forwarding' -Tag 'UnitTest' {
         $patch = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/stages/archetype-sdk-client-patch.yml') -Raw)
         $build = @(Find-YamlMap $ci job Build)[0]
         $approval = '/eng/common/pipelines/templates/steps/get-package-approval-status.yml'
+        $wrapper = '/eng/pipelines/templates/steps/check-package-approval.yml'
         $order = @(
             foreach ($step in $build.steps) {
-                foreach ($name in 'save-package-api-hash', 'create-apiview-revision', 'install-azsdk-cli', 'get-package-approval-status') {
+                foreach ($name in 'save-package-api-hash', 'create-apiview-revision', 'check-package-approval') {
                     if (@(Find-YamlMap $step template "/eng/common/pipelines/templates/steps/$name.yml").Count -gt 0 -or
                         @(Find-YamlMap $step template "/eng/pipelines/templates/steps/$name.yml").Count -gt 0) {
                         $name
@@ -157,15 +158,29 @@ Describe 'Java manual release-plan ID forwarding' -Tag 'UnitTest' {
                 }
             }
         )
-        $order | Should -Be @('save-package-api-hash', 'create-apiview-revision', 'install-azsdk-cli', 'get-package-approval-status')
-        $gate = @(Find-YamlMap $build template $approval)
+        $order | Should -Be @('save-package-api-hash', 'create-apiview-revision', 'check-package-approval')
+        $gate = @(Find-YamlMap $build template $wrapper)
         $gate.Count | Should -Be 1
-        $gate[0].parameters.PackageInfoFiles[0]['${{ each artifact in parameters.ReleaseArtifacts }}'][0] |
-            Should -BeExactly '$(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json'
+        $filter = $gate[0].parameters.PackageInfoFiles[0]['${{ each artifact in parameters.ReleaseArtifacts }}'][0]
+        @($filter.Keys) | Should -Be @('${{ if not(or(contains(artifact.name, ''-spark''), contains(artifact.name, ''azure-cosmos-test''))) }}')
+        @($filter.Values)[0][0] | Should -BeExactly '$(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json'
+        @(Find-YamlMap $build template $approval).Count | Should -Be 0
         foreach ($document in @($manual, $auto, $patch)) {
             @(Find-YamlMap $document template $approval).Count | Should -Be 0
+            @(Find-YamlMap $document template $wrapper).Count | Should -Be 0
             @(Find-YamlMap $document Operation CheckPackageApproval).Count | Should -Be 0
         }
+    }
+
+    It 'skips CLI install and approval when every artifact is exempt' {
+        $check = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/steps/check-package-approval.yml') -Raw)
+        $check.steps.Count | Should -Be 1
+        $guarded = $check.steps[0]['${{ if gt(length(parameters.PackageInfoFiles), 0) }}']
+        @($guarded | ForEach-Object { $_.template }) | Should -Be @(
+            '/eng/common/pipelines/templates/steps/install-azsdk-cli.yml',
+            '/eng/common/pipelines/templates/steps/get-package-approval-status.yml'
+        )
+        $guarded[1].parameters.PackageInfoFiles | Should -BeExactly '${{ parameters.PackageInfoFiles }}'
     }
 
     It 'records a successful publication even if the optional release-plan update warns' {

@@ -312,12 +312,13 @@ jobs:
 
       # Use API Review Hub for approval; azsdk still supports APIView approval for backward compatibility.
       - ${{ if and(gt(length(parameters.ReleaseArtifacts), 0), eq(variables['System.TeamProject'], 'internal'), or(in(variables['Build.Reason'], 'Manual', ''), and(eq(variables['Build.Reason'], 'IndividualCI'), eq(variables['Build.SourceBranch'], 'refs/heads/main')))) }}:
-        - template: /eng/common/pipelines/templates/steps/install-azsdk-cli.yml
-        - template: /eng/common/pipelines/templates/steps/get-package-approval-status.yml
+        # Spark connectors and azure-cosmos-test keep the legacy APIView approval exemption (see Find-java-Artifacts-For-Apireview).
+        - template: /eng/pipelines/templates/steps/check-package-approval.yml
           parameters:
             PackageInfoFiles:
               - ${{ each artifact in parameters.ReleaseArtifacts }}:
-                - $(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json
+                - ${{ if not(or(contains(artifact.name, '-spark'), contains(artifact.name, 'azure-cosmos-test'))) }}:
+                  - $(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json
 
       - template: /eng/common/pipelines/templates/steps/detect-api-changes.yml
 
