@@ -55,6 +55,17 @@
 - Upgraded `azure-storage-common` from `12.36.2` to version `12.37.0-beta.1`.
 - Upgraded `azure-storage-internal-avro` from `12.22.2` to version `12.23.0-beta.1`.
 
+## 12.37.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.18.0` to version `1.18.0`.
+- Upgraded `azure-storage-common` from `12.36.2` to version `12.36.3`.
+- Upgraded `azure-storage-internal-avro` from `12.22.2` to version `12.22.3`.
+
 ## 12.37.2 (2026-11-03)
 
 ### Bugs Fixed

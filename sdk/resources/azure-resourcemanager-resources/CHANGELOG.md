@@ -10,6 +10,15 @@
 
 ### Other Changes
 
+## 2.56.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
+- Upgraded `azure-core-management` from `1.20.1` to version `1.20.1`.
+
 ## 2.56.1 (2026-11-02)
 
 ### Other Changes

@@ -10,6 +10,16 @@
 
 ### Other Changes
 
+## 1.8.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-communication-common` from `1.5.1` to version `1.5.2`.
+- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.18.0` to version `1.18.0`.
+
 ## 1.8.1 (2026-11-02)
 
 ### Other Changes

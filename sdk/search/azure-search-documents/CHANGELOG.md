@@ -57,6 +57,15 @@
 
 - Carried forward the GA dependency baselines: `azure-core` 1.61.0 and `azure-core-http-netty` 1.17.0.
 
+## 12.2.1 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.18.0` to version `1.18.0`.
+
 ## 12.2.0 (2026-11-13)
 
 These release notes compare `12.2.0` with the previous GA release, `12.1.1`. Changes that apply only when upgrading

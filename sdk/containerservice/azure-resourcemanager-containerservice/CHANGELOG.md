@@ -499,6 +499,14 @@
 * `capacityReservation()` was added
 * `withNetwork(models.MachineNetworkProperties)` was added
 
+## 2.67.1 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
+
 ## 2.67.0 (2026-11-11)
 
 - Package api-version 2026-09-01.
