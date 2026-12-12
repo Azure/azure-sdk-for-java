@@ -23,7 +23,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class ReadFeedDatabasesTest extends TestSuiteBase {
 
-    private List<CosmosDatabaseProperties> createdDatabases = new ArrayList<>();
+    private final List<CosmosDatabaseProperties> createdDatabases = new ArrayList<>();
+    private final List<CosmosAsyncDatabase> createdDatabaseHandles = new ArrayList<>();
 
     private CosmosAsyncClient client;
 
@@ -57,7 +58,9 @@ public class ReadFeedDatabasesTest extends TestSuiteBase {
         client = getClientBuilder().buildAsyncClient();
         for (int i = 0; i < 5; i++) {
             CosmosAsyncDatabase createdDb = createTestDatabase(client, "readfeed-db-" + i);
-            createdDatabases.add(createdDb.read().block().getProperties());
+            createdDatabaseHandles.add(createdDb);
+            createdDatabases.add(
+                executeControlPlaneWithRetry(() -> createdDb.read().block().getProperties()));
         }
 
         // Guard against the containment assertion silently degrading to a no-op: if no databases
@@ -70,8 +73,8 @@ public class ReadFeedDatabasesTest extends TestSuiteBase {
     @AfterClass(groups = { "query" }, timeOut = 5 * SHUTDOWN_TIMEOUT, alwaysRun = true)
     public void afterClass() {
         try {
-            for (CosmosDatabaseProperties properties : createdDatabases) {
-                safeDeleteDatabase(client.getDatabase(properties.getId()));
+            for (CosmosAsyncDatabase database : createdDatabaseHandles) {
+                safeDeleteDatabase(database);
             }
         } finally {
             safeClose(client);
