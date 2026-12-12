@@ -34,6 +34,16 @@
 
 - Upgraded `azure-storage-blob` from `12.37.2` to version `12.38.0-beta.1`.
 
+## 12.30.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.18.0` to version `1.18.0`.
+- Upgraded `azure-storage-blob` from `12.37.2` to version `12.37.3`.
+
 ## 12.30.2 (2026-11-03)
 
 ### Bugs Fixed

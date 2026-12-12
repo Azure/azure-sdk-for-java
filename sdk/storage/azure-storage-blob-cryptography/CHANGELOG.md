@@ -10,6 +10,16 @@
 
 ### Other Changes
 
+## 12.36.4 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-storage-blob` from `12.37.2` to version `12.37.3`.
+- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.18.0` to version `1.18.0`.
+
 ## 12.36.3 (2026-12-08)
 
 ### Bugs Fixed

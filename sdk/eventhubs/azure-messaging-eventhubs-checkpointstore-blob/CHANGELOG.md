@@ -16,6 +16,15 @@
 
 ### Other Changes
 
+## 1.22.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-messaging-eventhubs` from `5.22.1` to version `5.22.2`.
+- Upgraded `azure-storage-blob` from `12.37.2` to version `12.37.3`.
+
 ## 1.22.1 (2026-11-02)
 
 ### Other Changes
