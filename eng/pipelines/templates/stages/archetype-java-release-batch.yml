@@ -111,6 +111,7 @@ stages:
       variables:
         - template: /eng/pipelines/templates/variables/globals.yml
         - template: /eng/pipelines/templates/variables/image.yml
+        - template: /eng/common/pipelines/templates/variables/api-review-break-glass.yml
         # Convert artifact parameter objects to json and set them as variables to be used in
         # pipeline jobs/stages. By setting these as a variable once we save thousands of lines
         # of yaml in extreme cases. This helps us stay under the devops max yaml size limits.
@@ -259,14 +260,20 @@ stages:
 
         - job: PublishDevFeedPackage
           displayName: "Publish to Java Dev feed"
-          condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
+          condition: >-
+            and(
+              succeeded(),
+              or(ne('${{ parameters.PublicFeedUrl }}', 'maven.org'), eq(dependencies.PublishESRPPackage.result, 'Succeeded')),
+              ne(variables['Skip.PublishPackage'], 'true')
+            )
           # This timeout shouldn't be necessary once we're able to parallelize better. Right now,
           # this is here to ensure larger areas (30+) libraries don't time out.
           timeoutInMinutes: 120
-          ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
-            dependsOn: PublishESRPPackage
-          ${{ else }}:
-            dependsOn: TagRepository
+          dependsOn:
+            - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
+              - PublishESRPPackage
+            - ${{ else }}:
+              - TagRepository
           pool:
             name: $(WINDOWSPOOL)
             image: $(WINDOWSVMIMAGE)
@@ -303,6 +310,7 @@ stages:
                 ArtifactName: packages-javadevfeed-$(System.JobAttempt)
                 ArtifactPath: $(Pipeline.Workspace)/packages-signed
 
+            # Keep uploading and marking the revision as shipped in APIView for backward compatibility.
             - template: /eng/common/pipelines/templates/steps/create-apireview.yml
               parameters:
                 PackageInfoFiles:
@@ -313,6 +321,7 @@ stages:
                 MarkPackageAsShipped: true
                 ArtifactName: packages-signed
                 SourceRootPath: $(Pipeline.Workspace)/azure-sdk-for-java
+
             - ${{ each artifact in parameters.Artifacts }}:
               - template: /eng/common/pipelines/templates/steps/mark-release-completion.yml
                 parameters:
@@ -320,6 +329,10 @@ stages:
                   SourceRootPath: $(Pipeline.Workspace)/azure-sdk-for-java
                   PackageArtifactName: ${{artifact.name}}
                   ReleasePlanId: ${{ parameters.ReleasePlanId }}
+
+        - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
+          parameters:
+            Artifacts: ${{ parameters.Artifacts }}
 
         - job: UpdatePackageVersion
           displayName: "Update Package Version"

@@ -1,0 +1,56 @@
+parameters:
+  - name: Artifacts
+    type: object
+    default: []
+  - name: AutoRelease
+    type: boolean
+    default: false
+
+jobs:
+  - job: MarkPackagesReleased
+    displayName: Record published packages in API Review Hub
+    dependsOn: PublishDevFeedPackage
+    # Optional release-plan updates can warn after publication succeeds.
+    condition: and(succeeded(), in(dependencies.PublishDevFeedPackage.result, 'Succeeded', 'SucceededWithIssues'))
+    pool:
+      name: $(LINUXPOOL)
+      image: $(LINUXVMIMAGE)
+      os: linux
+    steps:
+      - checkout: self
+        fetchFilter: tree:0
+        fetchDepth: 1
+        fetchTags: false
+        sparseCheckoutPatterns: /* !/*/ /eng /.config
+
+      - ${{ if parameters.AutoRelease }}:
+        - download: current
+          artifact: packages-signed-auto-release
+          patterns: PackageInfo/*.json
+      - ${{ else }}:
+        - download: current
+          artifact: packages-signed
+          patterns: PackageInfo/*.json
+
+      - template: /eng/common/pipelines/templates/steps/install-azsdk-cli.yml
+
+      - ${{ if parameters.AutoRelease }}:
+        # The auto-release artifact contains only the packages selected at runtime.
+        - task: AzureCLI@2
+          displayName: Mark Packages Released
+          condition: and(succeeded(), not(and(eq(variables['Skip.MarkPackageReleased'], 'true'), eq(variables['IsRequesterAuthorizedToSkipApiReview'], 'true'))))
+          inputs:
+            azureSubscription: ADO to ARH Service Connection
+            scriptType: pscore
+            scriptLocation: scriptPath
+            scriptPath: $(Build.SourcesDirectory)/eng/pipelines/scripts/Invoke-AutoReleasePackageStatus.ps1
+            arguments: >
+              -PackageInfoDirectory '$(Pipeline.Workspace)/packages-signed-auto-release/PackageInfo'
+              -AzSdkExePath '$(AZSDK)'
+            workingDirectory: $(Pipeline.Workspace)
+      - ${{ else }}:
+        - template: /eng/common/pipelines/templates/steps/mark-package-released.yml
+          parameters:
+            PackageInfoFiles:
+              - ${{ each artifact in parameters.Artifacts }}:
+                - $(Pipeline.Workspace)/packages-signed/PackageInfo/${{ artifact.name }}.json

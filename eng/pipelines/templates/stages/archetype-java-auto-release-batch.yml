@@ -39,6 +39,7 @@ stages:
     variables:
       - template: /eng/pipelines/templates/variables/globals.yml
       - template: /eng/pipelines/templates/variables/image.yml
+      - template: /eng/common/pipelines/templates/variables/api-review-break-glass.yml
       - name: AutoReleaseArtifactsJson
         value: $[ stageDependencies.AutoReleasePrepare.ResolveAutoReleasePackages.outputs['resolve.AutoReleaseArtifactsJson'] ]
       # The SDK PR that triggered this auto-release, so completion updates the release plan linked to it.
@@ -264,12 +265,18 @@ stages:
 
       - job: PublishDevFeedPackage
         displayName: Publish auto-release packages to Java Dev feed
-        condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
+        condition: >-
+          and(
+            succeeded(),
+            or(ne('${{ parameters.PublicFeedUrl }}', 'maven.org'), eq(dependencies.PublishESRPPackage.result, 'Succeeded')),
+            ne(variables['Skip.PublishPackage'], 'true')
+          )
         timeoutInMinutes: 120
-        ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
-          dependsOn: PublishESRPPackage
-        ${{ else }}:
-          dependsOn: TagRepository
+        dependsOn:
+          - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
+            - PublishESRPPackage
+          - ${{ else }}:
+            - TagRepository
         pool:
           name: $(WINDOWSPOOL)
           image: $(WINDOWSVMIMAGE)
@@ -312,30 +319,17 @@ stages:
               ArtifactName: packages-javadevfeed-auto-release-$(System.JobAttempt)
               ArtifactPath: $(Pipeline.Workspace)/packages-signed-auto-release
 
+          # Keep uploading and marking the revision as shipped in APIView for backward compatibility.
           - template: /eng/common/pipelines/templates/steps/set-default-branch.yml
             parameters:
               WorkingDirectory: $(Pipeline.Workspace)/azure-sdk-for-java
 
           - task: AzureCLI@2
-            displayName: Create and validate API reviews
+            displayName: Mark auto-release packages as shipped in APIView
             condition: >-
               and(
                 succeededOrFailed(),
-                not(
-                  and(
-                    eq(variables['Skip.CreateApiReview'], 'true'),
-                    in(
-                      lower(variables['Build.RequestedForEmail']),
-                      'bebroder@microsoft.com',
-                      'mharder@microsoft.com',
-                      'djurek@microsoft.com',
-                      'chononiw@microsoft.com',
-                      'raychen@microsoft.com',
-                      'trpresco@microsoft.com',
-                      'prmarott@microsoft.com'
-                    )
-                  )
-                )
+                not(and(eq(variables['Skip.CreateApiReview'], 'true'), eq(variables['IsRequesterAuthorizedToSkipApiReview'], 'true')))
               )
             inputs:
               azureSubscription: 'APIView prod deployment'
@@ -392,6 +386,10 @@ stages:
               workingDirectory: $(Pipeline.Workspace)
             env:
               AZSDK_RELEASE_PLAN_ID: ${{ parameters.ReleasePlanId }}
+
+      - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
+        parameters:
+          AutoRelease: true
 
       - job: UpdatePackageVersion
         displayName: Update auto-release package versions
