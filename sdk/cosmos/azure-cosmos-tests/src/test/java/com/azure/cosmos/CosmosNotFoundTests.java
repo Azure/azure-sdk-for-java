@@ -15,9 +15,9 @@ import com.azure.cosmos.models.CosmosContainerProperties;
 import com.azure.cosmos.models.CosmosContainerRequestOptions;
 import com.azure.cosmos.models.CosmosItemOperation;
 import com.azure.cosmos.models.PartitionKey;
-import org.assertj.core.api.AssertionsForClassTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.testng.SkipException;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.DataProvider;
@@ -40,6 +40,7 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
         ImplementationBridgeHelpers.CosmosAsyncClientHelper.getCosmosAsyncClientAccessor();
 
     private CosmosAsyncClient commonAsyncClient;
+    private CosmosAsyncClient houseKeepingAsyncClient;
     private CosmosAsyncContainer existingAsyncContainer;
     private CosmosAsyncDatabase testAsyncDatabase;
     private String createdItemPk;
@@ -54,16 +55,18 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
     public void before_CosmosNotFoundTests() {
         executeWithRetry(() -> {
             safeClose(this.commonAsyncClient);
+            safeClose(this.houseKeepingAsyncClient);
             this.commonAsyncClient = getClientBuilder().buildAsyncClient();
+            this.houseKeepingAsyncClient = createGatewayHouseKeepingDocumentClient(true).buildAsyncClient();
 
             // Get shared container and create an item in it
             CosmosAsyncContainer asyncContainer = getSharedMultiPartitionCosmosContainer(this.commonAsyncClient);
             this.existingAsyncContainer = this.commonAsyncClient.getDatabase(asyncContainer.getDatabase().getId())
                 .getContainer(asyncContainer.getId());
 
-            // Get/create test database for this test class
-            CosmosAsyncDatabase asyncDatabase = getSharedCosmosDatabase(this.commonAsyncClient);
-            this.testAsyncDatabase = this.commonAsyncClient.getDatabase(asyncDatabase.getId());
+            // Bind testAsyncDatabase to the retry-enabled housekeeping client for control-plane create/delete
+            CosmosAsyncDatabase asyncDatabase = getSharedCosmosDatabase(this.houseKeepingAsyncClient);
+            this.testAsyncDatabase = this.houseKeepingAsyncClient.getDatabase(asyncDatabase.getId());
 
             // Create a test document
             this.createdItemPk = UUID.randomUUID().toString();
@@ -73,6 +76,12 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
             this.existingAsyncContainer.createItem(testObject).block();
             this.objectToCreate = testObject;
         }, 3, "CosmosNotFoundTests setup");
+    }
+
+    private void requireGatewayFactoryInstance() {
+        if (CosmosBridgeInternal.getConnectionPolicy(getClientBuilder()).getConnectionMode() != ConnectionMode.GATEWAY) {
+            throw new SkipException("Hardcoded Gateway V2 test runs once on the GATEWAY factory instance.");
+        }
     }
 
     @DataProvider(name = "operationTypeProvider")
@@ -88,6 +97,7 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
     @AfterClass(groups = {"fast", "thinclient"}, timeOut = SHUTDOWN_TIMEOUT, alwaysRun = true)
     public void afterClass() {
         safeClose(this.commonAsyncClient);
+        safeClose(this.houseKeepingAsyncClient);
     }
 
     @Test(groups = {"fast"}, dataProvider = "operationTypeProvider", timeOut = TIMEOUT)
@@ -181,6 +191,7 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
 
     @Test(groups = {"thinclient"}, dataProvider = "operationTypeProvider", timeOut = TIMEOUT)
     public void performDocumentOperationOnNonExistentContainerGatewayModeV2(OperationType operationType) {
+        requireGatewayFactoryInstance();
         logger.info("Running test: Read item from non-existent container in Gateway Connection Mode");
 
         CosmosAsyncClient v2GatewayAsyncClient = null;
@@ -231,6 +242,7 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
 
     @Test(groups = {"thinclient"}, timeOut = 2 * TIMEOUT, retryAnalyzer = FlakyTestRetryAnalyzer.class)
     public void performBulkOnNonExistentContainerGatewayModeV2() {
+        requireGatewayFactoryInstance();
         logger.info("Running test: Read item from non-existent container in Gateway Connection Mode");
 
         CosmosAsyncClient v2GatewayAsyncClient = null;
@@ -288,35 +300,28 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
         }
     }
 
-    @Test(groups = {"fast"}, dataProvider = "operationTypeProvider", timeOut = 2 * TIMEOUT)
+    @Test(groups = {"fast"}, dataProvider = "operationTypeProvider", timeOut = 2 * CONTROL_PLANE_TIMEOUT)
     public void performDocumentOperationOnDeletedContainer(OperationType operationType) throws InterruptedException {
 
-        CosmosAsyncClient clientToUse = null, deletingAsyncClient = null;
+        CosmosAsyncClient clientToUse = null;
+        String testContainerId = "CosmosNotFoundTestsContainer_" + UUID.randomUUID();
 
         try {
-            // Create a dedicated container for this test
-            String testContainerId = "CosmosNotFoundTestsContainer_" + UUID.randomUUID();
+            // Create a dedicated container for this test using the retry-enabled housekeeping client
             CosmosContainerProperties containerProperties = new CosmosContainerProperties(testContainerId, "/mypk");
-            createCollection(testAsyncDatabase, containerProperties, new CosmosContainerRequestOptions(), 400);
+            createCollection(this.testAsyncDatabase, containerProperties, new CosmosContainerRequestOptions(), 400);
 
             clientToUse = getClientBuilder()
                 .endpoint(TestConfigurations.HOST)
                 .key(TestConfigurations.MASTER_KEY)
                 .buildAsyncClient();
 
-            CosmosAsyncContainer testContainer = clientToUse.getDatabase(testAsyncDatabase.getId()).getContainer(testContainerId);
+            CosmosAsyncContainer testContainer = clientToUse.getDatabase(this.testAsyncDatabase.getId()).getContainer(testContainerId);
 
             Thread.sleep(5000);
 
-            // Create a different client instance to delete the container
-            deletingAsyncClient = getClientBuilder()
-                .endpoint(TestConfigurations.HOST)
-                .key(TestConfigurations.MASTER_KEY)
-                .buildAsyncClient();
-
-            // Delete the container using the different client instance
-            CosmosAsyncContainer containerToDelete = deletingAsyncClient.getDatabase(testAsyncDatabase.getId()).getContainer(testContainerId);
-            containerToDelete.delete().block();
+            // Delete the container using the separate retry-enabled housekeeping client
+            safeDeleteCollection(this.testAsyncDatabase.getContainer(testContainerId));
 
             Thread.sleep(15_000);
 
@@ -340,28 +345,27 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
                     HttpConstants.SubStatusCodes.OWNER_RESOURCE_NOT_EXISTS
                 );
         } finally {
+            safeDeleteCollection(this.testAsyncDatabase.getContainer(testContainerId));
             safeClose(clientToUse);
-            safeClose(deletingAsyncClient);
         }
     }
 
-    @Test(groups = {"fast"}, timeOut = TIMEOUT, retryAnalyzer = FlakyTestRetryAnalyzer.class)
+    @Test(groups = {"fast"}, timeOut = 2 * CONTROL_PLANE_TIMEOUT, retryAnalyzer = FlakyTestRetryAnalyzer.class)
     public void performBulkOnDeletedContainer() throws InterruptedException {
-
-        CosmosAsyncClient clientToUse = null, deletingAsyncClient = null;
+        CosmosAsyncClient clientToUse = null;
+        String testContainerId = "CosmosNotFoundTestsContainer_" + UUID.randomUUID();
 
         try {
-            // Create a dedicated container for this test
-            String testContainerId = "CosmosNotFoundTestsContainer_" + UUID.randomUUID();
+            // Create a dedicated container for this test using the retry-enabled housekeeping client
             CosmosContainerProperties containerProperties = new CosmosContainerProperties(testContainerId, "/mypk");
-            createCollection(testAsyncDatabase, containerProperties, new CosmosContainerRequestOptions(), 400);
+            createCollection(this.testAsyncDatabase, containerProperties, new CosmosContainerRequestOptions(), 400);
 
             clientToUse = getClientBuilder()
                 .endpoint(TestConfigurations.HOST)
                 .key(TestConfigurations.MASTER_KEY)
                 .buildAsyncClient();
 
-            CosmosAsyncContainer containerToUse = clientToUse.getDatabase(testAsyncDatabase.getId()).getContainer(testContainerId);
+            CosmosAsyncContainer containerToUse = clientToUse.getDatabase(this.testAsyncDatabase.getId()).getContainer(testContainerId);
 
             Thread.sleep(5000);
 
@@ -369,15 +373,8 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
             TestObject testObject = TestObject.create(this.createdItemPk);
             containerToUse.createItem(testObject).block();
 
-            // Create a different client instance to delete the container
-            deletingAsyncClient = getClientBuilder()
-                .endpoint(TestConfigurations.HOST)
-                .key(TestConfigurations.MASTER_KEY)
-                .buildAsyncClient();
-
-            // Delete the container using the different client instance
-            CosmosAsyncContainer containerToDelete = deletingAsyncClient.getDatabase(testAsyncDatabase.getId()).getContainer(testContainerId);
-            containerToDelete.delete().block();
+            // Delete the container using the separate retry-enabled housekeeping client
+            safeDeleteCollection(this.testAsyncDatabase.getContainer(testContainerId));
 
             // Increase wait time for container deletion to propagate to all caches
             Thread.sleep(15000);
@@ -432,23 +429,24 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
                 .isIn(HttpConstants.SubStatusCodes.UNKNOWN);
             }
         } finally {
+            safeDeleteCollection(this.testAsyncDatabase.getContainer(testContainerId));
             safeClose(clientToUse);
-            safeClose(deletingAsyncClient);
         }
     }
 
     @Test(groups = {"thinclient"}, dataProvider = "operationTypeProvider",
-        timeOut = 2 * TIMEOUT, retryAnalyzer = FlakyTestRetryAnalyzer.class)
+        timeOut = 2 * CONTROL_PLANE_TIMEOUT, retryAnalyzer = FlakyTestRetryAnalyzer.class)
     public void performDocumentOperationOnDeletedContainerWithGatewayV2(OperationType operationType) throws InterruptedException {
+        requireGatewayFactoryInstance();
         logger.info("Running test: Read item from deleted container - Gateway V2 Connection Mode");
 
-        CosmosAsyncClient gatewayV2AsyncClientToUse = null, containerDeletingAsyncClient = null;
+        CosmosAsyncClient gatewayV2AsyncClientToUse = null;
+        String testContainerId = "CosmosNotFoundTestsContainer_" + UUID.randomUUID();
 
         try {
-            // Create a dedicated container for this test
-            String testContainerId = "CosmosNotFoundTestsContainer_" + UUID.randomUUID();
+            // Create a dedicated container for this test using the retry-enabled housekeeping client
             CosmosContainerProperties containerProperties = new CosmosContainerProperties(testContainerId, "/mypk");
-            createCollection(testAsyncDatabase, containerProperties, new CosmosContainerRequestOptions(), 400);
+            createCollection(this.testAsyncDatabase, containerProperties, new CosmosContainerRequestOptions(), 400);
 
             // Uncomment if running locally
             // System.setProperty("COSMOS.THINCLIENT_ENABLED", "true");
@@ -462,13 +460,7 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
                 .gatewayMode(gatewayConnectionConfig)
                 .buildAsyncClient();
 
-            containerDeletingAsyncClient = new CosmosClientBuilder()
-                .endpoint(TestConfigurations.HOST)
-                .key(TestConfigurations.MASTER_KEY)
-                .gatewayMode()
-                .buildAsyncClient();
-
-            CosmosAsyncContainer testContainer = gatewayV2AsyncClientToUse.getDatabase(testAsyncDatabase.getId()).getContainer(testContainerId);
+            CosmosAsyncContainer testContainer = gatewayV2AsyncClientToUse.getDatabase(this.testAsyncDatabase.getId()).getContainer(testContainerId);
 
             Thread.sleep(5000);
 
@@ -476,9 +468,8 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
             TestObject testObject = TestObject.create(this.createdItemPk);
             testContainer.createItem(testObject).block();
 
-            // Delete the container using the different client instance
-            CosmosAsyncContainer asyncContainerToDelete = containerDeletingAsyncClient.getDatabase(testAsyncDatabase.getId()).getContainer(testContainerId);
-            asyncContainerToDelete.delete().block();
+            // Delete the container using the separate retry-enabled housekeeping client
+            safeDeleteCollection(this.testAsyncDatabase.getContainer(testContainerId));
 
             Thread.sleep(5000);
 
@@ -506,26 +497,26 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
                 assertThinClientEndpointUsed(cosmosDiagnostics);
             }
         } finally {
+            safeDeleteCollection(this.testAsyncDatabase.getContainer(testContainerId));
             safeClose(gatewayV2AsyncClientToUse);
-            safeClose(containerDeletingAsyncClient);
 
             // Uncomment if running locally
             // System.clearProperty("COSMOS.THINCLIENT_ENABLED");
         }
     }
 
-    @Test(groups = {"thinclient"}, timeOut = CONTROL_PLANE_TIMEOUT)
+    @Test(groups = {"thinclient"}, timeOut = 2 * CONTROL_PLANE_TIMEOUT)
     public void performBulkOnDeletedContainerWithGatewayV2() throws InterruptedException {
+        requireGatewayFactoryInstance();
         logger.info("Running test: Read item from deleted container - Gateway V2 Connection Mode");
 
-        CosmosAsyncClient gatewayV2AsyncClientToUse = null, containerDeletingAsyncClient = null;
+        CosmosAsyncClient gatewayV2AsyncClientToUse = null;
+        String testContainerId = "CosmosNotFoundTestsContainer_" + UUID.randomUUID();
 
         try {
-
-            // Create a dedicated container for this test
-            String testContainerId = "CosmosNotFoundTestsContainer_" + UUID.randomUUID();
+            // Create a dedicated container for this test using the retry-enabled housekeeping client
             CosmosContainerProperties containerProperties = new CosmosContainerProperties(testContainerId, "/mypk");
-            createCollection(testAsyncDatabase, containerProperties, new CosmosContainerRequestOptions(), 400);
+            createCollection(this.testAsyncDatabase, containerProperties, new CosmosContainerRequestOptions(), 400);
 
             // Uncomment if running locally
             // System.setProperty("COSMOS.THINCLIENT_ENABLED", "true");
@@ -539,13 +530,7 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
                 .gatewayMode(gatewayConnectionConfig)
                 .buildAsyncClient();
 
-            containerDeletingAsyncClient = new CosmosClientBuilder()
-                .endpoint(TestConfigurations.HOST)
-                .key(TestConfigurations.MASTER_KEY)
-                .gatewayMode()
-                .buildAsyncClient();
-
-            CosmosAsyncContainer containerToUse = gatewayV2AsyncClientToUse.getDatabase(testAsyncDatabase.getId()).getContainer(testContainerId);
+            CosmosAsyncContainer containerToUse = gatewayV2AsyncClientToUse.getDatabase(this.testAsyncDatabase.getId()).getContainer(testContainerId);
 
             Thread.sleep(5000);
 
@@ -553,9 +538,8 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
             TestObject testObject = TestObject.create(this.createdItemPk);
             containerToUse.createItem(testObject).block();
 
-            // Delete the container using the different client instance
-            CosmosAsyncContainer asyncContainerToDelete = containerDeletingAsyncClient.getDatabase(testAsyncDatabase.getId()).getContainer(testContainerId);
-            asyncContainerToDelete.delete().block();
+            // Delete the container using the separate retry-enabled housekeeping client
+            safeDeleteCollection(this.testAsyncDatabase.getContainer(testContainerId));
 
             Thread.sleep(5000);
 
@@ -594,8 +578,8 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
 
             assertThinClientEndpointUsed(ce.getDiagnostics());
         } finally {
+            safeDeleteCollection(this.testAsyncDatabase.getContainer(testContainerId));
             safeClose(gatewayV2AsyncClientToUse);
-            safeClose(containerDeletingAsyncClient);
 
             // Uncomment if running locally
             // System.clearProperty("COSMOS.THINCLIENT_ENABLED");

@@ -251,7 +251,7 @@ public class FeedRangeQueryTests extends TestSuiteBase {
         waitIfNeededForReplicasToCatchUp(this.getClientBuilder());
     }
 
-    @AfterClass(groups = {"query", "thinclient", "thinclientEndpointProbe"}, alwaysRun = true, timeOut = SHUTDOWN_TIMEOUT)
+    @AfterClass(groups = {"query", "thinclient", "thinclientEndpointProbe"}, alwaysRun = true, timeOut = 3 * SHUTDOWN_TIMEOUT)
     public void afterClass() {
         try {
             if (scopedData != null) {
