@@ -167,8 +167,24 @@ public class SessionTokenHelper {
 
     // Selects a unique exact-range token. Missing or duplicate matches cannot be scoped.
     public static ISessionToken scopeCompoundSessionToken(String originalToken, PartitionKeyRange target) {
+        return scopeCompoundSessionToken(originalToken, target, false);
+    }
+
+    // Selects a unique exact-range token, or (when includeParents is true and no exact match exists)
+    // merges unique matching parent tokens. Missing or duplicate matches cannot be scoped.
+    public static ISessionToken scopeCompoundSessionToken(
+        String originalToken, PartitionKeyRange target, boolean includeParents) {
+
         ISessionToken selected = null;
         boolean duplicateMatch = false;
+        Set<String> parentIds = null;
+        if (includeParents && target != null && target.getParents() != null && !target.getParents().isEmpty()) {
+            parentIds = new HashSet<>(target.getParents());
+        }
+        Set<String> matchedParentIds = null;
+        List<ISessionToken> parentTokens = null;
+        boolean duplicateParentMatch = false;
+
         for (String segment : StringUtils.split(originalToken, ",")) {
             String[] items = StringUtils.split(segment, ":");
             if (items.length != 2) {
@@ -183,10 +199,34 @@ public class SessionTokenHelper {
                 } else {
                     duplicateMatch = true;
                 }
+            } else if (parentIds != null && parentIds.contains(items[0])) {
+                if (matchedParentIds == null) {
+                    matchedParentIds = new HashSet<>();
+                    parentTokens = new ArrayList<>();
+                }
+                if (!matchedParentIds.add(items[0])) {
+                    duplicateParentMatch = true;
+                } else {
+                    parentTokens.add(parsed);
+                }
             }
         }
 
-        return duplicateMatch ? null : selected;
+        if (duplicateMatch) {
+            return null;
+        }
+        if (selected != null) {
+            return selected;
+        }
+        if (duplicateParentMatch || parentTokens == null) {
+            return null;
+        }
+
+        ISessionToken mergedParent = null;
+        for (ISessionToken parentToken : parentTokens) {
+            mergedParent = mergedParent == null ? parentToken : mergedParent.merge(parentToken);
+        }
+        return mergedParent;
     }
 
     static ISessionToken resolvePartitionLocalSessionToken(RxDocumentServiceRequest request,

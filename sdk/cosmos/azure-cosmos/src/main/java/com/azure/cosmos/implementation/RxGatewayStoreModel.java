@@ -491,7 +491,7 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                                 PartitionKeyRange refreshedTarget = resolveCompoundSessionTokenRange(
                                     request, definition, refreshed.v);
                                 ISessionToken refreshedToken = SessionTokenHelper.scopeCompoundSessionToken(
-                                    originalToken, refreshedTarget);
+                                    originalToken, refreshedTarget, true);
                                 request.requestContext.sessionToken = refreshedToken;
                                 if (refreshedToken == null) {
                                     SessionTokenHelper.recordUnmatchedSessionToken(

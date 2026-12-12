@@ -51,6 +51,7 @@ import io.netty.buffer.Unpooled;
 import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.testng.ITestContext;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.Factory;
 import org.testng.annotations.Test;
@@ -61,6 +62,7 @@ import reactor.util.retry.Retry;
 import java.net.URI;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -71,6 +73,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class GatewaySessionTokenSplitE2ETest {
     private static final Logger LOGGER = LoggerFactory.getLogger(GatewaySessionTokenSplitE2ETest.class);
@@ -91,6 +94,7 @@ public class GatewaySessionTokenSplitE2ETest {
     private String collectionRid;
     private PartitionKeyDefinition partitionKeyDefinition;
     private CollectionRoutingMap beforeSplit;
+    private ISessionToken parentSessionToken;
 
     @Factory(dataProvider = "clientBuildersWithGatewayAndHttp2", dataProviderClass = TestSuiteBase.class)
     public GatewaySessionTokenSplitE2ETest(CosmosClientBuilder builder) {
@@ -103,22 +107,35 @@ public class GatewaySessionTokenSplitE2ETest {
     }
 
     @Test(groups = {"split", "thinclientEndpointProbe"}, timeOut = 1200000)
-    public void staleReaderRefreshesForChildCompoundTokenAfterRealSplit() throws Exception {
+    public void staleReaderRefreshesForChildCompoundTokenAfterRealSplit(ITestContext context) throws Exception {
         try (CosmosAsyncClient staleReader = builder.buildAsyncClient()) {
             GlobalEndpointManager globalEndpointManager = internal(staleReader).getGlobalEndpointManager();
             DatabaseAccount account = globalEndpointManager.getLatestDatabaseAccount();
             Boolean thinClientFlag = Configs.isThinClientEnabled();
+            boolean endpointProbeGroup = context != null
+                && context.getIncludedGroups() != null
+                && Arrays.asList(context.getIncludedGroups()).contains("thinclientEndpointProbe");
             if (Boolean.TRUE.equals(thinClientFlag)) {
                 assertThat(account.getThinClientReadableLocations())
                     .as("Account must advertise Gateway V2 when COSMOS.THINCLIENT_ENABLED=true")
                     .isNotEmpty();
                 useThinClient = true;
             } else if (Boolean.FALSE.equals(thinClientFlag)) {
+                assertThat(endpointProbeGroup)
+                    .as("thinclientEndpointProbe group must not force COSMOS.THINCLIENT_ENABLED=false")
+                    .isFalse();
                 useThinClient = false;
+            } else if (endpointProbeGroup) {
+                assertThat(account.getThinClientReadableLocations())
+                    .as("Account must advertise Gateway V2 in thinclientEndpointProbe group")
+                    .isNotEmpty();
+                useThinClient = true;
+                awaitThinClientProbe(staleReader);
             } else {
                 Collection<DatabaseAccountLocation> thinLocations = account.getThinClientReadableLocations();
                 if (thinLocations != null && !thinLocations.isEmpty()) {
-                    useThinClient = awaitThinClientProbe(staleReader, false);
+                    useThinClient = true;
+                    awaitThinClientProbe(staleReader);
                 } else {
                     useThinClient = false;
                 }
@@ -154,7 +171,7 @@ public class GatewaySessionTokenSplitE2ETest {
 
     private void setup(CosmosAsyncClient staleReader, CosmosAsyncClient observer) {
         if (useThinClient) {
-            awaitThinClientProbe(observer, true);
+            awaitThinClientProbe(observer);
         }
         assertThat(ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(staleReader)))
             .isNotSameAs(ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(observer)));
@@ -183,13 +200,17 @@ public class GatewaySessionTokenSplitE2ETest {
         ObjectNode item = itemInRange(beforeSplit, parentId, "before-split");
         CosmosItemResponse<ObjectNode> created = currentContainer.createItem(item).block(WAIT);
         assertExpectedTransportUsed(created.getDiagnostics());
+        String[] parentParts = created.getSessionToken().split(":", 2);
+        assertThat(parentParts).hasSize(2);
+        assertThat(parentParts[0]).isEqualTo(parentId);
+        parentSessionToken = SessionTokenHelper.parse(parentParts[1]);
         CosmosItemResponse<ObjectNode> read = staleContainer.readItem(
             item.get("id").asText(), new PartitionKey(item.get("pk").asText()), ObjectNode.class).block(WAIT);
         assertExpectedTransportUsed(read.getDiagnostics());
         assertThat(routingMap(staleReader, null)).isSameAs(beforeSplit);
     }
 
-    private void verifySplit(CosmosAsyncClient staleReader, CosmosAsyncClient observer) throws InterruptedException {
+    private void verifySplit(CosmosAsyncClient staleReader, CosmosAsyncClient observer) throws Exception {
         TestSuiteBase.executeControlPlaneWithRetry(
             () -> currentContainer.replaceThroughput(ThroughputProperties.createManualThroughput(10100)).block(WAIT));
         CollectionRoutingMap afterSplit = awaitSplit(observer);
@@ -239,6 +260,75 @@ public class GatewaySessionTokenSplitE2ETest {
             String expected = child.getId() + ":" + childProgress.get(child.getId()).convertToString();
             assertThat(recorder.requests).isNotEmpty().allSatisfy(attempt -> {
                 assertThat(attempt.getRight()).isEqualTo(expected);
+                assertThat(attempt.getLeft().getScheme()).isEqualTo("https");
+                if (useThinClient) {
+                    assertThat(attempt.getLeft().getPort()).isEqualTo(10250);
+                } else {
+                    assertThat(attempt.getLeft().getPort()).isNotEqualTo(10250);
+                }
+            });
+        }
+
+        // Verify a non-advanced parent-only compound token preserves parent progress for the child range
+        // rather than downgrading to eventual consistency.
+        String parentOnlyCompound = buildOversizedCompoundToken(
+            Collections.singletonMap(parentId, parentSessionToken), OVERSIZED_TOKEN_MIN_BYTES);
+        assertThat(parentOnlyCompound.length()).isGreaterThan(32 * 1024);
+        try (RequestRecorder recorder = new RequestRecorder(staleReader)) {
+            CosmosItemRequestOptions options = new CosmosItemRequestOptions().setSessionToken(parentOnlyCompound)
+                .setCosmosEndToEndOperationLatencyPolicyConfig(
+                    new CosmosEndToEndOperationLatencyPolicyConfigBuilder(Duration.ofSeconds(20)).build());
+            CosmosItemResponse<ObjectNode> response = staleContainer.readItem(
+                item.get("id").asText(), new PartitionKey(item.get("pk").asText()), options, ObjectNode.class).block(WAIT);
+            assertThat(response.getItem().get("id")).isEqualTo(item.get("id"));
+            assertThat(response.getItem().get("pk")).isEqualTo(item.get("pk"));
+            assertThat(response.getItem().get("version")).isEqualTo(item.get("version"));
+            assertExpectedTransportUsed(response.getDiagnostics());
+            assertThat(response.getDiagnostics().toString()).doesNotContain("could not be evaluated");
+            assertThat(options.getSessionToken()).isEqualTo(parentOnlyCompound);
+            String expectedParentWire = child.getId() + ":" + parentSessionToken.convertToString();
+            assertThat(recorder.requests).isNotEmpty().allSatisfy(attempt -> {
+                assertThat(attempt.getRight()).isEqualTo(expectedParentWire);
+                assertThat(attempt.getLeft().getScheme()).isEqualTo("https");
+                if (useThinClient) {
+                    assertThat(attempt.getLeft().getPort()).isEqualTo(10250);
+                } else {
+                    assertThat(attempt.getLeft().getPort()).isNotEqualTo(10250);
+                }
+            });
+        }
+
+        // Verify an advanced parent-only barrier is enforced on the child range (404/1002)
+        // instead of silently succeeding via eventual fallback.
+        ISessionToken advancedParentToken = createAdvancedBarrierToken(
+            parentSessionToken, childProgress.get(child.getId()));
+        String advancedParentCompound = buildOversizedCompoundToken(
+            Collections.singletonMap(parentId, advancedParentToken), OVERSIZED_TOKEN_MIN_BYTES);
+        assertThat(advancedParentCompound.length()).isGreaterThan(32 * 1024);
+        LOGGER.info(
+            "Testing parent-only split barrier: parentId={}, childId={}, parentToken={}, childToken={}, advancedParentToken={}",
+            parentId,
+            child.getId(),
+            parentSessionToken.convertToString(),
+            childProgress.get(child.getId()).convertToString(),
+            advancedParentToken.convertToString());
+        try (RequestRecorder recorder = new RequestRecorder(staleReader)) {
+            CosmosItemRequestOptions options = new CosmosItemRequestOptions().setSessionToken(advancedParentCompound)
+                .setCosmosEndToEndOperationLatencyPolicyConfig(
+                    new CosmosEndToEndOperationLatencyPolicyConfigBuilder(Duration.ofSeconds(20)).build());
+            assertThatThrownBy(() -> staleContainer.readItem(
+                item.get("id").asText(), new PartitionKey(item.get("pk").asText()), options, ObjectNode.class).block(WAIT))
+                .isInstanceOfSatisfying(CosmosException.class, error -> {
+                    assertThat(error.getStatusCode()).isEqualTo(404);
+                    assertThat(error.getSubStatusCode())
+                        .isEqualTo(HttpConstants.SubStatusCodes.READ_SESSION_NOT_AVAILABLE);
+                    assertExpectedTransportUsed(error.getDiagnostics());
+                    assertThat(error.getDiagnostics().toString()).doesNotContain("could not be evaluated");
+                });
+            assertThat(options.getSessionToken()).isEqualTo(advancedParentCompound);
+            String expectedAdvancedWire = child.getId() + ":" + advancedParentToken.convertToString();
+            assertThat(recorder.requests).isNotEmpty().allSatisfy(attempt -> {
+                assertThat(attempt.getRight()).isEqualTo(expectedAdvancedWire);
                 assertThat(attempt.getLeft().getScheme()).isEqualTo("https");
                 if (useThinClient) {
                     assertThat(attempt.getLeft().getPort()).isEqualTo(10250);
@@ -332,6 +422,22 @@ public class GatewaySessionTokenSplitE2ETest {
             .block(WAIT).getProperties();
     }
 
+    private static ISessionToken createAdvancedBarrierToken(ISessionToken parentToken, ISessionToken childToken) {
+        String[] parentSegments = parentToken.convertToString().split("#");
+        String[] childSegments = childToken.convertToString().split("#");
+        long version = Math.max(Long.parseLong(parentSegments[0]), Long.parseLong(childSegments[0]));
+        long globalLsn = Math.max(parentToken.getLSN(), childToken.getLSN()) + 1_000_000L;
+        StringBuilder sb = new StringBuilder();
+        sb.append(version).append('#').append(globalLsn);
+        String[] regionTemplate = childSegments.length > 2 ? childSegments : parentSegments;
+        for (int i = 2; i < regionTemplate.length; i++) {
+            String[] regionAndLsn = regionTemplate[i].split("=", 2);
+            long localLsn = Math.max(0L, Long.parseLong(regionAndLsn[1])) + 1_000_000L;
+            sb.append('#').append(regionAndLsn[0]).append('=').append(localLsn);
+        }
+        return SessionTokenHelper.parse(sb.toString());
+    }
+
     private static String buildOversizedCompoundToken(Map<String, ISessionToken> realTokens, int minLength) {
         StringBuilder sb = new StringBuilder(minLength + 1024);
         for (Map.Entry<String, ISessionToken> entry : realTokens.entrySet()) {
@@ -358,27 +464,20 @@ public class GatewaySessionTokenSplitE2ETest {
         return internal(client).getPartitionKeyRangeCache();
     }
 
-    private static boolean awaitThinClientProbe(CosmosAsyncClient client, boolean requireTrue) {
+    private static void awaitThinClientProbe(CosmosAsyncClient client) {
         if (Configs.isThinClientEnabled() != null) {
-            return Boolean.TRUE.equals(Configs.isThinClientEnabled());
+            return;
         }
         GlobalEndpointManager gem = internal(client).getGlobalEndpointManager();
-        if (!gem.hasThinClientReadLocations()) {
-            return false;
-        }
-        Duration timeout = requireTrue
-            ? WAIT
-            : Duration.ofMillis(Math.max(10_000L, Configs.getThinClientConnectionTimeoutInMs() + 5_000L));
         Boolean decision = Flux.interval(Duration.ZERO, Duration.ofMillis(100))
             .map(ignored -> gem.getProxyProbeDecision())
             .filter(Boolean.TRUE::equals)
             .next()
-            .timeout(timeout, Mono.just(Boolean.FALSE))
+            .timeout(WAIT, Mono.just(Boolean.FALSE))
             .block();
-        if (requireTrue) {
-            assertThat(decision).as("Expected thin-client probe to succeed").isTrue();
-        }
-        return Boolean.TRUE.equals(decision);
+        assertThat(decision)
+            .as("Expected thin-client connectivity probe to succeed on Gateway V2-capable account")
+            .isTrue();
     }
 
     @AfterClass(groups = {"split", "thinclientEndpointProbe"}, alwaysRun = true, timeOut = 360000)

@@ -104,6 +104,53 @@ public class SessionTokenHelperTests {
 
         assertThat(SessionTokenHelper.scopeCompoundSessionToken(
             "0:1#10#1=10,2:1#999#1=999", target)).isNull();
+        assertThat(SessionTokenHelper.scopeCompoundSessionToken(
+            "0:1#10#1=10,2:1#999#1=999", target, false)).isNull();
+    }
+
+    @DataProvider
+    public Object[][] parentFallbackSelections() {
+        return new Object[][] {
+            // Single-parent split fallback
+            {"0:1#10#1=10,2:1#999#1=999", Collections.singletonList("0"), "1#10#1=10"},
+            // Multi-parent merge fallback
+            {"0:1#100#1=10#2=20,2:1#120#1=15#2=10", Arrays.asList("0", "2"), "1#120#1=15#2=20"},
+            // Exact match beats parent progress (higher parent LSN)
+            {"0:1#100#1=100#2=100,1:1#20#1=20", Collections.singletonList("0"), "1#20#1=20"},
+            // Exact match beats parent progress (differing versions)
+            {"1:1#20#1=20,0:2#100#2=100", Collections.singletonList("0"), "1#20#1=20"},
+            // Exact match beats incompatible parent tokens without attempting parent merge
+            {"0:1#100#1=100,2:1#120#1=120#2=120,1:1#20#1=20", Arrays.asList("0", "2"), "1#20#1=20"},
+            // Duplicate exact target is rejected even when a parent matches
+            {"1:1#20#1=20,1:1#30#1=30,0:1#10#1=10", Collections.singletonList("0"), null},
+            // Duplicate parent ID is rejected
+            {"0:1#10#1=10,0:1#20#1=20", Collections.singletonList("0"), null},
+            {"0:1#10#1=10,0:1#20#1=20,2:1#30#1=30", Arrays.asList("0", "2"), null},
+            // No matching target or parent
+            {"9:1#10#1=10,8:1#20#1=20", Collections.singletonList("0"), null},
+            {"0:1#10#1=10,2:1#20#1=20", null, null}
+        };
+    }
+
+    @Test(groups = "unit", dataProvider = "parentFallbackSelections")
+    public void compoundScopingWithParentFallbackSelectsExpectedProgress(
+        String compoundToken, List<String> parents, String expected) {
+
+        PartitionKeyRange target = new PartitionKeyRange("1", "", "FF", parents);
+        ISessionToken selected = SessionTokenHelper.scopeCompoundSessionToken(compoundToken, target, true);
+
+        if (expected == null) {
+            assertThat(selected).isNull();
+        } else {
+            assertThat(selected).isEqualTo(SessionTokenHelper.parse(expected));
+        }
+    }
+
+    @Test(groups = "unit", dataProvider = "malformedTokens")
+    public void parentFallbackStillValidatesAllSegments(String token) {
+        PartitionKeyRange target = new PartitionKeyRange("1", "", "FF", Collections.singletonList("0"));
+        assertThatThrownBy(() -> SessionTokenHelper.scopeCompoundSessionToken(token, target, true))
+            .isInstanceOf(RuntimeException.class);
     }
 
     @Test(groups = "unit")

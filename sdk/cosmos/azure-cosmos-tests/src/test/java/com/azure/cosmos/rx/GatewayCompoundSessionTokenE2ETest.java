@@ -65,6 +65,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
 import org.mockito.Mockito;
+import org.testng.ITestContext;
 import org.testng.SkipException;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
@@ -125,23 +126,36 @@ public class GatewayCompoundSessionTokenE2ETest {
     }
 
     @BeforeClass(groups = {"fast", "thinclient", "thinclientEndpointProbe"}, timeOut = 300000)
-    public void setup() {
+    public void setup(ITestContext context) {
         try (CosmosAsyncClient writer = builder.buildAsyncClient()) {
             GlobalEndpointManager globalEndpointManager = ReflectionUtils.getGlobalEndpointManager(
                 (RxDocumentClientImpl) CosmosBridgeInternal.getAsyncDocumentClient(writer));
             DatabaseAccount account = globalEndpointManager.getLatestDatabaseAccount();
             Boolean thinClientFlag = Configs.isThinClientEnabled();
+            boolean endpointProbeGroup = context != null
+                && context.getIncludedGroups() != null
+                && Arrays.asList(context.getIncludedGroups()).contains("thinclientEndpointProbe");
             if (Boolean.TRUE.equals(thinClientFlag)) {
                 assertThat(account.getThinClientReadableLocations())
                     .as("Account must advertise Gateway V2 when COSMOS.THINCLIENT_ENABLED=true")
                     .isNotEmpty();
                 useThinClient = true;
             } else if (Boolean.FALSE.equals(thinClientFlag)) {
+                assertThat(endpointProbeGroup)
+                    .as("thinclientEndpointProbe group must not force COSMOS.THINCLIENT_ENABLED=false")
+                    .isFalse();
                 useThinClient = false;
+            } else if (endpointProbeGroup) {
+                assertThat(account.getThinClientReadableLocations())
+                    .as("Account must advertise Gateway V2 in thinclientEndpointProbe group")
+                    .isNotEmpty();
+                useThinClient = true;
+                awaitThinClientProbe(writer);
             } else {
                 Collection<DatabaseAccountLocation> thinLocations = account.getThinClientReadableLocations();
                 if (thinLocations != null && !thinLocations.isEmpty()) {
-                    useThinClient = awaitThinClientProbe(writer, false);
+                    useThinClient = true;
+                    awaitThinClientProbe(writer);
                 } else {
                     useThinClient = false;
                 }
@@ -644,7 +658,7 @@ public class GatewayCompoundSessionTokenE2ETest {
     private CosmosAsyncClient buildReadyClient() {
         CosmosAsyncClient client = builder.buildAsyncClient();
         if (useThinClient) {
-            awaitThinClientProbe(client, true);
+            awaitThinClientProbe(client);
         }
         return client;
     }
@@ -707,28 +721,21 @@ public class GatewayCompoundSessionTokenE2ETest {
         }
     }
 
-    private static boolean awaitThinClientProbe(CosmosAsyncClient client, boolean requireTrue) {
+    private static void awaitThinClientProbe(CosmosAsyncClient client) {
         if (Configs.isThinClientEnabled() != null) {
-            return Boolean.TRUE.equals(Configs.isThinClientEnabled());
+            return;
         }
         GlobalEndpointManager gem = ReflectionUtils.getGlobalEndpointManager(
             (RxDocumentClientImpl) CosmosBridgeInternal.getAsyncDocumentClient(client));
-        if (!gem.hasThinClientReadLocations()) {
-            return false;
-        }
-        Duration timeout = requireTrue
-            ? WAIT
-            : Duration.ofMillis(Math.max(10_000L, Configs.getThinClientConnectionTimeoutInMs() + 5_000L));
         Boolean decision = Flux.interval(Duration.ZERO, Duration.ofMillis(100))
             .map(ignored -> gem.getProxyProbeDecision())
             .filter(Boolean.TRUE::equals)
             .next()
-            .timeout(timeout, Mono.just(Boolean.FALSE))
+            .timeout(WAIT, Mono.just(Boolean.FALSE))
             .block();
-        if (requireTrue) {
-            assertThat(decision).as("Expected thin-client probe to succeed").isTrue();
-        }
-        return Boolean.TRUE.equals(decision);
+        assertThat(decision)
+            .as("Expected thin-client connectivity probe to succeed on Gateway V2-capable account")
+            .isTrue();
     }
 
     private static CosmosEndToEndOperationLatencyPolicyConfig policy(boolean hedge) {

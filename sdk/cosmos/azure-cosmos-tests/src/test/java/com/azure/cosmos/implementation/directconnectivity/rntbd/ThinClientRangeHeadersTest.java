@@ -175,20 +175,22 @@ public class ThinClientRangeHeadersTest {
     @DataProvider
     public Object[][] compoundSessionTokenTopologies() {
         return new Object[][] {
-            {true, false, "0:1#10#1=10,1:1#20#1=20", "0", null, true},
-            {true, false, "0:1#10#1=10,9:1#20#1=20", "0", null, true},
-            {true, false, "0:1#999#1=999#2=999,1:1#10#1=10", "1", "0", true},
-            {false, true, "1:1#10#1=10,2:1#20#1=20", "1", "0", true},
-            {false, false, "0:1#10#1=10,1:1#20#1=20", "0", null, false},
-            {true, false, "0:1#10#1=10,9:1#20#1=20", "1", "0", false},
-            {true, false, "0:1#10#1=10,0:1#20#2=20", "0", null, false}
+            // cachedMatch, refreshedMatch, originalToken, targetId, parentId, expectToken, expectRefresh
+            {true, false, "0:1#10#1=10,1:1#20#1=20", "0", null, true, false},
+            {true, false, "0:1#10#1=10,9:1#20#1=20", "0", null, true, false},
+            {true, false, "0:1#999#1=999#2=999,1:1#10#1=10", "1", "0", true, false},
+            {false, true, "1:1#10#1=10,2:1#20#1=20", "1", "0", true, true},
+            {false, false, "0:1#10#1=10,1:1#20#1=20", "0", null, false, true},
+            {true, false, "0:1#10#1=10,9:1#20#1=20", "1", "0", true, true},
+            {true, false, "0:1#10#1=10,0:1#20#2=20", "1", "0", false, true},
+            {true, false, "0:1#10#1=10,0:1#20#2=20", "0", null, false, true}
         };
     }
 
     @Test(groups = "unit", dataProvider = "compoundSessionTokenTopologies")
     public void scopesCompoundSessionTokenWithAtMostOneRefresh(
         boolean cachedMatch, boolean refreshedMatch, String originalToken, String targetId, String parentId,
-        boolean expectToken)
+        boolean expectToken, boolean expectRefresh)
         throws Exception {
         HttpClient httpClient = Mockito.mock(HttpClient.class);
         Mockito.when(httpClient.send(Mockito.any(), Mockito.any())).thenReturn(Mono.empty());
@@ -243,7 +245,7 @@ public class ThinClientRangeHeadersTest {
         Mockito.verify(httpClient).send(Mockito.any(), Mockito.any());
         Mockito.verify(collectionCache, Mockito.times(1)).resolveCollectionAsync(Mockito.any(), Mockito.eq(request));
         assertThat(request.getPartitionKeyDefinition()).isSameAs(definition);
-        Mockito.verify(rangeCache, Mockito.times(cachedMatch && expectToken ? 0 : 1)).tryLookupAsync(
+        Mockito.verify(rangeCache, Mockito.times(expectRefresh ? 1 : 0)).tryLookupAsync(
             Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any());
         Mockito.verify(rangeCache).tryLookupAsync(
             Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any());
