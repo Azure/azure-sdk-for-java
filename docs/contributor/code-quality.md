@@ -22,6 +22,37 @@ The client parent skips SpotBugs by default, although some SDKs, including `azur
 Spotless can update source formatting during `process-sources` and checks it during `verify`.
 Run the relevant checks locally before opening a pull request.
 
+### Storage pre-push gate
+
+For Storage client changes, run the repository-owned gate against the actual
+destination PR base, after committing the intended work:
+
+```powershell
+pwsh -NoProfile -File eng\scripts\Invoke-StoragePrePushChecks.ps1 `
+  -BaseRef <verified-pr-base> -OutputDirectory <temporary-or-ignored-directory>
+```
+
+It checks packages from the **entire PR**, not only the latest commit. Spotless
+runs first without applying changes; the lint stage compiles with reactor
+dependencies and enforces SpotBugs and Checkstyle without a package/install lifecycle.
+Separate stages generate Javadoc and verify snippets without updating them.
+After formatting, Maven uses two reactor workers to overlap independent packages
+while preserving dependency order; separate Maven invocations do not run concurrently.
+Each stage records its own duration and log so local costs can be measured.
+API compatibility, tests, and coverage remain in CI.
+Use `-PlanOnly` to inspect scope without
+claiming a pass. Logs and `pre-push.json` identify the exact checked HEAD.
+The helper does not install hooks or push, and a hook-bypassing push still needs
+a successful gate. Cross-SDK/global changes require the appropriate additional
+validation rather than silently reducing the scope to Storage.
+
+When an agent runs the gate, actionable failures enter the
+[Storage harness repair loop](../../sdk/storage/.github/skills/azure-storage-pre-push-checks/SKILL.md#required-repair-loop):
+apply the formatter or make targeted lint/documentation fixes, inspect the diff,
+and rerun checks rather than only reporting the failure. Limit repairs to three
+attempts per stage, preserving commit/push approval and unrelated work.
+Uncommitted repair checks do not replace a fresh gate on the final committed HEAD.
+
 ---
 
 ## Running CheckStyle and SpotBugs Locally

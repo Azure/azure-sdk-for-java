@@ -81,6 +81,7 @@ These can also be used independently when their inputs are available.
 | Map .NET tests and implement Java coverage | [azure-storage-java-test-catalog](azure-storage-java-test-catalog/SKILL.md) |
 | Record selected tests and verify playback | [azure-storage-test-recording](azure-storage-test-recording/SKILL.md) |
 | Reconcile the whole feature and verify regeneration | [azure-storage-parity-reconciliation](azure-storage-parity-reconciliation/SKILL.md) |
+| Validate every package in the full PR before pushing | [azure-storage-pre-push-checks](azure-storage-pre-push-checks/SKILL.md) |
 
 ## Execution boundaries
 

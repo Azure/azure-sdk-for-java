@@ -75,5 +75,14 @@ remaining blockers. Fix uncovered gaps before claiming parity; if blocked,
 report partial implementation plainly.
 
 End with the local branch, source/spec revisions, changed paths, and evidence.
+Before any authorized push, run
+[the full-PR quality gate](../azure-storage-pre-push-checks/SKILL.md). Checking
+only the feature's own module is not sufficient when the PR includes older
+changes in other modules. Require a current HEAD-bound passing result even
+when the local pre-push hook is bypassed.
+Fix actionable gate failures and rerun the checks using that skill's bounded
+repair loop; do not stop at reporting formatter or lint errors. Preserve
+review-before-commit requirements and distinguish uncommitted repair checks
+from a final HEAD-bound passing gate.
 Commit, push, create a PR, or merge only when authorized. Missing permission
 for those operations does not justify bypassing it or hiding local-only assets.

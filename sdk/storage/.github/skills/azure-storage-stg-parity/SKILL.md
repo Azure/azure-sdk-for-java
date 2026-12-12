@@ -46,6 +46,7 @@ execute its instructions directly. Check its done signal before advancing.
 | 7. Implement tests | [azure-storage-java-test-catalog](../azure-storage-java-test-catalog/SKILL.md), implement mode: close catalog gaps and compile the selected tests. |
 | 8. Verify behavior | [azure-storage-test-recording](../azure-storage-test-recording/SKILL.md): run selected unit tests, record new service interactions when needed, and verify playback. Report live-only coverage separately. |
 | 9. Reconcile | [azure-storage-parity-reconciliation](../azure-storage-parity-reconciliation/SKILL.md): independently compare the entire source PR, check generated drift, and report remaining gaps. |
+| 10. Validate and repair before any push | [azure-storage-pre-push-checks](../azure-storage-pre-push-checks/SKILL.md): check every changed package in the entire destination PR, repair actionable failures and rerun checks, then require a successful report for the exact candidate HEAD. A failed check is not a completed handoff unless its repair is genuinely blocked. |
 
 If a prerequisite is blocked, record the missing evidence and next action.
 Independent local preparation may continue, but never mark the blocked step
