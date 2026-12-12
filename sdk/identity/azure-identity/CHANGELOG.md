@@ -13,6 +13,15 @@
 
 ### Other Changes
 
+## 1.19.1 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.18.0` to version `1.18.0`.
+
 ## 1.19.0 (2026-10-29)
 
 ### Features Added

@@ -21,6 +21,15 @@
   `Context` (see `DataLocalityPolicy.LAYOUT_ENDPOINT_KEY`), for internal use by data-locality-aware download paths.
 - Added support for service version 2027-03-07.
 
+## 12.36.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.18.0` to version `1.18.0`.
+
 ## 12.36.2 (2026-11-03)
 
 ### Bugs Fixed

@@ -10,6 +10,14 @@
 
 ### Other Changes
 
+## 1.3.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-identity` from `1.19.0` to version `1.19.1`.
+
 ## 1.3.1 (2026-11-02)
 
 ### Other Changes
