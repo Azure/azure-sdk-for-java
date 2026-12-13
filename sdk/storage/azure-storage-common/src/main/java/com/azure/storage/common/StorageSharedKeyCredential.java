@@ -273,7 +273,7 @@ public final class StorageSharedKeyCredential {
         // Example 2: prefix=a,2 => prefix={decode(a),decode(b) => prefix={"a","b"}
         TreeMap<String, List<String>> pieces = new TreeMap<>(collator);
 
-        StorageImplUtils.parseQueryParameters(query).forEachRemaining(kvp -> {
+        CoreUtils.parseQueryParameters(query).forEachRemaining(kvp -> {
             String key = urlDecode(kvp.getKey()).toLowerCase(Locale.ROOT);
 
             pieces.compute(key, (k, values) -> {
