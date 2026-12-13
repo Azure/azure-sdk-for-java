@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.storage.implementation;
 
+import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.storage.fluent.LocalUsersOperationsClient;
 import com.azure.resourcemanager.storage.fluent.models.LocalUserInner;
 import com.azure.resourcemanager.storage.fluent.models.LocalUserKeysInner;
@@ -135,46 +137,41 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get the local user of the storage account by username.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the local user of the storage account by username along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<LocalUserInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String username) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(username, "username")) != null) {
+            return Mono.error(validationError);
         }
-        if (username == null) {
-            return Mono.error(new IllegalArgumentException("Parameter username is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, username, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, username, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -195,136 +192,69 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LocalUserInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String username, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(username, "username")) != null) {
+            return Mono.error(validationError);
         }
-        if (username == null) {
-            return Mono.error(new IllegalArgumentException("Parameter username is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, username, accept, context);
+            resourceGroupName, accountName, username, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the local user of the storage account by username.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the local user of the storage account by username on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<LocalUserInner> getAsync(String resourceGroupName, String accountName, String username) {
         return getWithResponseAsync(resourceGroupName, accountName, username)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the local user of the storage account by username.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the local user of the storage account by username along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LocalUserInner> getWithResponse(String resourceGroupName, String accountName, String username,
         Context context) {
         return getWithResponseAsync(resourceGroupName, accountName, username, context).block();
     }
 
-    /**
-     * Get the local user of the storage account by username.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the local user of the storage account by username.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LocalUserInner get(String resourceGroupName, String accountName, String username) {
         return getWithResponse(resourceGroupName, accountName, username, Context.NONE).getValue();
     }
 
-    /**
-     * Create or update the properties of a local user associated with the storage account. Properties for NFSv3
-     * enablement and extended groups cannot be set with other properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @param properties The local user associated with a storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the local user associated with the storage accounts along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<LocalUserInner>> createOrUpdateWithResponseAsync(String resourceGroupName, String accountName,
         String username, LocalUserInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(username, "username")) != null) {
+            return Mono.error(validationError);
         }
-        if (username == null) {
-            return Mono.error(new IllegalArgumentException("Parameter username is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, username, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, username, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -347,52 +277,31 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LocalUserInner>> createOrUpdateWithResponseAsync(String resourceGroupName, String accountName,
         String username, LocalUserInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(username, "username")) != null) {
+            return Mono.error(validationError);
         }
-        if (username == null) {
-            return Mono.error(new IllegalArgumentException("Parameter username is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, username, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, username, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Create or update the properties of a local user associated with the storage account. Properties for NFSv3
-     * enablement and extended groups cannot be set with other properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @param properties The local user associated with a storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the local user associated with the storage accounts on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<LocalUserInner> createOrUpdateAsync(String resourceGroupName, String accountName, String username,
         LocalUserInner properties) {
@@ -400,43 +309,14 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update the properties of a local user associated with the storage account. Properties for NFSv3
-     * enablement and extended groups cannot be set with other properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @param properties The local user associated with a storage account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the local user associated with the storage accounts along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LocalUserInner> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String username, LocalUserInner properties, Context context) {
         return createOrUpdateWithResponseAsync(resourceGroupName, accountName, username, properties, context).block();
     }
 
-    /**
-     * Create or update the properties of a local user associated with the storage account. Properties for NFSv3
-     * enablement and extended groups cannot be set with other properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @param properties The local user associated with a storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the local user associated with the storage accounts.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LocalUserInner createOrUpdate(String resourceGroupName, String accountName, String username,
         LocalUserInner properties) {
@@ -444,43 +324,26 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
             .getValue();
     }
 
-    /**
-     * Deletes the local user associated with the specified storage account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String accountName, String username) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(username, "username")) != null) {
+            return Mono.error(validationError);
         }
-        if (username == null) {
-            return Mono.error(new IllegalArgumentException("Parameter username is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, username, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, username, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -500,79 +363,38 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String accountName, String username,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (username == null) {
-            return Mono.error(new IllegalArgumentException("Parameter username is required and cannot be null."));
+        if ((validationError = validateNotNull(username, "username")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, accountName, username, context);
     }
 
-    /**
-     * Deletes the local user associated with the specified storage account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String accountName, String username) {
         return deleteWithResponseAsync(resourceGroupName, accountName, username).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes the local user associated with the specified storage account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String accountName, String username,
         Context context) {
         return deleteWithResponseAsync(resourceGroupName, accountName, username, context).block();
     }
 
-    /**
-     * Deletes the local user associated with the specified storage account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String username) {
         deleteWithResponse(resourceGroupName, accountName, username, Context.NONE);
@@ -598,29 +420,22 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocalUserInner>> listSinglePageAsync(String resourceGroupName, String accountName,
         Integer maxpagesize, String filter, ListLocalUserIncludeParam include) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, maxpagesize, filter, include, accept,
-                context))
-            .<PagedResponse<LocalUserInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, maxpagesize, filter, include, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -644,47 +459,24 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocalUserInner>> listSinglePageAsync(String resourceGroupName, String accountName,
         Integer maxpagesize, String filter, ListLocalUserIncludeParam include, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, maxpagesize, filter, include, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, accountName, maxpagesize, filter, include, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * List the local users associated with the storage account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param maxpagesize Optional, specifies the maximum number of local users that will be included in the list
-     * response.
-     * @param filter Optional. When specified, only local user names starting with the filter will be listed.
-     * @param include Optional, when specified, will list local users enabled for the specific protocol. Lists all users
-     * by default.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of local users requested, and if paging is required, a URL to the next page of local users as
-     * paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<LocalUserInner> listAsync(String resourceGroupName, String accountName, Integer maxpagesize,
         String filter, ListLocalUserIncludeParam include) {
@@ -692,18 +484,7 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
             nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * List the local users associated with the storage account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of local users requested, and if paging is required, a URL to the next page of local users as
-     * paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<LocalUserInner> listAsync(String resourceGroupName, String accountName) {
         final Integer maxpagesize = null;
@@ -739,18 +520,7 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List the local users associated with the storage account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of local users requested, and if paging is required, a URL to the next page of local users as
-     * paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LocalUserInner> list(String resourceGroupName, String accountName) {
         final Integer maxpagesize = null;
@@ -759,69 +529,34 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
         return new PagedIterable<>(listAsync(resourceGroupName, accountName, maxpagesize, filter, include));
     }
 
-    /**
-     * List the local users associated with the storage account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param maxpagesize Optional, specifies the maximum number of local users that will be included in the list
-     * response.
-     * @param filter Optional. When specified, only local user names starting with the filter will be listed.
-     * @param include Optional, when specified, will list local users enabled for the specific protocol. Lists all users
-     * by default.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of local users requested, and if paging is required, a URL to the next page of local users as
-     * paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LocalUserInner> list(String resourceGroupName, String accountName, Integer maxpagesize,
         String filter, ListLocalUserIncludeParam include, Context context) {
         return new PagedIterable<>(listAsync(resourceGroupName, accountName, maxpagesize, filter, include, context));
     }
 
-    /**
-     * List SSH authorized keys and shared key of the local user.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Storage Account Local User keys along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<LocalUserKeysInner>> listKeysWithResponseAsync(String resourceGroupName, String accountName,
         String username) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(username, "username")) != null) {
+            return Mono.error(validationError);
         }
-        if (username == null) {
-            return Mono.error(new IllegalArgumentException("Parameter username is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listKeys(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, username, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listKeys(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, username, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -841,127 +576,65 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LocalUserKeysInner>> listKeysWithResponseAsync(String resourceGroupName, String accountName,
         String username, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(username, "username")) != null) {
+            return Mono.error(validationError);
         }
-        if (username == null) {
-            return Mono.error(new IllegalArgumentException("Parameter username is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.listKeys(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, username, accept, context);
+            resourceGroupName, accountName, username, APPLICATION_JSON, context);
     }
 
-    /**
-     * List SSH authorized keys and shared key of the local user.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Storage Account Local User keys on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<LocalUserKeysInner> listKeysAsync(String resourceGroupName, String accountName, String username) {
         return listKeysWithResponseAsync(resourceGroupName, accountName, username)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * List SSH authorized keys and shared key of the local user.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Storage Account Local User keys along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LocalUserKeysInner> listKeysWithResponse(String resourceGroupName, String accountName,
         String username, Context context) {
         return listKeysWithResponseAsync(resourceGroupName, accountName, username, context).block();
     }
 
-    /**
-     * List SSH authorized keys and shared key of the local user.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Storage Account Local User keys.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LocalUserKeysInner listKeys(String resourceGroupName, String accountName, String username) {
         return listKeysWithResponse(resourceGroupName, accountName, username, Context.NONE).getValue();
     }
 
-    /**
-     * Regenerate the local user SSH password.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the secrets of Storage Account Local User along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<LocalUserRegeneratePasswordResultInner>>
         regeneratePasswordWithResponseAsync(String resourceGroupName, String accountName, String username) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(username, "username")) != null) {
+            return Mono.error(validationError);
         }
-        if (username == null) {
-            return Mono.error(new IllegalArgumentException("Parameter username is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.regeneratePassword(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, username, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.regeneratePassword(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, username, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -982,43 +655,25 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LocalUserRegeneratePasswordResultInner>> regeneratePasswordWithResponseAsync(
         String resourceGroupName, String accountName, String username, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(username, "username")) != null) {
+            return Mono.error(validationError);
         }
-        if (username == null) {
-            return Mono.error(new IllegalArgumentException("Parameter username is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.regeneratePassword(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, username, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, username, APPLICATION_JSON, context);
     }
 
-    /**
-     * Regenerate the local user SSH password.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the secrets of Storage Account Local User on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<LocalUserRegeneratePasswordResultInner> regeneratePasswordAsync(String resourceGroupName,
         String accountName, String username) {
@@ -1026,39 +681,14 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Regenerate the local user SSH password.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the secrets of Storage Account Local User along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LocalUserRegeneratePasswordResultInner> regeneratePasswordWithResponse(String resourceGroupName,
         String accountName, String username, Context context) {
         return regeneratePasswordWithResponseAsync(resourceGroupName, accountName, username, context).block();
     }
 
-    /**
-     * Regenerate the local user SSH password.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the storage account within the specified resource group. Storage account names
-     * must be between 3 and 24 characters in length and use numbers and lower-case letters only.
-     * @param username The name of local user. The username must contain lowercase letters and numbers only. It must be
-     * unique only within the storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the secrets of Storage Account Local User.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LocalUserRegeneratePasswordResultInner regeneratePassword(String resourceGroupName, String accountName,
         String username) {
@@ -1077,18 +707,17 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocalUserInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LocalUserInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1104,17 +733,15 @@ public final class LocalUsersOperationsClientImpl implements LocalUsersOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocalUserInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class ActionIpCommunityProperties implements JsonSerializable<Actio
      * @throws IOException If an error occurs while reading the ActionIpCommunityProperties.
      */
     public static ActionIpCommunityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ActionIpCommunityProperties deserializedActionIpCommunityProperties = new ActionIpCommunityProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ActionIpCommunityProperties::new, (deserializedActionIpCommunityProperties, fieldName, reader) -> {
                 if ("add".equals(fieldName)) {
                     deserializedActionIpCommunityProperties.add = IpCommunityIdList.fromJson(reader);
                 } else if ("delete".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class ActionIpCommunityProperties implements JsonSerializable<Actio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedActionIpCommunityProperties;
-        });
+            });
     }
 }

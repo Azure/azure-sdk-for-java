@@ -13,12 +13,12 @@ public final class AdministratorMicrosoftEntraListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdministratorMicrosoftEntraList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"principalType\":\"Unknown\",\"principalName\":\"ygz\",\"objectId\":\"dnkfx\",\"tenantId\":\"emdwzrmuhapfc\"},\"id\":\"psqxq\",\"name\":\"psvuoymgc\",\"type\":\"elvezrypq\"},{\"properties\":{\"principalType\":\"Unknown\",\"principalName\":\"okerqwkyhkobop\",\"objectId\":\"edkowepbqpcrfk\",\"tenantId\":\"ccsnjvcdwxlpq\"},\"id\":\"ftnkhtj\",\"name\":\"y\",\"type\":\"ngwfqatm\"}],\"nextLink\":\"htmdvy\"}")
+            "{\"value\":[{\"properties\":{\"principalType\":\"User\",\"principalName\":\"lmfeokerq\",\"objectId\":\"yhko\",\"tenantId\":\"pg\"},\"id\":\"dkow\",\"name\":\"pbqpcrfkbwccsn\",\"type\":\"vcdwxlpqekftn\"},{\"properties\":{\"principalType\":\"User\",\"principalName\":\"syingwfqatmtdht\",\"objectId\":\"vypgikdg\",\"tenantId\":\"ywkbirryuzhlhkjo\"},\"id\":\"vqqaatjinrvgo\",\"name\":\"pmfi\",\"type\":\"bfggjioolvr\"},{\"properties\":{\"principalType\":\"User\",\"principalName\":\"tkkgllqwjy\",\"objectId\":\"jayvblmhv\",\"tenantId\":\"uhbxvvy\"},\"id\":\"s\",\"name\":\"pbyrqufegxu\",\"type\":\"wz\"}],\"nextLink\":\"nhlmctlpdng\"}")
             .toObject(AdministratorMicrosoftEntraList.class);
-        Assertions.assertEquals(PrincipalType.UNKNOWN, model.value().get(0).principalType());
-        Assertions.assertEquals("ygz", model.value().get(0).principalName());
-        Assertions.assertEquals("dnkfx", model.value().get(0).objectId());
-        Assertions.assertEquals("emdwzrmuhapfc", model.value().get(0).tenantId());
-        Assertions.assertEquals("htmdvy", model.nextLink());
+        Assertions.assertEquals(PrincipalType.USER, model.value().get(0).principalType());
+        Assertions.assertEquals("lmfeokerq", model.value().get(0).principalName());
+        Assertions.assertEquals("yhko", model.value().get(0).objectId());
+        Assertions.assertEquals("pg", model.value().get(0).tenantId());
+        Assertions.assertEquals("nhlmctlpdng", model.nextLink());
     }
 }

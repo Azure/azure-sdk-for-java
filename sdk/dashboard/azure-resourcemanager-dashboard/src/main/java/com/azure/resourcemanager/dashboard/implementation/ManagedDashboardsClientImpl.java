@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.dashboard.implementation;
 
+import static com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.dashboard.fluent.ManagedDashboardsClient;
@@ -212,6 +213,8 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the properties of a specific dashboard for grafana resource.
      * 
@@ -226,11 +229,10 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedDashboardInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String dashboardName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dashboardName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dashboardName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -249,35 +251,15 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the properties of a specific dashboard for grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dashboardName The name of the Azure Managed Dashboard.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of a specific dashboard for grafana resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedDashboardInner> getByResourceGroupWithResponse(String resourceGroupName,
         String dashboardName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dashboardName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, dashboardName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the properties of a specific dashboard for grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dashboardName The name of the Azure Managed Dashboard.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of a specific dashboard for grafana resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedDashboardInner getByResourceGroup(String resourceGroupName, String dashboardName) {
         return getByResourceGroupWithResponse(resourceGroupName, dashboardName, Context.NONE).getValue();
@@ -298,13 +280,9 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String dashboardName,
         ManagedDashboardInner requestBodyParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dashboardName, contentType, accept,
-                requestBodyParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dashboardName, APPLICATION_JSON, APPLICATION_JSON,
+            requestBodyParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -322,11 +300,7 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String dashboardName,
         ManagedDashboardInner requestBodyParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dashboardName, contentType, accept,
-            requestBodyParameters, Context.NONE);
+        return createWithResponse(resourceGroupName, dashboardName, requestBodyParameters, Context.NONE);
     }
 
     /**
@@ -345,10 +319,8 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String dashboardName,
         ManagedDashboardInner requestBodyParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dashboardName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, dashboardName, APPLICATION_JSON, APPLICATION_JSON,
             requestBodyParameters, context);
     }
 
@@ -374,39 +346,14 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
             this.client.getContext());
     }
 
-    /**
-     * Create or update a dashboard for grafana resource. This API is idempotent, so user can either create a new
-     * dashboard or update an existing dashboard.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dashboardName The name of the Azure Managed Dashboard.
-     * @param requestBodyParameters The requestBodyParameters parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the managed dashboard resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ManagedDashboardInner>, ManagedDashboardInner> beginCreate(String resourceGroupName,
         String dashboardName, ManagedDashboardInner requestBodyParameters) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, dashboardName, requestBodyParameters);
-        return this.client.<ManagedDashboardInner, ManagedDashboardInner>getLroResult(response,
-            ManagedDashboardInner.class, ManagedDashboardInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, dashboardName, requestBodyParameters, Context.NONE);
     }
 
-    /**
-     * Create or update a dashboard for grafana resource. This API is idempotent, so user can either create a new
-     * dashboard or update an existing dashboard.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dashboardName The name of the Azure Managed Dashboard.
-     * @param requestBodyParameters The requestBodyParameters parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the managed dashboard resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ManagedDashboardInner>, ManagedDashboardInner> beginCreate(String resourceGroupName,
         String dashboardName, ManagedDashboardInner requestBodyParameters, Context context) {
@@ -435,41 +382,19 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a dashboard for grafana resource. This API is idempotent, so user can either create a new
-     * dashboard or update an existing dashboard.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dashboardName The name of the Azure Managed Dashboard.
-     * @param requestBodyParameters The requestBodyParameters parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed dashboard resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedDashboardInner create(String resourceGroupName, String dashboardName,
         ManagedDashboardInner requestBodyParameters) {
-        return beginCreate(resourceGroupName, dashboardName, requestBodyParameters).getFinalResult();
+        return create(resourceGroupName, dashboardName, requestBodyParameters, Context.NONE);
     }
 
-    /**
-     * Create or update a dashboard for grafana resource. This API is idempotent, so user can either create a new
-     * dashboard or update an existing dashboard.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dashboardName The name of the Azure Managed Dashboard.
-     * @param requestBodyParameters The requestBodyParameters parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed dashboard resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedDashboardInner create(String resourceGroupName, String dashboardName,
         ManagedDashboardInner requestBodyParameters, Context context) {
-        return beginCreate(resourceGroupName, dashboardName, requestBodyParameters, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreate(resourceGroupName, dashboardName, requestBodyParameters, context));
     }
 
     /**
@@ -486,13 +411,9 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedDashboardInner>> updateWithResponseAsync(String resourceGroupName,
         String dashboardName, ManagedDashboardUpdateParameters requestBodyParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dashboardName, contentType, accept,
-                requestBodyParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dashboardName, APPLICATION_JSON, APPLICATION_JSON,
+            requestBodyParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -513,39 +434,16 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update a dashboard for Grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dashboardName The name of the Azure Managed Dashboard.
-     * @param requestBodyParameters The requestBodyParameters parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed dashboard resource type along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedDashboardInner> updateWithResponse(String resourceGroupName, String dashboardName,
         ManagedDashboardUpdateParameters requestBodyParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dashboardName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, dashboardName, APPLICATION_JSON, APPLICATION_JSON,
             requestBodyParameters, context);
     }
 
-    /**
-     * Update a dashboard for Grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dashboardName The name of the Azure Managed Dashboard.
-     * @param requestBodyParameters The requestBodyParameters parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed dashboard resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedDashboardInner update(String resourceGroupName, String dashboardName,
         ManagedDashboardUpdateParameters requestBodyParameters) {
@@ -564,10 +462,10 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String dashboardName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dashboardName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dashboardName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -585,32 +483,14 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
         return deleteWithResponseAsync(resourceGroupName, dashboardName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a dashboard for Grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dashboardName The name of the Azure Managed Dashboard.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String dashboardName, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, dashboardName, context);
     }
 
-    /**
-     * Delete a dashboard for Grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dashboardName The name of the Azure Managed Dashboard.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String dashboardName) {
         deleteWithResponse(resourceGroupName, dashboardName, Context.NONE);
@@ -628,13 +508,12 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedDashboardInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ManagedDashboardInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -656,24 +535,6 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      * List all resources of dashboards under the specified resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of ManagedDashboard items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ManagedDashboardInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<ManagedDashboardListResponse> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all resources of dashboards under the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -683,38 +544,18 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedDashboardInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<ManagedDashboardListResponse> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all resources of dashboards under the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of ManagedDashboard items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedDashboardInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List all resources of dashboards under the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of ManagedDashboard items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedDashboardInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -731,13 +572,12 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedDashboardInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ManagedDashboardInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -756,22 +596,6 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
     /**
      * List all resources of dashboards under the specified subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of ManagedDashboard items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ManagedDashboardInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<ManagedDashboardListResponse> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all resources of dashboards under the specified subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -780,34 +604,18 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedDashboardInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ManagedDashboardListResponse> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all resources of dashboards under the specified subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of ManagedDashboard items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedDashboardInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List all resources of dashboards under the specified subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of ManagedDashboard items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedDashboardInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -826,11 +634,10 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedDashboardInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ManagedDashboardInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -844,11 +651,7 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedDashboardInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ManagedDashboardListResponse> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -863,11 +666,9 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedDashboardInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ManagedDashboardListResponse> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -882,13 +683,10 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedDashboardInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ManagedDashboardInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -902,11 +700,7 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedDashboardInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ManagedDashboardListResponse> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -921,10 +715,8 @@ public final class ManagedDashboardsClientImpl implements ManagedDashboardsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedDashboardInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ManagedDashboardListResponse> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

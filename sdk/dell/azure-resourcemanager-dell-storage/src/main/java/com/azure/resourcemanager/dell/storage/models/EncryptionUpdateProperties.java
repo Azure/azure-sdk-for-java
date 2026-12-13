@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dell.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -123,12 +122,8 @@ public final class EncryptionUpdateProperties implements JsonSerializable<Encryp
      * @throws IOException If an error occurs while reading the EncryptionUpdateProperties.
      */
     public static EncryptionUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EncryptionUpdateProperties deserializedEncryptionUpdateProperties = new EncryptionUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dell.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EncryptionUpdateProperties::new, (deserializedEncryptionUpdateProperties, fieldName, reader) -> {
                 if ("encryptionType".equals(fieldName)) {
                     deserializedEncryptionUpdateProperties.encryptionType
                         = ResourceEncryptionType.fromString(reader.getString());
@@ -140,9 +135,6 @@ public final class EncryptionUpdateProperties implements JsonSerializable<Encryp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEncryptionUpdateProperties;
-        });
+            });
     }
 }

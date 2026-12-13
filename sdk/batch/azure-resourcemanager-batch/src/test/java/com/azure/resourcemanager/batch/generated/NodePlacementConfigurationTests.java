@@ -13,14 +13,15 @@ public final class NodePlacementConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NodePlacementConfiguration model
-            = BinaryData.fromString("{\"policy\":\"Zonal\"}").toObject(NodePlacementConfiguration.class);
-        Assertions.assertEquals(NodePlacementPolicyType.ZONAL, model.policy());
+            = BinaryData.fromString("{\"policy\":\"Regional\"}").toObject(NodePlacementConfiguration.class);
+        Assertions.assertEquals(NodePlacementPolicyType.REGIONAL, model.policy());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NodePlacementConfiguration model = new NodePlacementConfiguration().withPolicy(NodePlacementPolicyType.ZONAL);
+        NodePlacementConfiguration model
+            = new NodePlacementConfiguration().withPolicy(NodePlacementPolicyType.REGIONAL);
         model = BinaryData.fromObject(model).toObject(NodePlacementConfiguration.class);
-        Assertions.assertEquals(NodePlacementPolicyType.ZONAL, model.policy());
+        Assertions.assertEquals(NodePlacementPolicyType.REGIONAL, model.policy());
     }
 }

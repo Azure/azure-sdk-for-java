@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.webpubsub.implementation;
 
+import static com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.webpubsub.fluent.WebPubSubReplicaSharedPrivateLinkResourcesClient;
@@ -151,6 +152,8 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the specified shared private link resource.
      * 
@@ -167,12 +170,9 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedPrivateLinkResourceInner>> getWithResponseAsync(String resourceGroupName,
         String resourceName, String replicaName, String sharedPrivateLinkResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName,
-                sharedPrivateLinkResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName,
+            sharedPrivateLinkResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -194,39 +194,15 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the specified shared private link resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified shared private link resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedPrivateLinkResourceInner> getWithResponse(String resourceGroupName, String resourceName,
         String replicaName, String sharedPrivateLinkResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, replicaName, sharedPrivateLinkResourceName, accept, context);
+            resourceGroupName, resourceName, replicaName, sharedPrivateLinkResourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the specified shared private link resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified shared private link resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedPrivateLinkResourceInner get(String resourceGroupName, String resourceName, String replicaName,
         String sharedPrivateLinkResourceName) {
@@ -252,13 +228,11 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String resourceName, String replicaName, String sharedPrivateLinkResourceName,
         SharedPrivateLinkResourceInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName,
-                sharedPrivateLinkResourceName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                sharedPrivateLinkResourceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -277,11 +251,8 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String resourceName,
         String replicaName, String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName,
-            sharedPrivateLinkResourceName, contentType, accept, parameters, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, resourceName, replicaName, sharedPrivateLinkResourceName,
+            parameters, Context.NONE);
     }
 
     /**
@@ -302,11 +273,9 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String resourceName,
         String replicaName, String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName,
-            sharedPrivateLinkResourceName, contentType, accept, parameters, context);
+            sharedPrivateLinkResourceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -333,43 +302,16 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
             this.client.getContext());
     }
 
-    /**
-     * Create or update a shared private link resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource.
-     * @param parameters The shared private link resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Shared Private Link Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SharedPrivateLinkResourceInner>, SharedPrivateLinkResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String resourceName, String replicaName, String sharedPrivateLinkResourceName,
         SharedPrivateLinkResourceInner parameters) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, resourceName, replicaName,
-            sharedPrivateLinkResourceName, parameters);
-        return this.client.<SharedPrivateLinkResourceInner, SharedPrivateLinkResourceInner>getLroResult(response,
-            SharedPrivateLinkResourceInner.class, SharedPrivateLinkResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, resourceName, replicaName, sharedPrivateLinkResourceName,
+            parameters, Context.NONE);
     }
 
-    /**
-     * Create or update a shared private link resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource.
-     * @param parameters The shared private link resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a Shared Private Link Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SharedPrivateLinkResourceInner>, SharedPrivateLinkResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String resourceName, String replicaName, String sharedPrivateLinkResourceName,
@@ -400,46 +342,21 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
             parameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a shared private link resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource.
-     * @param parameters The shared private link resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Shared Private Link Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedPrivateLinkResourceInner createOrUpdate(String resourceGroupName, String resourceName,
         String replicaName, String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner parameters) {
-        return beginCreateOrUpdate(resourceGroupName, resourceName, replicaName, sharedPrivateLinkResourceName,
-            parameters).getFinalResult();
+        return createOrUpdate(resourceGroupName, resourceName, replicaName, sharedPrivateLinkResourceName, parameters,
+            Context.NONE);
     }
 
-    /**
-     * Create or update a shared private link resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource.
-     * @param parameters The shared private link resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a Shared Private Link Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedPrivateLinkResourceInner createOrUpdate(String resourceGroupName, String resourceName,
         String replicaName, String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner parameters,
         Context context) {
-        return beginCreateOrUpdate(resourceGroupName, resourceName, replicaName, sharedPrivateLinkResourceName,
-            parameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, resourceName, replicaName,
+            sharedPrivateLinkResourceName, parameters, context));
     }
 
     /**
@@ -457,13 +374,12 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listSinglePageAsync(String resourceGroupName,
         String resourceName, String replicaName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, replicaName, accept, context))
-            .<PagedResponse<SharedPrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, resourceName, replicaName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -490,28 +406,6 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceName The name of the resource.
      * @param replicaName The name of the replica.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of shared private link resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SharedPrivateLinkResourceInner> listSinglePage(String resourceGroupName, String resourceName,
-        String replicaName) {
-        final String accept = "application/json";
-        Response<SharedPrivateLinkResourceList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, replicaName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List shared private link resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -521,44 +415,20 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedPrivateLinkResourceInner> listSinglePage(String resourceGroupName, String resourceName,
         String replicaName, Context context) {
-        final String accept = "application/json";
         Response<SharedPrivateLinkResourceList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, replicaName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, resourceName, replicaName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List shared private link resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of shared private link resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SharedPrivateLinkResourceInner> list(String resourceGroupName, String resourceName,
         String replicaName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, resourceName, replicaName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, resourceName, replicaName, Context.NONE);
     }
 
-    /**
-     * List shared private link resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the resource.
-     * @param replicaName The name of the replica.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of shared private link resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SharedPrivateLinkResourceInner> list(String resourceGroupName, String resourceName,
         String replicaName, Context context) {
@@ -578,11 +448,10 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SharedPrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -596,11 +465,7 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedPrivateLinkResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SharedPrivateLinkResourceList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -615,10 +480,8 @@ public final class WebPubSubReplicaSharedPrivateLinkResourcesClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedPrivateLinkResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<SharedPrivateLinkResourceList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,12 +75,8 @@ public final class PhysicalPartitionStorageInfo implements JsonSerializable<Phys
      * @throws IOException If an error occurs while reading the PhysicalPartitionStorageInfo.
      */
     public static PhysicalPartitionStorageInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PhysicalPartitionStorageInfo deserializedPhysicalPartitionStorageInfo = new PhysicalPartitionStorageInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PhysicalPartitionStorageInfo::new, (deserializedPhysicalPartitionStorageInfo, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedPhysicalPartitionStorageInfo.id = reader.getString();
                 } else if ("storageInKB".equals(fieldName)) {
@@ -89,9 +84,6 @@ public final class PhysicalPartitionStorageInfo implements JsonSerializable<Phys
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPhysicalPartitionStorageInfo;
-        });
+            });
     }
 }

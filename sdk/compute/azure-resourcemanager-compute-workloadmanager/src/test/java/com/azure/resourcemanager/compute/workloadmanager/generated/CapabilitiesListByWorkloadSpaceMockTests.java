@@ -24,7 +24,7 @@ public final class CapabilitiesListByWorkloadSpaceMockTests {
     @Test
     public void testListByWorkloadSpace() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"effectiveVersion\":\"vlvqhjkbegi\",\"provisioningState\":\"Canceled\"},\"kind\":\"AgentSandbox\",\"location\":\"ebwwaloayqc\",\"tags\":{\"gmtsavjcbpwxqpsr\":\"tzjuzgwyzmhtxo\",\"mdyvxqtayriw\":\"nftguvriuhpr\"},\"id\":\"ro\",\"name\":\"qbex\",\"type\":\"mcqibycnojv\"}]}";
+            = "{\"value\":[{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"settings\":[{\"name\":\"ahwfluszdtmhrk\",\"value\":\"ofyyvoqacpi\"},{\"name\":\"xpbtgiwbwo\",\"value\":\"nwashrtd\"}],\"provisioningState\":\"Accepted\",\"state\":\"Failed\",\"message\":\"wbpokulpiujwaasi\"},\"kind\":\"PodSnapshotRestore\",\"id\":\"iobyu\",\"name\":\"erpqlpqwcciuqg\",\"type\":\"dbutauvfbtkuwhh\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class CapabilitiesListByWorkloadSpaceMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<Capability> response
-            = manager.capabilities().listByWorkloadSpace("fgb", "c", com.azure.core.util.Context.NONE);
+        PagedIterable<Capability> response = manager.capabilities()
+            .listByWorkloadSpace("jxgciqibrh", "sxsdqrhzoymibm", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ebwwaloayqc", response.iterator().next().location());
-        Assertions.assertEquals("tzjuzgwyzmhtxo", response.iterator().next().tags().get("gmtsavjcbpwxqpsr"));
         Assertions.assertEquals(VersionPolicy.SERVICE_MANAGED, response.iterator().next().properties().versionPolicy());
-        Assertions.assertEquals(CapabilityKind.AGENT_SANDBOX, response.iterator().next().kind());
+        Assertions.assertEquals("ahwfluszdtmhrk", response.iterator().next().properties().settings().get(0).name());
+        Assertions.assertEquals("ofyyvoqacpi", response.iterator().next().properties().settings().get(0).value());
+        Assertions.assertEquals(CapabilityKind.POD_SNAPSHOT_RESTORE, response.iterator().next().kind());
     }
 }

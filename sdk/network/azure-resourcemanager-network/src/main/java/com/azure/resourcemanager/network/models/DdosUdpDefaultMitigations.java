@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,21 +76,14 @@ public final class DdosUdpDefaultMitigations implements JsonSerializable<DdosUdp
      * @throws IOException If an error occurs while reading the DdosUdpDefaultMitigations.
      */
     public static DdosUdpDefaultMitigations fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DdosUdpDefaultMitigations deserializedDdosUdpDefaultMitigations = new DdosUdpDefaultMitigations();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DdosUdpDefaultMitigations::new, (deserializedDdosUdpDefaultMitigations, fieldName, reader) -> {
                 if ("perSourceRateLimiting".equals(fieldName)) {
                     deserializedDdosUdpDefaultMitigations.perSourceRateLimiting
                         = DdosUdpPerSourceRateLimitPolicy.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDdosUdpDefaultMitigations;
-        });
+            });
     }
 }

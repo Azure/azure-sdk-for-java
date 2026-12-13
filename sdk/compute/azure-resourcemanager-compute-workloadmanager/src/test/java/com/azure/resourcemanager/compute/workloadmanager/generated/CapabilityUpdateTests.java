@@ -5,43 +5,35 @@
 package com.azure.resourcemanager.compute.workloadmanager.generated;
 
 import com.azure.core.util.BinaryData;
+import com.azure.resourcemanager.compute.workloadmanager.models.CapabilitySetting;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityUpdate;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityUpdateProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.VersionPolicy;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Arrays;
 import org.junit.jupiter.api.Assertions;
 
 public final class CapabilityUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapabilityUpdate model = BinaryData.fromString(
-            "{\"tags\":{\"nqbqqwxr\":\"nlebxetqgtzxd\",\"isnjampmngnz\":\"feallnwsu\",\"aqw\":\"c\",\"xnj\":\"ochcbonqvpkvl\"},\"properties\":{\"versionPolicy\":\"ServiceManaged\"}}")
+            "{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"settings\":[{\"name\":\"ishc\",\"value\":\"khaj\"},{\"name\":\"eyeam\",\"value\":\"p\"},{\"name\":\"agalpbuxwgipwhon\",\"value\":\"wkgshwa\"},{\"name\":\"kix\",\"value\":\"bin\"}]}}")
             .toObject(CapabilityUpdate.class);
-        Assertions.assertEquals("nlebxetqgtzxd", model.tags().get("nqbqqwxr"));
         Assertions.assertEquals(VersionPolicy.SERVICE_MANAGED, model.properties().versionPolicy());
+        Assertions.assertEquals("ishc", model.properties().settings().get(0).name());
+        Assertions.assertEquals("khaj", model.properties().settings().get(0).value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CapabilityUpdate model = new CapabilityUpdate()
-            .withTags(
-                mapOf("nqbqqwxr", "nlebxetqgtzxd", "isnjampmngnz", "feallnwsu", "aqw", "c", "xnj", "ochcbonqvpkvl"))
-            .withProperties(new CapabilityUpdateProperties().withVersionPolicy(VersionPolicy.SERVICE_MANAGED));
+            .withProperties(new CapabilityUpdateProperties().withVersionPolicy(VersionPolicy.SERVICE_MANAGED)
+                .withSettings(Arrays.asList(new CapabilitySetting().withName("ishc").withValue("khaj"),
+                    new CapabilitySetting().withName("eyeam").withValue("p"),
+                    new CapabilitySetting().withName("agalpbuxwgipwhon").withValue("wkgshwa"),
+                    new CapabilitySetting().withName("kix").withValue("bin"))));
         model = BinaryData.fromObject(model).toObject(CapabilityUpdate.class);
-        Assertions.assertEquals("nlebxetqgtzxd", model.tags().get("nqbqqwxr"));
         Assertions.assertEquals(VersionPolicy.SERVICE_MANAGED, model.properties().versionPolicy());
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
+        Assertions.assertEquals("ishc", model.properties().settings().get(0).name());
+        Assertions.assertEquals("khaj", model.properties().settings().get(0).value());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,20 +54,13 @@ public final class ClusterBillingProperties implements JsonSerializable<ClusterB
      * @throws IOException If an error occurs while reading the ClusterBillingProperties.
      */
     public static ClusterBillingProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterBillingProperties deserializedClusterBillingProperties = new ClusterBillingProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterBillingProperties::new, (deserializedClusterBillingProperties, fieldName, reader) -> {
                 if ("nextBillingModel".equals(fieldName)) {
                     deserializedClusterBillingProperties.nextBillingModel = NextBillingModel.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterBillingProperties;
-        });
+            });
     }
 }

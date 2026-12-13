@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.deploymentstacks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,13 +107,9 @@ public final class DeploymentExtensionConfigItem implements JsonSerializable<Dep
      * @throws IOException If an error occurs while reading the DeploymentExtensionConfigItem.
      */
     public static DeploymentExtensionConfigItem fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentExtensionConfigItem deserializedDeploymentExtensionConfigItem
-                = new DeploymentExtensionConfigItem();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.deploymentstacks.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DeploymentExtensionConfigItem::new,
+            (deserializedDeploymentExtensionConfigItem, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedDeploymentExtensionConfigItem.type = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -125,9 +120,6 @@ public final class DeploymentExtensionConfigItem implements JsonSerializable<Dep
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentExtensionConfigItem;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class SettingsGatewayProperties implements JsonSerializable<Setting
      * @throws IOException If an error occurs while reading the SettingsGatewayProperties.
      */
     public static SettingsGatewayProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SettingsGatewayProperties deserializedSettingsGatewayProperties = new SettingsGatewayProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SettingsGatewayProperties::new, (deserializedSettingsGatewayProperties, fieldName, reader) -> {
                 if ("gatewayResourceId".equals(fieldName)) {
                     deserializedSettingsGatewayProperties.gatewayResourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSettingsGatewayProperties;
-        });
+            });
     }
 }

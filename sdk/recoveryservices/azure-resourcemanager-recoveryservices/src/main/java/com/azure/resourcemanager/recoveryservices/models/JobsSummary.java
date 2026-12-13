@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class JobsSummary implements JsonSerializable<JobsSummary> {
      * @throws IOException If an error occurs while reading the JobsSummary.
      */
     public static JobsSummary fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JobsSummary deserializedJobsSummary = new JobsSummary();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            JobsSummary::new, (deserializedJobsSummary, fieldName, reader) -> {
                 if ("failedJobs".equals(fieldName)) {
                     deserializedJobsSummary.failedJobs = reader.getNullable(JsonReader::getInt);
                 } else if ("suspendedJobs".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class JobsSummary implements JsonSerializable<JobsSummary> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJobsSummary;
-        });
+            });
     }
 }

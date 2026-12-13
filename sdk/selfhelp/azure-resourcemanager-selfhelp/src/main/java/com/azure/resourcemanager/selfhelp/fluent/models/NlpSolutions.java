@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.selfhelp.models.ClassificationService;
 import com.azure.resourcemanager.selfhelp.models.SolutionMetadataProperties;
@@ -217,12 +216,8 @@ public final class NlpSolutions implements JsonSerializable<NlpSolutions> {
      * @throws IOException If an error occurs while reading the NlpSolutions.
      */
     public static NlpSolutions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NlpSolutions deserializedNlpSolutions = new NlpSolutions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NlpSolutions::new, (deserializedNlpSolutions, fieldName, reader) -> {
                 if ("problemTitle".equals(fieldName)) {
                     deserializedNlpSolutions.problemTitle = reader.getString();
                 } else if ("problemDescription".equals(fieldName)) {
@@ -242,9 +237,6 @@ public final class NlpSolutions implements JsonSerializable<NlpSolutions> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNlpSolutions;
-        });
+            });
     }
 }

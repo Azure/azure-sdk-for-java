@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.discovery.implementation;
 
+import static com.azure.resourcemanager.discovery.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.discovery.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.discovery.fluent.BookshelvesClient;
@@ -211,6 +212,8 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Bookshelf.
      * 
@@ -224,11 +227,10 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BookshelfInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String bookshelfName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bookshelfName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, bookshelfName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -247,35 +249,15 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Bookshelf along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BookshelfInner> getByResourceGroupWithResponse(String resourceGroupName, String bookshelfName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Bookshelf.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BookshelfInner getByResourceGroup(String resourceGroupName, String bookshelfName) {
         return getByResourceGroupWithResponse(resourceGroupName, bookshelfName, Context.NONE).getValue();
@@ -295,13 +277,9 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String bookshelfName, BookshelfInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bookshelfName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -318,11 +296,7 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String bookshelfName,
         BookshelfInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, bookshelfName, resource, Context.NONE);
     }
 
     /**
@@ -340,10 +314,9 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String bookshelfName,
         BookshelfInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -366,37 +339,14 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
             BookshelfInner.class, BookshelfInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bookshelf tracked resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BookshelfInner>, BookshelfInner> beginCreateOrUpdate(String resourceGroupName,
         String bookshelfName, BookshelfInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, bookshelfName, resource);
-        return this.client.<BookshelfInner, BookshelfInner>getLroResult(response, BookshelfInner.class,
-            BookshelfInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, bookshelfName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bookshelf tracked resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BookshelfInner>, BookshelfInner> beginCreateOrUpdate(String resourceGroupName,
         String bookshelfName, BookshelfInner resource, Context context) {
@@ -423,38 +373,18 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return bookshelf tracked resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BookshelfInner createOrUpdate(String resourceGroupName, String bookshelfName, BookshelfInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, bookshelfName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, bookshelfName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return bookshelf tracked resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BookshelfInner createOrUpdate(String resourceGroupName, String bookshelfName, BookshelfInner resource,
         Context context) {
-        return beginCreateOrUpdate(resourceGroupName, bookshelfName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, bookshelfName, resource, context));
     }
 
     /**
@@ -471,13 +401,9 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String bookshelfName,
         BookshelfInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bookshelfName, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -494,11 +420,7 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String bookshelfName,
         BookshelfInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, contentType, accept, properties,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, bookshelfName, properties, Context.NONE);
     }
 
     /**
@@ -516,11 +438,9 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String bookshelfName,
         BookshelfInner properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
@@ -542,37 +462,14 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
             BookshelfInner.class, BookshelfInner.class, this.client.getContext());
     }
 
-    /**
-     * Update a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bookshelf tracked resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BookshelfInner>, BookshelfInner> beginUpdate(String resourceGroupName,
         String bookshelfName, BookshelfInner properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, bookshelfName, properties);
-        return this.client.<BookshelfInner, BookshelfInner>getLroResult(response, BookshelfInner.class,
-            BookshelfInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, bookshelfName, properties, Context.NONE);
     }
 
-    /**
-     * Update a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bookshelf tracked resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BookshelfInner>, BookshelfInner> beginUpdate(String resourceGroupName,
         String bookshelfName, BookshelfInner properties, Context context) {
@@ -599,38 +496,17 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return bookshelf tracked resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BookshelfInner update(String resourceGroupName, String bookshelfName, BookshelfInner properties) {
-        return beginUpdate(resourceGroupName, bookshelfName, properties).getFinalResult();
+        return update(resourceGroupName, bookshelfName, properties, Context.NONE);
     }
 
-    /**
-     * Update a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return bookshelf tracked resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BookshelfInner update(String resourceGroupName, String bookshelfName, BookshelfInner properties,
         Context context) {
-        return beginUpdate(resourceGroupName, bookshelfName, properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, bookshelfName, properties, context));
     }
 
     /**
@@ -645,10 +521,10 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String bookshelfName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bookshelfName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, bookshelfName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -663,8 +539,7 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String bookshelfName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bookshelfName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, bookshelfName, Context.NONE);
     }
 
     /**
@@ -701,33 +576,13 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String bookshelfName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, bookshelfName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, bookshelfName, Context.NONE);
     }
 
-    /**
-     * Delete a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String bookshelfName,
         Context context) {
@@ -750,33 +605,16 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
         return beginDeleteAsync(resourceGroupName, bookshelfName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String bookshelfName) {
-        beginDelete(resourceGroupName, bookshelfName).getFinalResult();
+        delete(resourceGroupName, bookshelfName, Context.NONE);
     }
 
-    /**
-     * Delete a Bookshelf.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bookshelfName The name of the Bookshelf.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String bookshelfName, Context context) {
-        beginDelete(resourceGroupName, bookshelfName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, bookshelfName, context));
     }
 
     /**
@@ -791,13 +629,12 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BookshelfInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<BookshelfInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -819,24 +656,6 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      * List Bookshelf resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Bookshelf list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BookshelfInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<BookshelfListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Bookshelf resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -845,38 +664,18 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BookshelfInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<BookshelfListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Bookshelf resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Bookshelf list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<BookshelfInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List Bookshelf resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Bookshelf list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<BookshelfInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -893,13 +692,12 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BookshelfInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<BookshelfInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -918,22 +716,6 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
     /**
      * List Bookshelf resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Bookshelf list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BookshelfInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<BookshelfListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Bookshelf resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -942,34 +724,18 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BookshelfInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<BookshelfListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Bookshelf resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Bookshelf list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<BookshelfInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List Bookshelf resources by subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Bookshelf list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<BookshelfInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -988,13 +754,10 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BookshelfInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BookshelfInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1008,11 +771,7 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BookshelfInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<BookshelfListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1027,11 +786,9 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BookshelfInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<BookshelfListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1046,13 +803,10 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BookshelfInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BookshelfInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1066,11 +820,7 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BookshelfInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<BookshelfListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1085,10 +835,8 @@ public final class BookshelvesClientImpl implements BookshelvesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BookshelfInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<BookshelfListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

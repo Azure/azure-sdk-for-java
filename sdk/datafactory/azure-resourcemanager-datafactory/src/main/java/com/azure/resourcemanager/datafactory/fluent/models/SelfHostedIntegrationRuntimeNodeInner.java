@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.IntegrationRuntimeUpdateResult;
 import com.azure.resourcemanager.datafactory.models.SelfHostedIntegrationRuntimeNodeStatus;
@@ -320,14 +319,9 @@ public final class SelfHostedIntegrationRuntimeNodeInner
      * @throws IOException If an error occurs while reading the SelfHostedIntegrationRuntimeNodeInner.
      */
     public static SelfHostedIntegrationRuntimeNodeInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SelfHostedIntegrationRuntimeNodeInner deserializedSelfHostedIntegrationRuntimeNodeInner
-                = new SelfHostedIntegrationRuntimeNodeInner();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SelfHostedIntegrationRuntimeNodeInner::new,
+            (deserializedSelfHostedIntegrationRuntimeNodeInner, fieldName, reader) -> {
                 if ("nodeName".equals(fieldName)) {
                     deserializedSelfHostedIntegrationRuntimeNodeInner.nodeName = reader.getString();
                 } else if ("machineName".equals(fieldName)) {
@@ -378,16 +372,13 @@ public final class SelfHostedIntegrationRuntimeNodeInner
                     deserializedSelfHostedIntegrationRuntimeNodeInner.maxConcurrentJobs
                         = reader.getNullable(JsonReader::getInt);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedSelfHostedIntegrationRuntimeNodeInner.additionalProperties == null) {
+                        deserializedSelfHostedIntegrationRuntimeNodeInner.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedSelfHostedIntegrationRuntimeNodeInner.additionalProperties.put(fieldName,
+                        reader.readUntyped());
                 }
-            }
-            deserializedSelfHostedIntegrationRuntimeNodeInner.additionalProperties = additionalProperties;
-
-            return deserializedSelfHostedIntegrationRuntimeNodeInner;
-        });
+            });
     }
 }

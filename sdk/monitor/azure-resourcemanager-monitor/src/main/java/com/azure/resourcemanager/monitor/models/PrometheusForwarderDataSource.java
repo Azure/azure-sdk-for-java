@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -169,13 +168,8 @@ public final class PrometheusForwarderDataSource implements JsonSerializable<Pro
      * @throws IOException If an error occurs while reading the PrometheusForwarderDataSource.
      */
     public static PrometheusForwarderDataSource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrometheusForwarderDataSource deserializedPrometheusForwarderDataSource
-                = new PrometheusForwarderDataSource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrometheusForwarderDataSource::new, (deserializedPrometheusForwarderDataSource, fieldName, reader) -> {
                 if ("streams".equals(fieldName)) {
                     List<KnownPrometheusForwarderDataSourceStreams> streams = reader.readArray(
                         reader1 -> KnownPrometheusForwarderDataSourceStreams.fromString(reader1.getString()));
@@ -191,9 +185,6 @@ public final class PrometheusForwarderDataSource implements JsonSerializable<Pro
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrometheusForwarderDataSource;
-        });
+            });
     }
 }

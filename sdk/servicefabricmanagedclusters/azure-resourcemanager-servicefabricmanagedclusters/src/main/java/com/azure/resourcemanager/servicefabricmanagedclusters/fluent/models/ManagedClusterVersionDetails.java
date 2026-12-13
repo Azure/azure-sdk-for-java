@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.servicefabricmanagedclusters.models.OsType;
 import java.io.IOException;
@@ -92,12 +91,9 @@ public final class ManagedClusterVersionDetails implements JsonSerializable<Mana
      * @throws IOException If an error occurs while reading the ManagedClusterVersionDetails.
      */
     public static ManagedClusterVersionDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterVersionDetails deserializedManagedClusterVersionDetails = new ManagedClusterVersionDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ManagedClusterVersionDetails::new,
+            (deserializedManagedClusterVersionDetails, fieldName, reader) -> {
                 if ("clusterCodeVersion".equals(fieldName)) {
                     deserializedManagedClusterVersionDetails.clusterCodeVersion = reader.getString();
                 } else if ("supportExpiryUtc".equals(fieldName)) {
@@ -108,9 +104,6 @@ public final class ManagedClusterVersionDetails implements JsonSerializable<Mana
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterVersionDetails;
-        });
+            });
     }
 }

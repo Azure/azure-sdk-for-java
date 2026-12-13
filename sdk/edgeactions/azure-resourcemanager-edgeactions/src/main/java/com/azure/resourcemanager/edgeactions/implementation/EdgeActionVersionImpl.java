@@ -91,10 +91,7 @@ public final class EdgeActionVersionImpl
     }
 
     public EdgeActionVersion create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeActionVersions()
-            .create(resourceGroupName, edgeActionName, version, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public EdgeActionVersion create(Context context) {
@@ -116,10 +113,7 @@ public final class EdgeActionVersionImpl
     }
 
     public EdgeActionVersion apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeActionVersions()
-            .update(resourceGroupName, edgeActionName, version, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public EdgeActionVersion apply(Context context) {
@@ -133,17 +127,19 @@ public final class EdgeActionVersionImpl
         com.azure.resourcemanager.edgeactions.EdgeActionsManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.edgeActionName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "edgeActions");
-        this.version = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "versions");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Cdn/edgeActions/{edgeActionName}/versions/{version}",
+            "resourceGroupName");
+        this.edgeActionName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Cdn/edgeActions/{edgeActionName}/versions/{version}",
+            "edgeActionName");
+        this.version = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Cdn/edgeActions/{edgeActionName}/versions/{version}",
+            "version");
     }
 
     public EdgeActionVersion refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeActionVersions()
-            .getWithResponse(resourceGroupName, edgeActionName, version, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public EdgeActionVersion refresh(Context context) {

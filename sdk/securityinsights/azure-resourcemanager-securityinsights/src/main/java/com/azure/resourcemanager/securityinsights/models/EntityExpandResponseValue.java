@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -71,12 +70,8 @@ public final class EntityExpandResponseValue implements JsonSerializable<EntityE
      * @throws IOException If an error occurs while reading the EntityExpandResponseValue.
      */
     public static EntityExpandResponseValue fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EntityExpandResponseValue deserializedEntityExpandResponseValue = new EntityExpandResponseValue();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EntityExpandResponseValue::new, (deserializedEntityExpandResponseValue, fieldName, reader) -> {
                 if ("entities".equals(fieldName)) {
                     List<Entity> entities = reader.readArray(reader1 -> Entity.fromJson(reader1));
                     deserializedEntityExpandResponseValue.entities = entities;
@@ -86,9 +81,6 @@ public final class EntityExpandResponseValue implements JsonSerializable<EntityE
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEntityExpandResponseValue;
-        });
+            });
     }
 }

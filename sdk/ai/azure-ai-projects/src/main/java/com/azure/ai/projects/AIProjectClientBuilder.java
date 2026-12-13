@@ -53,7 +53,6 @@ import java.util.Objects;
  */
 @ServiceClientBuilder(
     serviceClients = {
-        BetaAgentInsightMonitorsClient.class,
         BetaModelsClient.class,
         BetaRedTeamsClient.class,
         BetaEvaluationTaxonomiesClient.class,
@@ -61,14 +60,14 @@ import java.util.Objects;
         BetaInsightsClient.class,
         BetaSchedulesClient.class,
         BetaRoutinesClient.class,
-        BetaSkillsClient.class,
+        AgentInsightMonitorsClient.class,
         ConnectionsClient.class,
         DatasetsClient.class,
         IndexesClient.class,
         DeploymentsClient.class,
         EvaluationRulesClient.class,
         EvaluatorsClient.class,
-        BetaAgentInsightMonitorsAsyncClient.class,
+        SkillsClient.class,
         BetaModelsAsyncClient.class,
         BetaRedTeamsAsyncClient.class,
         BetaEvaluationTaxonomiesAsyncClient.class,
@@ -76,13 +75,14 @@ import java.util.Objects;
         BetaInsightsAsyncClient.class,
         BetaSchedulesAsyncClient.class,
         BetaRoutinesAsyncClient.class,
-        BetaSkillsAsyncClient.class,
+        AgentInsightMonitorsAsyncClient.class,
         ConnectionsAsyncClient.class,
         DatasetsAsyncClient.class,
         IndexesAsyncClient.class,
         DeploymentsAsyncClient.class,
         EvaluationRulesAsyncClient.class,
-        EvaluatorsAsyncClient.class })
+        EvaluatorsAsyncClient.class,
+        SkillsAsyncClient.class })
 public final class AIProjectClientBuilder
     implements HttpTrait<AIProjectClientBuilder>, ConfigurationTrait<AIProjectClientBuilder>,
     TokenCredentialTrait<AIProjectClientBuilder>, EndpointTrait<AIProjectClientBuilder> {
@@ -112,13 +112,8 @@ public final class AIProjectClientBuilder
 
     private static final String ROUTINES_PREVIEW_FEATURES = FoundryFeaturesOptInKeys.ROUTINES_V2_PREVIEW.toString();
 
-    private static final String SKILLS_PREVIEW_FEATURES = FoundryFeaturesOptInKeys.SKILLS_V1_PREVIEW.toString();
-
     private static final String DATA_GENERATION_JOBS_PREVIEW_FEATURES
         = FoundryFeaturesOptInKeys.DATA_GENERATION_JOBS_V1_PREVIEW.toString();
-
-    private static final String AGENT_INSIGHTS_PREVIEW_FEATURES
-        = FoundryFeaturesOptInKeys.AGENT_INSIGHTS_V1_PREVIEW.toString();
 
     private static final String PIPELINE_AUTHENTICATION_PLACEHOLDER = "pipeline-authentication";
 
@@ -671,15 +666,6 @@ public final class AIProjectClientBuilder
     }
 
     /**
-     * Builds an instance of BetaSkillsAsyncClient class.
-     *
-     * @return an instance of BetaSkillsAsyncClient.
-     */
-    private BetaSkillsAsyncClient buildBetaSkillsAsyncClient() {
-        return new BetaSkillsAsyncClient(buildInnerClient(SKILLS_PREVIEW_FEATURES).getBetaSkills());
-    }
-
-    /**
      * Builds an instance of BetaModelsClient class.
      *
      * @return an instance of BetaModelsClient.
@@ -744,41 +730,12 @@ public final class AIProjectClientBuilder
     }
 
     /**
-     * Builds an instance of BetaSkillsClient class.
-     *
-     * @return an instance of BetaSkillsClient.
-     */
-    private BetaSkillsClient buildBetaSkillsClient() {
-        return new BetaSkillsClient(buildInnerClient(SKILLS_PREVIEW_FEATURES).getBetaSkills());
-    }
-
-    /**
-     * Builds an instance of BetaAgentInsightMonitorsAsyncClient class.
-     *
-     * @return an instance of BetaAgentInsightMonitorsAsyncClient.
-     */
-    private BetaAgentInsightMonitorsAsyncClient buildBetaAgentInsightMonitorsAsyncClient() {
-        return new BetaAgentInsightMonitorsAsyncClient(
-            buildInnerClient(AGENT_INSIGHTS_PREVIEW_FEATURES).getBetaAgentInsightMonitors());
-    }
-
-    /**
-     * Builds an instance of BetaAgentInsightMonitorsClient class.
-     *
-     * @return an instance of BetaAgentInsightMonitorsClient.
-     */
-    private BetaAgentInsightMonitorsClient buildBetaAgentInsightMonitorsClient() {
-        return new BetaAgentInsightMonitorsClient(
-            buildInnerClient(AGENT_INSIGHTS_PREVIEW_FEATURES).getBetaAgentInsightMonitors());
-    }
-
-    /**
      * Returns the sub-builder used to create beta clients for preview-only service areas.
      * <p>
      * The returned builder uses the configuration set on this builder, including endpoint, credential, HTTP pipeline,
      * policies, retry settings, logging options, client options, and service version. Use this method
      * when you want to build a client whose type is prefixed with {@code Beta}, such as {@link BetaModelsClient},
-     * {@link BetaRedTeamsClient}, {@link BetaSkillsClient}, or their async counterparts.
+     * {@link BetaRedTeamsClient} or their async counterparts.
      * <p>
      * Clients created by this sub-builder automatically opt in to the preview service area they target by adding the
      * required {@code Foundry-Features} header. Calling {@link #allowPreview(boolean)} is not required for these
@@ -807,17 +764,13 @@ public final class AIProjectClientBuilder
             BetaInsightsAsyncClient.class,
             BetaSchedulesAsyncClient.class,
             BetaRoutinesAsyncClient.class,
-            BetaSkillsAsyncClient.class,
-            BetaAgentInsightMonitorsAsyncClient.class,
             BetaModelsClient.class,
             BetaRedTeamsClient.class,
             BetaEvaluationTaxonomiesClient.class,
             BetaEvaluatorsClient.class,
             BetaInsightsClient.class,
             BetaSchedulesClient.class,
-            BetaRoutinesClient.class,
-            BetaSkillsClient.class,
-            BetaAgentInsightMonitorsClient.class })
+            BetaRoutinesClient.class })
     public final class BetaAIProjectClientBuilder {
 
         /**
@@ -934,21 +887,6 @@ public final class AIProjectClientBuilder
         }
 
         /**
-         * Builds an asynchronous beta Skills client for preview skill operations.
-         * <p>
-         * The client is created using the endpoint, credential, pipeline, policies, and other configuration set on the
-         * enclosing {@link AIProjectClientBuilder}. Requests made by the client automatically include the
-         * {@code Foundry-Features} header required for skills preview operations, so
-         * {@link AIProjectClientBuilder#allowPreview(boolean)} does not need to be enabled.
-         *
-         * @return an instance of BetaSkillsAsyncClient.
-         */
-        @Beta
-        public BetaSkillsAsyncClient buildBetaSkillsAsyncClient() {
-            return new BetaSkillsAsyncClient(buildInnerClient(SKILLS_PREVIEW_FEATURES).getBetaSkills());
-        }
-
-        /**
          * Builds a synchronous beta Models client for preview model operations.
          * <p>
          * The client is created using the endpoint, credential, pipeline, policies, and other configuration set on the
@@ -1053,53 +991,6 @@ public final class AIProjectClientBuilder
         public BetaRoutinesClient buildBetaRoutinesClient() {
             return new BetaRoutinesClient(buildInnerClient(ROUTINES_PREVIEW_FEATURES).getBetaRoutines());
         }
-
-        /**
-         * Builds a synchronous beta Skills client for preview skill operations.
-         * <p>
-         * The client is created using the endpoint, credential, pipeline, policies, and other configuration set on the
-         * enclosing {@link AIProjectClientBuilder}. Requests made by the client automatically include the
-         * {@code Foundry-Features} header required for skills preview operations, so
-         * {@link AIProjectClientBuilder#allowPreview(boolean)} does not need to be enabled.
-         *
-         * @return an instance of BetaSkillsClient.
-         */
-        @Beta
-        public BetaSkillsClient buildBetaSkillsClient() {
-            return new BetaSkillsClient(buildInnerClient(SKILLS_PREVIEW_FEATURES).getBetaSkills());
-        }
-
-        /**
-         * Builds an asynchronous beta Agent Insight Monitors client for preview agent insights operations.
-         * <p>
-         * The client is created using the endpoint, credential, pipeline, policies, and other configuration set on the
-         * enclosing {@link AIProjectClientBuilder}. Requests made by the client automatically include the
-         * {@code Foundry-Features} header required for agent insights preview operations, so
-         * {@link AIProjectClientBuilder#allowPreview(boolean)} does not need to be enabled.
-         *
-         * @return an instance of BetaAgentInsightMonitorsAsyncClient.
-         */
-        @Beta
-        public BetaAgentInsightMonitorsAsyncClient buildBetaAgentInsightMonitorsAsyncClient() {
-            return new BetaAgentInsightMonitorsAsyncClient(
-                buildInnerClient(AGENT_INSIGHTS_PREVIEW_FEATURES).getBetaAgentInsightMonitors());
-        }
-
-        /**
-         * Builds a synchronous beta Agent Insight Monitors client for preview agent insights operations.
-         * <p>
-         * The client is created using the endpoint, credential, pipeline, policies, and other configuration set on the
-         * enclosing {@link AIProjectClientBuilder}. Requests made by the client automatically include the
-         * {@code Foundry-Features} header required for agent insights preview operations, so
-         * {@link AIProjectClientBuilder#allowPreview(boolean)} does not need to be enabled.
-         *
-         * @return an instance of BetaAgentInsightMonitorsClient.
-         */
-        @Beta
-        public BetaAgentInsightMonitorsClient buildBetaAgentInsightMonitorsClient() {
-            return new BetaAgentInsightMonitorsClient(
-                buildInnerClient(AGENT_INSIGHTS_PREVIEW_FEATURES).getBetaAgentInsightMonitors());
-        }
     }
 
     /**
@@ -1120,5 +1011,45 @@ public final class AIProjectClientBuilder
     public EvaluatorsClient buildEvaluatorsClient() {
         return new EvaluatorsClient(
             buildInnerClient(allowPreview ? EVALUATIONS_PREVIEW_FEATURES : null).getEvaluators());
+    }
+
+    /**
+     * Builds an instance of AgentInsightMonitorsAsyncClient class.
+     *
+     * @return an instance of AgentInsightMonitorsAsyncClient.
+     */
+    @Generated
+    public AgentInsightMonitorsAsyncClient buildAgentInsightMonitorsAsyncClient() {
+        return new AgentInsightMonitorsAsyncClient(buildInnerClient().getAgentInsightMonitors());
+    }
+
+    /**
+     * Builds an instance of AgentInsightMonitorsClient class.
+     *
+     * @return an instance of AgentInsightMonitorsClient.
+     */
+    @Generated
+    public AgentInsightMonitorsClient buildAgentInsightMonitorsClient() {
+        return new AgentInsightMonitorsClient(buildInnerClient().getAgentInsightMonitors());
+    }
+
+    /**
+     * Builds an instance of SkillsAsyncClient class.
+     *
+     * @return an instance of SkillsAsyncClient.
+     */
+    @Generated
+    public SkillsAsyncClient buildSkillsAsyncClient() {
+        return new SkillsAsyncClient(buildInnerClient().getSkills());
+    }
+
+    /**
+     * Builds an instance of SkillsClient class.
+     *
+     * @return an instance of SkillsClient.
+     */
+    @Generated
+    public SkillsClient buildSkillsClient() {
+        return new SkillsClient(buildInnerClient().getSkills());
     }
 }

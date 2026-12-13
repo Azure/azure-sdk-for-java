@@ -7,7 +7,6 @@ package com.azure.resourcemanager.kubernetesconfiguration.extensions.fluent.mode
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.kubernetesconfiguration.extensions.models.AutoUpgradeMode;
 import java.io.IOException;
@@ -217,35 +216,30 @@ public final class PatchExtensionProperties implements JsonSerializable<PatchExt
      * @throws IOException If an error occurs while reading the PatchExtensionProperties.
      */
     public static PatchExtensionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PatchExtensionProperties deserializedPatchExtensionProperties = new PatchExtensionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if ("autoUpgradeMinorVersion".equals(fieldName)) {
-                    deserializedPatchExtensionProperties.autoUpgradeMinorVersion
-                        = reader.getNullable(JsonReader::getBoolean);
-                } else if ("autoUpgradeMode".equals(fieldName)) {
-                    deserializedPatchExtensionProperties.autoUpgradeMode
-                        = AutoUpgradeMode.fromString(reader.getString());
-                } else if ("releaseTrain".equals(fieldName)) {
-                    deserializedPatchExtensionProperties.releaseTrain = reader.getString();
-                } else if ("version".equals(fieldName)) {
-                    deserializedPatchExtensionProperties.version = reader.getString();
-                } else if ("configurationSettings".equals(fieldName)) {
-                    Map<String, String> configurationSettings = reader.readMap(reader1 -> reader1.getString());
-                    deserializedPatchExtensionProperties.configurationSettings = configurationSettings;
-                } else if ("configurationProtectedSettings".equals(fieldName)) {
-                    Map<String, String> configurationProtectedSettings = reader.readMap(reader1 -> reader1.getString());
-                    deserializedPatchExtensionProperties.configurationProtectedSettings
-                        = configurationProtectedSettings;
-                } else {
-                    reader.skipChildren();
-                }
-            }
-
-            return deserializedPatchExtensionProperties;
-        });
+        return com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation.ResourceManagerUtils
+            .readObject(jsonReader, PatchExtensionProperties::new,
+                (deserializedPatchExtensionProperties, fieldName, reader) -> {
+                    if ("autoUpgradeMinorVersion".equals(fieldName)) {
+                        deserializedPatchExtensionProperties.autoUpgradeMinorVersion
+                            = reader.getNullable(JsonReader::getBoolean);
+                    } else if ("autoUpgradeMode".equals(fieldName)) {
+                        deserializedPatchExtensionProperties.autoUpgradeMode
+                            = AutoUpgradeMode.fromString(reader.getString());
+                    } else if ("releaseTrain".equals(fieldName)) {
+                        deserializedPatchExtensionProperties.releaseTrain = reader.getString();
+                    } else if ("version".equals(fieldName)) {
+                        deserializedPatchExtensionProperties.version = reader.getString();
+                    } else if ("configurationSettings".equals(fieldName)) {
+                        Map<String, String> configurationSettings = reader.readMap(reader1 -> reader1.getString());
+                        deserializedPatchExtensionProperties.configurationSettings = configurationSettings;
+                    } else if ("configurationProtectedSettings".equals(fieldName)) {
+                        Map<String, String> configurationProtectedSettings
+                            = reader.readMap(reader1 -> reader1.getString());
+                        deserializedPatchExtensionProperties.configurationProtectedSettings
+                            = configurationProtectedSettings;
+                    } else {
+                        reader.skipChildren();
+                    }
+                });
     }
 }

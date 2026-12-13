@@ -23,7 +23,7 @@ public final class VolumesPeerExternalClusterMockTests {
     @Test
     public void testPeerExternalCluster() throws Exception {
         String responseStr
-            = "{\"properties\":{\"clusterPeeringCommand\":\"eslabnsmjkwynq\",\"passphrase\":\"ekqsykvwjtqpkev\"}}";
+            = "{\"properties\":{\"clusterPeeringCommand\":\"tdtpdelqacslmo\",\"passphrase\":\"ebnfxofvc\"}}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,11 +33,12 @@ public final class VolumesPeerExternalClusterMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ClusterPeerCommandResponse response = manager.volumes()
-            .peerExternalCluster("dsajrednwyysh", "uwg", "evuafpwzyifrk", "wltxeqipxgzdyims",
-                new PeerClusterForVolumeMigrationRequest().withPeerIpAddresses(Arrays.asList("yorpr", "vk")),
+            .peerExternalCluster(
+                "ctqhamzjrwdk", "zeqyjleziun", "xdfzantkw", "eg", new PeerClusterForVolumeMigrationRequest()
+                    .withPeerIpAddresses(Arrays.asList("mlbnseq", "cjjvpilguooqja", "m", "itgueiookjbs")),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("eslabnsmjkwynq", response.properties().clusterPeeringCommand());
-        Assertions.assertEquals("ekqsykvwjtqpkev", response.properties().passphrase());
+        Assertions.assertEquals("tdtpdelqacslmo", response.properties().clusterPeeringCommand());
+        Assertions.assertEquals("ebnfxofvc", response.properties().passphrase());
     }
 }

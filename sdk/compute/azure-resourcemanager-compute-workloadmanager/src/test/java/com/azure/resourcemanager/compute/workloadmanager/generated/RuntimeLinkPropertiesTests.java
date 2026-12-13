@@ -14,27 +14,29 @@ public final class RuntimeLinkPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuntimeLinkProperties model = BinaryData.fromString(
-            "{\"orchestratorBindingResourceId\":\"flnrosfqpteehzz\",\"executionBindingResourceId\":\"pyqr\",\"integrationProfile\":{\"managedIdentityResourceId\":\"inpvswjdkirsoodq\"},\"capacityProfile\":{\"minimumNodes\":1455872330,\"maximumNodes\":1489087397},\"provisioningState\":\"Succeeded\",\"providerResourceId\":\"hjtckwhd\"}")
+            "{\"orchestratorBindingResourceId\":\"yyvxyqjpkcattpn\",\"executionBindingResourceId\":\"cr\",\"subnetResourceId\":\"zsqpjhvmdajvny\",\"integrationProfile\":{\"managedIdentityResourceId\":\"nqecanoaeup\"},\"capacityProfile\":{\"minimumNodes\":1111397810,\"maximumNodes\":2029190304},\"provisioningState\":\"Deleting\",\"providerResourceId\":\"pmopjmc\",\"state\":\"Pending\",\"message\":\"okth\"}")
             .toObject(RuntimeLinkProperties.class);
-        Assertions.assertEquals("flnrosfqpteehzz", model.orchestratorBindingResourceId());
-        Assertions.assertEquals("pyqr", model.executionBindingResourceId());
-        Assertions.assertEquals("inpvswjdkirsoodq", model.integrationProfile().managedIdentityResourceId());
-        Assertions.assertEquals(1455872330, model.capacityProfile().minimumNodes());
-        Assertions.assertEquals(1489087397, model.capacityProfile().maximumNodes());
+        Assertions.assertEquals("yyvxyqjpkcattpn", model.orchestratorBindingResourceId());
+        Assertions.assertEquals("cr", model.executionBindingResourceId());
+        Assertions.assertEquals("zsqpjhvmdajvny", model.subnetResourceId());
+        Assertions.assertEquals("nqecanoaeup", model.integrationProfile().managedIdentityResourceId());
+        Assertions.assertEquals(1111397810, model.capacityProfile().minimumNodes());
+        Assertions.assertEquals(2029190304, model.capacityProfile().maximumNodes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RuntimeLinkProperties model = new RuntimeLinkProperties().withOrchestratorBindingResourceId("flnrosfqpteehzz")
-            .withExecutionBindingResourceId("pyqr")
-            .withIntegrationProfile(
-                new RuntimeLinkIntegrationProfile().withManagedIdentityResourceId("inpvswjdkirsoodq"))
-            .withCapacityProfile(new CapacityProfile().withMinimumNodes(1455872330).withMaximumNodes(1489087397));
+        RuntimeLinkProperties model = new RuntimeLinkProperties().withOrchestratorBindingResourceId("yyvxyqjpkcattpn")
+            .withExecutionBindingResourceId("cr")
+            .withSubnetResourceId("zsqpjhvmdajvny")
+            .withIntegrationProfile(new RuntimeLinkIntegrationProfile().withManagedIdentityResourceId("nqecanoaeup"))
+            .withCapacityProfile(new CapacityProfile().withMinimumNodes(1111397810).withMaximumNodes(2029190304));
         model = BinaryData.fromObject(model).toObject(RuntimeLinkProperties.class);
-        Assertions.assertEquals("flnrosfqpteehzz", model.orchestratorBindingResourceId());
-        Assertions.assertEquals("pyqr", model.executionBindingResourceId());
-        Assertions.assertEquals("inpvswjdkirsoodq", model.integrationProfile().managedIdentityResourceId());
-        Assertions.assertEquals(1455872330, model.capacityProfile().minimumNodes());
-        Assertions.assertEquals(1489087397, model.capacityProfile().maximumNodes());
+        Assertions.assertEquals("yyvxyqjpkcattpn", model.orchestratorBindingResourceId());
+        Assertions.assertEquals("cr", model.executionBindingResourceId());
+        Assertions.assertEquals("zsqpjhvmdajvny", model.subnetResourceId());
+        Assertions.assertEquals("nqecanoaeup", model.integrationProfile().managedIdentityResourceId());
+        Assertions.assertEquals(1111397810, model.capacityProfile().minimumNodes());
+        Assertions.assertEquals(2029190304, model.capacityProfile().maximumNodes());
     }
 }

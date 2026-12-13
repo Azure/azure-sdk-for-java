@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,13 +92,8 @@ public final class ModelCapacityCalculatorWorkload implements JsonSerializable<M
      * @throws IOException If an error occurs while reading the ModelCapacityCalculatorWorkload.
      */
     public static ModelCapacityCalculatorWorkload fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ModelCapacityCalculatorWorkload deserializedModelCapacityCalculatorWorkload
-                = new ModelCapacityCalculatorWorkload();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ModelCapacityCalculatorWorkload::new, (deserializedModelCapacityCalculatorWorkload, fieldName, reader) -> {
                 if ("requestPerMinute".equals(fieldName)) {
                     deserializedModelCapacityCalculatorWorkload.requestPerMinute
                         = reader.getNullable(JsonReader::getLong);
@@ -109,9 +103,6 @@ public final class ModelCapacityCalculatorWorkload implements JsonSerializable<M
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedModelCapacityCalculatorWorkload;
-        });
+            });
     }
 }

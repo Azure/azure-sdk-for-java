@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcomplianceautomation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -82,12 +81,8 @@ public final class RecommendationSolution implements JsonSerializable<Recommenda
      * @throws IOException If an error occurs while reading the RecommendationSolution.
      */
     public static RecommendationSolution fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecommendationSolution deserializedRecommendationSolution = new RecommendationSolution();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.readObject(
+            jsonReader, RecommendationSolution::new, (deserializedRecommendationSolution, fieldName, reader) -> {
                 if ("recommendationSolutionIndex".equals(fieldName)) {
                     deserializedRecommendationSolution.recommendationSolutionIndex = reader.getString();
                 } else if ("recommendationSolutionContent".equals(fieldName)) {
@@ -98,9 +93,6 @@ public final class RecommendationSolution implements JsonSerializable<Recommenda
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecommendationSolution;
-        });
+            });
     }
 }

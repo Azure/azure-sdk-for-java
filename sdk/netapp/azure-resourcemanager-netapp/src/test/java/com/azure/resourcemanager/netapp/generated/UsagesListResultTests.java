@@ -12,8 +12,8 @@ public final class UsagesListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsagesListResult model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"kutvlxhrpqhv\",\"name\":{\"value\":\"couqehb\",\"localizedValue\":\"cdsziryrand\"},\"properties\":{\"currentValue\":1463540135,\"limit\":2029728354,\"unit\":\"oormkfqlwxldyka\"}},{\"id\":\"ygaolnjpnnb\",\"name\":{\"value\":\"sibjgs\",\"localizedValue\":\"xxahmrnadzyqegxy\"},\"properties\":{\"currentValue\":1088320198,\"limit\":739994606,\"unit\":\"hwbjijkgqxnhmbk\"}}],\"nextLink\":\"njaujvaan\"}")
+            "{\"value\":[{\"id\":\"or\",\"name\":{\"value\":\"tp\",\"localizedValue\":\"tzfjltf\"},\"properties\":{\"currentValue\":435969690,\"limit\":927158776,\"unit\":\"otp\"}},{\"id\":\"pvpbdbzqgqqiheds\",\"name\":{\"value\":\"thmkyib\",\"localizedValue\":\"sihsgqcwdhohsd\"},\"properties\":{\"currentValue\":1603035621,\"limit\":1235671059,\"unit\":\"fcohdxbzlmcmu\"}}],\"nextLink\":\"cvhd\"}")
             .toObject(UsagesListResult.class);
-        Assertions.assertEquals("njaujvaan", model.nextLink());
+        Assertions.assertEquals("cvhd", model.nextLink());
     }
 }

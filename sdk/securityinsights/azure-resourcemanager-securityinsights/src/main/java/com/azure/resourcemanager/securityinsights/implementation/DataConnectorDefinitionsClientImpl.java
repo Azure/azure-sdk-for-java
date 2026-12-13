@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.DataConnectorDefinitionsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.DataConnectorDefinitionInner;
 import com.azure.resourcemanager.securityinsights.implementation.models.DataConnectorDefinitionArmCollectionWrapper;
@@ -158,6 +159,8 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a data connector definition.
      * 
@@ -172,12 +175,9 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DataConnectorDefinitionInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String dataConnectorDefinitionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorDefinitionName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorDefinitionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -198,37 +198,15 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a data connector definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param dataConnectorDefinitionName The data connector definition name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a data connector definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DataConnectorDefinitionInner> getWithResponse(String resourceGroupName, String workspaceName,
         String dataConnectorDefinitionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, dataConnectorDefinitionName, accept, context);
+            resourceGroupName, workspaceName, dataConnectorDefinitionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a data connector definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param dataConnectorDefinitionName The data connector definition name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a data connector definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DataConnectorDefinitionInner get(String resourceGroupName, String workspaceName,
         String dataConnectorDefinitionName) {
@@ -254,13 +232,9 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
     private Mono<Response<DataConnectorDefinitionInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String dataConnectorDefinitionName,
         DataConnectorDefinitionInner connectorDefinitionInput) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorDefinitionName,
-                contentType, accept, connectorDefinitionInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorDefinitionName,
+            APPLICATION_JSON, APPLICATION_JSON, connectorDefinitionInput, context), () -> this.client.getContext());
     }
 
     /**
@@ -284,46 +258,17 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
             connectorDefinitionInput).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates the data connector definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param dataConnectorDefinitionName The data connector definition name.
-     * @param connectorDefinitionInput The data connector definition.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure resource, which encapsulate the entire info requires to display a data connector page in Azure
-     * portal,
-     * and the info required to define data connections along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DataConnectorDefinitionInner> createOrUpdateWithResponse(String resourceGroupName,
         String workspaceName, String dataConnectorDefinitionName, DataConnectorDefinitionInner connectorDefinitionInput,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorDefinitionName, contentType,
-            accept, connectorDefinitionInput, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorDefinitionName,
+            APPLICATION_JSON, APPLICATION_JSON, connectorDefinitionInput, context);
     }
 
-    /**
-     * Creates or updates the data connector definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param dataConnectorDefinitionName The data connector definition name.
-     * @param connectorDefinitionInput The data connector definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure resource, which encapsulate the entire info requires to display a data connector page in Azure
-     * portal,
-     * and the info required to define data connections.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DataConnectorDefinitionInner createOrUpdate(String resourceGroupName, String workspaceName,
         String dataConnectorDefinitionName, DataConnectorDefinitionInner connectorDefinitionInput) {
@@ -345,9 +290,9 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String dataConnectorDefinitionName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorDefinitionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorDefinitionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -367,18 +312,7 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete the data connector definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param dataConnectorDefinitionName The data connector definition name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String workspaceName,
         String dataConnectorDefinitionName, Context context) {
@@ -386,16 +320,7 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorDefinitionName, context);
     }
 
-    /**
-     * Delete the data connector definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param dataConnectorDefinitionName The data connector definition name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String dataConnectorDefinitionName) {
         deleteWithResponse(resourceGroupName, workspaceName, dataConnectorDefinitionName, Context.NONE);
@@ -414,13 +339,12 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataConnectorDefinitionInner>> listSinglePageAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .<PagedResponse<DataConnectorDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -444,26 +368,6 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName The name of the monitor workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all data connector definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DataConnectorDefinitionInner> listSinglePage(String resourceGroupName, String workspaceName) {
-        final String accept = "application/json";
-        Response<DataConnectorDefinitionArmCollectionWrapper> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all data connector definitions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -473,41 +377,19 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DataConnectorDefinitionInner> listSinglePage(String resourceGroupName, String workspaceName,
         Context context) {
-        final String accept = "application/json";
         Response<DataConnectorDefinitionArmCollectionWrapper> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all data connector definitions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all data connector definitions as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DataConnectorDefinitionInner> list(String resourceGroupName, String workspaceName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, workspaceName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, workspaceName, Context.NONE);
     }
 
-    /**
-     * Gets all data connector definitions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all data connector definitions as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DataConnectorDefinitionInner> list(String resourceGroupName, String workspaceName,
         Context context) {
@@ -526,11 +408,10 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataConnectorDefinitionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DataConnectorDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -544,11 +425,7 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DataConnectorDefinitionInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DataConnectorDefinitionArmCollectionWrapper> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -563,10 +440,8 @@ public final class DataConnectorDefinitionsClientImpl implements DataConnectorDe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DataConnectorDefinitionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DataConnectorDefinitionArmCollectionWrapper> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

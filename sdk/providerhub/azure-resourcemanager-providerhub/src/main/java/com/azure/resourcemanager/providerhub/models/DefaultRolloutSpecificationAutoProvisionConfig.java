@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,13 +100,9 @@ public final class DefaultRolloutSpecificationAutoProvisionConfig
      * @throws IOException If an error occurs while reading the DefaultRolloutSpecificationAutoProvisionConfig.
      */
     public static DefaultRolloutSpecificationAutoProvisionConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefaultRolloutSpecificationAutoProvisionConfig deserializedDefaultRolloutSpecificationAutoProvisionConfig
-                = new DefaultRolloutSpecificationAutoProvisionConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefaultRolloutSpecificationAutoProvisionConfig::new,
+            (deserializedDefaultRolloutSpecificationAutoProvisionConfig, fieldName, reader) -> {
                 if ("storage".equals(fieldName)) {
                     deserializedDefaultRolloutSpecificationAutoProvisionConfig.storage
                         = reader.getNullable(JsonReader::getBoolean);
@@ -117,9 +112,6 @@ public final class DefaultRolloutSpecificationAutoProvisionConfig
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefaultRolloutSpecificationAutoProvisionConfig;
-        });
+            });
     }
 }

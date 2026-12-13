@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class ManagedRuntimeProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ManagedRuntimeProfile model = BinaryData.fromString("{\"offering\":\"np\",\"provider\":\"fpjkjlxofp\"}")
+        ManagedRuntimeProfile model = BinaryData.fromString("{\"offering\":\"uhrzayvvt\",\"provider\":\"vdfgiotk\"}")
             .toObject(ManagedRuntimeProfile.class);
-        Assertions.assertEquals("np", model.offering());
-        Assertions.assertEquals("fpjkjlxofp", model.provider());
+        Assertions.assertEquals("uhrzayvvt", model.offering());
+        Assertions.assertEquals("vdfgiotk", model.provider());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ManagedRuntimeProfile model = new ManagedRuntimeProfile().withOffering("np").withProvider("fpjkjlxofp");
+        ManagedRuntimeProfile model = new ManagedRuntimeProfile().withOffering("uhrzayvvt").withProvider("vdfgiotk");
         model = BinaryData.fromObject(model).toObject(ManagedRuntimeProfile.class);
-        Assertions.assertEquals("np", model.offering());
-        Assertions.assertEquals("fpjkjlxofp", model.provider());
+        Assertions.assertEquals("uhrzayvvt", model.offering());
+        Assertions.assertEquals("vdfgiotk", model.provider());
     }
 }

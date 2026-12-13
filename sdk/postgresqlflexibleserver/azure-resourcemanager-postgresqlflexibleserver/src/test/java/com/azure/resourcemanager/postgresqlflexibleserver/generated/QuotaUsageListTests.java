@@ -12,8 +12,8 @@ public final class QuotaUsageListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaUsageList model = BinaryData.fromString(
-            "{\"value\":[{\"name\":{\"value\":\"j\",\"localizedValue\":\"cvbmqzb\"},\"limit\":1217844899495018315,\"unit\":\"jrnwxacev\",\"currentValue\":3621469567957484158,\"id\":\"yxoaf\"},{\"name\":{\"value\":\"qltfaey\",\"localizedValue\":\"nm\"},\"limit\":3765841685495474303,\"unit\":\"r\",\"currentValue\":6212930626984689307,\"id\":\"ypoq\"},{\"name\":{\"value\":\"lqhykprlpyz\",\"localizedValue\":\"ciqdsme\"},\"limit\":4627205265824000180,\"unit\":\"fuxtyasiibmiybnn\",\"currentValue\":8674518560231481251,\"id\":\"ljhnmgixhcmav\"}],\"nextLink\":\"foudor\"}")
+            "{\"value\":[{\"name\":{\"value\":\"mribiat\",\"localizedValue\":\"plucfotangcfhnyk\"},\"limit\":6421575790990647844,\"unit\":\"wvxwlmzqwmvt\",\"currentValue\":249918472988744102,\"id\":\"mcuqudtcvc\"},{\"name\":{\"value\":\"npdkv\",\"localizedValue\":\"abuiy\"},\"limit\":920611600968500622,\"unit\":\"phdu\",\"currentValue\":7170232891344779001,\"id\":\"n\"},{\"name\":{\"value\":\"xgjiuqh\",\"localizedValue\":\"tozipqwj\"},\"limit\":3331007678270504081,\"unit\":\"r\",\"currentValue\":415552596381941808,\"id\":\"pkt\"}],\"nextLink\":\"ylkmqp\"}")
             .toObject(QuotaUsageList.class);
-        Assertions.assertEquals("foudor", model.nextLink());
+        Assertions.assertEquals("ylkmqp", model.nextLink());
     }
 }

@@ -23,7 +23,7 @@ public final class PrivateEndpointConnectionsListByServerMockTests {
     @Test
     public void testListByServer() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"groupIds\":[\"ajinnixjawrtmjfj\",\"yccxlzhcox\",\"vnekhenlusfnrdtj\",\"txrdcqtjvi\"],\"privateEndpoint\":{\"id\":\"gepuslvyjtc\"},\"privateLinkServiceConnectionState\":{\"status\":\"Rejected\",\"description\":\"asiz\",\"actionsRequired\":\"sfuughtuqfecjx\"},\"provisioningState\":\"Deleting\"},\"id\":\"uhxu\",\"name\":\"cbuewmrswnjlxuz\",\"type\":\"hwpusxj\"}]}";
+            = "{\"value\":[{\"properties\":{\"groupIds\":[\"likytwvczcswka\",\"ve\"],\"privateEndpoint\":{\"id\":\"dvlvhbwrnfxtgdd\"},\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"ehnmnaoyankco\",\"actionsRequired\":\"swankltytmh\"},\"provisioningState\":\"Deleting\"},\"id\":\"nnhdrl\",\"name\":\"tgjcsgguxheml\",\"type\":\"ywaeeczgf\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,13 @@ public final class PrivateEndpointConnectionsListByServerMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<PrivateEndpointConnection> response = manager.privateEndpointConnections()
-            .listByServer("wolba", "iropionszon", com.azure.core.util.Context.NONE);
+            .listByServer("ikjcjcazt", "wsnsqowx", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED,
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.PENDING,
             response.iterator().next().privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("asiz", response.iterator().next().privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("sfuughtuqfecjx",
+        Assertions.assertEquals("ehnmnaoyankco",
+            response.iterator().next().privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("swankltytmh",
             response.iterator().next().privateLinkServiceConnectionState().actionsRequired());
     }
 }

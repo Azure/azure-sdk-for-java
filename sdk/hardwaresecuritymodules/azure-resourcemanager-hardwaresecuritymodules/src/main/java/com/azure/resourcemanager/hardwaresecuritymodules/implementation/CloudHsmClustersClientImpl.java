@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hardwaresecuritymodules.implementation;
 
+import static com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hardwaresecuritymodules.fluent.CloudHsmClustersClient;
@@ -303,6 +304,8 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified Cloud HSM Cluster.
      * 
@@ -317,11 +320,10 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CloudHsmClusterInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -341,37 +343,15 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified Cloud HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Cloud HSM Cluster along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CloudHsmClusterInner> getByResourceGroupWithResponse(String resourceGroupName,
         String cloudHsmClusterName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified Cloud HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Cloud HSM Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudHsmClusterInner getByResourceGroup(String resourceGroupName, String cloudHsmClusterName) {
         return getByResourceGroupWithResponse(resourceGroupName, cloudHsmClusterName, Context.NONE).getValue();
@@ -393,13 +373,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, CloudHsmClusterInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -417,11 +393,7 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cloudHsmClusterName,
         CloudHsmClusterInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept, body,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, cloudHsmClusterName, body, Context.NONE);
     }
 
     /**
@@ -440,11 +412,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cloudHsmClusterName,
         CloudHsmClusterInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -468,39 +438,14 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             CloudHsmClusterInner.class, CloudHsmClusterInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or Update a Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Cloud HSM Cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CloudHsmClusterInner>, CloudHsmClusterInner>
         beginCreateOrUpdate(String resourceGroupName, String cloudHsmClusterName, CloudHsmClusterInner body) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, cloudHsmClusterName, body);
-        return this.client.<CloudHsmClusterInner, CloudHsmClusterInner>getLroResult(response,
-            CloudHsmClusterInner.class, CloudHsmClusterInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, cloudHsmClusterName, body, Context.NONE);
     }
 
-    /**
-     * Create or Update a Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Cloud HSM Cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CloudHsmClusterInner>, CloudHsmClusterInner> beginCreateOrUpdate(
         String resourceGroupName, String cloudHsmClusterName, CloudHsmClusterInner body, Context context) {
@@ -529,41 +474,19 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or Update a Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Cloud HSM Cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudHsmClusterInner createOrUpdate(String resourceGroupName, String cloudHsmClusterName,
         CloudHsmClusterInner body) {
-        return beginCreateOrUpdate(resourceGroupName, cloudHsmClusterName, body).getFinalResult();
+        return createOrUpdate(resourceGroupName, cloudHsmClusterName, body, Context.NONE);
     }
 
-    /**
-     * Create or Update a Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Cloud HSM Cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudHsmClusterInner createOrUpdate(String resourceGroupName, String cloudHsmClusterName,
         CloudHsmClusterInner body, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, cloudHsmClusterName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, cloudHsmClusterName, body, context));
     }
 
     /**
@@ -582,13 +505,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, CloudHsmClusterPatchParameters body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -606,11 +525,7 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String cloudHsmClusterName,
         CloudHsmClusterPatchParameters body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept, body,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, cloudHsmClusterName, body, Context.NONE);
     }
 
     /**
@@ -629,11 +544,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String cloudHsmClusterName,
         CloudHsmClusterPatchParameters body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -656,39 +569,14 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             CloudHsmClusterInner.class, CloudHsmClusterInner.class, this.client.getContext());
     }
 
-    /**
-     * Update a Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Cloud HSM Cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CloudHsmClusterInner>, CloudHsmClusterInner> beginUpdate(String resourceGroupName,
         String cloudHsmClusterName, CloudHsmClusterPatchParameters body) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, cloudHsmClusterName, body);
-        return this.client.<CloudHsmClusterInner, CloudHsmClusterInner>getLroResult(response,
-            CloudHsmClusterInner.class, CloudHsmClusterInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, cloudHsmClusterName, body, Context.NONE);
     }
 
-    /**
-     * Update a Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Cloud HSM Cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CloudHsmClusterInner>, CloudHsmClusterInner> beginUpdate(String resourceGroupName,
         String cloudHsmClusterName, CloudHsmClusterPatchParameters body, Context context) {
@@ -716,41 +604,18 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Cloud HSM Cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudHsmClusterInner update(String resourceGroupName, String cloudHsmClusterName,
         CloudHsmClusterPatchParameters body) {
-        return beginUpdate(resourceGroupName, cloudHsmClusterName, body).getFinalResult();
+        return update(resourceGroupName, cloudHsmClusterName, body, Context.NONE);
     }
 
-    /**
-     * Update a Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param body Parameters to create Cloud HSM Cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return resource information with extended details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudHsmClusterInner update(String resourceGroupName, String cloudHsmClusterName,
         CloudHsmClusterPatchParameters body, Context context) {
-        return beginUpdate(resourceGroupName, cloudHsmClusterName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, cloudHsmClusterName, body, context));
     }
 
     /**
@@ -767,10 +632,10 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -786,8 +651,7 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String cloudHsmClusterName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, cloudHsmClusterName, Context.NONE);
     }
 
     /**
@@ -827,35 +691,13 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified Cloud HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cloudHsmClusterName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, cloudHsmClusterName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, cloudHsmClusterName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Cloud HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cloudHsmClusterName,
         Context context) {
@@ -880,35 +722,16 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified Cloud HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudHsmClusterName) {
-        beginDelete(resourceGroupName, cloudHsmClusterName).getFinalResult();
+        delete(resourceGroupName, cloudHsmClusterName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Cloud HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudHsmClusterName, Context context) {
-        beginDelete(resourceGroupName, cloudHsmClusterName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, cloudHsmClusterName, context));
     }
 
     /**
@@ -926,13 +749,12 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudHsmClusterInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String skiptoken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, skiptoken, accept, context))
-            .<PagedResponse<CloudHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, skiptoken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -975,28 +797,6 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudHsmCluster list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CloudHsmClusterInner> listByResourceGroupSinglePage(String resourceGroupName,
-        String skiptoken) {
-        final String accept = "application/json";
-        Response<CloudHsmClusterListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, skiptoken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * The List operation gets information about the Cloud HSM Clusters associated with the subscription and within the
-     * specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1006,43 +806,20 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudHsmClusterInner> listByResourceGroupSinglePage(String resourceGroupName,
         String skiptoken, Context context) {
-        final String accept = "application/json";
         Response<CloudHsmClusterListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, skiptoken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, skiptoken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * The List operation gets information about the Cloud HSM Clusters associated with the subscription and within the
-     * specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudHsmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CloudHsmClusterInner> listByResourceGroup(String resourceGroupName) {
         final String skiptoken = null;
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, skiptoken),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, skiptoken, Context.NONE);
     }
 
-    /**
-     * The List operation gets information about the Cloud HSM Clusters associated with the subscription and within the
-     * specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudHsmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CloudHsmClusterInner> listByResourceGroup(String resourceGroupName, String skiptoken,
         Context context) {
@@ -1062,13 +839,12 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudHsmClusterInner>> listSinglePageAsync(String skiptoken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), skiptoken, accept, context))
-            .<PagedResponse<CloudHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    skiptoken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1104,24 +880,6 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      * The List operation gets information about the Cloud HSM Clusters associated with the subscription.
      * 
      * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudHsmCluster list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CloudHsmClusterInner> listSinglePage(String skiptoken) {
-        final String accept = "application/json";
-        Response<CloudHsmClusterListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), skiptoken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * The List operation gets information about the Cloud HSM Clusters associated with the subscription.
-     * 
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1130,37 +888,19 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudHsmClusterInner> listSinglePage(String skiptoken, Context context) {
-        final String accept = "application/json";
         Response<CloudHsmClusterListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), skiptoken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), skiptoken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * The List operation gets information about the Cloud HSM Clusters associated with the subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudHsmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CloudHsmClusterInner> list() {
         final String skiptoken = null;
-        return new PagedIterable<>(() -> listSinglePage(skiptoken),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(skiptoken, Context.NONE);
     }
 
-    /**
-     * The List operation gets information about the Cloud HSM Clusters associated with the subscription.
-     * 
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CloudHsmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CloudHsmClusterInner> list(String skiptoken, Context context) {
         return new PagedIterable<>(() -> listSinglePage(skiptoken, context),
@@ -1183,12 +923,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateBackupPropertiesWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, BackupRequestProperties backupRequestProperties) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateBackupProperties(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName,
-                accept, backupRequestProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateBackupProperties(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName,
+            APPLICATION_JSON, backupRequestProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1207,9 +944,7 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateBackupPropertiesWithResponse(String resourceGroupName,
         String cloudHsmClusterName, BackupRequestProperties backupRequestProperties) {
-        final String accept = "application/json";
-        return service.validateBackupPropertiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, backupRequestProperties,
+        return validateBackupPropertiesWithResponse(resourceGroupName, cloudHsmClusterName, backupRequestProperties,
             Context.NONE);
     }
 
@@ -1230,10 +965,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateBackupPropertiesWithResponse(String resourceGroupName,
         String cloudHsmClusterName, BackupRequestProperties backupRequestProperties, Context context) {
-        final String accept = "application/json";
         return service.validateBackupPropertiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, backupRequestProperties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON,
+            backupRequestProperties, context);
     }
 
     /**
@@ -1280,64 +1014,16 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             BackupResultInner.class, BackupResultInner.class, this.client.getContext());
     }
 
-    /**
-     * Pre Backup operation to validate whether the customer can perform a backup on the Cloud HSM Cluster resource in
-     * the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param backupRequestProperties Backup Operation Required properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<BackupResultInner>, BackupResultInner> beginValidateBackupProperties(
-        String resourceGroupName, String cloudHsmClusterName, BackupRequestProperties backupRequestProperties) {
-        Response<BinaryData> response
-            = validateBackupPropertiesWithResponse(resourceGroupName, cloudHsmClusterName, backupRequestProperties);
-        return this.client.<BackupResultInner, BackupResultInner>getLroResult(response, BackupResultInner.class,
-            BackupResultInner.class, Context.NONE);
-    }
-
-    /**
-     * Pre Backup operation to validate whether the customer can perform a backup on the Cloud HSM Cluster resource in
-     * the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BackupResultInner>, BackupResultInner>
         beginValidateBackupProperties(String resourceGroupName, String cloudHsmClusterName) {
         final BackupRequestProperties backupRequestProperties = null;
-        Response<BinaryData> response
-            = validateBackupPropertiesWithResponse(resourceGroupName, cloudHsmClusterName, backupRequestProperties);
-        return this.client.<BackupResultInner, BackupResultInner>getLroResult(response, BackupResultInner.class,
-            BackupResultInner.class, Context.NONE);
+        return beginValidateBackupProperties(resourceGroupName, cloudHsmClusterName, backupRequestProperties,
+            Context.NONE);
     }
 
-    /**
-     * Pre Backup operation to validate whether the customer can perform a backup on the Cloud HSM Cluster resource in
-     * the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param backupRequestProperties Backup Operation Required properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BackupResultInner>, BackupResultInner> beginValidateBackupProperties(
         String resourceGroupName, String cloudHsmClusterName, BackupRequestProperties backupRequestProperties,
@@ -1390,44 +1076,19 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Pre Backup operation to validate whether the customer can perform a backup on the Cloud HSM Cluster resource in
-     * the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BackupResultInner validateBackupProperties(String resourceGroupName, String cloudHsmClusterName) {
         final BackupRequestProperties backupRequestProperties = null;
-        return beginValidateBackupProperties(resourceGroupName, cloudHsmClusterName, backupRequestProperties)
-            .getFinalResult();
+        return validateBackupProperties(resourceGroupName, cloudHsmClusterName, backupRequestProperties, Context.NONE);
     }
 
-    /**
-     * Pre Backup operation to validate whether the customer can perform a backup on the Cloud HSM Cluster resource in
-     * the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param backupRequestProperties Backup Operation Required properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BackupResultInner validateBackupProperties(String resourceGroupName, String cloudHsmClusterName,
         BackupRequestProperties backupRequestProperties, Context context) {
-        return beginValidateBackupProperties(resourceGroupName, cloudHsmClusterName, backupRequestProperties, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginValidateBackupProperties(resourceGroupName, cloudHsmClusterName, backupRequestProperties, context));
     }
 
     /**
@@ -1445,12 +1106,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> backupWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, BackupRequestProperties backupRequestProperties) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.backup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept,
-                backupRequestProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.backup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON,
+            backupRequestProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1468,10 +1126,7 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> backupWithResponse(String resourceGroupName, String cloudHsmClusterName,
         BackupRequestProperties backupRequestProperties) {
-        final String accept = "application/json";
-        return service.backupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, backupRequestProperties,
-            Context.NONE);
+        return backupWithResponse(resourceGroupName, cloudHsmClusterName, backupRequestProperties, Context.NONE);
     }
 
     /**
@@ -1490,10 +1145,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> backupWithResponse(String resourceGroupName, String cloudHsmClusterName,
         BackupRequestProperties backupRequestProperties, Context context) {
-        final String accept = "application/json";
         return service.backupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, backupRequestProperties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON,
+            backupRequestProperties, context);
     }
 
     /**
@@ -1538,61 +1192,15 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             BackupResultInner.class, BackupResultInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a backup of the Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param backupRequestProperties Azure storage Resource Uri.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<BackupResultInner>, BackupResultInner> beginBackup(String resourceGroupName,
-        String cloudHsmClusterName, BackupRequestProperties backupRequestProperties) {
-        Response<BinaryData> response
-            = backupWithResponse(resourceGroupName, cloudHsmClusterName, backupRequestProperties);
-        return this.client.<BackupResultInner, BackupResultInner>getLroResult(response, BackupResultInner.class,
-            BackupResultInner.class, Context.NONE);
-    }
-
-    /**
-     * Create a backup of the Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BackupResultInner>, BackupResultInner> beginBackup(String resourceGroupName,
         String cloudHsmClusterName) {
         final BackupRequestProperties backupRequestProperties = null;
-        Response<BinaryData> response
-            = backupWithResponse(resourceGroupName, cloudHsmClusterName, backupRequestProperties);
-        return this.client.<BackupResultInner, BackupResultInner>getLroResult(response, BackupResultInner.class,
-            BackupResultInner.class, Context.NONE);
+        return beginBackup(resourceGroupName, cloudHsmClusterName, backupRequestProperties, Context.NONE);
     }
 
-    /**
-     * Create a backup of the Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param backupRequestProperties Azure storage Resource Uri.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BackupResultInner>, BackupResultInner> beginBackup(String resourceGroupName,
         String cloudHsmClusterName, BackupRequestProperties backupRequestProperties, Context context) {
@@ -1639,40 +1247,19 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a backup of the Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BackupResultInner backup(String resourceGroupName, String cloudHsmClusterName) {
         final BackupRequestProperties backupRequestProperties = null;
-        return beginBackup(resourceGroupName, cloudHsmClusterName, backupRequestProperties).getFinalResult();
+        return backup(resourceGroupName, cloudHsmClusterName, backupRequestProperties, Context.NONE);
     }
 
-    /**
-     * Create a backup of the Cloud HSM Cluster in the specified subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param backupRequestProperties Azure storage Resource Uri.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BackupResultInner backup(String resourceGroupName, String cloudHsmClusterName,
         BackupRequestProperties backupRequestProperties, Context context) {
-        return beginBackup(resourceGroupName, cloudHsmClusterName, backupRequestProperties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginBackup(resourceGroupName, cloudHsmClusterName, backupRequestProperties, context));
     }
 
     /**
@@ -1690,12 +1277,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateRestorePropertiesWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateRestoreProperties(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName,
-                accept, restoreRequestProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateRestoreProperties(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName,
+            APPLICATION_JSON, restoreRequestProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1713,9 +1297,7 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateRestorePropertiesWithResponse(String resourceGroupName,
         String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties) {
-        final String accept = "application/json";
-        return service.validateRestorePropertiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, restoreRequestProperties,
+        return validateRestorePropertiesWithResponse(resourceGroupName, cloudHsmClusterName, restoreRequestProperties,
             Context.NONE);
     }
 
@@ -1735,10 +1317,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateRestorePropertiesWithResponse(String resourceGroupName,
         String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties, Context context) {
-        final String accept = "application/json";
         return service.validateRestorePropertiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, accept, restoreRequestProperties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON,
+            restoreRequestProperties, context);
     }
 
     /**
@@ -1783,61 +1364,16 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             RestoreResultInner.class, RestoreResultInner.class, this.client.getContext());
     }
 
-    /**
-     * Queued validating pre restore operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param restoreRequestProperties Optional Parameters to validate prior performing a restore operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<RestoreResultInner>, RestoreResultInner> beginValidateRestoreProperties(
-        String resourceGroupName, String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties) {
-        Response<BinaryData> response
-            = validateRestorePropertiesWithResponse(resourceGroupName, cloudHsmClusterName, restoreRequestProperties);
-        return this.client.<RestoreResultInner, RestoreResultInner>getLroResult(response, RestoreResultInner.class,
-            RestoreResultInner.class, Context.NONE);
-    }
-
-    /**
-     * Queued validating pre restore operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RestoreResultInner>, RestoreResultInner>
         beginValidateRestoreProperties(String resourceGroupName, String cloudHsmClusterName) {
         final RestoreRequestProperties restoreRequestProperties = null;
-        Response<BinaryData> response
-            = validateRestorePropertiesWithResponse(resourceGroupName, cloudHsmClusterName, restoreRequestProperties);
-        return this.client.<RestoreResultInner, RestoreResultInner>getLroResult(response, RestoreResultInner.class,
-            RestoreResultInner.class, Context.NONE);
+        return beginValidateRestoreProperties(resourceGroupName, cloudHsmClusterName, restoreRequestProperties,
+            Context.NONE);
     }
 
-    /**
-     * Queued validating pre restore operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param restoreRequestProperties Optional Parameters to validate prior performing a restore operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RestoreResultInner>, RestoreResultInner> beginValidateRestoreProperties(
         String resourceGroupName, String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties,
@@ -1888,42 +1424,20 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Queued validating pre restore operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RestoreResultInner validateRestoreProperties(String resourceGroupName, String cloudHsmClusterName) {
         final RestoreRequestProperties restoreRequestProperties = null;
-        return beginValidateRestoreProperties(resourceGroupName, cloudHsmClusterName, restoreRequestProperties)
-            .getFinalResult();
+        return validateRestoreProperties(resourceGroupName, cloudHsmClusterName, restoreRequestProperties,
+            Context.NONE);
     }
 
-    /**
-     * Queued validating pre restore operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param restoreRequestProperties Optional Parameters to validate prior performing a restore operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RestoreResultInner validateRestoreProperties(String resourceGroupName, String cloudHsmClusterName,
         RestoreRequestProperties restoreRequestProperties, Context context) {
-        return beginValidateRestoreProperties(resourceGroupName, cloudHsmClusterName, restoreRequestProperties, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginValidateRestoreProperties(resourceGroupName, cloudHsmClusterName, restoreRequestProperties, context));
     }
 
     /**
@@ -1941,13 +1455,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restoreWithResponseAsync(String resourceGroupName,
         String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.restore(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept,
-                restoreRequestProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.restore(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            restoreRequestProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1965,11 +1475,7 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restoreWithResponse(String resourceGroupName, String cloudHsmClusterName,
         RestoreRequestProperties restoreRequestProperties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.restoreSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept,
-            restoreRequestProperties, Context.NONE);
+        return restoreWithResponse(resourceGroupName, cloudHsmClusterName, restoreRequestProperties, Context.NONE);
     }
 
     /**
@@ -1988,10 +1494,8 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restoreWithResponse(String resourceGroupName, String cloudHsmClusterName,
         RestoreRequestProperties restoreRequestProperties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.restoreSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, cloudHsmClusterName, APPLICATION_JSON, APPLICATION_JSON,
             restoreRequestProperties, context);
     }
 
@@ -2016,40 +1520,14 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             RestoreResultInner.class, RestoreResultInner.class, this.client.getContext());
     }
 
-    /**
-     * Restores all key materials of a specified Cloud HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param restoreRequestProperties Restore Operation Required properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RestoreResultInner>, RestoreResultInner> beginRestore(String resourceGroupName,
         String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties) {
-        Response<BinaryData> response
-            = restoreWithResponse(resourceGroupName, cloudHsmClusterName, restoreRequestProperties);
-        return this.client.<RestoreResultInner, RestoreResultInner>getLroResult(response, RestoreResultInner.class,
-            RestoreResultInner.class, Context.NONE);
+        return beginRestore(resourceGroupName, cloudHsmClusterName, restoreRequestProperties, Context.NONE);
     }
 
-    /**
-     * Restores all key materials of a specified Cloud HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param restoreRequestProperties Restore Operation Required properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RestoreResultInner>, RestoreResultInner> beginRestore(String resourceGroupName,
         String cloudHsmClusterName, RestoreRequestProperties restoreRequestProperties, Context context) {
@@ -2078,41 +1556,19 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restores all key materials of a specified Cloud HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param restoreRequestProperties Restore Operation Required properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RestoreResultInner restore(String resourceGroupName, String cloudHsmClusterName,
         RestoreRequestProperties restoreRequestProperties) {
-        return beginRestore(resourceGroupName, cloudHsmClusterName, restoreRequestProperties).getFinalResult();
+        return restore(resourceGroupName, cloudHsmClusterName, restoreRequestProperties, Context.NONE);
     }
 
-    /**
-     * Restores all key materials of a specified Cloud HSM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudHsmClusterName The name of the Cloud HSM Cluster within the specified resource group. Cloud HSM
-     * Cluster names must be between 3 and 23 characters in length.
-     * @param restoreRequestProperties Restore Operation Required properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RestoreResultInner restore(String resourceGroupName, String cloudHsmClusterName,
         RestoreRequestProperties restoreRequestProperties, Context context) {
-        return beginRestore(resourceGroupName, cloudHsmClusterName, restoreRequestProperties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginRestore(resourceGroupName, cloudHsmClusterName, restoreRequestProperties, context));
     }
 
     /**
@@ -2127,13 +1583,10 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudHsmClusterInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CloudHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2147,11 +1600,7 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudHsmClusterInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<CloudHsmClusterListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2166,11 +1615,9 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudHsmClusterInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CloudHsmClusterListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2185,13 +1632,10 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudHsmClusterInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CloudHsmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2205,11 +1649,7 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudHsmClusterInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<CloudHsmClusterListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2224,10 +1664,8 @@ public final class CloudHsmClustersClientImpl implements CloudHsmClustersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudHsmClusterInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CloudHsmClusterListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

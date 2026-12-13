@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridconnectivity.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -31,6 +30,11 @@ public final class SolutionTypeProperties implements JsonSerializable<SolutionTy
      * The locations this solution is supported in.
      */
     private List<String> supportedAzureRegions;
+
+    /*
+     * The supported host types for the current solution type.
+     */
+    private List<HostType> hostTypes;
 
     /*
      * Array of solution settings and its description.
@@ -71,6 +75,15 @@ public final class SolutionTypeProperties implements JsonSerializable<SolutionTy
     }
 
     /**
+     * Get the hostTypes property: The supported host types for the current solution type.
+     * 
+     * @return the hostTypes value.
+     */
+    public List<HostType> hostTypes() {
+        return this.hostTypes;
+    }
+
+    /**
      * Get the solutionSettings property: Array of solution settings and its description.
      * 
      * @return the solutionSettings value.
@@ -89,6 +102,8 @@ public final class SolutionTypeProperties implements JsonSerializable<SolutionTy
         jsonWriter.writeStringField("description", this.description);
         jsonWriter.writeArrayField("supportedAzureRegions", this.supportedAzureRegions,
             (writer, element) -> writer.writeString(element));
+        jsonWriter.writeArrayField("hostTypes", this.hostTypes,
+            (writer, element) -> writer.writeString(element == null ? null : element.toString()));
         jsonWriter.writeArrayField("solutionSettings", this.solutionSettings,
             (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
@@ -103,12 +118,8 @@ public final class SolutionTypeProperties implements JsonSerializable<SolutionTy
      * @throws IOException If an error occurs while reading the SolutionTypeProperties.
      */
     public static SolutionTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SolutionTypeProperties deserializedSolutionTypeProperties = new SolutionTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SolutionTypeProperties::new, (deserializedSolutionTypeProperties, fieldName, reader) -> {
                 if ("solutionType".equals(fieldName)) {
                     deserializedSolutionTypeProperties.solutionType = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -116,6 +127,9 @@ public final class SolutionTypeProperties implements JsonSerializable<SolutionTy
                 } else if ("supportedAzureRegions".equals(fieldName)) {
                     List<String> supportedAzureRegions = reader.readArray(reader1 -> reader1.getString());
                     deserializedSolutionTypeProperties.supportedAzureRegions = supportedAzureRegions;
+                } else if ("hostTypes".equals(fieldName)) {
+                    List<HostType> hostTypes = reader.readArray(reader1 -> HostType.fromString(reader1.getString()));
+                    deserializedSolutionTypeProperties.hostTypes = hostTypes;
                 } else if ("solutionSettings".equals(fieldName)) {
                     List<SolutionTypeSettingsProperties> solutionSettings
                         = reader.readArray(reader1 -> SolutionTypeSettingsProperties.fromJson(reader1));
@@ -123,9 +137,6 @@ public final class SolutionTypeProperties implements JsonSerializable<SolutionTy
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSolutionTypeProperties;
-        });
+            });
     }
 }

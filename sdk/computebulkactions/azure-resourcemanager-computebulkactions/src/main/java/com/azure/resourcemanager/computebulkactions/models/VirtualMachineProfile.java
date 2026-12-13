@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computebulkactions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -423,12 +422,8 @@ public final class VirtualMachineProfile implements JsonSerializable<VirtualMach
      * @throws IOException If an error occurs while reading the VirtualMachineProfile.
      */
     public static VirtualMachineProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineProfile deserializedVirtualMachineProfile = new VirtualMachineProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computebulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineProfile::new, (deserializedVirtualMachineProfile, fieldName, reader) -> {
                 if ("scheduledEventsPolicy".equals(fieldName)) {
                     deserializedVirtualMachineProfile.scheduledEventsPolicy = ScheduledEventsPolicy.fromJson(reader);
                 } else if ("storageProfile".equals(fieldName)) {
@@ -458,9 +453,6 @@ public final class VirtualMachineProfile implements JsonSerializable<VirtualMach
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineProfile;
-        });
+            });
     }
 }

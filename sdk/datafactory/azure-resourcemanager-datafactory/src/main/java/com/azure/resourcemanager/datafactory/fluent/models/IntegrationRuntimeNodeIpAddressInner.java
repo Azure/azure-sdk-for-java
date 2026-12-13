@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,21 +54,14 @@ public final class IntegrationRuntimeNodeIpAddressInner
      * @throws IOException If an error occurs while reading the IntegrationRuntimeNodeIpAddressInner.
      */
     public static IntegrationRuntimeNodeIpAddressInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IntegrationRuntimeNodeIpAddressInner deserializedIntegrationRuntimeNodeIpAddressInner
-                = new IntegrationRuntimeNodeIpAddressInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IntegrationRuntimeNodeIpAddressInner::new,
+            (deserializedIntegrationRuntimeNodeIpAddressInner, fieldName, reader) -> {
                 if ("ipAddress".equals(fieldName)) {
                     deserializedIntegrationRuntimeNodeIpAddressInner.ipAddress = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIntegrationRuntimeNodeIpAddressInner;
-        });
+            });
     }
 }

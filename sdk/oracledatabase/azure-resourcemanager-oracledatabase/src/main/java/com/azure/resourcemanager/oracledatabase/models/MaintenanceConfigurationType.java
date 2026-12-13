@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -172,12 +171,8 @@ public final class MaintenanceConfigurationType implements JsonSerializable<Main
      * @throws IOException If an error occurs while reading the MaintenanceConfigurationType.
      */
     public static MaintenanceConfigurationType fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceConfigurationType deserializedMaintenanceConfigurationType = new MaintenanceConfigurationType();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceConfigurationType::new, (deserializedMaintenanceConfigurationType, fieldName, reader) -> {
                 if ("bundleReleaseUpgradePeriodInDays".equals(fieldName)) {
                     deserializedMaintenanceConfigurationType.bundleReleaseUpgradePeriodInDays
                         = reader.getNullable(JsonReader::getInt);
@@ -196,9 +191,6 @@ public final class MaintenanceConfigurationType implements JsonSerializable<Main
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceConfigurationType;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.GallerySharingProfilesClient;
@@ -72,49 +74,40 @@ public final class GallerySharingProfilesClientImpl implements GallerySharingPro
             @BodyParam("application/json") SharingUpdateInner sharingUpdate, Context context);
     }
 
-    /**
-     * Update sharing profile of a gallery.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param sharingUpdate Parameters supplied to the update gallery sharing profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery sharing profile update along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE = "2026-03-03";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String galleryName,
         SharingUpdateInner sharingUpdate) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
-        }
-        if (sharingUpdate == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sharingUpdate is required and cannot be null."));
+        if ((validationError = validateNotNull(sharingUpdate, "sharingUpdate")) != null) {
+            return Mono.error(validationError);
         } else {
             sharingUpdate.validate();
         }
-        final String apiVersion = "2026-03-03";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, galleryName, contentType, accept, sharingUpdate, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, APPLICATION_JSON, APPLICATION_JSON,
+            sharingUpdate, context), () -> this.client.getContext());
     }
 
     /**
@@ -133,45 +126,28 @@ public final class GallerySharingProfilesClientImpl implements GallerySharingPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String galleryName,
         SharingUpdateInner sharingUpdate, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
-        }
-        if (sharingUpdate == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sharingUpdate is required and cannot be null."));
+        if ((validationError = validateNotNull(sharingUpdate, "sharingUpdate")) != null) {
+            return Mono.error(validationError);
         } else {
             sharingUpdate.validate();
         }
-        final String apiVersion = "2026-03-03";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            galleryName, contentType, accept, sharingUpdate, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, APPLICATION_JSON, APPLICATION_JSON,
+            sharingUpdate, context);
     }
 
-    /**
-     * Update sharing profile of a gallery.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param sharingUpdate Parameters supplied to the update gallery sharing profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies information about the gallery sharing profile update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<SharingUpdateInner>, SharingUpdateInner> beginUpdateAsync(String resourceGroupName,
         String galleryName, SharingUpdateInner sharingUpdate) {
@@ -202,52 +178,21 @@ public final class GallerySharingProfilesClientImpl implements GallerySharingPro
             SharingUpdateInner.class, SharingUpdateInner.class, context);
     }
 
-    /**
-     * Update sharing profile of a gallery.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param sharingUpdate Parameters supplied to the update gallery sharing profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the gallery sharing profile update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SharingUpdateInner>, SharingUpdateInner> beginUpdate(String resourceGroupName,
         String galleryName, SharingUpdateInner sharingUpdate) {
         return this.beginUpdateAsync(resourceGroupName, galleryName, sharingUpdate).getSyncPoller();
     }
 
-    /**
-     * Update sharing profile of a gallery.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param sharingUpdate Parameters supplied to the update gallery sharing profile.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the gallery sharing profile update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SharingUpdateInner>, SharingUpdateInner> beginUpdate(String resourceGroupName,
         String galleryName, SharingUpdateInner sharingUpdate, Context context) {
         return this.beginUpdateAsync(resourceGroupName, galleryName, sharingUpdate, context).getSyncPoller();
     }
 
-    /**
-     * Update sharing profile of a gallery.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param sharingUpdate Parameters supplied to the update gallery sharing profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery sharing profile update on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SharingUpdateInner> updateAsync(String resourceGroupName, String galleryName,
         SharingUpdateInner sharingUpdate) {
@@ -274,34 +219,13 @@ public final class GallerySharingProfilesClientImpl implements GallerySharingPro
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update sharing profile of a gallery.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param sharingUpdate Parameters supplied to the update gallery sharing profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery sharing profile update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharingUpdateInner update(String resourceGroupName, String galleryName, SharingUpdateInner sharingUpdate) {
         return updateAsync(resourceGroupName, galleryName, sharingUpdate).block();
     }
 
-    /**
-     * Update sharing profile of a gallery.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param sharingUpdate Parameters supplied to the update gallery sharing profile.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery sharing profile update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharingUpdateInner update(String resourceGroupName, String galleryName, SharingUpdateInner sharingUpdate,
         Context context) {

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.confluent.implementation;
 
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.confluent.fluent.ConnectorsClient;
@@ -178,6 +179,8 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get confluent connector by Name.
      * 
@@ -194,12 +197,9 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConnectorResourceInner>> getWithResponseAsync(String resourceGroupName,
         String organizationName, String environmentId, String clusterId, String connectorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, clusterId,
-                connectorName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, clusterId,
+            connectorName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -222,41 +222,15 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get confluent connector by Name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @param connectorName Confluent connector name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return confluent connector by Name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectorResourceInner> getWithResponse(String resourceGroupName, String organizationName,
         String environmentId, String clusterId, String connectorName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, organizationName, environmentId, clusterId, connectorName, accept, context);
+            resourceGroupName, organizationName, environmentId, clusterId, connectorName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get confluent connector by Name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @param connectorName Confluent connector name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return confluent connector by Name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectorResourceInner get(String resourceGroupName, String organizationName, String environmentId,
         String clusterId, String connectorName) {
@@ -282,12 +256,9 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
     private Mono<Response<ConnectorResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String organizationName, String environmentId, String clusterId, String connectorName,
         ConnectorResourceInner body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, clusterId,
-                connectorName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, clusterId,
+            connectorName, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -311,44 +282,17 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
             connectorName, body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create confluent connector by Name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @param connectorName Confluent connector name.
-     * @param body Confluent Connector resource model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of connector record along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectorResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String organizationName, String environmentId, String clusterId, String connectorName,
         ConnectorResourceInner body, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, clusterId,
-            connectorName, accept, body, context);
+            connectorName, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Create confluent connector by Name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @param connectorName Confluent connector name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of connector record.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectorResourceInner createOrUpdate(String resourceGroupName, String organizationName,
         String environmentId, String clusterId, String connectorName) {
@@ -373,11 +317,9 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String organizationName,
         String environmentId, String clusterId, String connectorName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, clusterId,
-                connectorName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, clusterId,
+            connectorName, context), () -> this.client.getContext());
     }
 
     /**
@@ -396,9 +338,8 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String organizationName,
         String environmentId, String clusterId, String connectorName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, clusterId,
-            connectorName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, organizationName, environmentId, clusterId, connectorName,
+            Context.NONE);
     }
 
     /**
@@ -445,41 +386,14 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete confluent connector by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @param connectorName Confluent connector name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String organizationName,
         String environmentId, String clusterId, String connectorName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, organizationName, environmentId, clusterId, connectorName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, organizationName, environmentId, clusterId, connectorName, Context.NONE);
     }
 
-    /**
-     * Delete confluent connector by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @param connectorName Confluent connector name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String organizationName,
         String environmentId, String clusterId, String connectorName, Context context) {
@@ -508,42 +422,19 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete confluent connector by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @param connectorName Confluent connector name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String organizationName, String environmentId, String clusterId,
         String connectorName) {
-        beginDelete(resourceGroupName, organizationName, environmentId, clusterId, connectorName).getFinalResult();
+        delete(resourceGroupName, organizationName, environmentId, clusterId, connectorName, Context.NONE);
     }
 
-    /**
-     * Delete confluent connector by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @param connectorName Confluent connector name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String organizationName, String environmentId, String clusterId,
         String connectorName, Context context) {
-        beginDelete(resourceGroupName, organizationName, environmentId, clusterId, connectorName, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, organizationName, environmentId, clusterId, connectorName, context));
     }
 
     /**
@@ -564,14 +455,13 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectorResourceInner>> listSinglePageAsync(String resourceGroupName,
         String organizationName, String environmentId, String clusterId, Integer pageSize, String pageToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, clusterId,
-                pageSize, pageToken, accept, context))
-            .<PagedResponse<ConnectorResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, organizationName, environmentId, clusterId, pageSize, pageToken,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -616,32 +506,6 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
         final String pageToken = null;
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, organizationName, environmentId, clusterId,
             pageSize, pageToken), nextLink -> listNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Lists all the connectors in a cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @param pageSize Pagination size.
-     * @param pageToken An opaque pagination token to fetch the next set of records.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of GET request to list connectors in the cluster of a confluent organization along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConnectorResourceInner> listSinglePage(String resourceGroupName, String organizationName,
-        String environmentId, String clusterId, Integer pageSize, String pageToken) {
-        final String accept = "application/json";
-        Response<ListConnectorsSuccessResponse> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, organizationName,
-            environmentId, clusterId, pageSize, pageToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -663,53 +527,22 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectorResourceInner> listSinglePage(String resourceGroupName, String organizationName,
         String environmentId, String clusterId, Integer pageSize, String pageToken, Context context) {
-        final String accept = "application/json";
-        Response<ListConnectorsSuccessResponse> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, organizationName, environmentId, clusterId, pageSize, pageToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ListConnectorsSuccessResponse> res = service.listSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, organizationName,
+            environmentId, clusterId, pageSize, pageToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all the connectors in a cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of GET request to list connectors in the cluster of a confluent organization as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ConnectorResourceInner> list(String resourceGroupName, String organizationName,
         String environmentId, String clusterId) {
         final Integer pageSize = null;
         final String pageToken = null;
-        return new PagedIterable<>(
-            () -> listSinglePage(resourceGroupName, organizationName, environmentId, clusterId, pageSize, pageToken),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, organizationName, environmentId, clusterId, pageSize, pageToken, Context.NONE);
     }
 
-    /**
-     * Lists all the connectors in a cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param clusterId Confluent kafka or schema registry cluster id.
-     * @param pageSize Pagination size.
-     * @param pageToken An opaque pagination token to fetch the next set of records.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of GET request to list connectors in the cluster of a confluent organization as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ConnectorResourceInner> list(String resourceGroupName, String organizationName,
         String environmentId, String clusterId, Integer pageSize, String pageToken, Context context) {
@@ -729,11 +562,10 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectorResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConnectorResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -748,11 +580,7 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectorResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ListConnectorsSuccessResponse> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -768,10 +596,8 @@ public final class ConnectorsClientImpl implements ConnectorsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectorResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ListConnectorsSuccessResponse> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

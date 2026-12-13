@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -292,14 +291,9 @@ public final class IntegrationRuntimeComputeProperties
      * @throws IOException If an error occurs while reading the IntegrationRuntimeComputeProperties.
      */
     public static IntegrationRuntimeComputeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IntegrationRuntimeComputeProperties deserializedIntegrationRuntimeComputeProperties
-                = new IntegrationRuntimeComputeProperties();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IntegrationRuntimeComputeProperties::new,
+            (deserializedIntegrationRuntimeComputeProperties, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedIntegrationRuntimeComputeProperties.location = reader.getString();
                 } else if ("nodeSize".equals(fieldName)) {
@@ -323,16 +317,13 @@ public final class IntegrationRuntimeComputeProperties
                     deserializedIntegrationRuntimeComputeProperties.pipelineExternalComputeScaleProperties
                         = PipelineExternalComputeScaleProperties.fromJson(reader);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedIntegrationRuntimeComputeProperties.additionalProperties == null) {
+                        deserializedIntegrationRuntimeComputeProperties.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedIntegrationRuntimeComputeProperties.additionalProperties.put(fieldName,
+                        reader.readUntyped());
                 }
-            }
-            deserializedIntegrationRuntimeComputeProperties.additionalProperties = additionalProperties;
-
-            return deserializedIntegrationRuntimeComputeProperties;
-        });
+            });
     }
 }

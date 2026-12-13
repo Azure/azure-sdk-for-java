@@ -12,12 +12,12 @@ public final class PrefixListResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrefixListResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"description\":\"fusfzsvtuikzhajq\",\"prefixList\":[\"cfhmlrqryxyn\",\"nzrdpsovwxz\",\"ptgoeiybbabp\"],\"etag\":\"vf\",\"auditComment\":\"kvntjlrigjkskyri\",\"provisioningState\":\"Deleting\"},\"id\":\"idsxwaabzmifry\",\"name\":\"znmmaxrizkzobgo\",\"type\":\"xlhslnel\"},{\"properties\":{\"description\":\"eixynllxecwcroj\",\"prefixList\":[\"slhcawjutifd\",\"fmvigorqjbttzh\"],\"etag\":\"glka\",\"auditComment\":\"onqjujeickpzvcpo\",\"provisioningState\":\"Accepted\"},\"id\":\"lnwcltyjed\",\"name\":\"xxmlfmkqscazua\",\"type\":\"xtzx\"},{\"properties\":{\"description\":\"amwabzxrvxcushsp\",\"prefixList\":[\"ivmxyasfl\",\"gsgzwywakoihk\",\"smjblmljhlnym\",\"otqyry\"],\"etag\":\"cbm\",\"auditComment\":\"vxmvw\",\"provisioningState\":\"Deleted\"},\"id\":\"yxonsupe\",\"name\":\"jlzqnhc\",\"type\":\"sqltnzo\"},{\"properties\":{\"description\":\"gsxgnxfyqon\",\"prefixList\":[\"qoxwd\"],\"etag\":\"dbxiqx\",\"auditComment\":\"iqbi\",\"provisioningState\":\"NotSpecified\"},\"id\":\"wwinhehf\",\"name\":\"pofvwb\",\"type\":\"blembnkbwvqvxkd\"}],\"nextLink\":\"qihebw\"}")
+            "{\"value\":[{\"properties\":{\"description\":\"mwqkchcxwaxf\",\"prefixList\":[\"zjkjexfdeqv\"],\"etag\":\"sylkks\",\"auditComment\":\"bffmbmxz\",\"provisioningState\":\"Succeeded\"},\"id\":\"wwp\",\"name\":\"jx\",\"type\":\"nptfujgi\"},{\"properties\":{\"description\":\"aaoepttaqut\",\"prefixList\":[\"wemxswvruunzz\",\"gehkfkimrtixokff\"],\"etag\":\"inljqepqwhixmo\",\"auditComment\":\"tshi\",\"provisioningState\":\"Accepted\"},\"id\":\"elfclducc\",\"name\":\"irdsvuwcob\",\"type\":\"egstmninwjizci\"},{\"properties\":{\"description\":\"ghgshejjtbxqmu\",\"prefixList\":[\"xlxqzvn\",\"rsbycucrwn\",\"mikzeb\"],\"etag\":\"bsmswziqgf\",\"auditComment\":\"okzrus\",\"provisioningState\":\"Accepted\"},\"id\":\"czznvfbycjsxj\",\"name\":\"wix\",\"type\":\"vumwmxqh\"}],\"nextLink\":\"vnoamldseha\"}")
             .toObject(PrefixListResourceListResult.class);
-        Assertions.assertEquals("fusfzsvtuikzhajq", model.value().get(0).description());
-        Assertions.assertEquals("cfhmlrqryxyn", model.value().get(0).prefixList().get(0));
-        Assertions.assertEquals("vf", model.value().get(0).etag());
-        Assertions.assertEquals("kvntjlrigjkskyri", model.value().get(0).auditComment());
-        Assertions.assertEquals("qihebw", model.nextLink());
+        Assertions.assertEquals("mwqkchcxwaxf", model.value().get(0).description());
+        Assertions.assertEquals("zjkjexfdeqv", model.value().get(0).prefixList().get(0));
+        Assertions.assertEquals("sylkks", model.value().get(0).etag());
+        Assertions.assertEquals("bffmbmxz", model.value().get(0).auditComment());
+        Assertions.assertEquals("vnoamldseha", model.nextLink());
     }
 }

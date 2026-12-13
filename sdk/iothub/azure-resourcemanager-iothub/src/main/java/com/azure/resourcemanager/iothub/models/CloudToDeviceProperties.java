@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -127,12 +126,8 @@ public final class CloudToDeviceProperties implements JsonSerializable<CloudToDe
      * @throws IOException If an error occurs while reading the CloudToDeviceProperties.
      */
     public static CloudToDeviceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudToDeviceProperties deserializedCloudToDeviceProperties = new CloudToDeviceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudToDeviceProperties::new, (deserializedCloudToDeviceProperties, fieldName, reader) -> {
                 if ("maxDeliveryCount".equals(fieldName)) {
                     deserializedCloudToDeviceProperties.maxDeliveryCount = reader.getNullable(JsonReader::getInt);
                 } else if ("defaultTtlAsIso8601".equals(fieldName)) {
@@ -143,9 +138,6 @@ public final class CloudToDeviceProperties implements JsonSerializable<CloudToDe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudToDeviceProperties;
-        });
+            });
     }
 }

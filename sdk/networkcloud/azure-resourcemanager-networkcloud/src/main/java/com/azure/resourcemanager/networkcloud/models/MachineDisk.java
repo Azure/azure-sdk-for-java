@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -82,12 +81,8 @@ public final class MachineDisk implements JsonSerializable<MachineDisk> {
      * @throws IOException If an error occurs while reading the MachineDisk.
      */
     public static MachineDisk fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineDisk deserializedMachineDisk = new MachineDisk();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineDisk::new, (deserializedMachineDisk, fieldName, reader) -> {
                 if ("capacityGB".equals(fieldName)) {
                     deserializedMachineDisk.capacityGB = reader.getNullable(JsonReader::getLong);
                 } else if ("connection".equals(fieldName)) {
@@ -97,9 +92,6 @@ public final class MachineDisk implements JsonSerializable<MachineDisk> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineDisk;
-        });
+            });
     }
 }

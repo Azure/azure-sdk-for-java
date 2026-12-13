@@ -13,12 +13,12 @@ public final class CapturedLogInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapturedLogInner model = BinaryData.fromString(
-            "{\"properties\":{\"createdTime\":\"2020-12-28T12:20:27Z\",\"lastModifiedTime\":\"2021-04-26T23:21:15Z\",\"sizeInKb\":2440288854728394690,\"type\":\"nk\",\"url\":\"jcjbt\"},\"id\":\"aehvvibrxjjstoq\",\"name\":\"eitpkxztmo\",\"type\":\"bklftidgfcwqmpim\"}")
+            "{\"properties\":{\"createdTime\":\"2021-04-07T12:53:34Z\",\"lastModifiedTime\":\"2021-05-11T16:50:17Z\",\"sizeInKb\":1920165961055653407,\"type\":\"hfovvacqpbtu\",\"url\":\"xesz\"},\"id\":\"belawumuaslzkwr\",\"name\":\"woycqucwyha\",\"type\":\"nomdrkywuhpsv\"}")
             .toObject(CapturedLogInner.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2020-12-28T12:20:27Z"), model.createdTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-26T23:21:15Z"), model.lastModifiedTime());
-        Assertions.assertEquals(2440288854728394690L, model.sizeInKb());
-        Assertions.assertEquals("nk", model.typePropertiesType());
-        Assertions.assertEquals("jcjbt", model.url());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-07T12:53:34Z"), model.createdTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-11T16:50:17Z"), model.lastModifiedTime());
+        Assertions.assertEquals(1920165961055653407L, model.sizeInKb());
+        Assertions.assertEquals("hfovvacqpbtu", model.typePropertiesType());
+        Assertions.assertEquals("xesz", model.url());
     }
 }

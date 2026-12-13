@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeDevicesClient;
@@ -183,6 +184,8 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a EdgeDevice.
      * 
@@ -195,11 +198,8 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EdgeDeviceInner>> getWithResponseAsync(String resourceUri, String edgeDeviceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                edgeDeviceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            edgeDeviceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -217,34 +217,14 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
         return getWithResponseAsync(resourceUri, edgeDeviceName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a EdgeDevice along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EdgeDeviceInner> getWithResponse(String resourceUri, String edgeDeviceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, edgeDeviceName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a EdgeDevice.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeDeviceInner get(String resourceUri, String edgeDeviceName) {
         return getWithResponse(resourceUri, edgeDeviceName, Context.NONE).getValue();
@@ -264,12 +244,9 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceUri, String edgeDeviceName,
         EdgeDeviceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, edgeDeviceName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, edgeDeviceName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -286,10 +263,7 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String edgeDeviceName,
         EdgeDeviceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            edgeDeviceName, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceUri, edgeDeviceName, resource, Context.NONE);
     }
 
     /**
@@ -307,10 +281,8 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String edgeDeviceName,
         EdgeDeviceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            edgeDeviceName, contentType, accept, resource, context);
+            edgeDeviceName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -332,37 +304,14 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
             EdgeDeviceInner.class, EdgeDeviceInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of edge device resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EdgeDeviceInner>, EdgeDeviceInner> beginCreateOrUpdate(String resourceUri,
         String edgeDeviceName, EdgeDeviceInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceUri, edgeDeviceName, resource);
-        return this.client.<EdgeDeviceInner, EdgeDeviceInner>getLroResult(response, EdgeDeviceInner.class,
-            EdgeDeviceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceUri, edgeDeviceName, resource, Context.NONE);
     }
 
-    /**
-     * Create a EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of edge device resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EdgeDeviceInner>, EdgeDeviceInner> beginCreateOrUpdate(String resourceUri,
         String edgeDeviceName, EdgeDeviceInner resource, Context context) {
@@ -389,38 +338,18 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return edge device resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeDeviceInner createOrUpdate(String resourceUri, String edgeDeviceName, EdgeDeviceInner resource) {
-        return beginCreateOrUpdate(resourceUri, edgeDeviceName, resource).getFinalResult();
+        return createOrUpdate(resourceUri, edgeDeviceName, resource, Context.NONE);
     }
 
-    /**
-     * Create a EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return edge device resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeDeviceInner createOrUpdate(String resourceUri, String edgeDeviceName, EdgeDeviceInner resource,
         Context context) {
-        return beginCreateOrUpdate(resourceUri, edgeDeviceName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceUri, edgeDeviceName, resource, context));
     }
 
     /**
@@ -435,10 +364,8 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceUri, String edgeDeviceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                edgeDeviceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, edgeDeviceName, context), () -> this.client.getContext());
     }
 
     /**
@@ -453,8 +380,7 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceUri, String edgeDeviceName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, edgeDeviceName,
-            Context.NONE);
+        return deleteWithResponse(resourceUri, edgeDeviceName, Context.NONE);
     }
 
     /**
@@ -491,33 +417,13 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, String edgeDeviceName) {
-        Response<BinaryData> response = deleteWithResponse(resourceUri, edgeDeviceName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceUri, edgeDeviceName, Context.NONE);
     }
 
-    /**
-     * Delete a EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, String edgeDeviceName, Context context) {
         Response<BinaryData> response = deleteWithResponse(resourceUri, edgeDeviceName, context);
@@ -539,33 +445,16 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
         return beginDeleteAsync(resourceUri, edgeDeviceName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String edgeDeviceName) {
-        beginDelete(resourceUri, edgeDeviceName).getFinalResult();
+        delete(resourceUri, edgeDeviceName, Context.NONE);
     }
 
-    /**
-     * Delete a EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String edgeDeviceName, Context context) {
-        beginDelete(resourceUri, edgeDeviceName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceUri, edgeDeviceName, context));
     }
 
     /**
@@ -580,13 +469,11 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeDeviceInner>> listSinglePageAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .<PagedResponse<EdgeDeviceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -607,24 +494,6 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
      * List EdgeDevice resources by parent.
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeDevice list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EdgeDeviceInner> listSinglePage(String resourceUri) {
-        final String accept = "application/json";
-        Response<EdgeDeviceListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            resourceUri, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List EdgeDevice resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -633,37 +502,18 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeDeviceInner> listSinglePage(String resourceUri, Context context) {
-        final String accept = "application/json";
-        Response<EdgeDeviceListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<EdgeDeviceListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List EdgeDevice resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeDevice list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EdgeDeviceInner> list(String resourceUri) {
-        return new PagedIterable<>(() -> listSinglePage(resourceUri), nextLink -> listNextSinglePage(nextLink));
+        return list(resourceUri, Context.NONE);
     }
 
-    /**
-     * List EdgeDevice resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeDevice list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EdgeDeviceInner> list(String resourceUri, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceUri, context),
@@ -685,12 +535,10 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateWithResponseAsync(String resourceUri, String edgeDeviceName,
         ValidateRequest validateRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, edgeDeviceName, contentType, accept, validateRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                edgeDeviceName, APPLICATION_JSON, APPLICATION_JSON, validateRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -707,10 +555,7 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateWithResponse(String resourceUri, String edgeDeviceName,
         ValidateRequest validateRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.validateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, edgeDeviceName,
-            contentType, accept, validateRequest, Context.NONE);
+        return validateWithResponse(resourceUri, edgeDeviceName, validateRequest, Context.NONE);
     }
 
     /**
@@ -728,10 +573,8 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateWithResponse(String resourceUri, String edgeDeviceName,
         ValidateRequest validateRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, edgeDeviceName,
-            contentType, accept, validateRequest, context);
+            APPLICATION_JSON, APPLICATION_JSON, validateRequest, context);
     }
 
     /**
@@ -754,37 +597,14 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
             this.client.getContext());
     }
 
-    /**
-     * A long-running resource action.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param validateRequest The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an Accepted response with an Operation-Location header.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ValidateResponseInner>, ValidateResponseInner> beginValidate(String resourceUri,
         String edgeDeviceName, ValidateRequest validateRequest) {
-        Response<BinaryData> response = validateWithResponse(resourceUri, edgeDeviceName, validateRequest);
-        return this.client.<ValidateResponseInner, ValidateResponseInner>getLroResult(response,
-            ValidateResponseInner.class, ValidateResponseInner.class, Context.NONE);
+        return beginValidate(resourceUri, edgeDeviceName, validateRequest, Context.NONE);
     }
 
-    /**
-     * A long-running resource action.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param validateRequest The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an Accepted response with an Operation-Location header.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ValidateResponseInner>, ValidateResponseInner> beginValidate(String resourceUri,
         String edgeDeviceName, ValidateRequest validateRequest, Context context) {
@@ -811,38 +631,18 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * A long-running resource action.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param validateRequest The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Accepted response with an Operation-Location header.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidateResponseInner validate(String resourceUri, String edgeDeviceName, ValidateRequest validateRequest) {
-        return beginValidate(resourceUri, edgeDeviceName, validateRequest).getFinalResult();
+        return validate(resourceUri, edgeDeviceName, validateRequest, Context.NONE);
     }
 
-    /**
-     * A long-running resource action.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param validateRequest The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Accepted response with an Operation-Location header.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidateResponseInner validate(String resourceUri, String edgeDeviceName, ValidateRequest validateRequest,
         Context context) {
-        return beginValidate(resourceUri, edgeDeviceName, validateRequest, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginValidate(resourceUri, edgeDeviceName, validateRequest, context));
     }
 
     /**
@@ -857,11 +657,10 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeDeviceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EdgeDeviceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -875,11 +674,7 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeDeviceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EdgeDeviceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -894,9 +689,8 @@ public final class EdgeDevicesClientImpl implements EdgeDevicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeDeviceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<EdgeDeviceListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<EdgeDeviceListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

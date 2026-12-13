@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.fluent.models.AccountPropertiesPatch;
 import java.io.IOException;
@@ -117,7 +116,7 @@ public final class NetAppAccountPatch implements JsonSerializable<NetAppAccountP
      * 
      * @return the encryption value.
      */
-    public AccountEncryption encryption() {
+    public AccountEncryptionPatch encryption() {
         return this.innerProperties() == null ? null : this.innerProperties().encryption();
     }
 
@@ -127,7 +126,7 @@ public final class NetAppAccountPatch implements JsonSerializable<NetAppAccountP
      * @param encryption the encryption value to set.
      * @return the NetAppAccountPatch object itself.
      */
-    public NetAppAccountPatch withEncryption(AccountEncryption encryption) {
+    public NetAppAccountPatch withEncryption(AccountEncryptionPatch encryption) {
         if (this.innerProperties() == null) {
             this.innerProperties = new AccountPropertiesPatch();
         }
@@ -157,29 +156,6 @@ public final class NetAppAccountPatch implements JsonSerializable<NetAppAccountP
             this.innerProperties = new AccountPropertiesPatch();
         }
         this.innerProperties().withNfsV4IdDomain(nfsV4IdDomain);
-        return this;
-    }
-
-    /**
-     * Get the entraIdConfig property: Entra ID configuration for the account.
-     * 
-     * @return the entraIdConfig value.
-     */
-    public EntraIdConfigPatch entraIdConfig() {
-        return this.innerProperties() == null ? null : this.innerProperties().entraIdConfig();
-    }
-
-    /**
-     * Set the entraIdConfig property: Entra ID configuration for the account.
-     * 
-     * @param entraIdConfig the entraIdConfig value to set.
-     * @return the NetAppAccountPatch object itself.
-     */
-    public NetAppAccountPatch withEntraIdConfig(EntraIdConfigPatch entraIdConfig) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new AccountPropertiesPatch();
-        }
-        this.innerProperties().withEntraIdConfig(entraIdConfig);
         return this;
     }
 
@@ -241,12 +217,8 @@ public final class NetAppAccountPatch implements JsonSerializable<NetAppAccountP
      * @throws IOException If an error occurs while reading the NetAppAccountPatch.
      */
     public static NetAppAccountPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetAppAccountPatch deserializedNetAppAccountPatch = new NetAppAccountPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetAppAccountPatch::new, (deserializedNetAppAccountPatch, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedNetAppAccountPatch.identity = ManagedServiceIdentity.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -257,9 +229,6 @@ public final class NetAppAccountPatch implements JsonSerializable<NetAppAccountP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetAppAccountPatch;
-        });
+            });
     }
 }

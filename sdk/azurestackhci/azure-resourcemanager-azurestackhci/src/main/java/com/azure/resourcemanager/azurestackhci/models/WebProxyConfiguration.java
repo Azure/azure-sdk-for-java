@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -119,12 +118,8 @@ public final class WebProxyConfiguration implements JsonSerializable<WebProxyCon
      * @throws IOException If an error occurs while reading the WebProxyConfiguration.
      */
     public static WebProxyConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WebProxyConfiguration deserializedWebProxyConfiguration = new WebProxyConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WebProxyConfiguration::new, (deserializedWebProxyConfiguration, fieldName, reader) -> {
                 if ("connectionUri".equals(fieldName)) {
                     deserializedWebProxyConfiguration.connectionUri = reader.getString();
                 } else if ("port".equals(fieldName)) {
@@ -135,9 +130,6 @@ public final class WebProxyConfiguration implements JsonSerializable<WebProxyCon
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWebProxyConfiguration;
-        });
+            });
     }
 }

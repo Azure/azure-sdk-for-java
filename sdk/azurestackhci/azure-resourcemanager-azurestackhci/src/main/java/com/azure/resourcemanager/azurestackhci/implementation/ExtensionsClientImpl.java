@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.azurestackhci.fluent.ExtensionsClient;
@@ -211,6 +212,8 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get particular Arc Extension of HCI Cluster.
      * 
@@ -227,12 +230,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExtensionInner>> getWithResponseAsync(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -254,39 +254,15 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get particular Arc Extension of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return particular Arc Extension of HCI Cluster along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExtensionInner> getWithResponse(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, arcSettingName, extensionName, accept, context);
+            resourceGroupName, clusterName, arcSettingName, extensionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get particular Arc Extension of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return particular Arc Extension of HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExtensionInner get(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName) {
@@ -310,13 +286,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName, ExtensionInner extension) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
-                contentType, accept, extension, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
+            APPLICATION_JSON, APPLICATION_JSON, extension, context), () -> this.client.getContext());
     }
 
     /**
@@ -335,11 +307,8 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName, ExtensionInner extension) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName, contentType,
-            accept, extension, Context.NONE);
+        return createWithResponse(resourceGroupName, clusterName, arcSettingName, extensionName, extension,
+            Context.NONE);
     }
 
     /**
@@ -359,11 +328,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName, ExtensionInner extension, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName, contentType,
-            accept, extension, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
+            APPLICATION_JSON, APPLICATION_JSON, extension, context);
     }
 
     /**
@@ -388,42 +355,14 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             ExtensionInner.class, ExtensionInner.class, this.client.getContext());
     }
 
-    /**
-     * Create Extension for HCI cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extension Details of the Machine Extension to be created.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of details of a particular extension in HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExtensionInner>, ExtensionInner> beginCreate(String resourceGroupName,
         String clusterName, String arcSettingName, String extensionName, ExtensionInner extension) {
-        Response<BinaryData> response
-            = createWithResponse(resourceGroupName, clusterName, arcSettingName, extensionName, extension);
-        return this.client.<ExtensionInner, ExtensionInner>getLroResult(response, ExtensionInner.class,
-            ExtensionInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, clusterName, arcSettingName, extensionName, extension, Context.NONE);
     }
 
-    /**
-     * Create Extension for HCI cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extension Details of the Machine Extension to be created.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of details of a particular extension in HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExtensionInner>, ExtensionInner> beginCreate(String resourceGroupName,
         String clusterName, String arcSettingName, String extensionName, ExtensionInner extension, Context context) {
@@ -453,44 +392,19 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create Extension for HCI cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extension Details of the Machine Extension to be created.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of a particular extension in HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExtensionInner create(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName, ExtensionInner extension) {
-        return beginCreate(resourceGroupName, clusterName, arcSettingName, extensionName, extension).getFinalResult();
+        return create(resourceGroupName, clusterName, arcSettingName, extensionName, extension, Context.NONE);
     }
 
-    /**
-     * Create Extension for HCI cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extension Details of the Machine Extension to be created.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of a particular extension in HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExtensionInner create(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName, ExtensionInner extension, Context context) {
-        return beginCreate(resourceGroupName, clusterName, arcSettingName, extensionName, extension, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreate(resourceGroupName, clusterName, arcSettingName, extensionName, extension, context));
     }
 
     /**
@@ -510,13 +424,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName, ExtensionPatch extension) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
-                contentType, accept, extension, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
+            APPLICATION_JSON, APPLICATION_JSON, extension, context), () -> this.client.getContext());
     }
 
     /**
@@ -535,11 +445,8 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName, ExtensionPatch extension) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName, contentType,
-            accept, extension, Context.NONE);
+        return updateWithResponse(resourceGroupName, clusterName, arcSettingName, extensionName, extension,
+            Context.NONE);
     }
 
     /**
@@ -559,11 +466,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName, ExtensionPatch extension, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName, contentType,
-            accept, extension, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
+            APPLICATION_JSON, APPLICATION_JSON, extension, context);
     }
 
     /**
@@ -588,42 +493,14 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             ExtensionInner.class, ExtensionInner.class, this.client.getContext());
     }
 
-    /**
-     * Update Extension for HCI cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extension Details of the Machine Extension to be created.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of details of a particular extension in HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExtensionInner>, ExtensionInner> beginUpdate(String resourceGroupName,
         String clusterName, String arcSettingName, String extensionName, ExtensionPatch extension) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, clusterName, arcSettingName, extensionName, extension);
-        return this.client.<ExtensionInner, ExtensionInner>getLroResult(response, ExtensionInner.class,
-            ExtensionInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, clusterName, arcSettingName, extensionName, extension, Context.NONE);
     }
 
-    /**
-     * Update Extension for HCI cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extension Details of the Machine Extension to be created.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of details of a particular extension in HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExtensionInner>, ExtensionInner> beginUpdate(String resourceGroupName,
         String clusterName, String arcSettingName, String extensionName, ExtensionPatch extension, Context context) {
@@ -653,44 +530,19 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update Extension for HCI cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extension Details of the Machine Extension to be created.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of a particular extension in HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExtensionInner update(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName, ExtensionPatch extension) {
-        return beginUpdate(resourceGroupName, clusterName, arcSettingName, extensionName, extension).getFinalResult();
+        return update(resourceGroupName, clusterName, arcSettingName, extensionName, extension, Context.NONE);
     }
 
-    /**
-     * Update Extension for HCI cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extension Details of the Machine Extension to be created.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of a particular extension in HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExtensionInner update(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName, ExtensionPatch extension, Context context) {
-        return beginUpdate(resourceGroupName, clusterName, arcSettingName, extensionName, extension, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, clusterName, arcSettingName, extensionName, extension, context));
     }
 
     /**
@@ -708,9 +560,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -728,9 +580,7 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String clusterName, String arcSettingName,
         String extensionName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, clusterName, arcSettingName, extensionName, Context.NONE);
     }
 
     /**
@@ -774,39 +624,14 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete particular Arc Extension of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, clusterName, arcSettingName, extensionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, clusterName, arcSettingName, extensionName, Context.NONE);
     }
 
-    /**
-     * Delete particular Arc Extension of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName, Context context) {
@@ -834,38 +659,18 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete particular Arc Extension of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterName, String arcSettingName, String extensionName) {
-        beginDelete(resourceGroupName, clusterName, arcSettingName, extensionName).getFinalResult();
+        delete(resourceGroupName, clusterName, arcSettingName, extensionName, Context.NONE);
     }
 
-    /**
-     * Delete particular Arc Extension of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterName, String arcSettingName, String extensionName,
         Context context) {
-        beginDelete(resourceGroupName, clusterName, arcSettingName, extensionName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, clusterName, arcSettingName, extensionName, context));
     }
 
     /**
@@ -883,13 +688,11 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExtensionInner>> listByArcSettingSinglePageAsync(String resourceGroupName,
         String clusterName, String arcSettingName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByArcSetting(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, accept, context))
-            .<PagedResponse<ExtensionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listByArcSetting(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, clusterName, arcSettingName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -916,28 +719,6 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param clusterName The name of the cluster.
      * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Extensions in HCI cluster along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ExtensionInner> listByArcSettingSinglePage(String resourceGroupName, String clusterName,
-        String arcSettingName) {
-        final String accept = "application/json";
-        Response<ExtensionList> res
-            = service.listByArcSettingSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all Extensions under ArcSetting resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -947,44 +728,20 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExtensionInner> listByArcSettingSinglePage(String resourceGroupName, String clusterName,
         String arcSettingName, Context context) {
-        final String accept = "application/json";
-        Response<ExtensionList> res
-            = service.listByArcSettingSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ExtensionList> res = service.listByArcSettingSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, clusterName,
+            arcSettingName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all Extensions under ArcSetting resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Extensions in HCI cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExtensionInner> listByArcSetting(String resourceGroupName, String clusterName,
         String arcSettingName) {
-        return new PagedIterable<>(() -> listByArcSettingSinglePage(resourceGroupName, clusterName, arcSettingName),
-            nextLink -> listByArcSettingNextSinglePage(nextLink));
+        return listByArcSetting(resourceGroupName, clusterName, arcSettingName, Context.NONE);
     }
 
-    /**
-     * List all Extensions under ArcSetting resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Extensions in HCI cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExtensionInner> listByArcSetting(String resourceGroupName, String clusterName,
         String arcSettingName, Context context) {
@@ -1009,12 +766,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> upgradeWithResponseAsync(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName, ExtensionUpgradeParameters extensionUpgradeParameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.upgrade(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
-                contentType, extensionUpgradeParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.upgrade(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
+            APPLICATION_JSON, extensionUpgradeParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1033,9 +787,7 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> upgradeWithResponse(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName, ExtensionUpgradeParameters extensionUpgradeParameters) {
-        final String contentType = "application/json";
-        return service.upgradeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName, contentType,
+        return upgradeWithResponse(resourceGroupName, clusterName, arcSettingName, extensionName,
             extensionUpgradeParameters, Context.NONE);
     }
 
@@ -1057,10 +809,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     private Response<BinaryData> upgradeWithResponse(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName, ExtensionUpgradeParameters extensionUpgradeParameters,
         Context context) {
-        final String contentType = "application/json";
         return service.upgradeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName, contentType,
-            extensionUpgradeParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, arcSettingName, extensionName,
+            APPLICATION_JSON, extensionUpgradeParameters, context);
     }
 
     /**
@@ -1085,41 +836,15 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             this.client.getContext());
     }
 
-    /**
-     * Upgrade a particular Arc Extension of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extensionUpgradeParameters Parameters supplied to the Upgrade Extensions operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpgrade(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName, ExtensionUpgradeParameters extensionUpgradeParameters) {
-        Response<BinaryData> response = upgradeWithResponse(resourceGroupName, clusterName, arcSettingName,
-            extensionName, extensionUpgradeParameters);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginUpgrade(resourceGroupName, clusterName, arcSettingName, extensionName, extensionUpgradeParameters,
+            Context.NONE);
     }
 
-    /**
-     * Upgrade a particular Arc Extension of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extensionUpgradeParameters Parameters supplied to the Upgrade Extensions operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpgrade(String resourceGroupName, String clusterName,
         String arcSettingName, String extensionName, ExtensionUpgradeParameters extensionUpgradeParameters,
@@ -1149,43 +874,20 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             extensionUpgradeParameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Upgrade a particular Arc Extension of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extensionUpgradeParameters Parameters supplied to the Upgrade Extensions operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void upgrade(String resourceGroupName, String clusterName, String arcSettingName, String extensionName,
         ExtensionUpgradeParameters extensionUpgradeParameters) {
-        beginUpgrade(resourceGroupName, clusterName, arcSettingName, extensionName, extensionUpgradeParameters)
-            .getFinalResult();
+        upgrade(resourceGroupName, clusterName, arcSettingName, extensionName, extensionUpgradeParameters,
+            Context.NONE);
     }
 
-    /**
-     * Upgrade a particular Arc Extension of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param arcSettingName The name of the proxy resource holding details of HCI ArcSetting information.
-     * @param extensionName The name of the machine extension.
-     * @param extensionUpgradeParameters Parameters supplied to the Upgrade Extensions operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void upgrade(String resourceGroupName, String clusterName, String arcSettingName, String extensionName,
         ExtensionUpgradeParameters extensionUpgradeParameters, Context context) {
-        beginUpgrade(resourceGroupName, clusterName, arcSettingName, extensionName, extensionUpgradeParameters, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(beginUpgrade(resourceGroupName, clusterName, arcSettingName, extensionName,
+            extensionUpgradeParameters, context));
     }
 
     /**
@@ -1200,12 +902,10 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExtensionInner>> listByArcSettingNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByArcSettingNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ExtensionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByArcSettingNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1219,11 +919,7 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExtensionInner> listByArcSettingNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ExtensionList> res
-            = service.listByArcSettingNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByArcSettingNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1238,10 +934,8 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExtensionInner> listByArcSettingNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ExtensionList> res
-            = service.listByArcSettingNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByArcSettingNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

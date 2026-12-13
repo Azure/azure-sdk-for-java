@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.commvaultcontentstore.implementation;
 
+import static com.azure.resourcemanager.commvaultcontentstore.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.commvaultcontentstore.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.commvaultcontentstore.fluent.RoleMappingsClient;
 import com.azure.resourcemanager.commvaultcontentstore.fluent.models.RoleMappingInner;
 import com.azure.resourcemanager.commvaultcontentstore.implementation.models.RoleMappingListResult;
@@ -158,6 +159,8 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a RoleMapping.
      * 
@@ -170,11 +173,10 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoleMappingInner>> getWithResponseAsync(String resourceGroupName, String cloudAccountName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -193,35 +195,15 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a RoleMapping.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a RoleMapping along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RoleMappingInner> getWithResponse(String resourceGroupName, String cloudAccountName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, cloudAccountName, accept, context);
+            resourceGroupName, cloudAccountName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a RoleMapping.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a RoleMapping.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoleMappingInner get(String resourceGroupName, String cloudAccountName) {
         return getWithResponse(resourceGroupName, cloudAccountName, Context.NONE).getValue();
@@ -241,13 +223,9 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoleMappingInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String cloudAccountName, RoleMappingInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -268,39 +246,16 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create a RoleMapping.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Commvault Role Mapping Resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RoleMappingInner> createOrUpdateWithResponse(String resourceGroupName, String cloudAccountName,
         RoleMappingInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
-    /**
-     * Create a RoleMapping.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Commvault Role Mapping Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoleMappingInner createOrUpdate(String resourceGroupName, String cloudAccountName,
         RoleMappingInner resource) {
@@ -319,10 +274,10 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String cloudAccountName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -340,32 +295,14 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
         return deleteWithResponseAsync(resourceGroupName, cloudAccountName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a RoleMapping.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String cloudAccountName, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, context);
     }
 
-    /**
-     * Delete a RoleMapping.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudAccountName) {
         deleteWithResponse(resourceGroupName, cloudAccountName, Context.NONE);
@@ -385,13 +322,12 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleMappingInner>> listSinglePageAsync(String resourceGroupName,
         String cloudAccountName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, accept, context))
-            .<PagedResponse<RoleMappingInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, cloudAccountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -415,25 +351,6 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param cloudAccountName Name of the Cloud Account resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RoleMapping list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RoleMappingInner> listSinglePage(String resourceGroupName, String cloudAccountName) {
-        final String accept = "application/json";
-        Response<RoleMappingListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List RoleMapping resources by CloudAccount.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -443,40 +360,18 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RoleMappingInner> listSinglePage(String resourceGroupName, String cloudAccountName,
         Context context) {
-        final String accept = "application/json";
         Response<RoleMappingListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List RoleMapping resources by CloudAccount.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RoleMapping list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RoleMappingInner> list(String resourceGroupName, String cloudAccountName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, cloudAccountName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, cloudAccountName, Context.NONE);
     }
 
-    /**
-     * List RoleMapping resources by CloudAccount.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RoleMapping list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RoleMappingInner> list(String resourceGroupName, String cloudAccountName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, cloudAccountName, context),
@@ -495,11 +390,10 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleMappingInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RoleMappingInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -513,11 +407,7 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RoleMappingInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<RoleMappingListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -532,10 +422,8 @@ public final class RoleMappingsClientImpl implements RoleMappingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RoleMappingInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RoleMappingListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

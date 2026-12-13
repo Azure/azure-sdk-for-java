@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.azurestackhci.fluent.SecuritySettingsClient;
@@ -164,6 +165,8 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a SecuritySetting.
      * 
@@ -178,11 +181,9 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecuritySettingInner>> getWithResponseAsync(String resourceGroupName, String clusterName,
         String securitySettingsName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, securitySettingsName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, securitySettingsName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -203,37 +204,15 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a SecuritySetting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param securitySettingsName Name of security setting.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a SecuritySetting along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecuritySettingInner> getWithResponse(String resourceGroupName, String clusterName,
         String securitySettingsName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, securitySettingsName, accept, context);
+            resourceGroupName, clusterName, securitySettingsName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a SecuritySetting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param securitySettingsName Name of security setting.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a SecuritySetting.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecuritySettingInner get(String resourceGroupName, String clusterName, String securitySettingsName) {
         return getWithResponse(resourceGroupName, clusterName, securitySettingsName, Context.NONE).getValue();
@@ -254,13 +233,9 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String clusterName, String securitySettingsName, SecuritySettingInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, securitySettingsName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, securitySettingsName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -278,11 +253,7 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String clusterName,
         String securitySettingsName, SecuritySettingInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, securitySettingsName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, clusterName, securitySettingsName, resource, Context.NONE);
     }
 
     /**
@@ -301,11 +272,9 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String clusterName,
         String securitySettingsName, SecuritySettingInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, securitySettingsName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, securitySettingsName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -329,40 +298,14 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
             SecuritySettingInner.class, SecuritySettingInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a security setting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param securitySettingsName Name of security setting.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of security settings proxy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SecuritySettingInner>, SecuritySettingInner> beginCreateOrUpdate(
         String resourceGroupName, String clusterName, String securitySettingsName, SecuritySettingInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, clusterName, securitySettingsName, resource);
-        return this.client.<SecuritySettingInner, SecuritySettingInner>getLroResult(response,
-            SecuritySettingInner.class, SecuritySettingInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, clusterName, securitySettingsName, resource, Context.NONE);
     }
 
-    /**
-     * Create a security setting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param securitySettingsName Name of security setting.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of security settings proxy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SecuritySettingInner>, SecuritySettingInner> beginCreateOrUpdate(
         String resourceGroupName, String clusterName, String securitySettingsName, SecuritySettingInner resource,
@@ -392,42 +335,19 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a security setting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param securitySettingsName Name of security setting.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security settings proxy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecuritySettingInner createOrUpdate(String resourceGroupName, String clusterName,
         String securitySettingsName, SecuritySettingInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, clusterName, securitySettingsName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, clusterName, securitySettingsName, resource, Context.NONE);
     }
 
-    /**
-     * Create a security setting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param securitySettingsName Name of security setting.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security settings proxy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecuritySettingInner createOrUpdate(String resourceGroupName, String clusterName,
         String securitySettingsName, SecuritySettingInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, clusterName, securitySettingsName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, clusterName, securitySettingsName, resource, context));
     }
 
     /**
@@ -444,10 +364,10 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String clusterName,
         String securitySettingsName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, securitySettingsName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, securitySettingsName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -464,8 +384,7 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String clusterName,
         String securitySettingsName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, securitySettingsName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, clusterName, securitySettingsName, Context.NONE);
     }
 
     /**
@@ -507,36 +426,14 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
             this.client.getContext());
     }
 
-    /**
-     * Delete a SecuritySetting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param securitySettingsName Name of security setting.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
         String securitySettingsName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, clusterName, securitySettingsName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, clusterName, securitySettingsName, Context.NONE);
     }
 
-    /**
-     * Delete a SecuritySetting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param securitySettingsName Name of security setting.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
         String securitySettingsName, Context context) {
@@ -562,35 +459,17 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a SecuritySetting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param securitySettingsName Name of security setting.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterName, String securitySettingsName) {
-        beginDelete(resourceGroupName, clusterName, securitySettingsName).getFinalResult();
+        delete(resourceGroupName, clusterName, securitySettingsName, Context.NONE);
     }
 
-    /**
-     * Delete a SecuritySetting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param securitySettingsName Name of security setting.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterName, String securitySettingsName, Context context) {
-        beginDelete(resourceGroupName, clusterName, securitySettingsName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, clusterName, securitySettingsName, context));
     }
 
     /**
@@ -607,13 +486,12 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecuritySettingInner>> listByClustersSinglePageAsync(String resourceGroupName,
         String clusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByClusters(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, context))
-            .<PagedResponse<SecuritySettingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByClusters(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, clusterName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -637,26 +515,6 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param clusterName The name of the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SecuritySetting list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SecuritySettingInner> listByClustersSinglePage(String resourceGroupName, String clusterName) {
-        final String accept = "application/json";
-        Response<SecuritySettingListResult> res
-            = service.listByClustersSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List SecuritySetting resources by Clusters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -666,41 +524,19 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SecuritySettingInner> listByClustersSinglePage(String resourceGroupName, String clusterName,
         Context context) {
-        final String accept = "application/json";
         Response<SecuritySettingListResult> res
             = service.listByClustersSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List SecuritySetting resources by Clusters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SecuritySetting list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecuritySettingInner> listByClusters(String resourceGroupName, String clusterName) {
-        return new PagedIterable<>(() -> listByClustersSinglePage(resourceGroupName, clusterName),
-            nextLink -> listByClustersNextSinglePage(nextLink));
+        return listByClusters(resourceGroupName, clusterName, Context.NONE);
     }
 
-    /**
-     * List SecuritySetting resources by Clusters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SecuritySetting list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecuritySettingInner> listByClusters(String resourceGroupName, String clusterName,
         Context context) {
@@ -720,12 +556,10 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecuritySettingInner>> listByClustersNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByClustersNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SecuritySettingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByClustersNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -739,11 +573,7 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SecuritySettingInner> listByClustersNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SecuritySettingListResult> res
-            = service.listByClustersNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByClustersNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -758,10 +588,8 @@ public final class SecuritySettingsClientImpl implements SecuritySettingsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SecuritySettingInner> listByClustersNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<SecuritySettingListResult> res
-            = service.listByClustersNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByClustersNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

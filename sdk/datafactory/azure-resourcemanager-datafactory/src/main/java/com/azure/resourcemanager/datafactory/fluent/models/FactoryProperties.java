@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.EncryptionConfiguration;
 import com.azure.resourcemanager.datafactory.models.FactoryRepoConfiguration;
@@ -222,12 +221,8 @@ public final class FactoryProperties implements JsonSerializable<FactoryProperti
      * @throws IOException If an error occurs while reading the FactoryProperties.
      */
     public static FactoryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FactoryProperties deserializedFactoryProperties = new FactoryProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FactoryProperties::new, (deserializedFactoryProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedFactoryProperties.provisioningState = reader.getString();
                 } else if ("createTime".equals(fieldName)) {
@@ -251,9 +246,6 @@ public final class FactoryProperties implements JsonSerializable<FactoryProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFactoryProperties;
-        });
+            });
     }
 }

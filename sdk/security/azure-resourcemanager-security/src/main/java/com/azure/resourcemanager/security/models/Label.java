@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class Label implements JsonSerializable<Label> {
      * @throws IOException If an error occurs while reading the Label.
      */
     public static Label fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Label deserializedLabel = new Label();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader, Label::new,
+            (deserializedLabel, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedLabel.name = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -109,9 +104,6 @@ public final class Label implements JsonSerializable<Label> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLabel;
-        });
+            });
     }
 }

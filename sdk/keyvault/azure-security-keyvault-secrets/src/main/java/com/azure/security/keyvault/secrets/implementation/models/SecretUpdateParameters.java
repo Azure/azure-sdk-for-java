@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -132,12 +131,8 @@ public final class SecretUpdateParameters implements JsonSerializable<SecretUpda
      */
     @Generated
     public static SecretUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecretUpdateParameters deserializedSecretUpdateParameters = new SecretUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.secrets.implementation.ClientUtils.readObject(jsonReader,
+            SecretUpdateParameters::new, (deserializedSecretUpdateParameters, fieldName, reader) -> {
                 if ("contentType".equals(fieldName)) {
                     deserializedSecretUpdateParameters.contentType = reader.getString();
                 } else if ("attributes".equals(fieldName)) {
@@ -148,9 +143,6 @@ public final class SecretUpdateParameters implements JsonSerializable<SecretUpda
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecretUpdateParameters;
-        });
+            });
     }
 }

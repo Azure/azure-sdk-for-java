@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -143,11 +142,8 @@ public final class ImageGenerationData implements JsonSerializable<ImageGenerati
      */
     @Generated
     public static ImageGenerationData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageGenerationData deserializedImageGenerationData = new ImageGenerationData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.implementation.ClientUtils.readObject(jsonReader, ImageGenerationData::new,
+            (deserializedImageGenerationData, fieldName, reader) -> {
                 if ("url".equals(fieldName)) {
                     deserializedImageGenerationData.url = reader.getString();
                 } else if ("b64_json".equals(fieldName)) {
@@ -163,8 +159,6 @@ public final class ImageGenerationData implements JsonSerializable<ImageGenerati
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedImageGenerationData;
-        });
+            });
     }
 }

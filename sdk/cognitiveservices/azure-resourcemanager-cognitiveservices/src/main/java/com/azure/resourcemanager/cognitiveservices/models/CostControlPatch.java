@@ -7,17 +7,20 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * The request used to update a cost control.
+ * A partial budget update. Omitting properties preserves all existing budget properties.
+ * Setting properties to null or an empty object ({}) clears all existing budget properties.
+ * A non-empty properties object updates the supplied fields according to their merge semantics; omitted fields retain
+ * their existing values.
  */
 @Fluent
 public final class CostControlPatch implements JsonSerializable<CostControlPatch> {
     /*
-     * The cost control properties to update.
+     * The budget properties to update. Omission preserves existing properties.
+     * Null or an empty object ({}) clears all existing properties.
      */
     private CostControlPatchProperties properties;
 
@@ -28,7 +31,8 @@ public final class CostControlPatch implements JsonSerializable<CostControlPatch
     }
 
     /**
-     * Get the properties property: The cost control properties to update.
+     * Get the properties property: The budget properties to update. Omission preserves existing properties.
+     * Null or an empty object ({}) clears all existing properties.
      * 
      * @return the properties value.
      */
@@ -37,7 +41,8 @@ public final class CostControlPatch implements JsonSerializable<CostControlPatch
     }
 
     /**
-     * Set the properties property: The cost control properties to update.
+     * Set the properties property: The budget properties to update. Omission preserves existing properties.
+     * Null or an empty object ({}) clears all existing properties.
      * 
      * @param properties the properties value to set.
      * @return the CostControlPatch object itself.
@@ -66,20 +71,13 @@ public final class CostControlPatch implements JsonSerializable<CostControlPatch
      * @throws IOException If an error occurs while reading the CostControlPatch.
      */
     public static CostControlPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CostControlPatch deserializedCostControlPatch = new CostControlPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CostControlPatch::new, (deserializedCostControlPatch, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedCostControlPatch.properties = CostControlPatchProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCostControlPatch;
-        });
+            });
     }
 }

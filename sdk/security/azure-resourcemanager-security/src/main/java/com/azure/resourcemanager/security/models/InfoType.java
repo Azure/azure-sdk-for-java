@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class InfoType implements JsonSerializable<InfoType> {
      * @throws IOException If an error occurs while reading the InfoType.
      */
     public static InfoType fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InfoType deserializedInfoType = new InfoType();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InfoType::new, (deserializedInfoType, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedInfoType.name = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class InfoType implements JsonSerializable<InfoType> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInfoType;
-        });
+            });
     }
 }

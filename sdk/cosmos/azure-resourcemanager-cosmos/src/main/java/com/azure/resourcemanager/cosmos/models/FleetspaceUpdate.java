@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.FleetspaceProperties;
 import java.io.IOException;
@@ -172,20 +171,13 @@ public final class FleetspaceUpdate implements JsonSerializable<FleetspaceUpdate
      * @throws IOException If an error occurs while reading the FleetspaceUpdate.
      */
     public static FleetspaceUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FleetspaceUpdate deserializedFleetspaceUpdate = new FleetspaceUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FleetspaceUpdate::new, (deserializedFleetspaceUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedFleetspaceUpdate.innerProperties = FleetspaceProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFleetspaceUpdate;
-        });
+            });
     }
 }

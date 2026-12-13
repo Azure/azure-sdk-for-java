@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.elasticsan.implementation;
 
+import static com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -22,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
@@ -85,6 +87,16 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             @PathParam("volumeName") String volumeName, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     /**
      * Restore Soft Deleted Volumes. The volume name is obtained by using the API to list soft deleted volumes by volume
      * group.
@@ -101,34 +113,25 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restoreVolumeWithResponseAsync(String resourceGroupName,
         String elasticSanName, String volumeGroupName, String volumeName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(elasticSanName, "elasticSanName")) != null) {
+            return Mono.error(validationError);
         }
-        if (elasticSanName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter elasticSanName is required and cannot be null."));
+        if ((validationError = validateNotNull(volumeGroupName, "volumeGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (volumeGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter volumeGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(volumeName, "volumeName")) != null) {
+            return Mono.error(validationError);
         }
-        if (volumeName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter volumeName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.restoreVolume(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, elasticSanName, volumeGroupName, volumeName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.restoreVolume(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, elasticSanName, volumeGroupName, volumeName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -147,36 +150,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restoreVolumeWithResponse(String resourceGroupName, String elasticSanName,
         String volumeGroupName, String volumeName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (elasticSanName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter elasticSanName is required and cannot be null."));
-        }
-        if (volumeGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter volumeGroupName is required and cannot be null."));
-        }
-        if (volumeName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter volumeName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return service.restoreVolumeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, elasticSanName, volumeGroupName, volumeName, accept,
-            Context.NONE);
+        return restoreVolumeWithResponse(resourceGroupName, elasticSanName, volumeGroupName, volumeName, Context.NONE);
     }
 
     /**
@@ -196,36 +170,25 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restoreVolumeWithResponse(String resourceGroupName, String elasticSanName,
         String volumeGroupName, String volumeName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(elasticSanName, "elasticSanName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (elasticSanName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter elasticSanName is required and cannot be null."));
+        if ((validationError = validateNotNull(volumeGroupName, "volumeGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (volumeGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter volumeGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(volumeName, "volumeName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (volumeName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter volumeName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.restoreVolumeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, elasticSanName, volumeGroupName, volumeName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, elasticSanName, volumeGroupName, volumeName,
+            APPLICATION_JSON, context);
     }
 
     /**
@@ -250,42 +213,14 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             VolumeInner.class, VolumeInner.class, this.client.getContext());
     }
 
-    /**
-     * Restore Soft Deleted Volumes. The volume name is obtained by using the API to list soft deleted volumes by volume
-     * group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param elasticSanName The name of the ElasticSan.
-     * @param volumeGroupName The name of the VolumeGroup.
-     * @param volumeName The name of the Volume.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response for Volume request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VolumeInner>, VolumeInner> beginRestoreVolume(String resourceGroupName,
         String elasticSanName, String volumeGroupName, String volumeName) {
-        Response<BinaryData> response
-            = restoreVolumeWithResponse(resourceGroupName, elasticSanName, volumeGroupName, volumeName);
-        return this.client.<VolumeInner, VolumeInner>getLroResult(response, VolumeInner.class, VolumeInner.class,
-            Context.NONE);
+        return beginRestoreVolume(resourceGroupName, elasticSanName, volumeGroupName, volumeName, Context.NONE);
     }
 
-    /**
-     * Restore Soft Deleted Volumes. The volume name is obtained by using the API to list soft deleted volumes by volume
-     * group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param elasticSanName The name of the ElasticSan.
-     * @param volumeGroupName The name of the VolumeGroup.
-     * @param volumeName The name of the Volume.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response for Volume request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VolumeInner>, VolumeInner> beginRestoreVolume(String resourceGroupName,
         String elasticSanName, String volumeGroupName, String volumeName, Context context) {
@@ -315,44 +250,19 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restore Soft Deleted Volumes. The volume name is obtained by using the API to list soft deleted volumes by volume
-     * group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param elasticSanName The name of the ElasticSan.
-     * @param volumeGroupName The name of the VolumeGroup.
-     * @param volumeName The name of the Volume.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for Volume request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VolumeInner restoreVolume(String resourceGroupName, String elasticSanName, String volumeGroupName,
         String volumeName) {
-        return beginRestoreVolume(resourceGroupName, elasticSanName, volumeGroupName, volumeName).getFinalResult();
+        return restoreVolume(resourceGroupName, elasticSanName, volumeGroupName, volumeName, Context.NONE);
     }
 
-    /**
-     * Restore Soft Deleted Volumes. The volume name is obtained by using the API to list soft deleted volumes by volume
-     * group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param elasticSanName The name of the ElasticSan.
-     * @param volumeGroupName The name of the VolumeGroup.
-     * @param volumeName The name of the Volume.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for Volume request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VolumeInner restoreVolume(String resourceGroupName, String elasticSanName, String volumeGroupName,
         String volumeName, Context context) {
-        return beginRestoreVolume(resourceGroupName, elasticSanName, volumeGroupName, volumeName, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginRestoreVolume(resourceGroupName, elasticSanName, volumeGroupName, volumeName, context));
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(ResourceProvidersClientImpl.class);

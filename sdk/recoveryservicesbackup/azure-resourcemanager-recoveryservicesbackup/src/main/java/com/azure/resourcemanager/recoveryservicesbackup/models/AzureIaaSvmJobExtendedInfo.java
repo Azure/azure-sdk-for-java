@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -133,12 +132,9 @@ public final class AzureIaaSvmJobExtendedInfo implements JsonSerializable<AzureI
      * @throws IOException If an error occurs while reading the AzureIaaSvmJobExtendedInfo.
      */
     public static AzureIaaSvmJobExtendedInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureIaaSvmJobExtendedInfo deserializedAzureIaaSvmJobExtendedInfo = new AzureIaaSvmJobExtendedInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AzureIaaSvmJobExtendedInfo::new,
+            (deserializedAzureIaaSvmJobExtendedInfo, fieldName, reader) -> {
                 if ("tasksList".equals(fieldName)) {
                     List<AzureIaaSvmJobTaskDetails> tasksList
                         = reader.readArray(reader1 -> AzureIaaSvmJobTaskDetails.fromJson(reader1));
@@ -159,9 +155,6 @@ public final class AzureIaaSvmJobExtendedInfo implements JsonSerializable<AzureI
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureIaaSvmJobExtendedInfo;
-        });
+            });
     }
 }

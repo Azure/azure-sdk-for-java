@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -148,12 +147,8 @@ public final class GenerateArmTemplateRequest implements JsonSerializable<Genera
      * @throws IOException If an error occurs while reading the GenerateArmTemplateRequest.
      */
     public static GenerateArmTemplateRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GenerateArmTemplateRequest deserializedGenerateArmTemplateRequest = new GenerateArmTemplateRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GenerateArmTemplateRequest::new, (deserializedGenerateArmTemplateRequest, fieldName, reader) -> {
                 if ("virtualMachineName".equals(fieldName)) {
                     deserializedGenerateArmTemplateRequest.virtualMachineName = reader.getString();
                 } else if ("parameters".equals(fieldName)) {
@@ -167,9 +162,6 @@ public final class GenerateArmTemplateRequest implements JsonSerializable<Genera
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGenerateArmTemplateRequest;
-        });
+            });
     }
 }

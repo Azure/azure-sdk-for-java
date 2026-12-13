@@ -21,7 +21,7 @@ public final class SnapshotsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"snapshotId\":\"mvqdbpbhfckdvez\",\"created\":\"2021-09-07T23:55:15Z\",\"provisioningState\":\"sbzhd\"},\"location\":\"ub\",\"id\":\"qfblhkalehpa\",\"name\":\"awugiqjti\",\"type\":\"gqgdminictteajoh\"}";
+            = "{\"properties\":{\"snapshotId\":\"gn\",\"created\":\"2021-04-29T07:37:31Z\",\"provisioningState\":\"ewuninvud\"},\"location\":\"chaqdtvqec\",\"id\":\"ct\",\"name\":\"xxdtddmflh\",\"type\":\"ytxzvtznapxbanno\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class SnapshotsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Snapshot response = manager.snapshots()
-            .getWithResponse("kvcuartrhunl", "iryky", "ndzfqivjreuyk", "bmnwa", "ltbxoeeonqlnfw",
+            .getWithResponse("fuarenlvhht", "lnvnafvvkyfedev", "bo", "lcqxypokk", "minqcym",
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ub", response.location());
+        Assertions.assertEquals("chaqdtvqec", response.location());
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.AbnormalTimePeriod;
 import com.azure.resourcemanager.appservice.models.AnalysisData;
@@ -142,12 +141,8 @@ public final class DiagnosticAnalysisProperties implements JsonSerializable<Diag
      * @throws IOException If an error occurs while reading the DiagnosticAnalysisProperties.
      */
     public static DiagnosticAnalysisProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiagnosticAnalysisProperties deserializedDiagnosticAnalysisProperties = new DiagnosticAnalysisProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiagnosticAnalysisProperties::new, (deserializedDiagnosticAnalysisProperties, fieldName, reader) -> {
                 if ("startTime".equals(fieldName)) {
                     deserializedDiagnosticAnalysisProperties.startTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -168,9 +163,6 @@ public final class DiagnosticAnalysisProperties implements JsonSerializable<Diag
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiagnosticAnalysisProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resources.implementation;
 
+import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resources.fluent.ProviderResourceTypesClient;
 import com.azure.resourcemanager.resources.fluent.models.ProviderResourceTypeListResultInner;
 import reactor.core.publisher.Mono;
@@ -68,37 +70,31 @@ public final class ProviderResourceTypesClientImpl implements ProviderResourceTy
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * List the resource types for a specified resource provider.
-     * 
-     * @param resourceProviderNamespace The namespace of the resource provider.
-     * @param expand The $expand query parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of resource types of a resource provider along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProviderResourceTypeListResultInner>> listWithResponseAsync(String resourceProviderNamespace,
         String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), expand, resourceProviderNamespace, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), expand, resourceProviderNamespace, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -116,33 +112,19 @@ public final class ProviderResourceTypesClientImpl implements ProviderResourceTy
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProviderResourceTypeListResultInner>> listWithResponseAsync(String resourceProviderNamespace,
         String expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            expand, resourceProviderNamespace, accept, context);
+            expand, resourceProviderNamespace, APPLICATION_JSON, context);
     }
 
-    /**
-     * List the resource types for a specified resource provider.
-     * 
-     * @param resourceProviderNamespace The namespace of the resource provider.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of resource types of a resource provider on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ProviderResourceTypeListResultInner> listAsync(String resourceProviderNamespace) {
         final String expand = null;
@@ -150,32 +132,14 @@ public final class ProviderResourceTypesClientImpl implements ProviderResourceTy
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * List the resource types for a specified resource provider.
-     * 
-     * @param resourceProviderNamespace The namespace of the resource provider.
-     * @param expand The $expand query parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of resource types of a resource provider along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProviderResourceTypeListResultInner> listWithResponse(String resourceProviderNamespace,
         String expand, Context context) {
         return listWithResponseAsync(resourceProviderNamespace, expand, context).block();
     }
 
-    /**
-     * List the resource types for a specified resource provider.
-     * 
-     * @param resourceProviderNamespace The namespace of the resource provider.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of resource types of a resource provider.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProviderResourceTypeListResultInner list(String resourceProviderNamespace) {
         final String expand = null;

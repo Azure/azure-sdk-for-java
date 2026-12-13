@@ -11,7 +11,7 @@ public final class SuspectFileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SuspectFile model
-            = BinaryData.fromString("{\"suspectFileName\":\"qp\",\"fileTimestamp\":\"2020-12-27T18:10:38Z\"}")
+            = BinaryData.fromString("{\"suspectFileName\":\"mjdftu\",\"fileTimestamp\":\"2021-11-30T08:23:43Z\"}")
                 .toObject(SuspectFile.class);
     }
 }

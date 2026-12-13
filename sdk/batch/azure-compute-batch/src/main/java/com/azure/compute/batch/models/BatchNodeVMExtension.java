@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,11 +94,8 @@ public final class BatchNodeVMExtension implements JsonSerializable<BatchNodeVME
      */
     @Generated
     public static BatchNodeVMExtension fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchNodeVMExtension deserializedBatchNodeVMExtension = new BatchNodeVMExtension();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, BatchNodeVMExtension::new,
+            (deserializedBatchNodeVMExtension, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedBatchNodeVMExtension.provisioningState = reader.getString();
                 } else if ("vmExtension".equals(fieldName)) {
@@ -110,8 +106,6 @@ public final class BatchNodeVMExtension implements JsonSerializable<BatchNodeVME
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchNodeVMExtension;
-        });
+            });
     }
 }

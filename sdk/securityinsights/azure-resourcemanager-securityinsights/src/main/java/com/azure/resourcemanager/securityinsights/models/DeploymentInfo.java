@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -86,12 +85,8 @@ public final class DeploymentInfo implements JsonSerializable<DeploymentInfo> {
      * @throws IOException If an error occurs while reading the DeploymentInfo.
      */
     public static DeploymentInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentInfo deserializedDeploymentInfo = new DeploymentInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeploymentInfo::new, (deserializedDeploymentInfo, fieldName, reader) -> {
                 if ("deploymentFetchStatus".equals(fieldName)) {
                     deserializedDeploymentInfo.deploymentFetchStatus
                         = DeploymentFetchStatus.fromString(reader.getString());
@@ -102,9 +97,6 @@ public final class DeploymentInfo implements JsonSerializable<DeploymentInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentInfo;
-        });
+            });
     }
 }

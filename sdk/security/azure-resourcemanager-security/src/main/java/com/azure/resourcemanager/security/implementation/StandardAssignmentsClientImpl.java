@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.StandardAssignmentsClient;
 import com.azure.resourcemanager.security.fluent.models.StandardAssignmentInner;
 import com.azure.resourcemanager.security.implementation.models.StandardAssignmentsList;
@@ -110,6 +112,14 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE = "2024-08-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Retrieves a standard assignment.
      * 
@@ -126,23 +136,18 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StandardAssignmentInner>> getWithResponseAsync(String resourceId,
         String standardAssignmentName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (standardAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter standardAssignmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(standardAssignmentName, "standardAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, resourceId,
-                standardAssignmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE,
+            resourceId, standardAssignmentName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -162,21 +167,19 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StandardAssignmentInner>> getWithResponseAsync(String resourceId,
         String standardAssignmentName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (standardAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter standardAssignmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(standardAssignmentName, "standardAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, resourceId, standardAssignmentName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, resourceId,
+            standardAssignmentName, APPLICATION_JSON, context);
     }
 
     /**
@@ -197,37 +200,14 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves a standard assignment.
-     * 
-     * This operation retrieves a single standard assignment, given its name and the scope it was created at.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param standardAssignmentName The standard assignments assignment key - unique key for the standard assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security Assignment on a resource group over a given scope along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StandardAssignmentInner> getWithResponse(String resourceId, String standardAssignmentName,
         Context context) {
         return getWithResponseAsync(resourceId, standardAssignmentName, context).block();
     }
 
-    /**
-     * Retrieves a standard assignment.
-     * 
-     * This operation retrieves a single standard assignment, given its name and the scope it was created at.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param standardAssignmentName The standard assignments assignment key - unique key for the standard assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security Assignment on a resource group over a given scope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StandardAssignmentInner get(String resourceId, String standardAssignmentName) {
         return getWithResponse(resourceId, standardAssignmentName, Context.NONE).getValue();
@@ -252,30 +232,25 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StandardAssignmentInner>> createWithResponseAsync(String resourceId,
         String standardAssignmentName, StandardAssignmentInner standardAssignment) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (standardAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter standardAssignmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(standardAssignmentName, "standardAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (standardAssignment == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter standardAssignment is required and cannot be null."));
+        if ((validationError = validateNotNull(standardAssignment, "standardAssignment")) != null) {
+            return Mono.error(validationError);
         } else {
             standardAssignment.validate();
         }
-        final String apiVersion = "2024-08-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), apiVersion, resourceId,
-                standardAssignmentName, contentType, accept, standardAssignment, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, resourceId,
+                standardAssignmentName, APPLICATION_JSON, APPLICATION_JSON, standardAssignment, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -298,29 +273,24 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StandardAssignmentInner>> createWithResponseAsync(String resourceId,
         String standardAssignmentName, StandardAssignmentInner standardAssignment, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (standardAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter standardAssignmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(standardAssignmentName, "standardAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (standardAssignment == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter standardAssignment is required and cannot be null."));
+        if ((validationError = validateNotNull(standardAssignment, "standardAssignment")) != null) {
+            return Mono.error(validationError);
         } else {
             standardAssignment.validate();
         }
-        final String apiVersion = "2024-08-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), apiVersion, resourceId, standardAssignmentName, contentType,
-            accept, standardAssignment, context);
+        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, resourceId,
+            standardAssignmentName, APPLICATION_JSON, APPLICATION_JSON, standardAssignment, context);
     }
 
     /**
@@ -345,43 +315,14 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a standard assignment.
-     * 
-     * This operation creates or updates a standard assignment with the given scope and name. standard assignments apply
-     * to all resources contained within their scope. For example, when you assign a policy at resource group scope,
-     * that policy applies to all resources in the group.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param standardAssignmentName The standard assignments assignment key - unique key for the standard assignment.
-     * @param standardAssignment Custom standard assignment over a pre-defined scope.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security Assignment on a resource group over a given scope along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StandardAssignmentInner> createWithResponse(String resourceId, String standardAssignmentName,
         StandardAssignmentInner standardAssignment, Context context) {
         return createWithResponseAsync(resourceId, standardAssignmentName, standardAssignment, context).block();
     }
 
-    /**
-     * Creates or updates a standard assignment.
-     * 
-     * This operation creates or updates a standard assignment with the given scope and name. standard assignments apply
-     * to all resources contained within their scope. For example, when you assign a policy at resource group scope,
-     * that policy applies to all resources in the group.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param standardAssignmentName The standard assignments assignment key - unique key for the standard assignment.
-     * @param standardAssignment Custom standard assignment over a pre-defined scope.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security Assignment on a resource group over a given scope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StandardAssignmentInner create(String resourceId, String standardAssignmentName,
         StandardAssignmentInner standardAssignment) {
@@ -404,22 +345,18 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceId, String standardAssignmentName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (standardAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter standardAssignmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(standardAssignmentName, "standardAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion, resourceId,
-                standardAssignmentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE,
+            resourceId, standardAssignmentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -440,20 +377,19 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceId, String standardAssignmentName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (standardAssignmentName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter standardAssignmentName is required and cannot be null."));
+        if ((validationError = validateNotNull(standardAssignmentName, "standardAssignmentName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, resourceId, standardAssignmentName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, resourceId,
+            standardAssignmentName, context);
     }
 
     /**
@@ -475,39 +411,13 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
         return deleteWithResponseAsync(resourceId, standardAssignmentName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a standard assignment.
-     * 
-     * This operation deletes a standard assignment, given its name and the scope it was created in. The scope of a
-     * standard assignment is the part of its ID preceding
-     * '/providers/Microsoft.Security/standardAssignments/{standardAssignmentName}'.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param standardAssignmentName The standard assignments assignment key - unique key for the standard assignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceId, String standardAssignmentName, Context context) {
         return deleteWithResponseAsync(resourceId, standardAssignmentName, context).block();
     }
 
-    /**
-     * Deletes a standard assignment.
-     * 
-     * This operation deletes a standard assignment, given its name and the scope it was created in. The scope of a
-     * standard assignment is the part of its ID preceding
-     * '/providers/Microsoft.Security/standardAssignments/{standardAssignmentName}'.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param standardAssignmentName The standard assignments assignment key - unique key for the standard assignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceId, String standardAssignmentName) {
         deleteWithResponse(resourceId, standardAssignmentName, Context.NONE);
@@ -525,20 +435,19 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandardAssignmentInner>> listSinglePageAsync(String scope) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, scope, accept, context))
-            .<PagedResponse<StandardAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, scope, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -554,19 +463,17 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandardAssignmentInner>> listSinglePageAsync(String scope, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, scope, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, scope, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -599,32 +506,13 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get a list of all relevant standard assignments over a scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all relevant standard assignments over a scope as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StandardAssignmentInner> list(String scope) {
         return new PagedIterable<>(listAsync(scope));
     }
 
-    /**
-     * Get a list of all relevant standard assignments over a scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all relevant standard assignments over a scope as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StandardAssignmentInner> list(String scope, Context context) {
         return new PagedIterable<>(listAsync(scope, context));
@@ -642,18 +530,17 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandardAssignmentInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StandardAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -669,17 +556,15 @@ public final class StandardAssignmentsClientImpl implements StandardAssignmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandardAssignmentInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

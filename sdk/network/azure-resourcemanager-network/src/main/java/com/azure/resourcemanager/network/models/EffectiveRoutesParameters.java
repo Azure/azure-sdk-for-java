@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,12 +102,8 @@ public final class EffectiveRoutesParameters implements JsonSerializable<Effecti
      * @throws IOException If an error occurs while reading the EffectiveRoutesParameters.
      */
     public static EffectiveRoutesParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EffectiveRoutesParameters deserializedEffectiveRoutesParameters = new EffectiveRoutesParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EffectiveRoutesParameters::new, (deserializedEffectiveRoutesParameters, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedEffectiveRoutesParameters.resourceId = reader.getString();
                 } else if ("virtualWanResourceType".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class EffectiveRoutesParameters implements JsonSerializable<Effecti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEffectiveRoutesParameters;
-        });
+            });
     }
 }

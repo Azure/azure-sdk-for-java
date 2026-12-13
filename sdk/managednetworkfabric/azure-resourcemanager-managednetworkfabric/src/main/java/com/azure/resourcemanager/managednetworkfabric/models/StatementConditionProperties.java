@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -147,12 +146,8 @@ public final class StatementConditionProperties implements JsonSerializable<Stat
      * @throws IOException If an error occurs while reading the StatementConditionProperties.
      */
     public static StatementConditionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StatementConditionProperties deserializedStatementConditionProperties = new StatementConditionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StatementConditionProperties::new, (deserializedStatementConditionProperties, fieldName, reader) -> {
                 if ("ipCommunityIds".equals(fieldName)) {
                     List<String> ipCommunityIds = reader.readArray(reader1 -> reader1.getString());
                     deserializedStatementConditionProperties.ipCommunityIds = ipCommunityIds;
@@ -167,9 +162,6 @@ public final class StatementConditionProperties implements JsonSerializable<Stat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStatementConditionProperties;
-        });
+            });
     }
 }

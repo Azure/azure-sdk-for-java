@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networkfunction.implementation;
 
+import static com.azure.resourcemanager.networkfunction.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networkfunction.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networkfunction.fluent.CollectorPoliciesClient;
@@ -195,6 +196,8 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the collector policy in a specified Traffic Collector.
      * 
@@ -210,12 +213,9 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CollectorPolicyInner>> getWithResponseAsync(String resourceGroupName,
         String azureTrafficCollectorName, String collectorPolicyName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -236,37 +236,15 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the collector policy in a specified Traffic Collector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the collector policy in a specified Traffic Collector along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CollectorPolicyInner> getWithResponse(String resourceGroupName, String azureTrafficCollectorName,
         String collectorPolicyName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, azureTrafficCollectorName, collectorPolicyName, accept, context);
+            resourceGroupName, azureTrafficCollectorName, collectorPolicyName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the collector policy in a specified Traffic Collector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the collector policy in a specified Traffic Collector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CollectorPolicyInner get(String resourceGroupName, String azureTrafficCollectorName,
         String collectorPolicyName) {
@@ -289,13 +267,9 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String azureTrafficCollectorName, String collectorPolicyName, CollectorPolicyInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -313,11 +287,8 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String azureTrafficCollectorName,
         String collectorPolicyName, CollectorPolicyInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
-            contentType, accept, parameters, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, parameters,
+            Context.NONE);
     }
 
     /**
@@ -336,11 +307,9 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String azureTrafficCollectorName,
         String collectorPolicyName, CollectorPolicyInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
-            contentType, accept, parameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -365,41 +334,16 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
             CollectorPolicyInner.class, CollectorPolicyInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates a Collector Policy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @param parameters The parameters to provide for the created Collector Policy.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of collector policy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CollectorPolicyInner>, CollectorPolicyInner> beginCreateOrUpdate(
         String resourceGroupName, String azureTrafficCollectorName, String collectorPolicyName,
         CollectorPolicyInner parameters) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, parameters);
-        return this.client.<CollectorPolicyInner, CollectorPolicyInner>getLroResult(response,
-            CollectorPolicyInner.class, CollectorPolicyInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, parameters,
+            Context.NONE);
     }
 
-    /**
-     * Creates or updates a Collector Policy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @param parameters The parameters to provide for the created Collector Policy.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of collector policy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CollectorPolicyInner>, CollectorPolicyInner> beginCreateOrUpdate(
         String resourceGroupName, String azureTrafficCollectorName, String collectorPolicyName,
@@ -430,43 +374,20 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a Collector Policy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @param parameters The parameters to provide for the created Collector Policy.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return collector policy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CollectorPolicyInner createOrUpdate(String resourceGroupName, String azureTrafficCollectorName,
         String collectorPolicyName, CollectorPolicyInner parameters) {
-        return beginCreateOrUpdate(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, parameters)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, parameters,
+            Context.NONE);
     }
 
-    /**
-     * Creates or updates a Collector Policy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @param parameters The parameters to provide for the created Collector Policy.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return collector policy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CollectorPolicyInner createOrUpdate(String resourceGroupName, String azureTrafficCollectorName,
         String collectorPolicyName, CollectorPolicyInner parameters, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, parameters,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, azureTrafficCollectorName,
+            collectorPolicyName, parameters, context));
     }
 
     /**
@@ -484,13 +405,9 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CollectorPolicyInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String azureTrafficCollectorName, String collectorPolicyName, TagsObject parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateTags(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateTags(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -512,41 +429,16 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
             parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates the specified Collector Policy tags.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @param parameters The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return collector policy resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CollectorPolicyInner> updateTagsWithResponse(String resourceGroupName,
         String azureTrafficCollectorName, String collectorPolicyName, TagsObject parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateTagsSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
-            contentType, accept, parameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Updates the specified Collector Policy tags.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @param parameters The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return collector policy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CollectorPolicyInner updateTags(String resourceGroupName, String azureTrafficCollectorName,
         String collectorPolicyName, TagsObject parameters) {
@@ -568,11 +460,9 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String azureTrafficCollectorName, String collectorPolicyName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -589,9 +479,7 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String azureTrafficCollectorName,
         String collectorPolicyName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, collectorPolicyName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, Context.NONE);
     }
 
     /**
@@ -634,37 +522,14 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
             this.client.getContext());
     }
 
-    /**
-     * Deletes a specified Collector Policy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String azureTrafficCollectorName,
         String collectorPolicyName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, azureTrafficCollectorName, collectorPolicyName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, Context.NONE);
     }
 
-    /**
-     * Deletes a specified Collector Policy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String azureTrafficCollectorName,
         String collectorPolicyName, Context context) {
@@ -691,36 +556,18 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a specified Collector Policy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String azureTrafficCollectorName, String collectorPolicyName) {
-        beginDelete(resourceGroupName, azureTrafficCollectorName, collectorPolicyName).getFinalResult();
+        delete(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, Context.NONE);
     }
 
-    /**
-     * Deletes a specified Collector Policy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param collectorPolicyName Collector Policy Name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String azureTrafficCollectorName, String collectorPolicyName,
         Context context) {
-        beginDelete(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, azureTrafficCollectorName, collectorPolicyName, context));
     }
 
     /**
@@ -737,13 +584,12 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CollectorPolicyInner>> listSinglePageAsync(String resourceGroupName,
         String azureTrafficCollectorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureTrafficCollectorName, accept, context))
-            .<PagedResponse<CollectorPolicyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, azureTrafficCollectorName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -767,27 +613,6 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CollectorPolicy list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CollectorPolicyInner> listSinglePage(String resourceGroupName,
-        String azureTrafficCollectorName) {
-        final String accept = "application/json";
-        Response<CollectorPolicyListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, azureTrafficCollectorName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Return list of Collector policies in a Azure Traffic Collector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -797,41 +622,19 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CollectorPolicyInner> listSinglePage(String resourceGroupName,
         String azureTrafficCollectorName, Context context) {
-        final String accept = "application/json";
         Response<CollectorPolicyListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, azureTrafficCollectorName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, azureTrafficCollectorName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Return list of Collector policies in a Azure Traffic Collector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CollectorPolicy list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CollectorPolicyInner> list(String resourceGroupName, String azureTrafficCollectorName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, azureTrafficCollectorName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, azureTrafficCollectorName, Context.NONE);
     }
 
-    /**
-     * Return list of Collector policies in a Azure Traffic Collector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureTrafficCollectorName Azure Traffic Collector name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a CollectorPolicy list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CollectorPolicyInner> list(String resourceGroupName, String azureTrafficCollectorName,
         Context context) {
@@ -851,11 +654,10 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CollectorPolicyInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CollectorPolicyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -869,11 +671,7 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CollectorPolicyInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<CollectorPolicyListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -888,10 +686,8 @@ public final class CollectorPoliciesClientImpl implements CollectorPoliciesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CollectorPolicyInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CollectorPolicyListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

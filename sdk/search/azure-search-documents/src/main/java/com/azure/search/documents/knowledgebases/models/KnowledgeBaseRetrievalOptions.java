@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Arrays;
@@ -195,6 +194,7 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
         jsonWriter.writeStringField("outputMode", this.outputMode == null ? null : this.outputMode.toString());
         jsonWriter.writeArrayField("knowledgeSourceParams", this.knowledgeSourceParams,
             (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeStringField("toolName", this.toolName);
         return jsonWriter.writeEndObject();
     }
 
@@ -208,12 +208,8 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
      */
     @Generated
     public static KnowledgeBaseRetrievalOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KnowledgeBaseRetrievalOptions deserializedKnowledgeBaseRetrievalOptions
-                = new KnowledgeBaseRetrievalOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            KnowledgeBaseRetrievalOptions::new, (deserializedKnowledgeBaseRetrievalOptions, fieldName, reader) -> {
                 if ("messages".equals(fieldName)) {
                     List<KnowledgeBaseMessage> messages
                         = reader.readArray(reader1 -> KnowledgeBaseMessage.fromJson(reader1));
@@ -246,12 +242,12 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
                     List<KnowledgeSourceParams> knowledgeSourceParams
                         = reader.readArray(reader1 -> KnowledgeSourceParams.fromJson(reader1));
                     deserializedKnowledgeBaseRetrievalOptions.knowledgeSourceParams = knowledgeSourceParams;
+                } else if ("toolName".equals(fieldName)) {
+                    deserializedKnowledgeBaseRetrievalOptions.toolName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedKnowledgeBaseRetrievalOptions;
-        });
+            });
     }
 
     /*
@@ -392,6 +388,70 @@ public final class KnowledgeBaseRetrievalOptions implements JsonSerializable<Kno
     @Generated
     public KnowledgeBaseRetrievalOptions setOutputMode(KnowledgeRetrievalOutputMode outputMode) {
         this.outputMode = outputMode;
+        return this;
+    }
+
+    /*
+     * The tool to select. Omit for KB-wide retrieval.
+     */
+    @Generated
+    private String toolName;
+
+    /**
+     * Get the toolName property: The tool to select. Omit for KB-wide retrieval.
+     *
+     * @return the toolName value.
+     */
+    @Generated
+    public String getToolName() {
+        return this.toolName;
+    }
+
+    /**
+     * Set the toolName property: The tool to select. Omit for KB-wide retrieval.
+     *
+     * @param toolName the toolName value to set.
+     * @return the KnowledgeBaseRetrievalOptions object itself.
+     */
+    @Generated
+    public KnowledgeBaseRetrievalOptions setToolName(String toolName) {
+        this.toolName = toolName;
+        return this;
+    }
+
+    /**
+     * Token identifying the user for which the query is being executed. Client-only value that is sent as the
+     * x-ms-query-source-authorization header and is never serialized into the request body.
+     */
+    @Generated
+    private String querySourceAuthorization;
+
+    /**
+     * Get the querySourceAuthorization property: Token identifying the user for which the query is being executed. This
+     * token is used to enforce security restrictions on documents. It is only sent as the
+     * x-ms-query-source-authorization request header and is never part of the request body. A non-null authorization
+     * passed explicitly to a retrieve method overrides this value; a null explicit authorization falls back to it.
+     *
+     * @return the querySourceAuthorization value.
+     */
+    @Generated
+    public String getQuerySourceAuthorization() {
+        return this.querySourceAuthorization;
+    }
+
+    /**
+     * Set the querySourceAuthorization property: Token identifying the user for which the query is being executed. This
+     * token is used to enforce security restrictions on documents. It is only sent as the
+     * x-ms-query-source-authorization request header and is never part of the request body. A non-null authorization
+     * passed explicitly to a retrieve method overrides this value; a null explicit authorization falls back to it. An
+     * empty string is treated as a value.
+     *
+     * @param querySourceAuthorization the querySourceAuthorization value to set.
+     * @return the KnowledgeBaseRetrievalOptions object itself.
+     */
+    @Generated
+    public KnowledgeBaseRetrievalOptions setQuerySourceAuthorization(String querySourceAuthorization) {
+        this.querySourceAuthorization = querySourceAuthorization;
         return this;
     }
 }

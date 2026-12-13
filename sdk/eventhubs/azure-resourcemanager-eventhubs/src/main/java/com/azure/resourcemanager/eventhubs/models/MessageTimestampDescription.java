@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventhubs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -86,21 +85,14 @@ public final class MessageTimestampDescription implements JsonSerializable<Messa
      * @throws IOException If an error occurs while reading the MessageTimestampDescription.
      */
     public static MessageTimestampDescription fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MessageTimestampDescription deserializedMessageTimestampDescription = new MessageTimestampDescription();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MessageTimestampDescription::new, (deserializedMessageTimestampDescription, fieldName, reader) -> {
                 if ("timestampType".equals(fieldName)) {
                     deserializedMessageTimestampDescription.timestampType
                         = TimestampType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMessageTimestampDescription;
-        });
+            });
     }
 }

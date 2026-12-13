@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventhubs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -143,12 +142,8 @@ public final class NamespaceReplicaLocation implements JsonSerializable<Namespac
      * @throws IOException If an error occurs while reading the NamespaceReplicaLocation.
      */
     public static NamespaceReplicaLocation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NamespaceReplicaLocation deserializedNamespaceReplicaLocation = new NamespaceReplicaLocation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NamespaceReplicaLocation::new, (deserializedNamespaceReplicaLocation, fieldName, reader) -> {
                 if ("locationName".equals(fieldName)) {
                     deserializedNamespaceReplicaLocation.locationName = reader.getString();
                 } else if ("roleType".equals(fieldName)) {
@@ -160,9 +155,6 @@ public final class NamespaceReplicaLocation implements JsonSerializable<Namespac
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNamespaceReplicaLocation;
-        });
+            });
     }
 }

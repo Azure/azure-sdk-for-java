@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,13 +102,9 @@ public final class FleetspaceAccountPropertiesGlobalDatabaseAccountProperties
      */
     public static FleetspaceAccountPropertiesGlobalDatabaseAccountProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            FleetspaceAccountPropertiesGlobalDatabaseAccountProperties deserializedFleetspaceAccountPropertiesGlobalDatabaseAccountProperties
-                = new FleetspaceAccountPropertiesGlobalDatabaseAccountProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FleetspaceAccountPropertiesGlobalDatabaseAccountProperties::new,
+            (deserializedFleetspaceAccountPropertiesGlobalDatabaseAccountProperties, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedFleetspaceAccountPropertiesGlobalDatabaseAccountProperties.resourceId
                         = reader.getString();
@@ -119,9 +114,6 @@ public final class FleetspaceAccountPropertiesGlobalDatabaseAccountProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFleetspaceAccountPropertiesGlobalDatabaseAccountProperties;
-        });
+            });
     }
 }

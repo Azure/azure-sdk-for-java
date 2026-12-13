@@ -12,9 +12,9 @@ public final class SnapshotsListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SnapshotsList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"snapshotId\":\"bobzdopcjwvnhd\",\"created\":\"2021-11-29T05:13:59Z\",\"provisioningState\":\"gx\"},\"location\":\"xrslpm\",\"id\":\"wuoegrpk\",\"name\":\"jw\",\"type\":\"iyq\"},{\"properties\":{\"snapshotId\":\"i\",\"created\":\"2021-04-15T16:21:59Z\",\"provisioningState\":\"gk\"},\"location\":\"zl\",\"id\":\"bmpaxmodfvu\",\"name\":\"fy\",\"type\":\"sbpfvmwyhr\"}],\"nextLink\":\"uyfta\"}")
+            "{\"value\":[{\"properties\":{\"snapshotId\":\"rxxle\",\"created\":\"2021-08-27T15:19:39Z\",\"provisioningState\":\"mxjezwlw\"},\"location\":\"wxuqlcvydypatdoo\",\"id\":\"jkniodko\",\"name\":\"ebwnujhe\",\"type\":\"msbvdkcrodtjinf\"},{\"properties\":{\"snapshotId\":\"fltkacjv\",\"created\":\"2021-07-09T02:05:01Z\",\"provisioningState\":\"lfoakg\"},\"location\":\"kfpagao\",\"id\":\"ulpqblylsyxkqjn\",\"name\":\"jervtia\",\"type\":\"xsdszuempsb\"}],\"nextLink\":\"f\"}")
             .toObject(SnapshotsList.class);
-        Assertions.assertEquals("xrslpm", model.value().get(0).location());
-        Assertions.assertEquals("uyfta", model.nextLink());
+        Assertions.assertEquals("wxuqlcvydypatdoo", model.value().get(0).location());
+        Assertions.assertEquals("f", model.nextLink());
     }
 }

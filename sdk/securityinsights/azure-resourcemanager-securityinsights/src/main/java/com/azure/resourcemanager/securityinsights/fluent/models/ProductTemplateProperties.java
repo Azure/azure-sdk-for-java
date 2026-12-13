@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.Flag;
 import com.azure.resourcemanager.securityinsights.models.Kind;
@@ -464,12 +463,8 @@ public final class ProductTemplateProperties implements JsonSerializable<Product
      * @throws IOException If an error occurs while reading the ProductTemplateProperties.
      */
     public static ProductTemplateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProductTemplateProperties deserializedProductTemplateProperties = new ProductTemplateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProductTemplateProperties::new, (deserializedProductTemplateProperties, fieldName, reader) -> {
                 if ("contentId".equals(fieldName)) {
                     deserializedProductTemplateProperties.contentId = reader.getString();
                 } else if ("contentProductId".equals(fieldName)) {
@@ -532,9 +527,6 @@ public final class ProductTemplateProperties implements JsonSerializable<Product
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProductTemplateProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class StorageSetting implements JsonSerializable<StorageSetting> {
      * @throws IOException If an error occurs while reading the StorageSetting.
      */
     public static StorageSetting fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageSetting deserializedStorageSetting = new StorageSetting();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageSetting::new, (deserializedStorageSetting, fieldName, reader) -> {
                 if ("datastoreType".equals(fieldName)) {
                     deserializedStorageSetting.datastoreType = StorageSettingStoreTypes.fromString(reader.getString());
                 } else if ("type".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class StorageSetting implements JsonSerializable<StorageSetting> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageSetting;
-        });
+            });
     }
 }

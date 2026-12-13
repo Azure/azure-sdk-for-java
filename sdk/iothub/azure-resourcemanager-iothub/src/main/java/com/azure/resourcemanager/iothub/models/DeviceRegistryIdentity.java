@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iothub.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class DeviceRegistryIdentity implements JsonSerializable<DeviceRegi
      * @throws IOException If an error occurs while reading the DeviceRegistryIdentity.
      */
     public static DeviceRegistryIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeviceRegistryIdentity deserializedDeviceRegistryIdentity = new DeviceRegistryIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeviceRegistryIdentity::new, (deserializedDeviceRegistryIdentity, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedDeviceRegistryIdentity.type = DeviceRegistryIdentityType.fromString(reader.getString());
                 } else if ("userAssignedIdentity".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class DeviceRegistryIdentity implements JsonSerializable<DeviceRegi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeviceRegistryIdentity;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.AuthConfig;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.Backup;
@@ -19,7 +18,6 @@ import com.azure.resourcemanager.postgresqlflexibleserver.models.FipsMode;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.HighAvailability;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.MaintenanceWindow;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.Network;
-import com.azure.resourcemanager.postgresqlflexibleserver.models.PostgresMajorVersion;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.Replica;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.ReplicationRole;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.ServerState;
@@ -51,7 +49,7 @@ public final class ServerProperties implements JsonSerializable<ServerProperties
     /*
      * Major version of PostgreSQL database engine.
      */
-    private PostgresMajorVersion version;
+    private String version;
 
     /*
      * Minor version of PostgreSQL database engine.
@@ -219,7 +217,7 @@ public final class ServerProperties implements JsonSerializable<ServerProperties
      * 
      * @return the version value.
      */
-    public PostgresMajorVersion version() {
+    public String version() {
         return this.version;
     }
 
@@ -229,7 +227,7 @@ public final class ServerProperties implements JsonSerializable<ServerProperties
      * @param version the version value to set.
      * @return the ServerProperties object itself.
      */
-    public ServerProperties withVersion(PostgresMajorVersion version) {
+    public ServerProperties withVersion(String version) {
         this.version = version;
         return this;
     }
@@ -600,7 +598,7 @@ public final class ServerProperties implements JsonSerializable<ServerProperties
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("administratorLogin", this.administratorLogin);
         jsonWriter.writeStringField("administratorLoginPassword", this.administratorLoginPassword);
-        jsonWriter.writeStringField("version", this.version == null ? null : this.version.toString());
+        jsonWriter.writeStringField("version", this.version);
         jsonWriter.writeJsonField("storage", this.storage);
         jsonWriter.writeJsonField("authConfig", this.authConfig);
         jsonWriter.writeJsonField("dataEncryption", this.dataEncryption);
@@ -630,18 +628,14 @@ public final class ServerProperties implements JsonSerializable<ServerProperties
      * @throws IOException If an error occurs while reading the ServerProperties.
      */
     public static ServerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerProperties deserializedServerProperties = new ServerProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ServerProperties::new, (deserializedServerProperties, fieldName, reader) -> {
                 if ("administratorLogin".equals(fieldName)) {
                     deserializedServerProperties.administratorLogin = reader.getString();
                 } else if ("administratorLoginPassword".equals(fieldName)) {
                     deserializedServerProperties.administratorLoginPassword = reader.getString();
                 } else if ("version".equals(fieldName)) {
-                    deserializedServerProperties.version = PostgresMajorVersion.fromString(reader.getString());
+                    deserializedServerProperties.version = reader.getString();
                 } else if ("minorVersion".equals(fieldName)) {
                     deserializedServerProperties.minorVersion = reader.getString();
                 } else if ("state".equals(fieldName)) {
@@ -688,9 +682,6 @@ public final class ServerProperties implements JsonSerializable<ServerProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerProperties;
-        });
+            });
     }
 }

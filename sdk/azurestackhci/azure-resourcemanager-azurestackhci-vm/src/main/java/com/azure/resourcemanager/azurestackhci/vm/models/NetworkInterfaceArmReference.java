@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class NetworkInterfaceArmReference implements JsonSerializable<Netw
      * @throws IOException If an error occurs while reading the NetworkInterfaceArmReference.
      */
     public static NetworkInterfaceArmReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkInterfaceArmReference deserializedNetworkInterfaceArmReference = new NetworkInterfaceArmReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkInterfaceArmReference::new, (deserializedNetworkInterfaceArmReference, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedNetworkInterfaceArmReference.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkInterfaceArmReference;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.connectedcache.implementation;
 
+import static com.azure.resourcemanager.connectedcache.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.connectedcache.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.connectedcache.fluent.EnterpriseMccCacheNodesOperationsClient;
@@ -298,6 +299,8 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * This api gets ispCacheNode resource information.
      * 
@@ -313,12 +316,9 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EnterpriseMccCacheNodeResourceInner>> getWithResponseAsync(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -340,37 +340,15 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This api gets ispCacheNode resource information.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents the high level Nodes needed to provision cache node resources along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EnterpriseMccCacheNodeResourceInner> getWithResponse(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, customerResourceName, cacheNodeResourceName, accept, context);
+            resourceGroupName, customerResourceName, cacheNodeResourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * This api gets ispCacheNode resource information.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents the high level Nodes needed to provision cache node resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnterpriseMccCacheNodeResourceInner get(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName) {
@@ -393,13 +371,9 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName, EnterpriseMccCacheNodeResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -417,11 +391,8 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName, EnterpriseMccCacheNodeResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
-            contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, customerResourceName, cacheNodeResourceName, resource,
+            Context.NONE);
     }
 
     /**
@@ -440,11 +411,9 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName, EnterpriseMccCacheNodeResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -471,44 +440,16 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             EnterpriseMccCacheNodeResourceInner.class, this.client.getContext());
     }
 
-    /**
-     * This api creates an ispCacheNode with the specified create parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents the high level Nodes needed to provision cache node
-     * resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EnterpriseMccCacheNodeResourceInner>, EnterpriseMccCacheNodeResourceInner>
         beginCreateOrUpdate(String resourceGroupName, String customerResourceName, String cacheNodeResourceName,
             EnterpriseMccCacheNodeResourceInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, customerResourceName, cacheNodeResourceName, resource);
-        return this.client.<EnterpriseMccCacheNodeResourceInner, EnterpriseMccCacheNodeResourceInner>getLroResult(
-            response, EnterpriseMccCacheNodeResourceInner.class, EnterpriseMccCacheNodeResourceInner.class,
+        return beginCreateOrUpdate(resourceGroupName, customerResourceName, cacheNodeResourceName, resource,
             Context.NONE);
     }
 
-    /**
-     * This api creates an ispCacheNode with the specified create parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents the high level Nodes needed to provision cache node
-     * resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EnterpriseMccCacheNodeResourceInner>, EnterpriseMccCacheNodeResourceInner>
         beginCreateOrUpdate(String resourceGroupName, String customerResourceName, String cacheNodeResourceName,
@@ -539,43 +480,19 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This api creates an ispCacheNode with the specified create parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents the high level Nodes needed to provision cache node resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnterpriseMccCacheNodeResourceInner createOrUpdate(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName, EnterpriseMccCacheNodeResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, customerResourceName, cacheNodeResourceName, resource)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, customerResourceName, cacheNodeResourceName, resource, Context.NONE);
     }
 
-    /**
-     * This api creates an ispCacheNode with the specified create parameters.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents the high level Nodes needed to provision cache node resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnterpriseMccCacheNodeResourceInner createOrUpdate(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName, EnterpriseMccCacheNodeResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, customerResourceName, cacheNodeResourceName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, customerResourceName, cacheNodeResourceName, resource, context));
     }
 
     /**
@@ -594,13 +511,9 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EnterpriseMccCacheNodeResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName, ConnectedCachePatchResource properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -623,42 +536,17 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This api updates an existing ispCacheNode resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents the high level Nodes needed to provision cache node resources along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EnterpriseMccCacheNodeResourceInner> updateWithResponse(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName, ConnectedCachePatchResource properties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * This api updates an existing ispCacheNode resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents the high level Nodes needed to provision cache node resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnterpriseMccCacheNodeResourceInner update(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName, ConnectedCachePatchResource properties) {
@@ -680,9 +568,9 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -699,9 +587,7 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, customerResourceName, cacheNodeResourceName, Context.NONE);
     }
 
     /**
@@ -743,37 +629,14 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             this.client.getContext());
     }
 
-    /**
-     * This api deletes an existing ispCacheNode resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, customerResourceName, cacheNodeResourceName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, customerResourceName, cacheNodeResourceName, Context.NONE);
     }
 
-    /**
-     * This api deletes an existing ispCacheNode resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String customerResourceName,
         String cacheNodeResourceName, Context context) {
@@ -800,36 +663,18 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This api deletes an existing ispCacheNode resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String customerResourceName, String cacheNodeResourceName) {
-        beginDelete(resourceGroupName, customerResourceName, cacheNodeResourceName).getFinalResult();
+        delete(resourceGroupName, customerResourceName, cacheNodeResourceName, Context.NONE);
     }
 
-    /**
-     * This api deletes an existing ispCacheNode resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String customerResourceName, String cacheNodeResourceName,
         Context context) {
-        beginDelete(resourceGroupName, customerResourceName, cacheNodeResourceName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, customerResourceName, cacheNodeResourceName, context));
     }
 
     /**
@@ -846,14 +691,12 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EnterpriseMccCacheNodeResourceInner>>
         listByEnterpriseMccCustomerResourceSinglePageAsync(String resourceGroupName, String customerResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEnterpriseMccCustomerResource(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
-                accept, context))
-            .<PagedResponse<EnterpriseMccCacheNodeResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByEnterpriseMccCustomerResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, customerResourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -880,27 +723,6 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param customerResourceName Name of the Customer resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EnterpriseMccCacheNodeResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EnterpriseMccCacheNodeResourceInner>
-        listByEnterpriseMccCustomerResourceSinglePage(String resourceGroupName, String customerResourceName) {
-        final String accept = "application/json";
-        Response<EnterpriseMccCacheNodeResourceListResult> res
-            = service.listByEnterpriseMccCustomerResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * This api retrieves information about all ispCacheNode resources under the given subscription and resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -910,45 +732,20 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EnterpriseMccCacheNodeResourceInner> listByEnterpriseMccCustomerResourceSinglePage(
         String resourceGroupName, String customerResourceName, Context context) {
-        final String accept = "application/json";
         Response<EnterpriseMccCacheNodeResourceListResult> res
             = service.listByEnterpriseMccCustomerResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, customerResourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * This api retrieves information about all ispCacheNode resources under the given subscription and resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EnterpriseMccCacheNodeResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EnterpriseMccCacheNodeResourceInner>
         listByEnterpriseMccCustomerResource(String resourceGroupName, String customerResourceName) {
-        return new PagedIterable<>(
-            () -> listByEnterpriseMccCustomerResourceSinglePage(resourceGroupName, customerResourceName),
-            nextLink -> listByEnterpriseMccCustomerResourceNextSinglePage(nextLink));
+        return listByEnterpriseMccCustomerResource(resourceGroupName, customerResourceName, Context.NONE);
     }
 
-    /**
-     * This api retrieves information about all ispCacheNode resources under the given subscription and resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EnterpriseMccCacheNodeResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EnterpriseMccCacheNodeResourceInner>
         listByEnterpriseMccCustomerResource(String resourceGroupName, String customerResourceName, Context context) {
@@ -972,12 +769,9 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MccCacheNodeInstallDetailsInner>> getCacheNodeInstallDetailsWithResponseAsync(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCacheNodeInstallDetails(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
-                cacheNodeResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCacheNodeInstallDetails(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
+            cacheNodeResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -998,38 +792,16 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             cacheNodeResourceName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This api gets secrets of the ispCacheNode resource install details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return mcc cache node resource all install details along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MccCacheNodeInstallDetailsInner> getCacheNodeInstallDetailsWithResponse(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName, Context context) {
-        final String accept = "application/json";
         return service.getCacheNodeInstallDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * This api gets secrets of the ispCacheNode resource install details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return mcc cache node resource all install details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MccCacheNodeInstallDetailsInner getCacheNodeInstallDetails(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName) {
@@ -1052,12 +824,9 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MccCacheNodeAutoUpdateHistoryInner>> getCacheNodeAutoUpdateHistoryWithResponseAsync(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCacheNodeAutoUpdateHistory(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
-                cacheNodeResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCacheNodeAutoUpdateHistory(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
+            cacheNodeResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1078,38 +847,16 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             cacheNodeResourceName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This api gets ispCacheNode resource auto update histrory information.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return mcc cache node resource auto update history along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MccCacheNodeAutoUpdateHistoryInner> getCacheNodeAutoUpdateHistoryWithResponse(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName, Context context) {
-        final String accept = "application/json";
         return service.getCacheNodeAutoUpdateHistorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * This api gets ispCacheNode resource auto update histrory information.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return mcc cache node resource auto update history.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MccCacheNodeAutoUpdateHistoryInner getCacheNodeAutoUpdateHistory(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName) {
@@ -1132,12 +879,9 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MccCacheNodeIssueHistoryInner>> getCacheNodeMccIssueDetailsHistoryWithResponseAsync(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCacheNodeMccIssueDetailsHistory(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
-                cacheNodeResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCacheNodeMccIssueDetailsHistory(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
+            cacheNodeResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1158,38 +902,16 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             cacheNodeResourceName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This api gets ispCacheNode resource issues details histrory information.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return mcc cache node resource issue history along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MccCacheNodeIssueHistoryInner> getCacheNodeMccIssueDetailsHistoryWithResponse(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName, Context context) {
-        final String accept = "application/json";
         return service.getCacheNodeMccIssueDetailsHistorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * This api gets ispCacheNode resource issues details histrory information.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return mcc cache node resource issue history.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MccCacheNodeIssueHistoryInner getCacheNodeMccIssueDetailsHistory(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName) {
@@ -1212,12 +934,9 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MccCacheNodeTlsCertificateHistoryInner>> getCacheNodeTlsCertificateHistoryWithResponseAsync(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCacheNodeTlsCertificateHistory(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
-                cacheNodeResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCacheNodeTlsCertificateHistory(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, customerResourceName,
+            cacheNodeResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1238,38 +957,16 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
             cacheNodeResourceName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * This api gets ispCacheNode resource tls certificate histrory information.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return mcc cache node resource Tls certificate history details along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MccCacheNodeTlsCertificateHistoryInner> getCacheNodeTlsCertificateHistoryWithResponse(
         String resourceGroupName, String customerResourceName, String cacheNodeResourceName, Context context) {
-        final String accept = "application/json";
         return service.getCacheNodeTlsCertificateHistorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, customerResourceName, cacheNodeResourceName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * This api gets ispCacheNode resource tls certificate histrory information.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param customerResourceName Name of the Customer resource.
-     * @param cacheNodeResourceName Name of the ConnectedCache resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return mcc cache node resource Tls certificate history details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MccCacheNodeTlsCertificateHistoryInner getCacheNodeTlsCertificateHistory(String resourceGroupName,
         String customerResourceName, String cacheNodeResourceName) {
@@ -1290,13 +987,11 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EnterpriseMccCacheNodeResourceInner>>
         listByEnterpriseMccCustomerResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEnterpriseMccCustomerResourceNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<EnterpriseMccCacheNodeResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByEnterpriseMccCustomerResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1311,11 +1006,7 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EnterpriseMccCacheNodeResourceInner>
         listByEnterpriseMccCustomerResourceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EnterpriseMccCacheNodeResourceListResult> res = service
-            .listByEnterpriseMccCustomerResourceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByEnterpriseMccCustomerResourceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1331,10 +1022,8 @@ public final class EnterpriseMccCacheNodesOperationsClientImpl implements Enterp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EnterpriseMccCacheNodeResourceInner>
         listByEnterpriseMccCustomerResourceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<EnterpriseMccCacheNodeResourceListResult> res
-            = service.listByEnterpriseMccCustomerResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<EnterpriseMccCacheNodeResourceListResult> res = service.listByEnterpriseMccCustomerResourceNextSync(
+            nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -14,21 +14,21 @@ public final class FileSystemUserTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FileSystemUser model = BinaryData.fromString(
-            "{\"nfsUser\":{\"userId\":6352328391564368443,\"groupId\":3920970361798969582},\"cifsUser\":{\"username\":\"cesutrgjupauut\"}}")
+            "{\"nfsUser\":{\"userId\":8694268558248664798,\"groupId\":5930186203336174884},\"cifsUser\":{\"username\":\"ovibrxkp\"}}")
             .toObject(FileSystemUser.class);
-        Assertions.assertEquals(6352328391564368443L, model.nfsUser().userId());
-        Assertions.assertEquals(3920970361798969582L, model.nfsUser().groupId());
-        Assertions.assertEquals("cesutrgjupauut", model.cifsUser().username());
+        Assertions.assertEquals(8694268558248664798L, model.nfsUser().userId());
+        Assertions.assertEquals(5930186203336174884L, model.nfsUser().groupId());
+        Assertions.assertEquals("ovibrxkp", model.cifsUser().username());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FileSystemUser model = new FileSystemUser()
-            .withNfsUser(new NfsUser().withUserId(6352328391564368443L).withGroupId(3920970361798969582L))
-            .withCifsUser(new CifsUser().withUsername("cesutrgjupauut"));
+            .withNfsUser(new NfsUser().withUserId(8694268558248664798L).withGroupId(5930186203336174884L))
+            .withCifsUser(new CifsUser().withUsername("ovibrxkp"));
         model = BinaryData.fromObject(model).toObject(FileSystemUser.class);
-        Assertions.assertEquals(6352328391564368443L, model.nfsUser().userId());
-        Assertions.assertEquals(3920970361798969582L, model.nfsUser().groupId());
-        Assertions.assertEquals("cesutrgjupauut", model.cifsUser().username());
+        Assertions.assertEquals(8694268558248664798L, model.nfsUser().userId());
+        Assertions.assertEquals(5930186203336174884L, model.nfsUser().groupId());
+        Assertions.assertEquals("ovibrxkp", model.cifsUser().username());
     }
 }

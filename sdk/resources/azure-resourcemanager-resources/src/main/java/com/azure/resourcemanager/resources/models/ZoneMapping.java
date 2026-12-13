@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -79,12 +78,8 @@ public final class ZoneMapping implements JsonSerializable<ZoneMapping> {
      * @throws IOException If an error occurs while reading the ZoneMapping.
      */
     public static ZoneMapping fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ZoneMapping deserializedZoneMapping = new ZoneMapping();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ZoneMapping::new, (deserializedZoneMapping, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedZoneMapping.location = reader.getString();
                 } else if ("zones".equals(fieldName)) {
@@ -93,9 +88,6 @@ public final class ZoneMapping implements JsonSerializable<ZoneMapping> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedZoneMapping;
-        });
+            });
     }
 }

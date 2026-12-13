@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -25,7 +27,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.ConnectedEnvironmentsStoragesClient;
@@ -151,6 +152,8 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get storage for a connectedEnvironment.
      * 
@@ -165,10 +168,9 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConnectedEnvironmentStorageInner>> getWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String storageName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -189,37 +191,15 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get storage for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param storageName Name of the storage.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return storage for a connectedEnvironment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectedEnvironmentStorageInner> getWithResponse(String resourceGroupName,
         String connectedEnvironmentName, String storageName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, connectedEnvironmentName, storageName, accept, context);
+            resourceGroupName, connectedEnvironmentName, storageName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get storage for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param storageName Name of the storage.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return storage for a connectedEnvironment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectedEnvironmentStorageInner get(String resourceGroupName, String connectedEnvironmentName,
         String storageName) {
@@ -242,13 +222,9 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String storageName, ConnectedEnvironmentStorageInner storageEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, contentType,
-                accept, storageEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, APPLICATION_JSON,
+            APPLICATION_JSON, storageEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -266,11 +242,8 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String storageName, ConnectedEnvironmentStorageInner storageEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, contentType,
-            accept, storageEnvelope, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, connectedEnvironmentName, storageName, storageEnvelope,
+            Context.NONE);
     }
 
     /**
@@ -289,11 +262,9 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String storageName, ConnectedEnvironmentStorageInner storageEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, contentType,
-            accept, storageEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, APPLICATION_JSON,
+            APPLICATION_JSON, storageEnvelope, context);
     }
 
     /**
@@ -319,41 +290,16 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
             ConnectedEnvironmentStorageInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update storage for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param storageName Name of the storage.
-     * @param storageEnvelope Configuration details of storage.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of storage resource for connectedEnvironment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ConnectedEnvironmentStorageInner>, ConnectedEnvironmentStorageInner>
         beginCreateOrUpdate(String resourceGroupName, String connectedEnvironmentName, String storageName,
             ConnectedEnvironmentStorageInner storageEnvelope) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, connectedEnvironmentName, storageName, storageEnvelope);
-        return this.client.<ConnectedEnvironmentStorageInner, ConnectedEnvironmentStorageInner>getLroResult(response,
-            ConnectedEnvironmentStorageInner.class, ConnectedEnvironmentStorageInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, connectedEnvironmentName, storageName, storageEnvelope,
+            Context.NONE);
     }
 
-    /**
-     * Create or update storage for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param storageName Name of the storage.
-     * @param storageEnvelope Configuration details of storage.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of storage resource for connectedEnvironment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ConnectedEnvironmentStorageInner>, ConnectedEnvironmentStorageInner>
         beginCreateOrUpdate(String resourceGroupName, String connectedEnvironmentName, String storageName,
@@ -384,43 +330,19 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update storage for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param storageName Name of the storage.
-     * @param storageEnvelope Configuration details of storage.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return storage resource for connectedEnvironment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectedEnvironmentStorageInner createOrUpdate(String resourceGroupName, String connectedEnvironmentName,
         String storageName, ConnectedEnvironmentStorageInner storageEnvelope) {
-        return beginCreateOrUpdate(resourceGroupName, connectedEnvironmentName, storageName, storageEnvelope)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, connectedEnvironmentName, storageName, storageEnvelope, Context.NONE);
     }
 
-    /**
-     * Create or update storage for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param storageName Name of the storage.
-     * @param storageEnvelope Configuration details of storage.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return storage resource for connectedEnvironment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectedEnvironmentStorageInner createOrUpdate(String resourceGroupName, String connectedEnvironmentName,
         String storageName, ConnectedEnvironmentStorageInner storageEnvelope, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, connectedEnvironmentName, storageName, storageEnvelope, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, connectedEnvironmentName, storageName, storageEnvelope, context));
     }
 
     /**
@@ -437,10 +359,10 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String storageName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -457,8 +379,7 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String storageName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, connectedEnvironmentName, storageName, Context.NONE);
     }
 
     /**
@@ -500,36 +421,14 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
             this.client.getContext());
     }
 
-    /**
-     * Delete storage for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param storageName Name of the storage.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String connectedEnvironmentName,
         String storageName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, connectedEnvironmentName, storageName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, connectedEnvironmentName, storageName, Context.NONE);
     }
 
-    /**
-     * Delete storage for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param storageName Name of the storage.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String connectedEnvironmentName,
         String storageName, Context context) {
@@ -555,35 +454,17 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete storage for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param storageName Name of the storage.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String connectedEnvironmentName, String storageName) {
-        beginDelete(resourceGroupName, connectedEnvironmentName, storageName).getFinalResult();
+        delete(resourceGroupName, connectedEnvironmentName, storageName, Context.NONE);
     }
 
-    /**
-     * Delete storage for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param storageName Name of the storage.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String connectedEnvironmentName, String storageName, Context context) {
-        beginDelete(resourceGroupName, connectedEnvironmentName, storageName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, connectedEnvironmentName, storageName, context));
     }
 
     /**
@@ -600,11 +481,9 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConnectedEnvironmentStoragesCollectionInner>> listWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -624,35 +503,15 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get all storages for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all storages for a connectedEnvironment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectedEnvironmentStoragesCollectionInner> listWithResponse(String resourceGroupName,
         String connectedEnvironmentName, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, connectedEnvironmentName, accept, context);
+            resourceGroupName, connectedEnvironmentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get all storages for a connectedEnvironment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connectedEnvironment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all storages for a connectedEnvironment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectedEnvironmentStoragesCollectionInner list(String resourceGroupName, String connectedEnvironmentName) {
         return listWithResponse(resourceGroupName, connectedEnvironmentName, Context.NONE).getValue();

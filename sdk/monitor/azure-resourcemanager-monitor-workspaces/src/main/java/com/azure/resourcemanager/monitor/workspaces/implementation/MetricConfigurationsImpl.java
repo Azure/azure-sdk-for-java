@@ -58,9 +58,8 @@ public final class MetricConfigurationsImpl implements MetricConfigurations {
 
     public void delete(String resourceGroupName, String azureMonitorWorkspaceName, String metricsContainerName,
         String encodedMetricNamespace, String encodedMetricName) {
-        this.serviceClient()
-            .delete(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName, encodedMetricNamespace,
-                encodedMetricName);
+        this.deleteWithResponse(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
+            encodedMetricNamespace, encodedMetricName, Context.NONE);
     }
 
     public PagedIterable<MetricConfigurationResource> listByMetricNamespace(String resourceGroupName,
@@ -100,123 +99,49 @@ public final class MetricConfigurationsImpl implements MetricConfigurations {
     }
 
     public MetricConfigurationResource getById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String azureMonitorWorkspaceName = ResourceManagerUtils.getValueFromIdByName(id, "accounts");
-        if (azureMonitorWorkspaceName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'accounts'.", id)));
-        }
-        String metricsContainerName = ResourceManagerUtils.getValueFromIdByName(id, "metricsContainers");
-        if (metricsContainerName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'metricsContainers'.", id)));
-        }
-        String encodedMetricNamespace = ResourceManagerUtils.getValueFromIdByName(id, "namespaces");
-        if (encodedMetricNamespace == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'namespaces'.", id)));
-        }
-        String encodedMetricName = ResourceManagerUtils.getValueFromIdByName(id, "metrics");
-        if (encodedMetricName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'metrics'.", id)));
-        }
-        return this
-            .getWithResponse(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName, encodedMetricNamespace,
-                encodedMetricName, Context.NONE)
-            .getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<MetricConfigurationResource> getByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String azureMonitorWorkspaceName = ResourceManagerUtils.getValueFromIdByName(id, "accounts");
-        if (azureMonitorWorkspaceName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'accounts'.", id)));
-        }
-        String metricsContainerName = ResourceManagerUtils.getValueFromIdByName(id, "metricsContainers");
-        if (metricsContainerName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'metricsContainers'.", id)));
-        }
-        String encodedMetricNamespace = ResourceManagerUtils.getValueFromIdByName(id, "namespaces");
-        if (encodedMetricNamespace == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'namespaces'.", id)));
-        }
-        String encodedMetricName = ResourceManagerUtils.getValueFromIdByName(id, "metrics");
-        if (encodedMetricName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'metrics'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String azureMonitorWorkspaceName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "azureMonitorWorkspaceName", "accounts", LOGGER);
+        String metricsContainerName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "metricsContainerName", "metricsContainers", LOGGER);
+        String encodedMetricNamespace = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "encodedMetricNamespace", "namespaces", LOGGER);
+        String encodedMetricName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "encodedMetricName", "metrics", LOGGER);
         return this.getWithResponse(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
             encodedMetricNamespace, encodedMetricName, context);
     }
 
     public void deleteById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String azureMonitorWorkspaceName = ResourceManagerUtils.getValueFromIdByName(id, "accounts");
-        if (azureMonitorWorkspaceName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'accounts'.", id)));
-        }
-        String metricsContainerName = ResourceManagerUtils.getValueFromIdByName(id, "metricsContainers");
-        if (metricsContainerName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'metricsContainers'.", id)));
-        }
-        String encodedMetricNamespace = ResourceManagerUtils.getValueFromIdByName(id, "namespaces");
-        if (encodedMetricNamespace == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'namespaces'.", id)));
-        }
-        String encodedMetricName = ResourceManagerUtils.getValueFromIdByName(id, "metrics");
-        if (encodedMetricName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'metrics'.", id)));
-        }
-        this.deleteWithResponse(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
-            encodedMetricNamespace, encodedMetricName, Context.NONE);
+        this.deleteByIdWithResponse(id, Context.NONE);
     }
 
     public Response<Void> deleteByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String azureMonitorWorkspaceName = ResourceManagerUtils.getValueFromIdByName(id, "accounts");
-        if (azureMonitorWorkspaceName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'accounts'.", id)));
-        }
-        String metricsContainerName = ResourceManagerUtils.getValueFromIdByName(id, "metricsContainers");
-        if (metricsContainerName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'metricsContainers'.", id)));
-        }
-        String encodedMetricNamespace = ResourceManagerUtils.getValueFromIdByName(id, "namespaces");
-        if (encodedMetricNamespace == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'namespaces'.", id)));
-        }
-        String encodedMetricName = ResourceManagerUtils.getValueFromIdByName(id, "metrics");
-        if (encodedMetricName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'metrics'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String azureMonitorWorkspaceName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "azureMonitorWorkspaceName", "accounts", LOGGER);
+        String metricsContainerName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "metricsContainerName", "metricsContainers", LOGGER);
+        String encodedMetricNamespace = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "encodedMetricNamespace", "namespaces", LOGGER);
+        String encodedMetricName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "encodedMetricName", "metrics", LOGGER);
         return this.deleteWithResponse(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
             encodedMetricNamespace, encodedMetricName, context);
     }

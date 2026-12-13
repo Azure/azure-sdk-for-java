@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -230,12 +229,8 @@ public final class InfrastructureNetwork implements JsonSerializable<Infrastruct
      * @throws IOException If an error occurs while reading the InfrastructureNetwork.
      */
     public static InfrastructureNetwork fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InfrastructureNetwork deserializedInfrastructureNetwork = new InfrastructureNetwork();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InfrastructureNetwork::new, (deserializedInfrastructureNetwork, fieldName, reader) -> {
                 if ("subnetMask".equals(fieldName)) {
                     deserializedInfrastructureNetwork.subnetMask = reader.getString();
                 } else if ("gateway".equals(fieldName)) {
@@ -256,9 +251,6 @@ public final class InfrastructureNetwork implements JsonSerializable<Infrastruct
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInfrastructureNetwork;
-        });
+            });
     }
 }

@@ -1,0 +1,26 @@
+spring:
+  autoconfigure:
+    exclude:
+      # exclude these two configurations to avoid activating the Spring Cloud Stream Binder, which will be
+      # activated unintentionally by error handler (which is a Consumer<> bean)
+      - org.springframework.cloud.stream.config.BindingServiceConfiguration
+      - org.springframework.cloud.stream.function.FunctionConfiguration
+  cloud:
+    azure:
+      credential:
+        token-credential-bean-name: integrationTestTokenCredential
+      eventhubs:
+        processor:
+          credential:
+            token-credential-bean-name: integrationTestTokenCredential
+          initial-partition-event-position:
+            0:
+              offset: earliest
+          consumer-group: $Default
+          checkpoint-store:
+            container-name: ${AZURE_STORAGE_CONTAINER_NAME_FOR_EVENTHUB}
+            account-name: ${AZURE_STORAGE_ACCOUNT_NAME}
+        namespace: ${AZURE_EVENTHUBS_NAMESPACE}
+        event-hub-name: ${AZURE_EVENT_HUB_NAME}
+        consumer:
+          consumer-group: $Default

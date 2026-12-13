@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.devtestlabs.fluent.models.LabVirtualMachineCreationParameterProperties;
 import java.io.IOException;
@@ -695,13 +694,9 @@ public final class LabVirtualMachineCreationParameter implements JsonSerializabl
      * @throws IOException If an error occurs while reading the LabVirtualMachineCreationParameter.
      */
     public static LabVirtualMachineCreationParameter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LabVirtualMachineCreationParameter deserializedLabVirtualMachineCreationParameter
-                = new LabVirtualMachineCreationParameter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LabVirtualMachineCreationParameter::new,
+            (deserializedLabVirtualMachineCreationParameter, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedLabVirtualMachineCreationParameter.innerProperties
                         = LabVirtualMachineCreationParameterProperties.fromJson(reader);
@@ -715,9 +710,6 @@ public final class LabVirtualMachineCreationParameter implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLabVirtualMachineCreationParameter;
-        });
+            });
     }
 }

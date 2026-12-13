@@ -7,7 +7,6 @@ package com.azure.resourcemanager.mongodbatlas.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -110,12 +109,8 @@ public final class ProjectProperties implements JsonSerializable<ProjectProperti
      * @throws IOException If an error occurs while reading the ProjectProperties.
      */
     public static ProjectProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProjectProperties deserializedProjectProperties = new ProjectProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.mongodbatlas.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProjectProperties::new, (deserializedProjectProperties, fieldName, reader) -> {
                 if ("projectId".equals(fieldName)) {
                     deserializedProjectProperties.projectId = reader.getString();
                 } else if ("projectName".equals(fieldName)) {
@@ -130,9 +125,6 @@ public final class ProjectProperties implements JsonSerializable<ProjectProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProjectProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshift.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class ApiServerProfile implements JsonSerializable<ApiServerProfile
      * @throws IOException If an error occurs while reading the ApiServerProfile.
      */
     public static ApiServerProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApiServerProfile deserializedApiServerProfile = new ApiServerProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApiServerProfile::new, (deserializedApiServerProfile, fieldName, reader) -> {
                 if ("visibility".equals(fieldName)) {
                     deserializedApiServerProfile.visibility = Visibility.fromString(reader.getString());
                 } else if ("url".equals(fieldName)) {
@@ -109,9 +104,6 @@ public final class ApiServerProfile implements JsonSerializable<ApiServerProfile
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApiServerProfile;
-        });
+            });
     }
 }

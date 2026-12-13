@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadorchestration.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class ConfigTemplateUpdateProperties implements JsonSerializable<Co
      * @throws IOException If an error occurs while reading the ConfigTemplateUpdateProperties.
      */
     public static ConfigTemplateUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConfigTemplateUpdateProperties deserializedConfigTemplateUpdateProperties
-                = new ConfigTemplateUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ConfigTemplateUpdateProperties::new,
+            (deserializedConfigTemplateUpdateProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedConfigTemplateUpdateProperties.description = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConfigTemplateUpdateProperties;
-        });
+            });
     }
 }

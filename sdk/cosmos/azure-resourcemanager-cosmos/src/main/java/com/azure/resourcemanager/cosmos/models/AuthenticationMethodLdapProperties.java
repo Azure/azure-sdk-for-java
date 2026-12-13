@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -269,13 +268,9 @@ public final class AuthenticationMethodLdapProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the AuthenticationMethodLdapProperties.
      */
     public static AuthenticationMethodLdapProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AuthenticationMethodLdapProperties deserializedAuthenticationMethodLdapProperties
-                = new AuthenticationMethodLdapProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AuthenticationMethodLdapProperties::new,
+            (deserializedAuthenticationMethodLdapProperties, fieldName, reader) -> {
                 if ("serverHostname".equals(fieldName)) {
                     deserializedAuthenticationMethodLdapProperties.serverHostname = reader.getString();
                 } else if ("serverPort".equals(fieldName)) {
@@ -297,9 +292,6 @@ public final class AuthenticationMethodLdapProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAuthenticationMethodLdapProperties;
-        });
+            });
     }
 }

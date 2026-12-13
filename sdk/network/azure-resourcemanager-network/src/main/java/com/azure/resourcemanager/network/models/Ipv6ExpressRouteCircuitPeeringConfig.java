@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -184,13 +183,9 @@ public final class Ipv6ExpressRouteCircuitPeeringConfig
      * @throws IOException If an error occurs while reading the Ipv6ExpressRouteCircuitPeeringConfig.
      */
     public static Ipv6ExpressRouteCircuitPeeringConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Ipv6ExpressRouteCircuitPeeringConfig deserializedIpv6ExpressRouteCircuitPeeringConfig
-                = new Ipv6ExpressRouteCircuitPeeringConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Ipv6ExpressRouteCircuitPeeringConfig::new,
+            (deserializedIpv6ExpressRouteCircuitPeeringConfig, fieldName, reader) -> {
                 if ("primaryPeerAddressPrefix".equals(fieldName)) {
                     deserializedIpv6ExpressRouteCircuitPeeringConfig.primaryPeerAddressPrefix = reader.getString();
                 } else if ("secondaryPeerAddressPrefix".equals(fieldName)) {
@@ -206,9 +201,6 @@ public final class Ipv6ExpressRouteCircuitPeeringConfig
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIpv6ExpressRouteCircuitPeeringConfig;
-        });
+            });
     }
 }

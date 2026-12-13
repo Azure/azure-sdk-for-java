@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshifthcp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -22,8 +21,8 @@ public final class DnsProfile implements JsonSerializable<DnsProfile> {
     private String baseDomain;
 
     /*
-     * BaseDomainPrefix is the unique name of the cluster representing the OpenShift's cluster name.
-     * BaseDomainPrefix is the name that will appear in the cluster's DNS, provisioned cloud providers resources
+     * BaseDomainPrefix is the base domain prefix for the cluster ingress. It will be used to
+     * configure ingress in the cluster through the subdomain "BaseDomainPrefix.BaseDomain".
      */
     private String baseDomainPrefix;
 
@@ -43,9 +42,9 @@ public final class DnsProfile implements JsonSerializable<DnsProfile> {
     }
 
     /**
-     * Get the baseDomainPrefix property: BaseDomainPrefix is the unique name of the cluster representing the
-     * OpenShift's cluster name.
-     * BaseDomainPrefix is the name that will appear in the cluster's DNS, provisioned cloud providers resources.
+     * Get the baseDomainPrefix property: BaseDomainPrefix is the base domain prefix for the cluster ingress. It will be
+     * used to
+     * configure ingress in the cluster through the subdomain "BaseDomainPrefix.BaseDomain".
      * 
      * @return the baseDomainPrefix value.
      */
@@ -54,9 +53,9 @@ public final class DnsProfile implements JsonSerializable<DnsProfile> {
     }
 
     /**
-     * Set the baseDomainPrefix property: BaseDomainPrefix is the unique name of the cluster representing the
-     * OpenShift's cluster name.
-     * BaseDomainPrefix is the name that will appear in the cluster's DNS, provisioned cloud providers resources.
+     * Set the baseDomainPrefix property: BaseDomainPrefix is the base domain prefix for the cluster ingress. It will be
+     * used to
+     * configure ingress in the cluster through the subdomain "BaseDomainPrefix.BaseDomain".
      * 
      * @param baseDomainPrefix the baseDomainPrefix value to set.
      * @return the DnsProfile object itself.
@@ -85,12 +84,8 @@ public final class DnsProfile implements JsonSerializable<DnsProfile> {
      * @throws IOException If an error occurs while reading the DnsProfile.
      */
     public static DnsProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DnsProfile deserializedDnsProfile = new DnsProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshifthcp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DnsProfile::new, (deserializedDnsProfile, fieldName, reader) -> {
                 if ("baseDomain".equals(fieldName)) {
                     deserializedDnsProfile.baseDomain = reader.getString();
                 } else if ("baseDomainPrefix".equals(fieldName)) {
@@ -98,9 +93,6 @@ public final class DnsProfile implements JsonSerializable<DnsProfile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDnsProfile;
-        });
+            });
     }
 }

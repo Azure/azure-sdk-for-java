@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.confluent.models.RegionRecord;
 import java.io.IOException;
@@ -57,22 +56,14 @@ public final class ListRegionsSuccessResponseInner implements JsonSerializable<L
      * @throws IOException If an error occurs while reading the ListRegionsSuccessResponseInner.
      */
     public static ListRegionsSuccessResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ListRegionsSuccessResponseInner deserializedListRegionsSuccessResponseInner
-                = new ListRegionsSuccessResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ListRegionsSuccessResponseInner::new, (deserializedListRegionsSuccessResponseInner, fieldName, reader) -> {
                 if ("data".equals(fieldName)) {
                     List<RegionRecord> data = reader.readArray(reader1 -> RegionRecord.fromJson(reader1));
                     deserializedListRegionsSuccessResponseInner.data = data;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedListRegionsSuccessResponseInner;
-        });
+            });
     }
 }

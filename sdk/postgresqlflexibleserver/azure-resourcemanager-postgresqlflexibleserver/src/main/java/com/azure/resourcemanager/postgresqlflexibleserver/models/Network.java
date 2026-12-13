@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -138,12 +137,8 @@ public final class Network implements JsonSerializable<Network> {
      * @throws IOException If an error occurs while reading the Network.
      */
     public static Network fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Network deserializedNetwork = new Network();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, Network::new, (deserializedNetwork, fieldName, reader) -> {
                 if ("publicNetworkAccess".equals(fieldName)) {
                     deserializedNetwork.publicNetworkAccess
                         = ServerPublicNetworkAccessState.fromString(reader.getString());
@@ -154,9 +149,6 @@ public final class Network implements JsonSerializable<Network> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetwork;
-        });
+            });
     }
 }

@@ -14,19 +14,19 @@ public final class ObjectRecommendationPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ObjectRecommendationProperties model = BinaryData.fromString(
-            "{\"initialRecommendedTime\":\"2021-07-23T04:24:07Z\",\"lastRecommendedTime\":\"2020-12-22T10:55:39Z\",\"timesRecommended\":954228901,\"improvedQueryIds\":[7931419591420767379],\"recommendationReason\":\"ljeamu\",\"currentState\":\"zmlovuanash\",\"recommendationType\":\"DropIndex\",\"implementationDetails\":{\"method\":\"jerbdkelvidizozs\",\"script\":\"ccxjm\"},\"analyzedWorkload\":{\"startTime\":\"2021-10-01T00:52:35Z\",\"endTime\":\"2021-03-14T12:33:12Z\",\"queryCount\":258073184},\"estimatedImpact\":[{\"dimensionName\":\"uuwwltv\",\"unit\":\"jctzenkei\",\"queryId\":3883485074610487115,\"absoluteValue\":98.14634375644947},{\"dimensionName\":\"svflyhbxcudch\",\"unit\":\"srboldforobw\",\"queryId\":9089138785694463975,\"absoluteValue\":63.48389442668607},{\"dimensionName\":\"fovvacqpbtuodxes\",\"unit\":\"bbelawumuaslzk\",\"queryId\":2589313714101269318,\"absoluteValue\":47.13898853939812},{\"dimensionName\":\"ucwyhahno\",\"unit\":\"rkywuhpsvfuu\",\"queryId\":6918467599956487615,\"absoluteValue\":91.51955288175284}],\"details\":{\"databaseName\":\"lalniex\",\"schema\":\"rzpgep\",\"table\":\"yb\",\"indexType\":\"wpgdak\",\"indexName\":\"zyvli\",\"indexColumns\":[\"rkcxkj\",\"bn\"],\"includedColumns\":[\"suxswqrntvlwijp\"]}}")
+            "{\"initialRecommendedTime\":\"2021-06-09T22:40:53Z\",\"lastRecommendedTime\":\"2021-01-22T10:22:07Z\",\"timesRecommended\":1958798366,\"improvedQueryIds\":[6526526156834210093,4032272776338170115,4683447242993068450],\"recommendationReason\":\"cil\",\"currentState\":\"caykggnoxuz\",\"recommendationType\":\"ReIndex\",\"implementationDetails\":{\"method\":\"wp\",\"script\":\"fcpfnznth\"},\"analyzedWorkload\":{\"startTime\":\"2021-08-21T19:05:52Z\",\"endTime\":\"2021-04-10T21:21:13Z\",\"queryCount\":157680124},\"estimatedImpact\":[{\"dimensionName\":\"zvoamktc\",\"unit\":\"os\",\"queryId\":8116683592498918635,\"absoluteValue\":50.23913858253458},{\"dimensionName\":\"qdlyrtl\",\"unit\":\"ap\",\"queryId\":1522364843172111954,\"absoluteValue\":54.19094981229566},{\"dimensionName\":\"hjm\",\"unit\":\"nbsoqeqalarv\",\"queryId\":6508363149039091860,\"absoluteValue\":35.95197871019037}],\"details\":{\"databaseName\":\"ebwlnbmhyreeudzq\",\"schema\":\"bpdqmjxlyy\",\"table\":\"lgouwtlmjj\",\"indexType\":\"ojqtobaxk\",\"indexName\":\"ytunlbfjkwr\",\"indexColumns\":[\"kqbh\",\"y\",\"qunjqh\"],\"includedColumns\":[\"xaulkpakdkifmjnn\",\"wtqabpxuckp\"]}}")
             .toObject(ObjectRecommendationProperties.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-23T04:24:07Z"), model.initialRecommendedTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2020-12-22T10:55:39Z"), model.lastRecommendedTime());
-        Assertions.assertEquals(954228901, model.timesRecommended());
-        Assertions.assertEquals(7931419591420767379L, model.improvedQueryIds().get(0));
-        Assertions.assertEquals("ljeamu", model.recommendationReason());
-        Assertions.assertEquals("zmlovuanash", model.currentState());
-        Assertions.assertEquals(RecommendationTypeEnum.DROP_INDEX, model.recommendationType());
-        Assertions.assertEquals("jerbdkelvidizozs", model.implementationDetails().method());
-        Assertions.assertEquals("ccxjm", model.implementationDetails().script());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-01T00:52:35Z"), model.analyzedWorkload().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-14T12:33:12Z"), model.analyzedWorkload().endTime());
-        Assertions.assertEquals(258073184, model.analyzedWorkload().queryCount());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-09T22:40:53Z"), model.initialRecommendedTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-22T10:22:07Z"), model.lastRecommendedTime());
+        Assertions.assertEquals(1958798366, model.timesRecommended());
+        Assertions.assertEquals(6526526156834210093L, model.improvedQueryIds().get(0));
+        Assertions.assertEquals("cil", model.recommendationReason());
+        Assertions.assertEquals("caykggnoxuz", model.currentState());
+        Assertions.assertEquals(RecommendationTypeEnum.RE_INDEX, model.recommendationType());
+        Assertions.assertEquals("wp", model.implementationDetails().method());
+        Assertions.assertEquals("fcpfnznth", model.implementationDetails().script());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-21T19:05:52Z"), model.analyzedWorkload().startTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-10T21:21:13Z"), model.analyzedWorkload().endTime());
+        Assertions.assertEquals(157680124, model.analyzedWorkload().queryCount());
     }
 }

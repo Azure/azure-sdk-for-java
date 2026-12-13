@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.containerservicefleet.implementation;
 
+import static com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -22,7 +24,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerservicefleet.fluent.AutoUpgradeProfileOperationsClient;
@@ -84,6 +85,8 @@ public final class AutoUpgradeProfileOperationsClientImpl implements AutoUpgrade
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Generates an update run for a given auto upgrade profile.
      * 
@@ -99,11 +102,9 @@ public final class AutoUpgradeProfileOperationsClientImpl implements AutoUpgrade
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> generateUpdateRunWithResponseAsync(String resourceGroupName,
         String fleetName, String autoUpgradeProfileName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generateUpdateRun(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, autoUpgradeProfileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.generateUpdateRun(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, fleetName, autoUpgradeProfileName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -120,10 +121,7 @@ public final class AutoUpgradeProfileOperationsClientImpl implements AutoUpgrade
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateUpdateRunWithResponse(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName) {
-        final String accept = "application/json";
-        return service.generateUpdateRunSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, fleetName, autoUpgradeProfileName, accept,
-            Context.NONE);
+        return generateUpdateRunWithResponse(resourceGroupName, fleetName, autoUpgradeProfileName, Context.NONE);
     }
 
     /**
@@ -141,9 +139,9 @@ public final class AutoUpgradeProfileOperationsClientImpl implements AutoUpgrade
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateUpdateRunWithResponse(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, Context context) {
-        final String accept = "application/json";
         return service.generateUpdateRunSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, fleetName, autoUpgradeProfileName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, fleetName, autoUpgradeProfileName, APPLICATION_JSON,
+            context);
     }
 
     /**
@@ -167,38 +165,14 @@ public final class AutoUpgradeProfileOperationsClientImpl implements AutoUpgrade
             this.client.getContext());
     }
 
-    /**
-     * Generates an update run for a given auto upgrade profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of generateResponse is the response of a generate request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GenerateResponseInner>, GenerateResponseInner>
         beginGenerateUpdateRun(String resourceGroupName, String fleetName, String autoUpgradeProfileName) {
-        Response<BinaryData> response
-            = generateUpdateRunWithResponse(resourceGroupName, fleetName, autoUpgradeProfileName);
-        return this.client.<GenerateResponseInner, GenerateResponseInner>getLroResult(response,
-            GenerateResponseInner.class, GenerateResponseInner.class, Context.NONE);
+        return beginGenerateUpdateRun(resourceGroupName, fleetName, autoUpgradeProfileName, Context.NONE);
     }
 
-    /**
-     * Generates an update run for a given auto upgrade profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of generateResponse is the response of a generate request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GenerateResponseInner>, GenerateResponseInner> beginGenerateUpdateRun(
         String resourceGroupName, String fleetName, String autoUpgradeProfileName, Context context) {
@@ -226,38 +200,18 @@ public final class AutoUpgradeProfileOperationsClientImpl implements AutoUpgrade
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Generates an update run for a given auto upgrade profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return generateResponse is the response of a generate request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GenerateResponseInner generateUpdateRun(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName) {
-        return beginGenerateUpdateRun(resourceGroupName, fleetName, autoUpgradeProfileName).getFinalResult();
+        return generateUpdateRun(resourceGroupName, fleetName, autoUpgradeProfileName, Context.NONE);
     }
 
-    /**
-     * Generates an update run for a given auto upgrade profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return generateResponse is the response of a generate request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GenerateResponseInner generateUpdateRun(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, Context context) {
-        return beginGenerateUpdateRun(resourceGroupName, fleetName, autoUpgradeProfileName, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginGenerateUpdateRun(resourceGroupName, fleetName, autoUpgradeProfileName, context));
     }
 }

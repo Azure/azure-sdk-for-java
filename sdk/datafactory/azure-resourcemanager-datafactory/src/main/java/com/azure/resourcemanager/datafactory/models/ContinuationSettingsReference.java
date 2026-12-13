@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -124,13 +123,8 @@ public final class ContinuationSettingsReference implements JsonSerializable<Con
      * @throws IOException If an error occurs while reading the ContinuationSettingsReference.
      */
     public static ContinuationSettingsReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContinuationSettingsReference deserializedContinuationSettingsReference
-                = new ContinuationSettingsReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContinuationSettingsReference::new, (deserializedContinuationSettingsReference, fieldName, reader) -> {
                 if ("continuationTtlInMinutes".equals(fieldName)) {
                     deserializedContinuationSettingsReference.continuationTtlInMinutes = reader.readUntyped();
                 } else if ("idleCondition".equals(fieldName)) {
@@ -140,9 +134,6 @@ public final class ContinuationSettingsReference implements JsonSerializable<Con
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContinuationSettingsReference;
-        });
+            });
     }
 }

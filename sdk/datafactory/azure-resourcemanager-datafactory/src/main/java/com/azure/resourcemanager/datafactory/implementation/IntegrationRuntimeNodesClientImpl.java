@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +26,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.datafactory.fluent.IntegrationRuntimeNodesClient;
 import com.azure.resourcemanager.datafactory.fluent.models.IntegrationRuntimeNodeIpAddressInner;
 import com.azure.resourcemanager.datafactory.fluent.models.SelfHostedIntegrationRuntimeNodeInner;
@@ -146,6 +147,8 @@ public final class IntegrationRuntimeNodesClientImpl implements IntegrationRunti
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a self-hosted integration runtime node.
      * 
@@ -162,12 +165,9 @@ public final class IntegrationRuntimeNodesClientImpl implements IntegrationRunti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SelfHostedIntegrationRuntimeNodeInner>> getWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName, String nodeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -189,39 +189,15 @@ public final class IntegrationRuntimeNodesClientImpl implements IntegrationRunti
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a self-hosted integration runtime node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factoryName parameter.
-     * @param integrationRuntimeName The integrationRuntimeName parameter.
-     * @param nodeName The integration runtime node name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a self-hosted integration runtime node along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SelfHostedIntegrationRuntimeNodeInner> getWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName, String nodeName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, factoryName, integrationRuntimeName, nodeName, accept, context);
+            resourceGroupName, factoryName, integrationRuntimeName, nodeName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a self-hosted integration runtime node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factoryName parameter.
-     * @param integrationRuntimeName The integrationRuntimeName parameter.
-     * @param nodeName The integration runtime node name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a self-hosted integration runtime node.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SelfHostedIntegrationRuntimeNodeInner get(String resourceGroupName, String factoryName,
         String integrationRuntimeName, String nodeName) {
@@ -244,9 +220,9 @@ public final class IntegrationRuntimeNodesClientImpl implements IntegrationRunti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String factoryName,
         String integrationRuntimeName, String nodeName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -268,19 +244,7 @@ public final class IntegrationRuntimeNodesClientImpl implements IntegrationRunti
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a self-hosted integration runtime node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factoryName parameter.
-     * @param integrationRuntimeName The integrationRuntimeName parameter.
-     * @param nodeName The integration runtime node name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName, String nodeName, Context context) {
@@ -288,17 +252,7 @@ public final class IntegrationRuntimeNodesClientImpl implements IntegrationRunti
             this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName, context);
     }
 
-    /**
-     * Deletes a self-hosted integration runtime node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factoryName parameter.
-     * @param integrationRuntimeName The integrationRuntimeName parameter.
-     * @param nodeName The integration runtime node name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String factoryName, String integrationRuntimeName, String nodeName) {
         deleteWithResponse(resourceGroupName, factoryName, integrationRuntimeName, nodeName, Context.NONE);
@@ -322,13 +276,11 @@ public final class IntegrationRuntimeNodesClientImpl implements IntegrationRunti
     private Mono<Response<SelfHostedIntegrationRuntimeNodeInner>> updateWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName, String nodeName,
         UpdateIntegrationRuntimeNodeRequest updateIntegrationRuntimeNodeRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName,
-                contentType, accept, updateIntegrationRuntimeNodeRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, updateIntegrationRuntimeNodeRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -352,44 +304,17 @@ public final class IntegrationRuntimeNodesClientImpl implements IntegrationRunti
             updateIntegrationRuntimeNodeRequest).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates a self-hosted integration runtime node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factoryName parameter.
-     * @param integrationRuntimeName The integrationRuntimeName parameter.
-     * @param nodeName The integration runtime node name.
-     * @param updateIntegrationRuntimeNodeRequest The parameters for updating an integration runtime node.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of Self-hosted integration runtime node along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SelfHostedIntegrationRuntimeNodeInner> updateWithResponse(String resourceGroupName,
         String factoryName, String integrationRuntimeName, String nodeName,
         UpdateIntegrationRuntimeNodeRequest updateIntegrationRuntimeNodeRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName,
-            contentType, accept, updateIntegrationRuntimeNodeRequest, context);
+            APPLICATION_JSON, APPLICATION_JSON, updateIntegrationRuntimeNodeRequest, context);
     }
 
-    /**
-     * Updates a self-hosted integration runtime node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factoryName parameter.
-     * @param integrationRuntimeName The integrationRuntimeName parameter.
-     * @param nodeName The integration runtime node name.
-     * @param updateIntegrationRuntimeNodeRequest The parameters for updating an integration runtime node.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of Self-hosted integration runtime node.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SelfHostedIntegrationRuntimeNodeInner update(String resourceGroupName, String factoryName,
         String integrationRuntimeName, String nodeName,
@@ -414,12 +339,9 @@ public final class IntegrationRuntimeNodesClientImpl implements IntegrationRunti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IntegrationRuntimeNodeIpAddressInner>> getIpAddressWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName, String nodeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getIpAddress(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getIpAddress(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -441,40 +363,16 @@ public final class IntegrationRuntimeNodesClientImpl implements IntegrationRunti
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the IP address of self-hosted integration runtime node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factoryName parameter.
-     * @param integrationRuntimeName The integrationRuntimeName parameter.
-     * @param nodeName The integration runtime node name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the IP address of self-hosted integration runtime node along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IntegrationRuntimeNodeIpAddressInner> getIpAddressWithResponse(String resourceGroupName,
         String factoryName, String integrationRuntimeName, String nodeName, Context context) {
-        final String accept = "application/json";
         return service.getIpAddressSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, nodeName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the IP address of self-hosted integration runtime node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factoryName parameter.
-     * @param integrationRuntimeName The integrationRuntimeName parameter.
-     * @param nodeName The integration runtime node name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the IP address of self-hosted integration runtime node.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IntegrationRuntimeNodeIpAddressInner getIpAddress(String resourceGroupName, String factoryName,
         String integrationRuntimeName, String nodeName) {

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesdatareplication.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -110,13 +109,9 @@ public final class PrivateEndpointConnectionResponseProperties
      * @throws IOException If an error occurs while reading the PrivateEndpointConnectionResponseProperties.
      */
     public static PrivateEndpointConnectionResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateEndpointConnectionResponseProperties deserializedPrivateEndpointConnectionResponseProperties
-                = new PrivateEndpointConnectionResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.readObject(
+            jsonReader, PrivateEndpointConnectionResponseProperties::new,
+            (deserializedPrivateEndpointConnectionResponseProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedPrivateEndpointConnectionResponseProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -129,9 +124,6 @@ public final class PrivateEndpointConnectionResponseProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateEndpointConnectionResponseProperties;
-        });
+            });
     }
 }

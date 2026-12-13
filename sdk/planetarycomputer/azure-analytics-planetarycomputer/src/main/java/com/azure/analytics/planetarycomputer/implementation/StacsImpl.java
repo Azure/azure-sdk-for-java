@@ -900,6 +900,15 @@ public final class StacsImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String MULTIPART_FORM_DATA = "multipart/form-data";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY
+        = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
+
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
     /**
      * Create Collection Asset
      * 
@@ -1045,11 +1054,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createCollectionAssetWithResponseInternalAsync(String collectionId,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.createCollectionAsset(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, contentType, accept, body, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, MULTIPART_FORM_DATA, APPLICATION_JSON, body,
+            requestOptions, context));
     }
 
     /**
@@ -1197,11 +1204,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createCollectionAssetWithResponseInternal(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
         return service.createCollectionAssetSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, contentType, accept, body, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, MULTIPART_FORM_DATA, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -1349,11 +1354,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> replaceCollectionAssetWithResponseInternalAsync(String collectionId,
         String assetId, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.replaceCollectionAsset(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, assetId, contentType, accept, body,
-            requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, assetId, MULTIPART_FORM_DATA, APPLICATION_JSON,
+            body, requestOptions, context));
     }
 
     /**
@@ -1501,11 +1504,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> replaceCollectionAssetWithResponseInternal(String collectionId, String assetId,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
         return service.replaceCollectionAssetSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, assetId, contentType, accept, body,
-            requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, assetId, MULTIPART_FORM_DATA, APPLICATION_JSON,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -1652,9 +1653,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteCollectionAssetWithResponseAsync(String collectionId, String assetId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteCollectionAsset(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, assetId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, assetId, APPLICATION_JSON, requestOptions,
+            context));
     }
 
     /**
@@ -1801,9 +1802,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteCollectionAssetWithResponse(String collectionId, String assetId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteCollectionAssetSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, assetId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, assetId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1896,9 +1897,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionConfigurationWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionConfiguration(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1990,9 +1990,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionConfigurationWithResponse(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionConfigurationSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2046,11 +2045,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> addMosaicWithResponseAsync(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.addMosaic(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, contentType, accept, body, requestOptions, context));
+                collectionId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2103,10 +2100,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> addMosaicWithResponse(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.addMosaicSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -2161,11 +2156,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> replaceMosaicWithResponseAsync(String collectionId, String mosaicId,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.replaceMosaic(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, mosaicId, contentType, accept, body, requestOptions, context));
+                collectionId, mosaicId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2219,10 +2212,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> replaceMosaicWithResponse(String collectionId, String mosaicId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.replaceMosaicSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, mosaicId, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, mosaicId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -2303,9 +2294,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getMosaicWithResponseAsync(String collectionId, String mosaicId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getMosaic(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, mosaicId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getMosaic(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                collectionId, mosaicId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2343,9 +2334,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getMosaicWithResponse(String collectionId, String mosaicId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getMosaicSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, mosaicId, accept, requestOptions, Context.NONE);
+            collectionId, mosaicId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2384,9 +2374,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getMosaicsWithResponseAsync(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getMosaics(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2424,9 +2413,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getMosaicsWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getMosaicsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, accept, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2603,10 +2591,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> createCollectionWithResponseAsync(BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createCollection(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.createCollection(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2781,10 +2768,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createCollectionWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createCollectionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            contentType, accept, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -3791,11 +3776,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> replaceCollectionWithResponseAsync(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.replaceCollection(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, contentType, accept, body, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, context));
     }
 
     /**
@@ -4068,10 +4051,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> replaceCollectionWithResponse(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.replaceCollectionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -4122,9 +4103,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> deleteCollectionWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteCollection(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4173,9 +4153,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteCollectionWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteCollectionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, accept, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4560,9 +4539,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollection(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4716,9 +4694,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, accept, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4879,9 +4856,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionsWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollections(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5041,9 +5017,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionsWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5074,9 +5049,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getPartitionTypeWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getPartitionType(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5105,9 +5079,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getPartitionTypeWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getPartitionTypeSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, accept, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5142,9 +5115,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> replacePartitionTypeWithResponseAsync(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.replacePartitionType(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, contentType, body, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, body, requestOptions,
+            context));
     }
 
     /**
@@ -5179,9 +5152,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> replacePartitionTypeWithResponse(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return service.replacePartitionTypeSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, contentType, body, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -5281,11 +5253,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createRenderOptionWithResponseAsync(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.createRenderOption(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, contentType, accept, body, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, context));
     }
 
     /**
@@ -5384,10 +5354,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createRenderOptionWithResponse(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createRenderOptionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -5488,11 +5456,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> replaceRenderOptionWithResponseAsync(String collectionId, String renderOptionId,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.replaceRenderOption(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, renderOptionId, contentType, accept, body,
-            requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, renderOptionId, APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -5592,10 +5558,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> replaceRenderOptionWithResponse(String collectionId, String renderOptionId,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.replaceRenderOptionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, renderOptionId, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, renderOptionId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -5698,10 +5662,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRenderOptionWithResponseAsync(String collectionId, String renderOptionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.getRenderOption(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, renderOptionId, accept, requestOptions, context));
+                collectionId, renderOptionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5762,9 +5725,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRenderOptionWithResponse(String collectionId, String renderOptionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getRenderOptionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, renderOptionId, accept, requestOptions, Context.NONE);
+            collectionId, renderOptionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5827,9 +5789,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRenderOptionsWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getRenderOptions(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5890,9 +5851,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRenderOptionsWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getRenderOptionsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, accept, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5920,10 +5880,10 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionThumbnailWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getCollectionThumbnail(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -5950,10 +5910,10 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionThumbnailWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionThumbnailSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -5991,9 +5951,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTileSettingsWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTileSettings(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -6029,9 +5988,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTileSettingsWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTileSettingsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, accept, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -6085,11 +6043,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> replaceTileSettingsWithResponseAsync(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.replaceTileSettings(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, contentType, accept, body, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, context));
     }
 
     /**
@@ -6142,10 +6098,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> replaceTileSettingsWithResponse(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.replaceTileSettingsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -6176,9 +6130,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getConformanceClassesWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getConformanceClasses(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -6208,9 +6161,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getConformanceClassesWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getConformanceClassesSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -6270,9 +6222,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getLandingPageWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getLandingPage(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -6331,9 +6282,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getLandingPageWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getLandingPageSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -6429,11 +6379,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> createItemWithResponseAsync(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createItem(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, contentType, accept, body, requestOptions, context));
+                collectionId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -6528,10 +6476,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createItemWithResponse(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createItemSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -7097,11 +7043,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> replaceItemWithResponseAsync(String collectionId, String itemId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.replaceItem(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, itemId, contentType, accept, body, requestOptions, context));
+                collectionId, itemId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -7254,10 +7198,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> replaceItemWithResponse(String collectionId, String itemId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.replaceItemSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, itemId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -7951,9 +7893,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> deleteItemWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.deleteItem(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.deleteItem(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                collectionId, itemId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -8002,9 +7944,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteItemWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteItemSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, accept, requestOptions, Context.NONE);
+            collectionId, itemId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -8362,9 +8303,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getItem(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getItem(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                collectionId, itemId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -8492,9 +8433,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemWithResponse(String collectionId, String itemId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, accept, requestOptions, Context.NONE);
+            collectionId, itemId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -8705,9 +8645,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemCollectionWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getItemCollection(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -8916,9 +8855,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemCollectionWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemCollectionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, accept, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -9072,10 +9010,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> updateItemWithResponseAsync(String collectionId, String itemId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.updateItem(this.client.getEndpoint(), contentType,
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.updateItem(this.client.getEndpoint(),
+            APPLICATION_MERGE_PATCH_JSON, this.client.getServiceVersion().getVersion(), collectionId, itemId,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -9228,10 +9165,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateItemWithResponse(String collectionId, String itemId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return service.updateItemSync(this.client.getEndpoint(), contentType,
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, body, requestOptions,
+        return service.updateItemSync(this.client.getEndpoint(), APPLICATION_MERGE_PATCH_JSON,
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_JSON, body, requestOptions,
             Context.NONE);
     }
 
@@ -9607,11 +9542,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createQueryablesWithResponseAsync(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createQueryables(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, contentType, accept, body, requestOptions, context));
+                collectionId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -9664,10 +9597,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createQueryablesWithResponse(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createQueryablesSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -9719,11 +9650,9 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> replaceQueryableWithResponseAsync(String collectionId, String queryableName,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.replaceQueryable(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, queryableName, contentType, accept, body, requestOptions, context));
+                collectionId, queryableName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -9774,10 +9703,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> replaceQueryableWithResponse(String collectionId, String queryableName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.replaceQueryableSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, queryableName, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, queryableName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -9847,9 +9774,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getQueryablesWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getQueryables(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -9877,9 +9803,8 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getQueryablesWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getQueryablesSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -9909,9 +9834,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionQueryablesWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionQueryables(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -9941,9 +9865,8 @@ public final class StacsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionQueryablesWithResponse(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionQueryablesSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -10152,10 +10075,9 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> searchWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.search(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.search(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -10363,9 +10285,7 @@ public final class StacsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> searchWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.searchSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), contentType,
-            accept, body, requestOptions, Context.NONE);
+        return service.searchSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 }

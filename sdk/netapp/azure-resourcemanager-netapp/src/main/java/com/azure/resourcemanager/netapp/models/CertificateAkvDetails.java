@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -25,13 +24,6 @@ public final class CertificateAkvDetails implements JsonSerializable<Certificate
      * The name of the bucket server certificate stored in the Azure Key Vault.
      */
     private String certificateName;
-
-    /*
-     * Optional resource ID of the managed identity that has access to the Azure Key Vault (AKV) secret. If a value is
-     * provided, it is used to find a matching entry in the account's collection of user-assigned managed identities. If
-     * no match is found, an exception is thrown. If no value is provided, the system-assigned managed identity is used.
-     */
-    private String userAssignedIdentity;
 
     /**
      * Creates an instance of CertificateAkvDetails class.
@@ -82,32 +74,6 @@ public final class CertificateAkvDetails implements JsonSerializable<Certificate
     }
 
     /**
-     * Get the userAssignedIdentity property: Optional resource ID of the managed identity that has access to the Azure
-     * Key Vault (AKV) secret. If a value is provided, it is used to find a matching entry in the account's collection
-     * of user-assigned managed identities. If no match is found, an exception is thrown. If no value is provided, the
-     * system-assigned managed identity is used.
-     * 
-     * @return the userAssignedIdentity value.
-     */
-    public String userAssignedIdentity() {
-        return this.userAssignedIdentity;
-    }
-
-    /**
-     * Set the userAssignedIdentity property: Optional resource ID of the managed identity that has access to the Azure
-     * Key Vault (AKV) secret. If a value is provided, it is used to find a matching entry in the account's collection
-     * of user-assigned managed identities. If no match is found, an exception is thrown. If no value is provided, the
-     * system-assigned managed identity is used.
-     * 
-     * @param userAssignedIdentity the userAssignedIdentity value to set.
-     * @return the CertificateAkvDetails object itself.
-     */
-    public CertificateAkvDetails withUserAssignedIdentity(String userAssignedIdentity) {
-        this.userAssignedIdentity = userAssignedIdentity;
-        return this;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -123,7 +89,6 @@ public final class CertificateAkvDetails implements JsonSerializable<Certificate
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("certificateKeyVaultUri", this.certificateKeyVaultUri);
         jsonWriter.writeStringField("certificateName", this.certificateName);
-        jsonWriter.writeStringField("userAssignedIdentity", this.userAssignedIdentity);
         return jsonWriter.writeEndObject();
     }
 
@@ -136,24 +101,15 @@ public final class CertificateAkvDetails implements JsonSerializable<Certificate
      * @throws IOException If an error occurs while reading the CertificateAkvDetails.
      */
     public static CertificateAkvDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CertificateAkvDetails deserializedCertificateAkvDetails = new CertificateAkvDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CertificateAkvDetails::new, (deserializedCertificateAkvDetails, fieldName, reader) -> {
                 if ("certificateKeyVaultUri".equals(fieldName)) {
                     deserializedCertificateAkvDetails.certificateKeyVaultUri = reader.getString();
                 } else if ("certificateName".equals(fieldName)) {
                     deserializedCertificateAkvDetails.certificateName = reader.getString();
-                } else if ("userAssignedIdentity".equals(fieldName)) {
-                    deserializedCertificateAkvDetails.userAssignedIdentity = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCertificateAkvDetails;
-        });
+            });
     }
 }

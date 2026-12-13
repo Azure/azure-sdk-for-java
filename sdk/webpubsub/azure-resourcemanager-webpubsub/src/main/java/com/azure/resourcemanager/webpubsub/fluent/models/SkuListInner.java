@@ -7,7 +7,6 @@ package com.azure.resourcemanager.webpubsub.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.webpubsub.models.Sku;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class SkuListInner implements JsonSerializable<SkuListInner> {
      * @throws IOException If an error occurs while reading the SkuListInner.
      */
     public static SkuListInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SkuListInner deserializedSkuListInner = new SkuListInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SkuListInner::new, (deserializedSkuListInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<Sku> value = reader.readArray(reader1 -> Sku.fromJson(reader1));
                     deserializedSkuListInner.value = value;
@@ -86,9 +81,6 @@ public final class SkuListInner implements JsonSerializable<SkuListInner> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSkuListInner;
-        });
+            });
     }
 }

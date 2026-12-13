@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -19,7 +21,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.FunctionsExtensionsClient;
 import com.azure.resourcemanager.appcontainers.models.DefaultErrorResponseErrorException;
 import reactor.core.publisher.Mono;
@@ -79,6 +80,8 @@ public final class FunctionsExtensionsClientImpl implements FunctionsExtensionsC
             Context context);
     }
 
+    private static final String TEXT_PLAIN = "text/plain";
+
     /**
      * Proxies a Functions host call to the function app backed by the container app.
      * 
@@ -94,12 +97,9 @@ public final class FunctionsExtensionsClientImpl implements FunctionsExtensionsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<String>> invokeFunctionsHostWithResponseAsync(String resourceGroupName,
         String containerAppName, String revisionName, String functionAppName) {
-        final String accept = "text/plain";
-        return FluxUtil
-            .withContext(context -> service.invokeFunctionsHost(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, functionAppName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.invokeFunctionsHost(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, containerAppName,
+            revisionName, functionAppName, TEXT_PLAIN, context), () -> this.client.getContext());
     }
 
     /**
@@ -121,40 +121,16 @@ public final class FunctionsExtensionsClientImpl implements FunctionsExtensionsC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Proxies a Functions host call to the function app backed by the container app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param revisionName Name of the Container App Revision.
-     * @param functionAppName Name of the Function.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a sequence of textual characters along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<String> invokeFunctionsHostWithResponse(String resourceGroupName, String containerAppName,
         String revisionName, String functionAppName, Context context) {
-        final String accept = "text/plain";
         return service.invokeFunctionsHostSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, functionAppName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, functionAppName,
+            TEXT_PLAIN, context);
     }
 
-    /**
-     * Proxies a Functions host call to the function app backed by the container app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param revisionName Name of the Container App Revision.
-     * @param functionAppName Name of the Function.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a sequence of textual characters.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public String invokeFunctionsHost(String resourceGroupName, String containerAppName, String revisionName,
         String functionAppName) {

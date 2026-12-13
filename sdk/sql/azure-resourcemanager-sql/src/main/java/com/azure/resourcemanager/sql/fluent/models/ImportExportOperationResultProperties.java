@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.PrivateEndpointConnectionRequestStatus;
 import java.io.IOException;
@@ -195,13 +194,9 @@ public final class ImportExportOperationResultProperties
      * @throws IOException If an error occurs while reading the ImportExportOperationResultProperties.
      */
     public static ImportExportOperationResultProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImportExportOperationResultProperties deserializedImportExportOperationResultProperties
-                = new ImportExportOperationResultProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImportExportOperationResultProperties::new,
+            (deserializedImportExportOperationResultProperties, fieldName, reader) -> {
                 if ("requestId".equals(fieldName)) {
                     deserializedImportExportOperationResultProperties.requestId
                         = reader.getNullable(nonNullReader -> UUID.fromString(nonNullReader.getString()));
@@ -229,9 +224,6 @@ public final class ImportExportOperationResultProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImportExportOperationResultProperties;
-        });
+            });
     }
 }

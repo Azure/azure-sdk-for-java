@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.models.SvmPeerCommandResponseProperties;
 import java.io.IOException;
@@ -67,21 +66,14 @@ public final class SvmPeerCommandResponseInner implements JsonSerializable<SvmPe
      * @throws IOException If an error occurs while reading the SvmPeerCommandResponseInner.
      */
     public static SvmPeerCommandResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SvmPeerCommandResponseInner deserializedSvmPeerCommandResponseInner = new SvmPeerCommandResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SvmPeerCommandResponseInner::new, (deserializedSvmPeerCommandResponseInner, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedSvmPeerCommandResponseInner.properties
                         = SvmPeerCommandResponseProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSvmPeerCommandResponseInner;
-        });
+            });
     }
 }

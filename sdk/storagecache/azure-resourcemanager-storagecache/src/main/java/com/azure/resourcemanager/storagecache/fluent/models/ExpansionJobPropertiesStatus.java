@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.models.ExpansionJobStatusType;
 import java.io.IOException;
@@ -132,12 +131,8 @@ public final class ExpansionJobPropertiesStatus implements JsonSerializable<Expa
      * @throws IOException If an error occurs while reading the ExpansionJobPropertiesStatus.
      */
     public static ExpansionJobPropertiesStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpansionJobPropertiesStatus deserializedExpansionJobPropertiesStatus = new ExpansionJobPropertiesStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpansionJobPropertiesStatus::new, (deserializedExpansionJobPropertiesStatus, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedExpansionJobPropertiesStatus.state
                         = ExpansionJobStatusType.fromString(reader.getString());
@@ -156,9 +151,6 @@ public final class ExpansionJobPropertiesStatus implements JsonSerializable<Expa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpansionJobPropertiesStatus;
-        });
+            });
     }
 }

@@ -61,10 +61,7 @@ public final class EdgeMachineSecuritySettingsImpl
     }
 
     public EdgeMachineSecuritySettings create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineSecuritySettingsOperations()
-            .createOrUpdate(resourceGroupName, edgeMachineName, securitySettingsName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public EdgeMachineSecuritySettings create(Context context) {
@@ -86,10 +83,7 @@ public final class EdgeMachineSecuritySettingsImpl
     }
 
     public EdgeMachineSecuritySettings apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineSecuritySettingsOperations()
-            .createOrUpdate(resourceGroupName, edgeMachineName, securitySettingsName, this.innerModel(), Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public EdgeMachineSecuritySettings apply(Context context) {
@@ -103,17 +97,19 @@ public final class EdgeMachineSecuritySettingsImpl
         com.azure.resourcemanager.azurestackhci.AzureStackHciManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.edgeMachineName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "edgeMachines");
-        this.securitySettingsName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "securitySettings");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/securitySettings/{securitySettingsName}",
+            "resourceGroupName");
+        this.edgeMachineName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/securitySettings/{securitySettingsName}",
+            "edgeMachineName");
+        this.securitySettingsName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/securitySettings/{securitySettingsName}",
+            "securitySettingsName");
     }
 
     public EdgeMachineSecuritySettings refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineSecuritySettingsOperations()
-            .getWithResponse(resourceGroupName, edgeMachineName, securitySettingsName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public EdgeMachineSecuritySettings refresh(Context context) {

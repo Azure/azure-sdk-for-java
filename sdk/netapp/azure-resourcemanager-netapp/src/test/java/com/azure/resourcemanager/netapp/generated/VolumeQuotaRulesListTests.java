@@ -13,13 +13,13 @@ public final class VolumeQuotaRulesListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeQuotaRulesList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Succeeded\",\"quotaSizeInKiBs\":3361403308892839308,\"quotaType\":\"IndividualUserQuota\",\"quotaTarget\":\"lbjbsyb\"},\"location\":\"wrv\",\"tags\":{\"paslthaqfxssmwu\":\"gmfpgvmp\",\"zpdrhneu\":\"wbdsr\",\"ircgpikpz\":\"owqkdwytisi\",\"rmbzo\":\"mejzanlfzxia\"},\"id\":\"okixrjqcir\",\"name\":\"zpfrla\",\"type\":\"szrnwo\"},{\"properties\":{\"provisioningState\":\"Succeeded\",\"quotaSizeInKiBs\":2655439268574784215,\"quotaType\":\"IndividualUserQuota\",\"quotaTarget\":\"lwbtlhf\"},\"location\":\"jcdh\",\"tags\":{\"rqmq\":\"jvfbgofelja\",\"tvsexsowuel\":\"ldvriiiojnalghfk\",\"wws\":\"qhhahhxvrhmzkwpj\",\"qxujxukndxd\":\"ughftqsx\"},\"id\":\"grjguufzd\",\"name\":\"syqtfi\",\"type\":\"whbotzingamv\"},{\"properties\":{\"provisioningState\":\"Accepted\",\"quotaSizeInKiBs\":7578366703491273982,\"quotaType\":\"IndividualGroupQuota\",\"quotaTarget\":\"phqamvdkfwynwcvt\"},\"location\":\"kayh\",\"tags\":{\"kzwpcnpw\":\"vyqia\"},\"id\":\"cjaesgvvs\",\"name\":\"cyajguqf\",\"type\":\"wygzlvdnkfxusem\"}],\"nextLink\":\"zrmuhapfcqdps\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\",\"quotaSizeInKiBs\":2090164582842967702,\"quotaType\":\"IndividualUserQuota\",\"quotaTarget\":\"hqxvcxgfrpdsofbs\"},\"location\":\"nsvbuswdv\",\"tags\":{\"wnopqgikyzirtx\":\"bycnunvjsrtkf\",\"ilqu\":\"yuxzejntpsewgi\",\"eoxorggufhyao\":\"rydxtqm\"},\"id\":\"tbghhavgrvkf\",\"name\":\"ovjzhpjbibgjmfx\",\"type\":\"mv\"},{\"properties\":{\"provisioningState\":\"Updating\",\"quotaSizeInKiBs\":6109993492117712320,\"quotaType\":\"IndividualGroupQuota\",\"quotaTarget\":\"bkfezzxscyhwzdgi\"},\"location\":\"jbzbomvzzbtdcq\",\"tags\":{\"n\":\"iyujviylwdshfs\",\"rymsgaojfmw\":\"bgye\"},\"id\":\"cotmr\",\"name\":\"hirctymoxoftpipi\",\"type\":\"yczuhxacpq\"}],\"nextLink\":\"ihhyuspskasd\"}")
             .toObject(VolumeQuotaRulesList.class);
-        Assertions.assertEquals("wrv", model.value().get(0).location());
-        Assertions.assertEquals("gmfpgvmp", model.value().get(0).tags().get("paslthaqfxssmwu"));
-        Assertions.assertEquals(3361403308892839308L, model.value().get(0).quotaSizeInKiBs());
+        Assertions.assertEquals("nsvbuswdv", model.value().get(0).location());
+        Assertions.assertEquals("bycnunvjsrtkf", model.value().get(0).tags().get("wnopqgikyzirtx"));
+        Assertions.assertEquals(2090164582842967702L, model.value().get(0).quotaSizeInKiBs());
         Assertions.assertEquals(QuotaType.INDIVIDUAL_USER_QUOTA, model.value().get(0).quotaType());
-        Assertions.assertEquals("lbjbsyb", model.value().get(0).quotaTarget());
-        Assertions.assertEquals("zrmuhapfcqdps", model.nextLink());
+        Assertions.assertEquals("hqxvcxgfrpdsofbs", model.value().get(0).quotaTarget());
+        Assertions.assertEquals("ihhyuspskasd", model.nextLink());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class RetargetScheduleProperties implements JsonSerializable<Retarg
      * @throws IOException If an error occurs while reading the RetargetScheduleProperties.
      */
     public static RetargetScheduleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RetargetScheduleProperties deserializedRetargetScheduleProperties = new RetargetScheduleProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RetargetScheduleProperties::new, (deserializedRetargetScheduleProperties, fieldName, reader) -> {
                 if ("currentResourceId".equals(fieldName)) {
                     deserializedRetargetScheduleProperties.currentResourceId = reader.getString();
                 } else if ("targetResourceId".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class RetargetScheduleProperties implements JsonSerializable<Retarg
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRetargetScheduleProperties;
-        });
+            });
     }
 }
