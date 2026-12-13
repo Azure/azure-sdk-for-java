@@ -4,6 +4,9 @@
 
 ### Features Added
 
+- Added `UrlBuilder.encodePathSegment(String)`, which percent-encodes a URL path segment the same way `@PathParam`
+  values are encoded.
+
 ### Breaking Changes
 
 ### Bugs Fixed
