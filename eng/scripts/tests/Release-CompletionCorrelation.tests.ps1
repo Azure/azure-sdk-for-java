@@ -141,9 +141,8 @@ Describe 'Java manual release-plan ID forwarding' -Tag 'UnitTest' {
         @(Find-YamlMap $manual stage Signing)[0].dependsOn | Should -BeExactly '${{parameters.DependsOn}}'
     }
 
-    It 'checks approval in Build after hashing artifacts and creating APIView revisions, not in Release or patch Build' {
+    It 'checks approval in Build after hashing artifacts and creating APIView revisions, not in Release' {
         $ci = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/jobs/ci.yml') -Raw)
-        $patch = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/stages/archetype-sdk-client-patch.yml') -Raw)
         $build = @(Find-YamlMap $ci job Build)[0]
         $approval = '/eng/common/pipelines/templates/steps/get-package-approval-status.yml'
         $wrapper = '/eng/pipelines/templates/steps/check-package-approval.yml'
@@ -164,11 +163,28 @@ Describe 'Java manual release-plan ID forwarding' -Tag 'UnitTest' {
         @($filter.Keys) | Should -Be @('${{ if not(or(contains(artifact.name, ''-spark''), contains(artifact.name, ''azure-cosmos-test''))) }}')
         @($filter.Values)[0][0] | Should -BeExactly '$(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json'
         @(Find-YamlMap $build template $approval).Count | Should -Be 0
-        foreach ($document in @($manual, $auto, $patch)) {
+        foreach ($document in @($manual, $auto)) {
             @(Find-YamlMap $document template $approval).Count | Should -Be 0
             @(Find-YamlMap $document template $wrapper).Count | Should -Be 0
             @(Find-YamlMap $document Operation CheckPackageApproval).Count | Should -Be 0
         }
+    }
+
+    It 'checks approval in patch Build after creating APIView revisions, with the same exemptions' {
+        $patch = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/stages/archetype-sdk-client-patch.yml') -Raw)
+        $patchBuild = @(Find-YamlMap $patch job Build)[0]
+        $wrapper = '/eng/pipelines/templates/steps/check-package-approval.yml'
+        $guard = @($patchBuild.steps | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.Contains('${{ if gt(length(parameters.Artifacts), 0) }}') })
+        $guard.Count | Should -Be 1
+        $guarded = @($guard[0]['${{ if gt(length(parameters.Artifacts), 0) }}'])
+        @($guarded | ForEach-Object { $_.template }) | Should -Be @(
+            '/eng/common/pipelines/templates/steps/create-apiview-revision.yml',
+            $wrapper
+        )
+        @(Find-YamlMap $patch template '/eng/common/pipelines/templates/steps/get-package-approval-status.yml').Count | Should -Be 0
+        $filter = $guarded[1].parameters.PackageInfoFiles[0]['${{ each artifact in parameters.Artifacts }}'][0]
+        @($filter.Keys) | Should -Be @('${{ if not(or(contains(artifact.name, ''-spark''), contains(artifact.name, ''azure-cosmos-test''))) }}')
+        @($filter.Values)[0][0] | Should -BeExactly '$(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json'
     }
 
     It 'skips CLI install and approval when every artifact is exempt' {
