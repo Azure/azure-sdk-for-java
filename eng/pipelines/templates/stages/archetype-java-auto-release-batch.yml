@@ -265,12 +265,7 @@ stages:
 
       - job: PublishDevFeedPackage
         displayName: Publish auto-release packages to Java Dev feed
-        condition: >-
-          and(
-            succeeded(),
-            or(ne('${{ parameters.PublicFeedUrl }}', 'maven.org'), eq(dependencies.PublishESRPPackage.result, 'Succeeded')),
-            ne(variables['Skip.PublishPackage'], 'true')
-          )
+        condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
         timeoutInMinutes: 120
         dependsOn:
           - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:

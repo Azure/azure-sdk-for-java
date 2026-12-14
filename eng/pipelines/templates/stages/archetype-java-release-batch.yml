@@ -260,12 +260,7 @@ stages:
 
         - job: PublishDevFeedPackage
           displayName: "Publish to Java Dev feed"
-          condition: >-
-            and(
-              succeeded(),
-              or(ne('${{ parameters.PublicFeedUrl }}', 'maven.org'), eq(dependencies.PublishESRPPackage.result, 'Succeeded')),
-              ne(variables['Skip.PublishPackage'], 'true')
-            )
+          condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
           # This timeout shouldn't be necessary once we're able to parallelize better. Right now,
           # this is here to ensure larger areas (30+) libraries don't time out.
           timeoutInMinutes: 120

@@ -124,8 +124,7 @@ Describe 'Java manual release-plan ID forwarding' -Tag 'UnitTest' {
         $autoCompletion.inputs.azureSubscription | Should -BeExactly 'opensource-api-connection'
         $autoCompletion.inputs.scriptType | Should -BeExactly 'pscore'
         $autoCompletion.inputs.workingDirectory | Should -BeExactly '$(Pipeline.Workspace)'
-        $autoPublish.condition | Should -Match ([regex]::Escape("ne(variables['Skip.PublishPackage'], 'true')"))
-        $autoPublish.condition | Should -Match ([regex]::Escape("eq(dependencies.PublishESRPPackage.result, 'Succeeded')"))
+        $autoPublish.condition | Should -BeExactly 'and(succeeded(), ne(variables[''Skip.PublishPackage''], ''true''))'
         $autoStage.condition | Should -Match 'ResolveAutoReleasePackages.resolve.HasAutoReleaseArtifacts'
         $autoStage.condition | Should -Match "ne\(variables\['Skip.Release'\], 'true'\)"
     }
