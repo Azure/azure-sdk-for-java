@@ -6,6 +6,7 @@ import com.azure.cosmos.implementation.DocumentCollection;
 import com.azure.cosmos.implementation.ImplementationBridgeHelpers;
 import com.azure.cosmos.implementation.PathsHelper;
 import com.azure.cosmos.implementation.caches.RxCollectionCache;
+import com.azure.cosmos.implementation.clienttelemetry.ClientCorrelationTagClaimRegistry;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetryMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.MetricCategory;
 import com.azure.cosmos.implementation.clienttelemetry.TagName;
@@ -19,27 +20,25 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.EnumSet;
-import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Tracks PPCB failed-over partition counts per container as sparse Micrometer gauges. */
 public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
     private static final Logger LOGGER = LoggerFactory.getLogger(PerPartitionCircuitBreakerMetrics.class);
-    private static final Object ACTIVE_CLAIMS_LOCK = new Object();
-    private static final Map<MeterRegistry, Set<String>> ACTIVE_CLAIMS_BY_REGISTRY = new IdentityHashMap<>();
+    private static final ClientCorrelationTagClaimRegistry CLAIM_REGISTRY = new ClientCorrelationTagClaimRegistry();
 
     private final MeterRegistry registry;
+    private final ClientCorrelationTagClaimRegistry.Claim tagClaim;
     private final Tag clientTag;
     private final String escapedAccount;
     private final RxCollectionCache collectionCache;
     private final CosmosClientTelemetryConfig telemetryConfig;
     private final ConcurrentHashMap<String, ContainerGauge> gaugesByContainer = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, String> ridToContainer = new ConcurrentHashMap<>();
-    private volatile Map<String, AtomicLong> failedOverCountByCollectionRid;
+    private final AtomicReference<Map<String, AtomicLong>> failedOverCountByCollectionRid = new AtomicReference<>();
     private volatile boolean breakerEnabled = true;
     private volatile boolean closed;
 
@@ -47,51 +46,15 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
                                              RxCollectionCache collectionCache,
                                              CosmosClientTelemetryConfig telemetryConfig) {
         this.registry = registry;
-        this.clientTag = claimClientTag(registry, clientTag);
+        this.tagClaim = CLAIM_REGISTRY.claim(registry, clientTag, this);
+        this.clientTag = this.tagClaim != null ? this.tagClaim.getTag() : clientTag;
         this.escapedAccount = account == null ? "NONE" : ClientTelemetryMetrics.escape(account);
         this.collectionCache = collectionCache;
         this.telemetryConfig = telemetryConfig;
     }
 
     void bindCounterSource(Map<String, AtomicLong> failedOverCountByCollectionRid) {
-        this.failedOverCountByCollectionRid = failedOverCountByCollectionRid;
-    }
-
-    private static Tag claimClientTag(MeterRegistry registry, Tag clientTag) {
-        if (registry == null || clientTag == null) {
-            return clientTag;
-        }
-        String key = clientTag.getKey();
-        String requestedValue = clientTag.getValue();
-        synchronized (ACTIVE_CLAIMS_LOCK) {
-            Set<String> claimed = ACTIVE_CLAIMS_BY_REGISTRY.computeIfAbsent(registry, ignored -> new HashSet<>());
-            if (claimed.add(requestedValue)) {
-                return clientTag;
-            }
-            // '#' is always percent-encoded by ClientTelemetryMetrics.escape(), so a suffixed value cannot match a real client ID.
-            int suffix = 2;
-            String candidate = requestedValue + "#" + suffix;
-            while (!claimed.add(candidate)) {
-                suffix++;
-                candidate = requestedValue + "#" + suffix;
-            }
-            return Tag.of(key, candidate);
-        }
-    }
-
-    private static void releaseClientTag(MeterRegistry registry, Tag clientTag) {
-        if (registry == null || clientTag == null) {
-            return;
-        }
-        synchronized (ACTIVE_CLAIMS_LOCK) {
-            Set<String> claimed = ACTIVE_CLAIMS_BY_REGISTRY.get(registry);
-            if (claimed != null) {
-                claimed.remove(clientTag.getValue());
-                if (claimed.isEmpty()) {
-                    ACTIVE_CLAIMS_BY_REGISTRY.remove(registry);
-                }
-            }
-        }
+        this.failedOverCountByCollectionRid.set(failedOverCountByCollectionRid);
     }
 
     private static ImplementationBridgeHelpers.CosmosClientTelemetryConfigHelper.CosmosClientTelemetryConfigAccessor telemetryConfigAccessor() {
@@ -192,17 +155,8 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
         });
     }
 
-    private long readCount(String collectionRid) {
-        Map<String, AtomicLong> counts = this.failedOverCountByCollectionRid;
-        if (counts == null || collectionRid == null) {
-            return 0L;
-        }
-        AtomicLong counter = counts.get(collectionRid);
-        return counter == null ? 0L : Math.max(0L, counter.get());
-    }
-
     private boolean hasTrackedCounter(String collectionRid) {
-        Map<String, AtomicLong> counts = this.failedOverCountByCollectionRid;
+        Map<String, AtomicLong> counts = this.failedOverCountByCollectionRid.get();
         return counts != null && counts.containsKey(collectionRid);
     }
 
@@ -218,20 +172,26 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
             if (this.closed || !this.breakerEnabled || !this.isMetricEnabled() || !this.hasTrackedCounter(collectionRid)) {
                 return null;
             }
-            ContainerGauge created = new ContainerGauge(collectionRid);
+            ContainerGauge created = new ContainerGauge(this.failedOverCountByCollectionRid, collectionRid);
             created.gauge = Gauge.builder(
                     CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString(),
                     created,
-                    target -> this.readCount(target.rid))
+                    ContainerGauge::readCount)
                 .description("Number of partition ranges with at least one unavailable region in PPCB")
                 .baseUnit("count")
                 .tags(Tags.of(this.clientTag, Tag.of(TagName.Container.toString(), key)))
                 .register(this.registry);
+            if (this.tagClaim != null && created.gauge != null) {
+                this.tagClaim.recordMeterId(created.gauge.getId());
+            }
             return created;
         });
         if (entry != null && (this.closed || !this.breakerEnabled || !this.isMetricEnabled())) {
             if (this.gaugesByContainer.remove(container, entry)) {
                 this.registry.remove(entry.gauge);
+                if (this.tagClaim != null && entry.gauge != null) {
+                    this.tagClaim.forgetMeterId(entry.gauge.getId());
+                }
             }
             return;
         }
@@ -245,6 +205,9 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
             for (String container : this.gaugesByContainer.keySet()) {
                 this.gaugesByContainer.computeIfPresent(container, (key, entry) -> {
                     this.registry.remove(entry.gauge);
+                    if (this.tagClaim != null && entry.gauge != null) {
+                        this.tagClaim.forgetMeterId(entry.gauge.getId());
+                    }
                     return null;
                 });
             }
@@ -265,16 +228,30 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
         try {
             this.removeGauges();
         } finally {
-            releaseClientTag(this.registry, this.clientTag);
+            if (this.tagClaim != null) {
+                this.tagClaim.release();
+            }
         }
     }
 
     private static final class ContainerGauge {
+        private final AtomicReference<Map<String, AtomicLong>> counterSourceRef;
         private volatile String rid;
         private volatile Gauge gauge;
 
-        private ContainerGauge(String rid) {
+        private ContainerGauge(AtomicReference<Map<String, AtomicLong>> counterSourceRef, String rid) {
+            this.counterSourceRef = counterSourceRef;
             this.rid = rid;
+        }
+
+        private double readCount() {
+            Map<String, AtomicLong> counts = this.counterSourceRef.get();
+            String currentRid = this.rid;
+            if (counts == null || currentRid == null) {
+                return 0.0d;
+            }
+            AtomicLong counter = counts.get(currentRid);
+            return counter == null ? 0.0d : (double) Math.max(0L, counter.get());
         }
     }
 }

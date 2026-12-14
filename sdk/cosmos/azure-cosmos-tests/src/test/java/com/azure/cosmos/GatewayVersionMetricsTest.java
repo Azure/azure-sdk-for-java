@@ -35,12 +35,14 @@ import org.apache.commons.lang3.reflect.FieldUtils;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.net.URI;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -647,5 +649,111 @@ public class GatewayVersionMetricsTest {
         } finally {
             flakyRemoveRegistry.close();
         }
+    }
+
+    @Test(groups = "unit")
+    public void droppedMetricsWithoutCloseIsGarbageCollectedAndAbandonedClaimIsReused() throws Exception {
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        CosmosClientTelemetryConfig config = telemetryConfig(registry, new CosmosMicrometerMetricsOptions());
+        Tag sharedTag = Tag.of(CORRELATION_TAG_KEY, "abandoned-gw-client");
+        try {
+            WeakReference<?>[] refs = registerAbandonedGatewayVersionMetrics(registry, sharedTag, config);
+            assertGarbageCollected(refs[0], "GatewayVersionMetrics");
+            assertGarbageCollected(refs[1], "captured client state");
+
+            // Orphaned gauge reports NaN once target is GC'd.
+            assertThat(registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "abandoned-gw-client").gauge().value())
+                .isNaN();
+
+            // A new client claiming the same correlation ID prunes the dead claim, removes the orphaned NaN gauge,
+            // and reuses the unsuffixed tag with live updates.
+            AtomicBoolean active = new AtomicBoolean(false);
+            try (GatewayVersionMetrics replacement = new GatewayVersionMetrics(
+                registry, sharedTag, config, active::get)) {
+
+                assertThat(registry.find(METER_NAME).gauges()).hasSize(1);
+                Gauge replacementGauge = registry.get(METER_NAME)
+                    .tag(CORRELATION_TAG_KEY, "abandoned-gw-client")
+                    .gauge();
+                assertThat(replacementGauge.value()).isEqualTo(0.0d);
+                active.set(true);
+                assertThat(replacementGauge.value()).isEqualTo(1.0d);
+            }
+            assertThat(registry.find(METER_NAME).gauges()).isEmpty();
+        } finally {
+            registry.close();
+        }
+    }
+
+    @Test(groups = "unit")
+    public void discardedMeterRegistryWithoutCloseIsGarbageCollectedAndPruned() throws Exception {
+        WeakReference<?>[] refs = registerGatewayVersionMetricsOnTemporaryRegistry();
+        assertGarbageCollected(refs[0], "discarded MeterRegistry");
+        assertGarbageCollected(refs[1], "GatewayVersionMetrics on discarded registry");
+
+        // Trigger pruning via another registry's claim/release and verify cleared registry key is removed.
+        SimpleMeterRegistry liveRegistry = new SimpleMeterRegistry();
+        CosmosClientTelemetryConfig liveConfig = telemetryConfig(liveRegistry, new CosmosMicrometerMetricsOptions());
+        try (GatewayVersionMetrics live = new GatewayVersionMetrics(
+            liveRegistry, Tag.of(CORRELATION_TAG_KEY, "live-client"), liveConfig, () -> true)) {
+            assertThat(liveRegistry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "live-client").gauge().value())
+                .isEqualTo(1.0d);
+        } finally {
+            liveRegistry.close();
+        }
+
+        Object claimRegistry = FieldUtils.readStaticField(GatewayVersionMetrics.class, "CLAIM_REGISTRY", true);
+        @SuppressWarnings("unchecked")
+        Map<WeakReference<?>, Map<String, ?>> claimsByRegistry =
+            (Map<WeakReference<?>, Map<String, ?>>) FieldUtils.readField(claimRegistry, "claimsByRegistry", true);
+        assertThat(claimsByRegistry.keySet()).noneMatch(key -> key.get() == null);
+        assertThat(claimsByRegistry.values()).noneMatch(claims -> claims.containsKey("temp-reg-client"));
+    }
+
+    private static WeakReference<?>[] registerAbandonedGatewayVersionMetrics(
+        MeterRegistry registry,
+        Tag tag,
+        CosmosClientTelemetryConfig config) {
+
+        Object simulatedClientState = new Object();
+        AtomicBoolean state = new AtomicBoolean(true);
+        GatewayVersionMetrics abandoned = new GatewayVersionMetrics(
+            registry,
+            tag,
+            config,
+            () -> simulatedClientState.hashCode() != 0 && state.get());
+        assertThat(registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, tag.getValue()).gauge().value())
+            .isEqualTo(1.0d);
+        return new WeakReference<?>[] {
+            new WeakReference<>(abandoned),
+            new WeakReference<>(simulatedClientState)
+        };
+    }
+
+    private static WeakReference<?>[] registerGatewayVersionMetricsOnTemporaryRegistry() {
+        SimpleMeterRegistry temporaryRegistry = new SimpleMeterRegistry();
+        CosmosClientTelemetryConfig config = telemetryConfig(temporaryRegistry, new CosmosMicrometerMetricsOptions());
+        GatewayVersionMetrics metrics = new GatewayVersionMetrics(
+            temporaryRegistry, Tag.of(CORRELATION_TAG_KEY, "temp-reg-client"), config, () -> true);
+        assertThat(temporaryRegistry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "temp-reg-client").gauge().value())
+            .isEqualTo(1.0d);
+        return new WeakReference<?>[] {
+            new WeakReference<>(temporaryRegistry),
+            new WeakReference<>(metrics)
+        };
+    }
+
+    private static void assertGarbageCollected(WeakReference<?> ref, String description) throws InterruptedException {
+        for (int i = 0; i < 60 && ref.get() != null; i++) {
+            System.gc();
+            byte[] allocation = new byte[256 * 1024];
+            if (allocation.length == 0) {
+                throw new AssertionError("unreachable");
+            }
+            Thread.sleep(50);
+        }
+        assertThat(ref.get())
+            .as("Expected %s to be eligible for GC without close()", description)
+            .isNull();
     }
 }

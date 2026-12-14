@@ -13,10 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.EnumSet;
-import java.util.HashSet;
-import java.util.IdentityHashMap;
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
@@ -28,14 +24,13 @@ import java.util.function.BooleanSupplier;
  */
 public final class GatewayVersionMetrics implements AutoCloseable {
     private static final Logger LOGGER = LoggerFactory.getLogger(GatewayVersionMetrics.class);
-    private static final Object ACTIVE_CLAIMS_LOCK = new Object();
-    private static final Map<MeterRegistry, Set<String>> ACTIVE_CLAIMS_BY_REGISTRY = new IdentityHashMap<>();
+    private static final ClientCorrelationTagClaimRegistry CLAIM_REGISTRY = new ClientCorrelationTagClaimRegistry();
 
     private final MeterRegistry registry;
     private final CosmosClientTelemetryConfig telemetryConfig;
     private final BooleanSupplier isGatewayV2ActiveSupplier;
     private final AtomicBoolean scrapeFailureLogged = new AtomicBoolean(false);
-    private Tag claimedClientTag;
+    private ClientCorrelationTagClaimRegistry.Claim tagClaim;
     private Gauge gauge;
     private volatile boolean closed;
 
@@ -67,8 +62,9 @@ public final class GatewayVersionMetrics implements AutoCloseable {
                 return;
             }
 
-            Tag claimed = claimClientTag(registry, clientTag);
-            this.claimedClientTag = claimed;
+            ClientCorrelationTagClaimRegistry.Claim claim = CLAIM_REGISTRY.claim(registry, clientTag, this);
+            this.tagClaim = claim;
+            Tag claimed = claim != null ? claim.getTag() : clientTag;
             this.gauge = Gauge.builder(
                     CosmosMetricName.GATEWAY_V2_ENABLED.toString(),
                     this,
@@ -76,17 +72,22 @@ public final class GatewayVersionMetrics implements AutoCloseable {
                 .description("Indicates whether Gateway V2 (thin client) routing is currently active for the client (1.0 = active, 0.0 = inactive)")
                 .tags(Tags.of(claimed))
                 .register(registry);
+            if (claim != null && this.gauge != null) {
+                claim.recordMeterId(this.gauge.getId());
+            }
         } catch (Throwable t) {
             LOGGER.warn("Could not register '{}' gauge", CosmosMetricName.GATEWAY_V2_ENABLED, t);
             try {
-                releaseClientTag(this.registry, this.claimedClientTag);
+                if (this.tagClaim != null) {
+                    this.tagClaim.release();
+                }
             } catch (Throwable releaseError) {
                 LOGGER.warn(
                     "Could not release '{}' gauge client correlation tag claim after registration failure",
                     CosmosMetricName.GATEWAY_V2_ENABLED,
                     releaseError);
             } finally {
-                this.claimedClientTag = null;
+                this.tagClaim = null;
                 this.gauge = null;
             }
         }
@@ -94,43 +95,6 @@ public final class GatewayVersionMetrics implements AutoCloseable {
 
     private static ImplementationBridgeHelpers.CosmosClientTelemetryConfigHelper.CosmosClientTelemetryConfigAccessor telemetryConfigAccessor() {
         return ImplementationBridgeHelpers.CosmosClientTelemetryConfigHelper.getCosmosClientTelemetryConfigAccessor();
-    }
-
-    private static Tag claimClientTag(MeterRegistry registry, Tag clientTag) {
-        if (registry == null || clientTag == null) {
-            return clientTag;
-        }
-        String key = clientTag.getKey();
-        String requestedValue = clientTag.getValue();
-        synchronized (ACTIVE_CLAIMS_LOCK) {
-            Set<String> claimed = ACTIVE_CLAIMS_BY_REGISTRY.computeIfAbsent(registry, ignored -> new HashSet<>());
-            if (claimed.add(requestedValue)) {
-                return clientTag;
-            }
-            // '#' is always percent-encoded by ClientTelemetryMetrics.escape(), so a suffixed value cannot match a real client ID.
-            int suffix = 2;
-            String candidate = requestedValue + "#" + suffix;
-            while (!claimed.add(candidate)) {
-                suffix++;
-                candidate = requestedValue + "#" + suffix;
-            }
-            return Tag.of(key, candidate);
-        }
-    }
-
-    private static void releaseClientTag(MeterRegistry registry, Tag clientTag) {
-        if (registry == null || clientTag == null) {
-            return;
-        }
-        synchronized (ACTIVE_CLAIMS_LOCK) {
-            Set<String> claimed = ACTIVE_CLAIMS_BY_REGISTRY.get(registry);
-            if (claimed != null) {
-                claimed.remove(clientTag.getValue());
-                if (claimed.isEmpty()) {
-                    ACTIVE_CLAIMS_BY_REGISTRY.remove(registry);
-                }
-            }
-        }
     }
 
     private boolean isMetricEnabled() {
@@ -189,14 +153,16 @@ public final class GatewayVersionMetrics implements AutoCloseable {
         } finally {
             this.gauge = null;
             try {
-                releaseClientTag(this.registry, this.claimedClientTag);
+                if (this.tagClaim != null) {
+                    this.tagClaim.release();
+                }
             } catch (Throwable t) {
                 LOGGER.warn(
                     "Could not release '{}' gauge client correlation tag claim",
                     CosmosMetricName.GATEWAY_V2_ENABLED,
                     t);
             } finally {
-                this.claimedClientTag = null;
+                this.tagClaim = null;
             }
         }
     }
