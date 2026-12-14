@@ -6,6 +6,7 @@ package com.azure.storage.blob.specialized.cryptography;
 import com.azure.core.credential.AzureSasCredential;
 import com.azure.core.http.HttpClient;
 import com.azure.core.http.HttpHeaderName;
+import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.HttpRequest;
@@ -23,12 +24,14 @@ import com.azure.storage.blob.BlobAsyncClient;
 import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobClientBuilder;
 import com.azure.storage.blob.implementation.util.BlobUserAgentModificationPolicy;
+import com.azure.storage.blob.models.CustomerProvidedKey;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.Utility;
 import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.common.policy.RequestRetryOptions;
 import com.azure.storage.common.policy.RetryPolicyType;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -43,10 +46,12 @@ import java.io.IOException;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -55,6 +60,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -97,6 +103,69 @@ public class EncryptedBlobClientBuilderTests {
 
     static HttpRequest request(String url) {
         return new HttpRequest(HttpMethod.HEAD, url);
+    }
+
+    @Test
+    public void defaultRequestPrioritySentByEncryptedClients() {
+        HttpHeaderName requestPriority = HttpHeaderName.fromString("x-ms-request-priority");
+        List<HttpRequest> requests = new CopyOnWriteArrayList<>();
+        HttpClient httpClient = new WireTapHttpClient(
+            request -> Mono.just(new MockHttpResponse(request, 200,
+                new HttpHeaders().set(HttpHeaderName.CONTENT_LENGTH, "0").set(HttpHeaderName.ETAG, "\"etag\""))),
+            requests::add);
+        CustomerProvidedKey customerProvidedKey
+            = new CustomerProvidedKey(Base64.getEncoder().encodeToString(randomData));
+
+        EncryptedBlobClient fromBuilder = new EncryptedBlobClientBuilder().endpoint(ENDPOINT)
+            .containerName("container")
+            .blobName("blob")
+            .credential(CREDENTIALS)
+            .key(new FakeKey("keyId", randomData), "keyWrapAlgorithm")
+            .httpClient(httpClient)
+            .defaultRequestPriority(5)
+            .buildEncryptedBlobClient();
+        fromBuilder.getProperties();
+        fromBuilder.getEncryptionScopeClient("scope").getProperties();
+        fromBuilder.getCustomerProvidedKeyClient(customerProvidedKey).getProperties();
+
+        BlobClientBuilder blobClientBuilder = new BlobClientBuilder().endpoint(ENDPOINT)
+            .containerName("container")
+            .blobName("blob")
+            .credential(CREDENTIALS)
+            .httpClient(httpClient)
+            .defaultRequestPriority(5);
+        new EncryptedBlobClientBuilder().blobClient(blobClientBuilder.buildClient())
+            .key(new FakeKey("keyId", randomData), "keyWrapAlgorithm")
+            .buildEncryptedBlobClient()
+            .getProperties();
+        StepVerifier.create(new EncryptedBlobClientBuilder().blobAsyncClient(blobClientBuilder.buildAsyncClient())
+            .key(new FakeKey("keyId", randomData), "keyWrapAlgorithm")
+            .buildEncryptedBlobAsyncClient()
+            .getProperties()).expectNextCount(1).verifyComplete();
+
+        assertEquals(5, requests.size());
+        for (HttpRequest request : requests) {
+            assertEquals("5", request.getHeaders().getValue(requestPriority));
+        }
+    }
+
+    @Test
+    public void unsetRequestPriorityIsOmittedByEncryptedClients() {
+        List<HttpRequest> requests = new CopyOnWriteArrayList<>();
+        new EncryptedBlobClientBuilder().endpoint(ENDPOINT)
+            .containerName("container")
+            .blobName("blob")
+            .credential(CREDENTIALS)
+            .key(new FakeKey("keyId", randomData), "keyWrapAlgorithm")
+            .httpClient(new WireTapHttpClient(
+                request -> Mono.just(
+                    new MockHttpResponse(request, 200, new HttpHeaders().set(HttpHeaderName.CONTENT_LENGTH, "0"))),
+                requests::add))
+            .buildEncryptedBlobClient()
+            .getProperties();
+
+        assertEquals(1, requests.size());
+        assertNull(requests.get(0).getHeaders().get(HttpHeaderName.fromString("x-ms-request-priority")));
     }
 
     /**

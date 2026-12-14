@@ -1094,6 +1094,32 @@ public class SessionTests {
 
         @ParameterizedTest
         @ValueSource(booleans = { true, false })
+        public void sessionAcquisitionSendsDefaultRequestPriority(boolean async) {
+            HttpHeaderName requestPriority = HttpHeaderName.fromString("x-ms-request-priority");
+            AtomicInteger acquisitions = new AtomicInteger();
+            List<HttpRequest> requests = new CopyOnWriteArrayList<>();
+            HttpClient transport = new WireTapHttpClient(request -> {
+                if (request.getHttpMethod() == HttpMethod.POST) {
+                    acquisitions.incrementAndGet();
+                    return sessionResponse(request, "priority");
+                }
+                return downloadResponse(request);
+            }, requests::add);
+
+            downloadFromDerivedClients(serviceClientBuilder().httpClient(transport)
+                .sessionContext(new SessionContext().setSessionMode(SessionMode.ENABLED))
+                .defaultRequestPriority(5), async);
+
+            assertEquals(1, acquisitions.get());
+            assertEquals(3, requests.size(), "Expected one CreateSession request and two downloads.");
+            for (HttpRequest request : requests) {
+                assertEquals("5", request.getHeaders().getValue(requestPriority),
+                    "Missing priority on " + request.getHttpMethod() + " " + request.getUrl());
+            }
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = { true, false })
         public void acquisitionFallsBackToBearerAfterClientRetriesAreExhausted(boolean async) {
             AtomicInteger attempts = new AtomicInteger();
             AtomicInteger bearerDownloads = new AtomicInteger();
