@@ -5,7 +5,6 @@ package com.azure.spring.cloud.appconfiguration.config.implementation.properties
 import java.util.List;
 
 import org.springframework.util.Assert;
-import org.springframework.util.StringUtils;
 
 import com.azure.spring.cloud.appconfiguration.config.implementation.ValidationUtil;
 

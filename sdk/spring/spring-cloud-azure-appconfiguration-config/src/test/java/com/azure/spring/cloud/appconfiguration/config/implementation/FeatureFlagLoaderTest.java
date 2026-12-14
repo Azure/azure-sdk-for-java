@@ -129,10 +129,10 @@ public class FeatureFlagLoaderTest {
         when(malformed.getClientFilters()).thenReturn(List.of());
         when(malformed.getValue()).thenReturn("{");
 
-        featureFlagClient.processFeatureFlags(List.of(new FeatureFlagConfigurationSetting("Valid", true), malformed),
+        featureFlagLoader.processFeatureFlags(List.of(new FeatureFlagConfigurationSetting("Valid", true), malformed),
             TEST_ENDPOINT);
 
-        List<Feature> features = featureFlagClient.getFeatureFlags();
+        List<Feature> features = featureFlagLoader.getFeatureFlags();
         assertEquals(1, features.size());
         assertTrue(features.get(0).isEnabled());
         assertEquals("Valid", features.get(0).getId());
@@ -177,10 +177,10 @@ public class FeatureFlagLoaderTest {
             return new WatchedConfigurationSettings(null, settings);
         });
 
-        featureFlagClient.loadFeatureFlags(clientMock, null, labels, null, context);
+        featureFlagLoader.loadFeatureFlags(clientMock, null, labels, null, context);
 
-        assertEquals(1, featureFlagClient.getFeatureFlags().size());
-        assertEquals(expectedEnabled, featureFlagClient.getFeatureFlags().get(0).isEnabled());
+        assertEquals(1, featureFlagLoader.getFeatureFlags().size());
+        assertEquals(expectedEnabled, featureFlagLoader.getFeatureFlags().get(0).isEnabled());
 
         String[] expectedLabels = expectedLoadOrder.replace("NO_LABEL", EMPTY_LABEL).split(",");
         ArgumentCaptor<SettingSelector> selectorCaptor = ArgumentCaptor.forClass(SettingSelector.class);

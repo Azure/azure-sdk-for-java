@@ -169,7 +169,7 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
         String[] labels = new AppConfigurationKeyValueSelector().setLabelFilter(labelFilter)
             .getLabelFilter(List.of("dev", "prod"));
         AppConfigurationApplicationSettingPropertySource source = new AppConfigurationApplicationSettingPropertySource(
-            TEST_STORE_NAME, clientMock, keyVaultClientFactoryMock, KEY_FILTER, labels, null, featureFlagClientMock);
+            TEST_STORE_NAME, clientMock, keyVaultClientFactoryMock, KEY_FILTER, labels, null, featureFlagLoaderMock);
 
         when(clientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenAnswer(invocation -> {
             SettingSelector selector = invocation.getArgument(0);
