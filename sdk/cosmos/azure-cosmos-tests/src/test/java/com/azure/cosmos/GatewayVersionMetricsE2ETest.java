@@ -205,9 +205,10 @@ public class GatewayVersionMetricsE2ETest extends TestSuiteBase {
     }
 
     @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = SETUP_TIMEOUT)
-    public void sharedRegistryDuplicateCorrelationIdCollisionAndIndependentClose() {
+    public void sharedRegistryMultipleClientsEmitIndependentGauges() {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
-        String sharedCorrelationId = "gw-v2-e2e-" + UUID.randomUUID();
+        String gwV2CorrelationId = "gw-v2-e2e-" + UUID.randomUUID();
+        String directCorrelationId = "direct-e2e-" + UUID.randomUUID();
         try {
             CosmosMicrometerMetricsOptions options1 = new CosmosMicrometerMetricsOptions()
                 .meterRegistry(registry)
@@ -218,27 +219,28 @@ public class GatewayVersionMetricsE2ETest extends TestSuiteBase {
 
             CosmosClient gwV2Client = gatewayBuilder(true)
                 .clientTelemetryConfig(new CosmosClientTelemetryConfig()
-                    .clientCorrelationId(sharedCorrelationId)
+                    .clientCorrelationId(gwV2CorrelationId)
                     .metricsOptions(options1))
                 .buildClient();
             CosmosClient directClient = createGatewayRxDocumentClient()
                 .directMode()
                 .clientTelemetryConfig(new CosmosClientTelemetryConfig()
-                    .clientCorrelationId(sharedCorrelationId)
+                    .clientCorrelationId(directCorrelationId)
                     .metricsOptions(options2))
                 .buildClient();
             try {
                 awaitGatewayV2Readiness(gwV2Client);
 
-                String baseTagValue = gwV2Client.asyncClient().getClientCorrelationTag().getValue();
-                Gauge gwV2Gauge = registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, baseTagValue).gauge();
-                Gauge directGauge = registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, baseTagValue + "#2").gauge();
+                String gwV2TagValue = gwV2Client.asyncClient().getClientCorrelationTag().getValue();
+                String directTagValue = directClient.asyncClient().getClientCorrelationTag().getValue();
+                Gauge gwV2Gauge = registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, gwV2TagValue).gauge();
+                Gauge directGauge = registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, directTagValue).gauge();
                 assertThat(gwV2Gauge.value()).isEqualTo(1.0d);
                 assertThat(directGauge.value()).isEqualTo(0.0d);
 
                 gwV2Client.close();
-                assertThat(registry.find(METER_NAME).tag(CORRELATION_TAG_KEY, baseTagValue).gauges()).isEmpty();
-                assertThat(registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, baseTagValue + "#2").gauge().value())
+                assertThat(registry.find(METER_NAME).tag(CORRELATION_TAG_KEY, gwV2TagValue).gauges()).isEmpty();
+                assertThat(registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, directTagValue).gauge().value())
                     .isEqualTo(0.0d);
             } finally {
                 gwV2Client.close();

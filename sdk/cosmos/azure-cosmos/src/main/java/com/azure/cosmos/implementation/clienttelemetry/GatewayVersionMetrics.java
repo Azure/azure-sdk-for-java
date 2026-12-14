@@ -24,13 +24,11 @@ import java.util.function.BooleanSupplier;
  */
 public final class GatewayVersionMetrics implements AutoCloseable {
     private static final Logger LOGGER = LoggerFactory.getLogger(GatewayVersionMetrics.class);
-    private static final ClientCorrelationTagClaimRegistry CLAIM_REGISTRY = new ClientCorrelationTagClaimRegistry();
 
     private final MeterRegistry registry;
     private final CosmosClientTelemetryConfig telemetryConfig;
     private final BooleanSupplier isGatewayV2ActiveSupplier;
     private final AtomicBoolean scrapeFailureLogged = new AtomicBoolean(false);
-    private ClientCorrelationTagClaimRegistry.Claim tagClaim;
     private Gauge gauge;
     private volatile boolean closed;
 
@@ -62,34 +60,33 @@ public final class GatewayVersionMetrics implements AutoCloseable {
                 return;
             }
 
-            ClientCorrelationTagClaimRegistry.Claim claim = CLAIM_REGISTRY.claim(registry, clientTag, this);
-            this.tagClaim = claim;
-            Tag claimed = claim != null ? claim.getTag() : clientTag;
+            String meterName = CosmosMetricName.GATEWAY_V2_ENABLED.toString();
+            Gauge existing = registry.find(meterName)
+                .tag(clientTag.getKey(), clientTag.getValue())
+                .gauge();
+            if (existing != null) {
+                if (Double.isNaN(existing.value())) {
+                    registry.remove(existing);
+                } else {
+                    LOGGER.warn(
+                        "Gauge '{}' with {}='{}' is already registered by another active client; skipping duplicate registration",
+                        meterName,
+                        clientTag.getKey(),
+                        clientTag.getValue());
+                    return;
+                }
+            }
+
             this.gauge = Gauge.builder(
-                    CosmosMetricName.GATEWAY_V2_ENABLED.toString(),
+                    meterName,
                     this,
                     GatewayVersionMetrics::sampleValue)
                 .description("Indicates whether Gateway V2 (thin client) routing is currently active for the client (1.0 = active, 0.0 = inactive)")
-                .tags(Tags.of(claimed))
+                .tags(Tags.of(clientTag))
                 .register(registry);
-            if (claim != null && this.gauge != null) {
-                claim.recordMeterId(this.gauge.getId());
-            }
         } catch (Throwable t) {
             LOGGER.warn("Could not register '{}' gauge", CosmosMetricName.GATEWAY_V2_ENABLED, t);
-            try {
-                if (this.tagClaim != null) {
-                    this.tagClaim.release();
-                }
-            } catch (Throwable releaseError) {
-                LOGGER.warn(
-                    "Could not release '{}' gauge client correlation tag claim after registration failure",
-                    CosmosMetricName.GATEWAY_V2_ENABLED,
-                    releaseError);
-            } finally {
-                this.tagClaim = null;
-                this.gauge = null;
-            }
+            this.gauge = null;
         }
     }
 
@@ -152,18 +149,6 @@ public final class GatewayVersionMetrics implements AutoCloseable {
             LOGGER.warn("Could not remove '{}' gauge", CosmosMetricName.GATEWAY_V2_ENABLED, t);
         } finally {
             this.gauge = null;
-            try {
-                if (this.tagClaim != null) {
-                    this.tagClaim.release();
-                }
-            } catch (Throwable t) {
-                LOGGER.warn(
-                    "Could not release '{}' gauge client correlation tag claim",
-                    CosmosMetricName.GATEWAY_V2_ENABLED,
-                    t);
-            } finally {
-                this.tagClaim = null;
-            }
         }
     }
 }

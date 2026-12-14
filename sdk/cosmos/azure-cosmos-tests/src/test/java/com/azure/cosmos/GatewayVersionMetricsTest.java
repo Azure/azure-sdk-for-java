@@ -13,12 +13,10 @@ import com.azure.cosmos.implementation.ResourceType;
 import com.azure.cosmos.implementation.RxDocumentClientImpl;
 import com.azure.cosmos.implementation.RxDocumentServiceRequest;
 import com.azure.cosmos.implementation.ThinClientConnectivityConfig;
-import com.azure.cosmos.implementation.caches.RxCollectionCache;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetryMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.MetricCategory;
 import com.azure.cosmos.implementation.clienttelemetry.TagName;
-import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PerPartitionCircuitBreakerMetrics;
 import com.azure.cosmos.models.CosmosClientTelemetryConfig;
 import com.azure.cosmos.models.CosmosMetricCategory;
 import com.azure.cosmos.models.CosmosMetricName;
@@ -42,7 +40,6 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -485,46 +482,40 @@ public class GatewayVersionMetricsTest {
     }
 
     @Test(groups = "unit")
-    public void duplicateClientCorrelationIdOnSharedRegistryUsesSuffixAndIndependentClose() {
+    public void duplicateClientCorrelationIdOnSharedRegistrySkipsDuplicateAndProtectsLiveOwner() {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         CosmosClientTelemetryConfig config = telemetryConfig(registry, new CosmosMicrometerMetricsOptions());
         Tag sharedTag = Tag.of(CORRELATION_TAG_KEY, "shared-client");
 
-        try (PerPartitionCircuitBreakerMetrics ppcbMetrics = new PerPartitionCircuitBreakerMetrics(
-            registry, sharedTag, "testaccount", Mockito.mock(RxCollectionCache.class), config)) {
+        GatewayVersionMetrics client1 = new GatewayVersionMetrics(registry, sharedTag, config, () -> true);
+        GatewayVersionMetrics client2 = new GatewayVersionMetrics(registry, sharedTag, config, () -> false);
+        try {
+            // Live owner keeps the gauge; duplicate registration is skipped so client2 does not overwrite or remove it.
+            assertThat(registry.find(METER_NAME).gauges()).hasSize(1);
+            Gauge gauge1 = registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "shared-client").gauge();
+            assertThat(gauge1.value()).isEqualTo(1.0d);
 
-            GatewayVersionMetrics client1 = new GatewayVersionMetrics(registry, sharedTag, config, () -> true);
-            GatewayVersionMetrics client2 = new GatewayVersionMetrics(registry, sharedTag, config, () -> false);
-            try {
-                // Separate claim map from PerPartitionCircuitBreakerMetrics: Client 1 gets unsuffixed tag.
-                Gauge gauge1 = registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "shared-client").gauge();
-                Gauge gauge2 = registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "shared-client#2").gauge();
-                assertThat(gauge1.value()).isEqualTo(1.0d);
-                assertThat(gauge2.value()).isEqualTo(0.0d);
-                assertThat(registry.find(METER_NAME).gauges()).hasSize(2);
+            // Closing client2 must leave client1's live gauge intact.
+            client2.close();
+            assertThat(registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "shared-client").gauge().value())
+                .isEqualTo(1.0d);
 
-                // Closing Client 1 removes only Client 1 and is idempotent.
-                client1.close();
-                client1.close();
-                assertThat(registry.find(METER_NAME).tag(CORRELATION_TAG_KEY, "shared-client").gauges()).isEmpty();
-                assertThat(registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "shared-client#2").gauge().value())
-                    .isEqualTo(0.0d);
-
-                // Released tag can be claimed cleanly by a subsequent client.
-                try (GatewayVersionMetrics client3 = new GatewayVersionMetrics(registry, sharedTag, config, () -> true)) {
-                    assertThat(registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "shared-client").gauge().value())
-                        .isEqualTo(1.0d);
-                    assertThat(registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "shared-client#2").gauge().value())
-                        .isEqualTo(0.0d);
-                }
-            } finally {
-                client1.close();
-                client2.close();
-            }
+            // Closing client1 removes its gauge idempotently.
+            client1.close();
+            client1.close();
             assertThat(registry.find(METER_NAME).gauges()).isEmpty();
+
+            // Once client1 closes, a subsequent client with the same correlation ID registers normally.
+            try (GatewayVersionMetrics client3 = new GatewayVersionMetrics(registry, sharedTag, config, () -> false)) {
+                assertThat(registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "shared-client").gauge().value())
+                    .isEqualTo(0.0d);
+            }
         } finally {
+            client1.close();
+            client2.close();
             registry.close();
         }
+        assertThat(registry.find(METER_NAME).gauges()).isEmpty();
     }
 
     @Test(groups = "unit")
@@ -621,7 +612,7 @@ public class GatewayVersionMetricsTest {
             scrapeRegistry.close();
         }
 
-        // 4. Throwing registry during close/remove never throws and still releases claimed tag
+        // 4. Throwing registry during close/remove never throws; next registration replaces the closed NaN gauge
         AtomicBoolean failRemove = new AtomicBoolean(true);
         SimpleMeterRegistry flakyRemoveRegistry = new SimpleMeterRegistry(SimpleConfig.DEFAULT, Clock.SYSTEM) {
             @Override
@@ -639,12 +630,12 @@ public class GatewayVersionMetricsTest {
                 flakyRemoveRegistry, tag, flakyRemoveConfig, () -> true);
             assertThatCode(first::close).doesNotThrowAnyException();
 
-            // Even though remove() threw, claim was released so next registration gets unsuffixed tag.
+            // Even though remove() threw on close(), first now evaluates to NaN so second replaces it cleanly.
             failRemove.set(false);
             try (GatewayVersionMetrics second = new GatewayVersionMetrics(
                 flakyRemoveRegistry, tag, flakyRemoveConfig, () -> false)) {
-                assertThat(flakyRemoveRegistry.find(METER_NAME).tag(CORRELATION_TAG_KEY, "resilient-client").gauges())
-                    .isNotEmpty();
+                assertThat(flakyRemoveRegistry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "resilient-client")
+                    .gauge().value()).isEqualTo(0.0d);
             }
         } finally {
             flakyRemoveRegistry.close();
@@ -652,7 +643,7 @@ public class GatewayVersionMetricsTest {
     }
 
     @Test(groups = "unit")
-    public void droppedMetricsWithoutCloseIsGarbageCollectedAndAbandonedClaimIsReused() throws Exception {
+    public void droppedMetricsWithoutCloseIsGarbageCollectedAndOrphanedGaugeIsReplaced() throws Exception {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         CosmosClientTelemetryConfig config = telemetryConfig(registry, new CosmosMicrometerMetricsOptions());
         Tag sharedTag = Tag.of(CORRELATION_TAG_KEY, "abandoned-gw-client");
@@ -665,8 +656,7 @@ public class GatewayVersionMetricsTest {
             assertThat(registry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "abandoned-gw-client").gauge().value())
                 .isNaN();
 
-            // A new client claiming the same correlation ID prunes the dead claim, removes the orphaned NaN gauge,
-            // and reuses the unsuffixed tag with live updates.
+            // A new client with the same correlation ID removes the orphaned NaN gauge and registers a live one.
             AtomicBoolean active = new AtomicBoolean(false);
             try (GatewayVersionMetrics replacement = new GatewayVersionMetrics(
                 registry, sharedTag, config, active::get)) {
@@ -686,28 +676,10 @@ public class GatewayVersionMetricsTest {
     }
 
     @Test(groups = "unit")
-    public void discardedMeterRegistryWithoutCloseIsGarbageCollectedAndPruned() throws Exception {
+    public void discardedMeterRegistryWithoutCloseIsGarbageCollected() throws Exception {
         WeakReference<?>[] refs = registerGatewayVersionMetricsOnTemporaryRegistry();
         assertGarbageCollected(refs[0], "discarded MeterRegistry");
         assertGarbageCollected(refs[1], "GatewayVersionMetrics on discarded registry");
-
-        // Trigger pruning via another registry's claim/release and verify cleared registry key is removed.
-        SimpleMeterRegistry liveRegistry = new SimpleMeterRegistry();
-        CosmosClientTelemetryConfig liveConfig = telemetryConfig(liveRegistry, new CosmosMicrometerMetricsOptions());
-        try (GatewayVersionMetrics live = new GatewayVersionMetrics(
-            liveRegistry, Tag.of(CORRELATION_TAG_KEY, "live-client"), liveConfig, () -> true)) {
-            assertThat(liveRegistry.get(METER_NAME).tag(CORRELATION_TAG_KEY, "live-client").gauge().value())
-                .isEqualTo(1.0d);
-        } finally {
-            liveRegistry.close();
-        }
-
-        Object claimRegistry = FieldUtils.readStaticField(GatewayVersionMetrics.class, "CLAIM_REGISTRY", true);
-        @SuppressWarnings("unchecked")
-        Map<WeakReference<?>, Map<String, ?>> claimsByRegistry =
-            (Map<WeakReference<?>, Map<String, ?>>) FieldUtils.readField(claimRegistry, "claimsByRegistry", true);
-        assertThat(claimsByRegistry.keySet()).noneMatch(key -> key.get() == null);
-        assertThat(claimsByRegistry.values()).noneMatch(claims -> claims.containsKey("temp-reg-client"));
     }
 
     private static WeakReference<?>[] registerAbandonedGatewayVersionMetrics(

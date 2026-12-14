@@ -6,7 +6,6 @@ import com.azure.cosmos.implementation.DocumentCollection;
 import com.azure.cosmos.implementation.ImplementationBridgeHelpers;
 import com.azure.cosmos.implementation.PathsHelper;
 import com.azure.cosmos.implementation.caches.RxCollectionCache;
-import com.azure.cosmos.implementation.clienttelemetry.ClientCorrelationTagClaimRegistry;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetryMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.MetricCategory;
 import com.azure.cosmos.implementation.clienttelemetry.TagName;
@@ -20,7 +19,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
@@ -28,10 +30,10 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Tracks PPCB failed-over partition counts per container as sparse Micrometer gauges. */
 public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
     private static final Logger LOGGER = LoggerFactory.getLogger(PerPartitionCircuitBreakerMetrics.class);
-    private static final ClientCorrelationTagClaimRegistry CLAIM_REGISTRY = new ClientCorrelationTagClaimRegistry();
+    private static final Object ACTIVE_CLAIMS_LOCK = new Object();
+    private static final Map<MeterRegistry, Set<String>> ACTIVE_CLAIMS_BY_REGISTRY = new IdentityHashMap<>();
 
     private final MeterRegistry registry;
-    private final ClientCorrelationTagClaimRegistry.Claim tagClaim;
     private final Tag clientTag;
     private final String escapedAccount;
     private final RxCollectionCache collectionCache;
@@ -46,8 +48,7 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
                                              RxCollectionCache collectionCache,
                                              CosmosClientTelemetryConfig telemetryConfig) {
         this.registry = registry;
-        this.tagClaim = CLAIM_REGISTRY.claim(registry, clientTag, this);
-        this.clientTag = this.tagClaim != null ? this.tagClaim.getTag() : clientTag;
+        this.clientTag = claimClientTag(registry, clientTag);
         this.escapedAccount = account == null ? "NONE" : ClientTelemetryMetrics.escape(account);
         this.collectionCache = collectionCache;
         this.telemetryConfig = telemetryConfig;
@@ -55,6 +56,43 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
 
     void bindCounterSource(Map<String, AtomicLong> failedOverCountByCollectionRid) {
         this.failedOverCountByCollectionRid.set(failedOverCountByCollectionRid);
+    }
+
+    private static Tag claimClientTag(MeterRegistry registry, Tag clientTag) {
+        if (registry == null || clientTag == null) {
+            return clientTag;
+        }
+        String key = clientTag.getKey();
+        String requestedValue = clientTag.getValue();
+        synchronized (ACTIVE_CLAIMS_LOCK) {
+            Set<String> claimed = ACTIVE_CLAIMS_BY_REGISTRY.computeIfAbsent(registry, ignored -> new HashSet<>());
+            if (claimed.add(requestedValue)) {
+                return clientTag;
+            }
+            // '#' is always percent-encoded by ClientTelemetryMetrics.escape(), so a suffixed value cannot match a real client ID.
+            int suffix = 2;
+            String candidate = requestedValue + "#" + suffix;
+            while (!claimed.add(candidate)) {
+                suffix++;
+                candidate = requestedValue + "#" + suffix;
+            }
+            return Tag.of(key, candidate);
+        }
+    }
+
+    private static void releaseClientTag(MeterRegistry registry, Tag clientTag) {
+        if (registry == null || clientTag == null) {
+            return;
+        }
+        synchronized (ACTIVE_CLAIMS_LOCK) {
+            Set<String> claimed = ACTIVE_CLAIMS_BY_REGISTRY.get(registry);
+            if (claimed != null) {
+                claimed.remove(clientTag.getValue());
+                if (claimed.isEmpty()) {
+                    ACTIVE_CLAIMS_BY_REGISTRY.remove(registry);
+                }
+            }
+        }
     }
 
     private static ImplementationBridgeHelpers.CosmosClientTelemetryConfigHelper.CosmosClientTelemetryConfigAccessor telemetryConfigAccessor() {
@@ -181,17 +219,11 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
                 .baseUnit("count")
                 .tags(Tags.of(this.clientTag, Tag.of(TagName.Container.toString(), key)))
                 .register(this.registry);
-            if (this.tagClaim != null && created.gauge != null) {
-                this.tagClaim.recordMeterId(created.gauge.getId());
-            }
             return created;
         });
         if (entry != null && (this.closed || !this.breakerEnabled || !this.isMetricEnabled())) {
             if (this.gaugesByContainer.remove(container, entry)) {
                 this.registry.remove(entry.gauge);
-                if (this.tagClaim != null && entry.gauge != null) {
-                    this.tagClaim.forgetMeterId(entry.gauge.getId());
-                }
             }
             return;
         }
@@ -205,9 +237,6 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
             for (String container : this.gaugesByContainer.keySet()) {
                 this.gaugesByContainer.computeIfPresent(container, (key, entry) -> {
                     this.registry.remove(entry.gauge);
-                    if (this.tagClaim != null && entry.gauge != null) {
-                        this.tagClaim.forgetMeterId(entry.gauge.getId());
-                    }
                     return null;
                 });
             }
@@ -228,9 +257,7 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
         try {
             this.removeGauges();
         } finally {
-            if (this.tagClaim != null) {
-                this.tagClaim.release();
-            }
+            releaseClientTag(this.registry, this.clientTag);
         }
     }
 

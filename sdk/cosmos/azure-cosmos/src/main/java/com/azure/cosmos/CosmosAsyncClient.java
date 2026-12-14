@@ -232,6 +232,7 @@ public final class CosmosAsyncClient implements Closeable {
             ".documents.azure.com", ""
         );
 
+        GatewayVersionMetrics gwVersionMetrics = null;
         if (this.clientMetricRegistrySnapshot != null) {
             if (this.asyncDocumentClient.getGlobalPartitionEndpointManagerForCircuitBreaker() != null) {
                 this.asyncDocumentClient.getGlobalPartitionEndpointManagerForCircuitBreaker().setMetrics(
@@ -241,6 +242,15 @@ public final class CosmosAsyncClient implements Closeable {
                         this.accountTagValue,
                         this.asyncDocumentClient.getCollectionCache(),
                         effectiveTelemetryConfig));
+            }
+            try {
+                gwVersionMetrics = new GatewayVersionMetrics(
+                    this.clientMetricRegistrySnapshot,
+                    this.clientCorrelationTag,
+                    effectiveTelemetryConfig,
+                    this.asyncDocumentClient::isGatewayV2Active);
+            } catch (Throwable t) {
+                logger.warn("Could not initialize Gateway V2 enabled metric", t);
             }
             clientTelemetryConfigAccessor().setClientCorrelationTag(
                 effectiveTelemetryConfig,
@@ -255,26 +265,13 @@ public final class CosmosAsyncClient implements Closeable {
                 new ClientMetricsDiagnosticsHandler(this)
             );
         }
+        this.gatewayVersionMetrics = gwVersionMetrics;
 
         this.diagnosticsProvider = new DiagnosticsProvider(
             effectiveTelemetryConfig,
             effectiveClientCorrelationId,
             this.getUserAgent(),
             this.connectionPolicy.getConnectionMode());
-
-        GatewayVersionMetrics gwVersionMetrics = null;
-        if (this.clientMetricRegistrySnapshot != null) {
-            try {
-                gwVersionMetrics = new GatewayVersionMetrics(
-                    this.clientMetricRegistrySnapshot,
-                    this.clientCorrelationTag,
-                    effectiveTelemetryConfig,
-                    this.asyncDocumentClient::isGatewayV2Active);
-            } catch (Throwable t) {
-                logger.warn("Could not initialize Gateway V2 enabled metric", t);
-            }
-        }
-        this.gatewayVersionMetrics = gwVersionMetrics;
     }
 
     AsyncDocumentClient getContextClient() {

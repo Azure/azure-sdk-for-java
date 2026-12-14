@@ -13,7 +13,6 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import org.apache.commons.lang3.reflect.FieldUtils;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 import reactor.core.publisher.Mono;
@@ -377,76 +376,23 @@ public class PerPartitionCircuitBreakerMetricsTest {
     }
 
     @Test(groups = "unit")
-    public void droppedMetricsWithoutCloseIsGarbageCollectedAndPrunesAbandonedClaimAndGauges() throws Exception {
+    public void droppedMetricsWithoutCloseDoesNotLeakCollectionCache() throws Exception {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         CosmosClientTelemetryConfig config = telemetryConfig(registry, new CosmosMicrometerMetricsOptions());
-        Tag sharedTag = Tag.of("ClientCorrelationId", "abandoned-ppcb");
+        Tag tag = Tag.of("ClientCorrelationId", "abandoned-ppcb");
         try {
-            WeakReference<?>[] refs = registerAbandonedPpcbMetrics(registry, sharedTag, config);
+            WeakReference<?>[] refs = registerAbandonedPpcbMetrics(registry, tag, config);
             assertGarbageCollected(refs[0], "PerPartitionCircuitBreakerMetrics");
             assertGarbageCollected(refs[1], "RxCollectionCache held by PPCB metrics");
 
-            // Orphaned gauge reports NaN once ContainerGauge is GC'd.
+            // Unbound ContainerGauge::readCount allows ContainerGauge to be GC'd alongside metrics,
+            // so the orphaned gauge evaluates to NaN instead of pinning RxCollectionCache / client state.
             assertThat(registry.get(NAME)
                 .tags("ClientCorrelationId", "abandoned-ppcb", "Container", "account/db/orders")
                 .gauge().value()).isNaN();
-
-            // Claiming the same correlation ID prunes the dead owner, removes its orphaned gauges,
-            // and allows the new instance to claim the unsuffixed tag and register live gauges.
-            RxCollectionCache newCache = Mockito.mock(RxCollectionCache.class);
-            Mockito.when(newCache.getCachedCollectionAtNameOfRid(Mockito.anyString()))
-                .thenAnswer(invocation -> collection(invocation.getArgument(0)));
-            Map<String, AtomicLong> newCounts = new ConcurrentHashMap<>();
-            AtomicLong newCounter = new AtomicLong(5);
-            newCounts.put("db", newCounter);
-
-            try (PerPartitionCircuitBreakerMetrics replacement = new PerPartitionCircuitBreakerMetrics(
-                registry, sharedTag, "account", newCache, config)) {
-
-                // Orphaned gauge from GC'd owner was removed during claim pruning.
-                assertThat(registry.getMeters()).isEmpty();
-
-                replacement.bindCounterSource(newCounts);
-                replacement.ensureGaugeRegistered("db");
-
-                assertThat(registry.getMeters()).hasSize(1);
-                Gauge replacementGauge = registry.get(NAME)
-                    .tags("ClientCorrelationId", "abandoned-ppcb", "Container", "account/db/orders")
-                    .gauge();
-                assertThat(replacementGauge.value()).isEqualTo(5.0d);
-                newCounter.incrementAndGet();
-                assertThat(replacementGauge.value()).isEqualTo(6.0d);
-            }
-            assertThat(registry.getMeters()).isEmpty();
         } finally {
             registry.close();
         }
-    }
-
-    @Test(groups = "unit")
-    public void discardedMeterRegistryWithoutCloseIsGarbageCollectedAndPruned() throws Exception {
-        WeakReference<?>[] refs = registerPpcbMetricsOnTemporaryRegistry();
-        assertGarbageCollected(refs[0], "discarded MeterRegistry");
-        assertGarbageCollected(refs[1], "PerPartitionCircuitBreakerMetrics on discarded registry");
-        assertGarbageCollected(refs[2], "RxCollectionCache on discarded registry");
-
-        // Trigger pruning via another registry's claim/release and verify cleared registry key is removed.
-        SimpleMeterRegistry liveRegistry = new SimpleMeterRegistry();
-        CosmosClientTelemetryConfig liveConfig = telemetryConfig(liveRegistry, new CosmosMicrometerMetricsOptions());
-        RxCollectionCache liveCache = Mockito.mock(RxCollectionCache.class);
-        try (PerPartitionCircuitBreakerMetrics live = new PerPartitionCircuitBreakerMetrics(
-            liveRegistry, Tag.of("ClientCorrelationId", "live-ppcb"), "account", liveCache, liveConfig)) {
-            assertThat(liveRegistry.getMeters()).isEmpty();
-        } finally {
-            liveRegistry.close();
-        }
-
-        Object claimRegistry = FieldUtils.readStaticField(PerPartitionCircuitBreakerMetrics.class, "CLAIM_REGISTRY", true);
-        @SuppressWarnings("unchecked")
-        Map<WeakReference<?>, Map<String, ?>> claimsByRegistry =
-            (Map<WeakReference<?>, Map<String, ?>>) FieldUtils.readField(claimRegistry, "claimsByRegistry", true);
-        assertThat(claimsByRegistry.keySet()).noneMatch(key -> key.get() == null);
-        assertThat(claimsByRegistry.values()).noneMatch(claims -> claims.containsKey("temp-ppcb"));
     }
 
     private static WeakReference<?>[] registerAbandonedPpcbMetrics(
@@ -468,28 +414,6 @@ public class PerPartitionCircuitBreakerMetricsTest {
 
         return new WeakReference<?>[] {
             new WeakReference<>(abandoned),
-            new WeakReference<>(cache)
-        };
-    }
-
-    private static WeakReference<?>[] registerPpcbMetricsOnTemporaryRegistry() {
-        SimpleMeterRegistry temporaryRegistry = new SimpleMeterRegistry();
-        CosmosClientTelemetryConfig config = telemetryConfig(temporaryRegistry, new CosmosMicrometerMetricsOptions());
-        RxCollectionCache cache = new StubCollectionCache();
-        Map<String, AtomicLong> counts = new ConcurrentHashMap<>();
-        counts.put("db", new AtomicLong(1));
-
-        PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(
-            temporaryRegistry, Tag.of("ClientCorrelationId", "temp-ppcb"), "account", cache, config);
-        metrics.bindCounterSource(counts);
-        metrics.ensureGaugeRegistered("db");
-        assertThat(temporaryRegistry.get(NAME)
-            .tags("ClientCorrelationId", "temp-ppcb", "Container", "account/db/orders")
-            .gauge().value()).isEqualTo(1.0d);
-
-        return new WeakReference<?>[] {
-            new WeakReference<>(temporaryRegistry),
-            new WeakReference<>(metrics),
             new WeakReference<>(cache)
         };
     }
