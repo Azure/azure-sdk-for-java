@@ -67,7 +67,7 @@ import com.azure.storage.blob.models.BlobHttpHeaders;
 import com.azure.storage.blob.models.BlobImmutabilityPolicy;
 import com.azure.storage.blob.models.BlobImmutabilityPolicyMode;
 import com.azure.storage.blob.models.BlobLegalHoldResult;
-import com.azure.storage.blob.implementation.util.BlobLayoutRange;
+import com.azure.storage.blob.models.BlobLayoutRange;
 import com.azure.storage.blob.models.BlobProperties;
 import com.azure.storage.blob.models.BlobQueryAsyncResponse;
 import com.azure.storage.blob.models.BlobRange;
@@ -89,7 +89,7 @@ import com.azure.storage.blob.options.BlobDownloadContentOptions;
 import com.azure.storage.blob.options.BlobDownloadStreamOptions;
 import com.azure.storage.blob.options.BlobDownloadToFileOptions;
 import com.azure.storage.blob.options.BlobGetTagsOptions;
-import com.azure.storage.blob.implementation.util.BlobGetLayoutOptions;
+import com.azure.storage.blob.options.BlobGetLayoutOptions;
 import com.azure.storage.blob.options.BlobQueryOptions;
 import com.azure.storage.blob.options.BlobSetAccessTierOptions;
 import com.azure.storage.blob.options.BlobSetTagsOptions;
@@ -1212,9 +1212,7 @@ public class BlobAsyncClientBase {
             return withContext(context -> downloadStreamWithResponseInternal(finalOptions.getRange(),
                 finalOptions.getDownloadRetryOptions(), finalOptions.getRequestConditions(),
                 finalOptions.isRetrieveContentRangeMd5(), finalOptions.getContentValidationAlgorithm(),
-                // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-                // StorageImplUtils.addDataLocalityEndpoint(context, finalOptions.getDataLocalityEndpoint())));
-                context));
+                StorageImplUtils.addDataLocalityEndpoint(context, finalOptions.getDataLocalityEndpoint())));
         } catch (RuntimeException ex) {
             return monoError(LOGGER, ex);
         }
@@ -1268,9 +1266,7 @@ public class BlobAsyncClientBase {
             return withContext(context -> downloadStreamWithResponseInternal(finalOptions.getRange(),
                 finalOptions.getDownloadRetryOptions(), finalOptions.getRequestConditions(),
                 finalOptions.isRetrieveContentRangeMd5(), finalOptions.getContentValidationAlgorithm(),
-                // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-                // StorageImplUtils.addDataLocalityEndpoint(context, finalOptions.getDataLocalityEndpoint()))
-                context)
+                StorageImplUtils.addDataLocalityEndpoint(context, finalOptions.getDataLocalityEndpoint()))
                     .flatMap(r -> BinaryData.fromFlux(r.getValue())
                         .map(data -> new BlobDownloadContentAsyncResponse(r.getRequest(), r.getStatusCode(),
                             r.getHeaders(), data, r.getDeserializedHeaders()))));
@@ -1912,15 +1908,36 @@ public class BlobAsyncClientBase {
     /**
      * Returns the ranges that describe the blob's physical layout.
      *
-     * <p>Each {@link BlobLayoutRange} is emitted as a paged item. Blob properties returned with a service page are
-     * available through {@link Response#getHeaders()} when consuming the result with {@link PagedFlux#byPage()}.
-     * </p>
+     * <p><strong>Code Samples</strong></p>
      *
-     * @param options {@link BlobGetLayoutOptions}
+     * <!-- src_embed com.azure.storage.blob.specialized.BlobAsyncClientBase.getLayout -->
+     * <pre>
+     * client.getLayout&#40;&#41;.subscribe&#40;layout -&gt;
+     *     System.out.printf&#40;&quot;Range %s is served by %s%n&quot;, layout.getRange&#40;&#41;, layout.getEndpoint&#40;&#41;&#41;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.blob.specialized.BlobAsyncClientBase.getLayout -->
+     *
      * @return A paged reactive response emitting the blob's layout ranges.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedFlux<BlobLayoutRange> getLayout(BlobGetLayoutOptions options) {
+    public PagedFlux<BlobLayoutRange> getLayout() {
+        return getLayout(null);
+    }
+
+    /**
+     * Returns the ranges that describe the blob's physical layout.
+     *
+     * <p>Each {@link BlobLayoutRange} is emitted as a paged item. Blob properties returned with a service page are
+     * available through {@link Response#getHeaders()} when consuming the result with {@link PagedFlux#byPage()}.
+     * </p>
+     * <p>If the service has no layout information, the result contains no ranges. Response headers remain available
+     * when consuming pages, and downloads can continue using the client's configured endpoint.</p>
+     *
+     * @param options The layout options, or {@code null} to use the defaults.
+     * @return A paged reactive response emitting the blob's layout ranges.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<BlobLayoutRange> getLayout(BlobGetLayoutOptions options) {
         return PagedFlux.create(layoutPageRetrieverProvider(options, null));
     }
 

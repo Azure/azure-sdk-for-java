@@ -40,7 +40,7 @@ import com.azure.storage.file.datalake.implementation.util.BuilderHelper;
 import com.azure.storage.file.datalake.implementation.util.DataLakeImplUtils;
 import com.azure.storage.file.datalake.implementation.util.ModelHelper;
 import com.azure.storage.file.datalake.models.CustomerProvidedKey;
-import com.azure.storage.file.datalake.implementation.util.DataLakeFileLayoutRange;
+import com.azure.storage.file.datalake.models.DataLakeFileLayoutRange;
 import com.azure.storage.file.datalake.models.DataLakeFileOpenInputStreamResult;
 import com.azure.storage.file.datalake.models.DataLakeRequestConditions;
 import com.azure.storage.file.datalake.models.DataLakeStorageException;
@@ -54,7 +54,7 @@ import com.azure.storage.file.datalake.models.PathInfo;
 import com.azure.storage.file.datalake.models.PathProperties;
 import com.azure.storage.file.datalake.options.DataLakeFileAppendOptions;
 import com.azure.storage.file.datalake.options.DataLakeFileFlushOptions;
-import com.azure.storage.file.datalake.implementation.util.DataLakeFileGetLayoutOptions;
+import com.azure.storage.file.datalake.options.DataLakeFileGetLayoutOptions;
 import com.azure.storage.file.datalake.options.DataLakeFileInputStreamOptions;
 import com.azure.storage.file.datalake.options.DataLakeFileOutputStreamOptions;
 import com.azure.storage.file.datalake.options.DataLakePathDeleteOptions;
@@ -157,19 +157,40 @@ public class DataLakeFileClient extends DataLakePathClient {
     /**
      * Returns the ranges that describe the file's physical layout.
      *
+     * <p><strong>Code Samples</strong></p>
+     *
+     * <!-- src_embed com.azure.storage.file.datalake.DataLakeFileClient.getLayout -->
+     * <pre>
+     * client.getLayout&#40;&#41;.forEach&#40;layout -&gt;
+     *     System.out.printf&#40;&quot;Range %s is served by %s%n&quot;, layout.getRange&#40;&#41;, layout.getEndpoint&#40;&#41;&#41;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.file.datalake.DataLakeFileClient.getLayout -->
+     *
+     * @return A paged response containing the file's layout ranges.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<DataLakeFileLayoutRange> getLayout() {
+        return getLayout(null);
+    }
+
+    /**
+     * Returns the ranges that describe the file's physical layout.
+     *
      * <p>Each {@link DataLakeFileLayoutRange} is returned as a paged item. File properties returned with a service page
      * are available through {@link Response#getHeaders()} when consuming the result with
      * {@link PagedIterable#iterableByPage()}.</p>
+     * <p>If the service has no layout information, the result contains no ranges. Response headers remain available
+     * when consuming pages, and reads can continue using the client's configured endpoint.</p>
      * <p>
      * <strong>Implementation Note:</strong> This method currently proxies the Blob service {@code getLayout} API
      * through the wrapped {@link BlockBlobClient} because Data Lake does not yet have its own generated layout REST
      * client. This should be revisited if a Data Lake-native {@code getLayout} operation is added.
      *
-     * @param options {@link DataLakeFileGetLayoutOptions}
+     * @param options The layout options, or {@code null} to use the defaults.
      * @return A paged response containing the file's layout ranges.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<DataLakeFileLayoutRange> getLayout(DataLakeFileGetLayoutOptions options) {
+    public PagedIterable<DataLakeFileLayoutRange> getLayout(DataLakeFileGetLayoutOptions options) {
         return new PagedIterable<>(dataLakeFileAsyncClient.getLayout(options));
     }
 
@@ -1138,11 +1159,7 @@ public class DataLakeFileClient extends DataLakePathClient {
     public FileReadResponse readWithResponse(OutputStream stream, FileReadOptions options, Duration timeout,
         Context context) {
         FileReadOptions finalOptions = options == null ? new FileReadOptions() : options;
-        Context upnContext = BuilderHelper.addUpnHeader(finalOptions::isUserPrincipalName, context);
-        // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-        // Context finalContext
-        //     = StorageImplUtils.addDataLocalityEndpoint(upnContext, finalOptions.getDataLocalityEndpoint());
-        Context finalContext = upnContext;
+        Context finalContext = BuilderHelper.addUpnHeader(finalOptions::isUserPrincipalName, context);
 
         return DataLakeImplUtils.returnOrConvertException(() -> {
             BlobDownloadResponse response = blockBlobClient.downloadStreamWithResponse(stream,

@@ -7,9 +7,11 @@ import com.azure.core.client.traits.HttpTrait;
 import com.azure.core.http.HttpClient;
 import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpHeaders;
+import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.http.policy.HttpPipelinePolicy;
+import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.http.rest.Response;
 import com.azure.core.test.TestMode;
 import com.azure.core.test.TestProxyTestBase;
@@ -31,9 +33,11 @@ import com.azure.storage.common.test.shared.TestEnvironment;
 import com.azure.storage.common.test.shared.policy.PerCallVersionPolicy;
 import com.azure.storage.file.datalake.implementation.util.DataLakeImplUtils;
 import com.azure.storage.file.datalake.models.DataLakeServiceProperties;
+import com.azure.storage.file.datalake.models.DataLakeFileLayoutRange;
 import com.azure.storage.file.datalake.models.DataLakeStorageException;
 import com.azure.storage.file.datalake.models.FileSystemItem;
 import com.azure.storage.file.datalake.models.LeaseStateType;
+import com.azure.storage.file.datalake.models.LeaseStatusType;
 import com.azure.storage.file.datalake.models.ListFileSystemsOptions;
 import com.azure.storage.file.datalake.models.PathAccessControlEntry;
 import com.azure.storage.file.datalake.models.PathProperties;
@@ -60,6 +64,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -70,6 +76,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
@@ -116,8 +123,10 @@ public class DataLakeTestBase extends TestProxyTestBase {
     protected static final HttpHeaderName X_MS_SERVER_ENCRYPTED = HttpHeaderName.fromString("x-ms-server-encrypted");
     protected static final HttpHeaderName X_MS_BLOB_CONTENT_MD5 = HttpHeaderName.fromString("x-ms-blob-content-md5");
     protected static final HttpHeaderName X_MS_CREATION_TIME = HttpHeaderName.fromString("x-ms-creation-time");
+    protected static final HttpHeaderName X_MS_BLOB_CONTENT_LENGTH
+        = HttpHeaderName.fromString("x-ms-blob-content-length");
     protected static final HttpHeaderName X_MS_REQUEST_ID = HttpHeaderName.fromString("x-ms-request-id");
-    private static final HttpHeaderName X_MS_META_FOO = HttpHeaderName.fromString("x-ms-meta-foo");
+    protected static final HttpHeaderName X_MS_META_FOO = HttpHeaderName.fromString("x-ms-meta-foo");
     private static final HttpHeaderName CONTENT_DISPOSITION = HttpHeaderName.fromString("Content-Disposition");
     private static final HttpHeaderName CONTENT_ENCODING = HttpHeaderName.fromString("Content-Encoding");
     private static final HttpHeaderName CONTENT_LANGUAGE = HttpHeaderName.fromString("Content-Language");
@@ -566,6 +575,58 @@ public class DataLakeTestBase extends TestProxyTestBase {
         assertNotNull(headers.getValue(HttpHeaderName.DATE));
         assertNotNull(headers.getValue(X_MS_REQUEST_ID));
         assertNotNull(headers.getValue(X_MS_VERSION));
+    }
+
+    protected static void assertLayoutCoversWindow(List<DataLakeFileLayoutRange> ranges, long offset, long length) {
+        assertFalse(ranges.isEmpty());
+        long nextOffset = offset;
+        for (DataLakeFileLayoutRange range : ranges) {
+            assertNotNull(range.getRange());
+            assertEquals(nextOffset, range.getRange().getOffset());
+            assertNotNull(range.getRange().getLength());
+            assertTrue(range.getRange().getLength() > 0);
+            assertNotNull(range.getEndpoint());
+            assertNotNull(range.getEndpoint().getHost());
+            nextOffset += range.getRange().getLength();
+        }
+        assertEquals(offset + length, nextOffset);
+    }
+
+    protected static void assertLayoutPageProperties(PagedResponse<DataLakeFileLayoutRange> page, long fileSize) {
+        HttpHeaders headers = page.getHeaders();
+        assertNotNull(headers.getValue(HttpHeaderName.ETAG));
+        assertNotNull(headers.getValue(HttpHeaderName.LAST_MODIFIED));
+        assertNotNull(headers.getValue(X_MS_CREATION_TIME));
+        assertEquals(fileSize, Long.parseLong(headers.getValue(X_MS_BLOB_CONTENT_LENGTH)));
+        assertEquals("true", headers.getValue(X_MS_SERVER_ENCRYPTED));
+        assertEquals(LeaseStatusType.UNLOCKED.toString(), headers.getValue(X_MS_LEASE_STATUS));
+        assertEquals(LeaseStateType.AVAILABLE.toString(), headers.getValue(X_MS_LEASE_STATE));
+        assertNotNull(page.getValue());
+    }
+
+    protected static final class LayoutRequestCounter implements Consumer<HttpRequest> {
+        private static final String LAYOUT_QUERY = "comp=layout";
+        private static final String SESSION_QUERY = "comp=session";
+        final AtomicInteger layouts = new AtomicInteger();
+        final AtomicInteger sessions = new AtomicInteger();
+        final AtomicInteger downloads = new AtomicInteger();
+        final AtomicInteger sessionDownloads = new AtomicInteger();
+
+        @Override
+        public void accept(HttpRequest request) {
+            String query = Objects.toString(request.getUrl().getQuery(), "");
+            if (query.contains(LAYOUT_QUERY)) {
+                layouts.incrementAndGet();
+            } else if (query.contains(SESSION_QUERY) && request.getHttpMethod() == HttpMethod.POST) {
+                sessions.incrementAndGet();
+            } else if (request.getHttpMethod() == HttpMethod.GET) {
+                downloads.incrementAndGet();
+                String authorization = request.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
+                if (authorization != null && authorization.startsWith("Session ")) {
+                    sessionDownloads.incrementAndGet();
+                }
+            }
+        }
     }
 
     protected void validatePathProperties(Response<PathProperties> response, String cacheControl,

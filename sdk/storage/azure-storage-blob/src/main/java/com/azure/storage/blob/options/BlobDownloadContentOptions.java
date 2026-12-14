@@ -139,7 +139,7 @@ public final class BlobDownloadContentOptions implements ValidatableContent {
      *
      * @return The data locality endpoint, or null if the client's configured endpoint should be used.
      */
-    URI getDataLocalityEndpoint() {
+    public URI getDataLocalityEndpoint() {
         return dataLocalityEndpoint;
     }
 
@@ -153,7 +153,7 @@ public final class BlobDownloadContentOptions implements ValidatableContent {
      * authority-only URI reference such as {@code //host:port}. The request's scheme is preserved.
      * @return The updated options.
      */
-    BlobDownloadContentOptions setDataLocalityEndpoint(URI dataLocalityEndpoint) {
+    public BlobDownloadContentOptions setDataLocalityEndpoint(URI dataLocalityEndpoint) {
         this.dataLocalityEndpoint = dataLocalityEndpoint;
         return this;
     }

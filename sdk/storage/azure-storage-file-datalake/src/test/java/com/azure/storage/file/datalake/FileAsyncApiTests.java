@@ -6,6 +6,7 @@ import com.azure.core.exception.UnexpectedLengthException;
 import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.policy.HttpPipelinePolicy;
+import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.http.rest.Response;
 import com.azure.core.test.utils.TestUtils;
 import com.azure.core.util.BinaryData;
@@ -15,17 +16,20 @@ import com.azure.core.util.FluxUtil;
 import com.azure.core.util.ProgressListener;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.storage.blob.BlobUrlParts;
+import com.azure.storage.blob.SessionContext;
 import com.azure.storage.blob.models.BlobErrorCode;
 import com.azure.storage.common.ParallelTransferOptions;
 import com.azure.storage.common.ProgressReceiver;
 import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.test.shared.extensions.LiveOnly;
 import com.azure.storage.common.test.shared.extensions.RequiredServiceVersion;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import com.azure.storage.common.test.shared.policy.MockFailureResponsePolicy;
 import com.azure.storage.common.test.shared.policy.MockRetryRangeResponsePolicy;
 import com.azure.storage.common.test.shared.policy.TransientFailureInjectingHttpPipelinePolicy;
 import com.azure.storage.file.datalake.models.AccessTier;
 import com.azure.storage.file.datalake.models.DataLakeAudience;
+import com.azure.storage.file.datalake.models.DataLakeFileLayoutRange;
 import com.azure.storage.file.datalake.models.DataLakeRequestConditions;
 import com.azure.storage.file.datalake.models.DataLakeStorageException;
 import com.azure.storage.file.datalake.models.DownloadRetryOptions;
@@ -57,11 +61,13 @@ import com.azure.storage.file.datalake.models.PathRemoveAccessControlEntry;
 import com.azure.storage.file.datalake.models.PathSystemProperties;
 import com.azure.storage.file.datalake.models.RolePermissions;
 import com.azure.storage.file.datalake.options.DataLakeFileAppendOptions;
+import com.azure.storage.file.datalake.options.DataLakeFileGetLayoutOptions;
 import com.azure.storage.file.datalake.options.DataLakePathCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakePathDeleteOptions;
 import com.azure.storage.file.datalake.options.DataLakePathScheduleDeletionOptions;
 import com.azure.storage.file.datalake.options.FileParallelUploadOptions;
 import com.azure.storage.file.datalake.options.FileQueryOptions;
+import com.azure.storage.file.datalake.options.FileReadOptions;
 import com.azure.storage.file.datalake.options.FileScheduleDeletionOptions;
 import com.azure.storage.file.datalake.options.FileSystemEncryptionScopeOptions;
 import com.azure.storage.file.datalake.options.PathGetPropertiesOptions;
@@ -73,6 +79,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -91,6 +98,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.net.URI;
 import java.nio.ByteBuffer;
 import java.nio.channels.AsynchronousFileChannel;
 import java.nio.charset.StandardCharsets;
@@ -1131,6 +1139,237 @@ public class FileAsyncApiTests extends DataLakeTestBase {
                 });
 
         StepVerifier.create(response).verifyError(DataLakeStorageException.class);
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayout() {
+        StepVerifier.create(fc.append(DATA.getDefaultBinaryData(), 0)
+            .then(fc.flush(DATA.getDefaultDataSizeLong(), true))
+            .then(fc.setMetadata(Collections.singletonMap("foo", "bar")))
+            .then(fc.getLayout().byPage().next())).assertNext(page -> {
+                assertLayoutPageProperties(page, DATA.getDefaultDataSizeLong());
+                assertEquals("bar", page.getHeaders().getValue(X_MS_META_FOO));
+            }).verifyComplete();
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayoutEmptyFile() {
+        StepVerifier.create(fc.flush(0, true).then(fc.getLayout().byPage().next())).assertNext(page -> {
+            assertTrue(page.getValue().isEmpty());
+            assertNotNull(page.getHeaders().getValue(HttpHeaderName.ETAG));
+        }).verifyComplete();
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayoutRange() {
+        byte[] data = getRandomByteArray(20 * Constants.MB);
+        long offset = 3L * Constants.MB;
+        long length = data.length - offset;
+
+        StepVerifier.create(uploadLayoutFile(data)
+            .thenMany(fc.getLayout(new DataLakeFileGetLayoutOptions().setRange(new FileRange(offset, length))))
+            .collectList()).assertNext(ranges -> assertLayoutCoversWindow(ranges, offset, length)).verifyComplete();
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayoutPagination() {
+        byte[] data = getRandomByteArray(20 * Constants.MB);
+
+        StepVerifier.create(uploadLayoutFile(data).thenMany(fc.getLayout().byPage(1)).collectList())
+            .assertNext(pages -> {
+                assertTrue(pages.size() > 1, "The service must return multiple pages to verify continuation.");
+                for (PagedResponse<DataLakeFileLayoutRange> page : pages) {
+                    assertEquals(1, page.getValue().size());
+                }
+                assertLayoutCoversWindow(
+                    pages.stream().flatMap(page -> page.getValue().stream()).collect(Collectors.toList()), 0,
+                    data.length);
+            })
+            .verifyComplete();
+
+        Mono<PagedResponse<DataLakeFileLayoutRange>> resumed = fc.getLayout().byPage(1).next().flatMap(firstPage -> {
+            assertNotNull(firstPage.getContinuationToken());
+            DataLakeRequestConditions conditions
+                = new DataLakeRequestConditions().setIfMatch(firstPage.getHeaders().getValue(HttpHeaderName.ETAG));
+            return fc.getLayout(new DataLakeFileGetLayoutOptions().setRequestConditions(conditions))
+                .byPage(firstPage.getContinuationToken())
+                .next()
+                .doOnNext(page -> assertTrue(page.getValue().get(0).getRange().getOffset()
+                    > firstPage.getValue().get(0).getRange().getOffset()));
+        });
+
+        StepVerifier.create(resumed).expectNextCount(1).verifyComplete();
+    }
+
+    @ParameterizedTest
+    @MethodSource("modifiedMatchAndLeaseIdSupplier")
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayoutAC(OffsetDateTime modified, OffsetDateTime unmodified, String match, String noneMatch,
+        String leaseID) {
+        Mono<PagedResponse<DataLakeFileLayoutRange>> response = Mono
+            .zip(setupPathLeaseCondition(fc, leaseID), setupPathMatchCondition(fc, match),
+                DataLakeTestBase::convertNulls)
+            .flatMap(conditions -> fc.getLayout(new DataLakeFileGetLayoutOptions()
+                .setRequestConditions(new DataLakeRequestConditions().setLeaseId(conditions.get(0))
+                    .setIfMatch(conditions.get(1))
+                    .setIfNoneMatch(noneMatch)
+                    .setIfModifiedSince(modified)
+                    .setIfUnmodifiedSince(unmodified)))
+                .byPage()
+                .next());
+
+        StepVerifier.create(response)
+            .assertNext(page -> assertNotNull(page.getHeaders().getValue(HttpHeaderName.ETAG)))
+            .verifyComplete();
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidModifiedMatchAndLeaseIdSupplier")
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayoutACFail(OffsetDateTime modified, OffsetDateTime unmodified, String match, String noneMatch,
+        String leaseID) {
+        Mono<PagedResponse<DataLakeFileLayoutRange>> response = Mono
+            .zip(setupPathLeaseCondition(fc, leaseID), setupPathMatchCondition(fc, noneMatch),
+                DataLakeTestBase::convertNulls)
+            .flatMap(conditions -> fc.getLayout(new DataLakeFileGetLayoutOptions()
+                .setRequestConditions(new DataLakeRequestConditions().setLeaseId(conditions.get(0))
+                    .setIfMatch(match)
+                    .setIfNoneMatch(conditions.get(1))
+                    .setIfModifiedSince(modified)
+                    .setIfUnmodifiedSince(unmodified)))
+                .byPage()
+                .next());
+
+        StepVerifier.create(response).verifyError(DataLakeStorageException.class);
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayoutLease() {
+        StepVerifier
+            .create(
+                setupPathLeaseCondition(fc, RECEIVED_LEASE_ID)
+                    .flatMap(leaseId -> fc
+                        .getLayout(new DataLakeFileGetLayoutOptions()
+                            .setRequestConditions(new DataLakeRequestConditions().setLeaseId(leaseId)))
+                        .byPage()
+                        .next()))
+            .assertNext(page -> {
+                assertEquals(LeaseStatusType.LOCKED.toString(), page.getHeaders().getValue(X_MS_LEASE_STATUS));
+                assertEquals(LeaseStateType.LEASED.toString(), page.getHeaders().getValue(X_MS_LEASE_STATE));
+            })
+            .verifyComplete();
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayoutLeaseFailed() {
+        StepVerifier
+            .create(fc.getLayout(new DataLakeFileGetLayoutOptions()
+                .setRequestConditions(new DataLakeRequestConditions().setLeaseId(GARBAGE_LEASE_ID))))
+            .verifyErrorSatisfies(error -> assertEquals(BlobErrorCode.LEASE_NOT_PRESENT_WITH_BLOB_OPERATION.toString(),
+                assertInstanceOf(DataLakeStorageException.class, error).getErrorCode()));
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayoutError() {
+        DataLakeFileAsyncClient missing = dataLakeFileSystemAsyncClient.getFileAsyncClient(generatePathName());
+
+        StepVerifier.create(missing.getLayout())
+            .verifyErrorSatisfies(error -> assertEquals(BlobErrorCode.BLOB_NOT_FOUND.toString(),
+                assertInstanceOf(DataLakeStorageException.class, error).getErrorCode()));
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayoutOAuth() {
+        DataLakeFileAsyncClient oauthFile
+            = getOAuthServiceAsyncClient().getFileSystemAsyncClient(fc.getFileSystemName())
+                .getFileAsyncClient(fc.getFilePath());
+
+        StepVerifier
+            .create(fc.append(DATA.getDefaultBinaryData(), 0)
+                .then(fc.flush(DATA.getDefaultDataSizeLong(), true))
+                .then(oauthFile.getLayout().byPage().next()))
+            .assertNext(page -> assertLayoutPageProperties(page, DATA.getDefaultDataSizeLong()))
+            .verifyComplete();
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayoutSas() {
+        StepVerifier
+            .create(
+                fc.append(DATA.getDefaultBinaryData(), 0)
+                    .then(fc.flush(DATA.getDefaultDataSizeLong(), true))
+                    .then(Mono.fromSupplier(() -> dataLakeFileSystemAsyncClient
+                        .generateSas(new DataLakeServiceSasSignatureValues(testResourceNamer.now().plusHours(1),
+                            new FileSystemSasPermission().setReadPermission(true)))))
+                    .flatMap(sas -> getFileAsyncClient(sas, dataLakeFileSystemAsyncClient.getFileSystemUrl(),
+                        fc.getFilePath()).getLayout().byPage().next()))
+            .assertNext(page -> assertLayoutPageProperties(page, DATA.getDefaultDataSizeLong()))
+            .verifyComplete();
+    }
+
+    @LiveOnly
+    @ResourceLock("DataLakeSessionAuth")
+    @ParameterizedTest
+    @CsvSource({ "0,false", (12 * Constants.MB) + ",false", "0,true" })
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void readWithEndpointFromGetLayout(int offset, boolean sessionAuthentication) {
+        byte[] data = getRandomByteArray(20 * Constants.MB);
+        uploadLayoutFile(data).block();
+        LayoutRequestCounter counter = new LayoutRequestCounter();
+        WireTapHttpClient httpClient = new WireTapHttpClient(getHttpClient(), counter);
+        DataLakeServiceClientBuilder builder = sessionAuthentication
+            ? getOAuthServiceClientBuilder()
+                .sessionContext(new SessionContext().setSessionMode(SessionContext.SessionMode.ENABLED))
+            : getServiceClientBuilder(ENVIRONMENT.getDataLakeAccount());
+        DataLakeFileAsyncClient reader = builder.httpClient(httpClient)
+            .buildAsyncClient()
+            .getFileSystemAsyncClient(fc.getFileSystemName())
+            .getFileAsyncClient(fc.getFilePath());
+        URI endpoint = reader.getLayout(new DataLakeFileGetLayoutOptions().setRange(new FileRange(offset, 1L)))
+            .next()
+            .block()
+            .getEndpoint();
+        int length = 4 * Constants.MB;
+
+        byte[] content
+            = FluxUtil
+                .collectBytesInByteBufferStream(
+                    reader.readWithResponse(new FileReadOptions().setRange(new FileRange(offset, (long) length))
+                        .setDataLocalityEndpoint(endpoint)).flatMapMany(FileReadAsyncResponse::getValue))
+                .block();
+
+        assertArrayEquals(Arrays.copyOfRange(data, offset, offset + length), content);
+        assertEquals(endpoint.getHost(), httpClient.getLastRequest().getUrl().getHost());
+        assertEquals(endpoint.getPort(), httpClient.getLastRequest().getUrl().getPort());
+        assertEquals(URI.create(ENVIRONMENT.getDataLakeAccount().getBlobEndpoint()).getAuthority(),
+            httpClient.getLastRequest().getHeaders().getValue(HttpHeaderName.HOST));
+        assertEquals("bytes=" + offset + "-" + (offset + length - 1),
+            httpClient.getLastRequest().getHeaders().getValue(HttpHeaderName.fromString("x-ms-range")));
+        assertEquals(1, counter.layouts.get());
+        assertEquals(1, counter.downloads.get());
+        if (sessionAuthentication) {
+            assertEquals(1, counter.sessions.get());
+            assertEquals(1, counter.sessionDownloads.get());
+        }
+    }
+
+    private Mono<PathInfo> uploadLayoutFile(byte[] data) {
+        int chunkSize = 4 * Constants.MB;
+        return Flux.range(0, (data.length + chunkSize - 1) / chunkSize).concatMap(chunk -> {
+            int offset = chunk * chunkSize;
+            return fc.append(
+                BinaryData.fromBytes(Arrays.copyOfRange(data, offset, Math.min(offset + chunkSize, data.length))),
+                offset);
+        }).then(fc.flush(data.length, true));
     }
 
     @Test

@@ -69,6 +69,16 @@ public class DataLakeFileClientJavaDocSamples {
     private String file = "file";
 
     /**
+     * Code snippets for {@link DataLakeFileClient#getLayout()}.
+     */
+    public void getLayoutCodeSnippet() {
+        // BEGIN: com.azure.storage.file.datalake.DataLakeFileClient.getLayout
+        client.getLayout().forEach(layout ->
+            System.out.printf("Range %s is served by %s%n", layout.getRange(), layout.getEndpoint()));
+        // END: com.azure.storage.file.datalake.DataLakeFileClient.getLayout
+    }
+
+    /**
      * Code snippets for {@link DataLakeFileClient#delete()} and
      * {@link DataLakeFileClient#deleteWithResponse(DataLakeRequestConditions, Duration, Context)}
      */
@@ -636,4 +646,3 @@ public class DataLakeFileClientJavaDocSamples {
     }
 
 }
-

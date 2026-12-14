@@ -6,6 +6,7 @@ package com.azure.storage.file.datalake;
 import com.azure.core.http.rest.Response;
 import com.azure.core.test.annotation.LiveOnly;
 import com.azure.storage.common.implementation.Constants;
+import com.azure.storage.common.test.shared.extensions.RequiredServiceVersion;
 import com.azure.storage.file.datalake.models.CustomerProvidedKey;
 import com.azure.storage.file.datalake.models.FileReadAsyncResponse;
 import com.azure.storage.file.datalake.models.PathInfo;
@@ -69,6 +70,21 @@ public class CpkAsyncTests extends DataLakeTestBase {
             assertTrue(r.getValue().isServerEncrypted());
             assertEquals(key.getKeySha256(), r.getValue().getEncryptionKeySha256());
         }).verifyComplete();
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayout() {
+        DataLakeFileAsyncClient file = dataLakeFileSystemAsyncClient.getFileAsyncClient(generatePathName())
+            .getCustomerProvidedKeyAsyncClient(key);
+        StepVerifier
+            .create(file.create()
+                .then(file.append(DATA.getDefaultBinaryData(), 0))
+                .then(file.flush(DATA.getDefaultDataSizeLong(), true))
+                .then(file.getLayout().byPage().next()))
+            .assertNext(page -> assertEquals(key.getKeySha256(),
+                page.getHeaders().getValue(Constants.HeaderConstants.ENCRYPTION_KEY_SHA256_HEADER_NAME)))
+            .verifyComplete();
     }
 
     @Test

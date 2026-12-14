@@ -1137,11 +1137,13 @@ public final class BlobDownloadHeaders {
         return this;
     }
 
-    // TODO: Restore manual getLayout guidance when getLayout is made public.
     /**
      * Get the xMsDownloadHint property: A hint from the service that data-locality layout information is available
      * for this blob. When {@link com.azure.storage.common.LayoutAwareRouting#ENABLED} is set on supported download
      * options, the SDK uses the layout to route range downloads to the optimal endpoint automatically.
+     * Call {@link com.azure.storage.blob.specialized.BlobClientBase#getLayout()} to inspect the layout and pass a
+     * selected endpoint to {@link com.azure.storage.blob.options.BlobDownloadStreamOptions#setDataLocalityEndpoint(java.net.URI)}
+     * or {@link com.azure.storage.blob.options.BlobDownloadContentOptions#setDataLocalityEndpoint(java.net.URI)}.
      *
      * @return the downloadHint value.
      */
@@ -1151,11 +1153,12 @@ public final class BlobDownloadHeaders {
         return downloadHint == null ? null : DownloadHint.fromString(downloadHint);
     }
 
-    // TODO: Restore manual getLayout guidance when getLayout is made public.
     /**
      * Set the xMsDownloadHint property: A hint from the service that data-locality layout information is available
      * for this blob. When {@link com.azure.storage.common.LayoutAwareRouting#ENABLED} is set on supported download
      * options, the SDK uses the layout to route range downloads to the optimal endpoint automatically.
+     * Call {@link com.azure.storage.blob.specialized.BlobClientBase#getLayout()} to inspect the layout and select an
+     * endpoint for an individual download.
      *
      * @param downloadHint the xMsDownloadHint value to set.
      * @return the BlobDownloadHeaders object itself.

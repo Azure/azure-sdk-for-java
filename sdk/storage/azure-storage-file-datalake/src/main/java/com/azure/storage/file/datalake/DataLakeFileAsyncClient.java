@@ -25,7 +25,7 @@ import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.paging.PageRetriever;
 import com.azure.storage.blob.BlobAsyncClient;
 import com.azure.storage.blob.implementation.accesshelpers.BlobLayoutPagingAccessHelper;
-import com.azure.storage.blob.implementation.util.BlobLayoutRange;
+import com.azure.storage.blob.models.BlobLayoutRange;
 import com.azure.storage.blob.options.BlobDownloadToFileOptions;
 import com.azure.storage.blob.specialized.BlockBlobAsyncClient;
 import com.azure.storage.common.ParallelTransferOptions;
@@ -43,7 +43,7 @@ import com.azure.storage.file.datalake.implementation.util.BuilderHelper;
 import com.azure.storage.file.datalake.implementation.util.DataLakeImplUtils;
 import com.azure.storage.file.datalake.implementation.util.ModelHelper;
 import com.azure.storage.file.datalake.models.CustomerProvidedKey;
-import com.azure.storage.file.datalake.implementation.util.DataLakeFileLayoutRange;
+import com.azure.storage.file.datalake.models.DataLakeFileLayoutRange;
 import com.azure.storage.file.datalake.models.DataLakeRequestConditions;
 import com.azure.storage.file.datalake.models.DataLakeStorageException;
 import com.azure.storage.file.datalake.models.DownloadRetryOptions;
@@ -56,7 +56,7 @@ import com.azure.storage.file.datalake.models.PathInfo;
 import com.azure.storage.file.datalake.models.PathProperties;
 import com.azure.storage.file.datalake.options.DataLakeFileAppendOptions;
 import com.azure.storage.file.datalake.options.DataLakeFileFlushOptions;
-import com.azure.storage.file.datalake.implementation.util.DataLakeFileGetLayoutOptions;
+import com.azure.storage.file.datalake.options.DataLakeFileGetLayoutOptions;
 import com.azure.storage.file.datalake.options.DataLakePathCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakePathDeleteOptions;
 import com.azure.storage.file.datalake.options.FileParallelUploadOptions;
@@ -171,19 +171,40 @@ public class DataLakeFileAsyncClient extends DataLakePathAsyncClient {
     /**
      * Returns the ranges that describe the file's physical layout.
      *
+     * <p><strong>Code Samples</strong></p>
+     *
+     * <!-- src_embed com.azure.storage.file.datalake.DataLakeFileAsyncClient.getLayout -->
+     * <pre>
+     * client.getLayout&#40;&#41;.subscribe&#40;layout -&gt;
+     *     System.out.printf&#40;&quot;Range %s is served by %s%n&quot;, layout.getRange&#40;&#41;, layout.getEndpoint&#40;&#41;&#41;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.file.datalake.DataLakeFileAsyncClient.getLayout -->
+     *
+     * @return A paged reactive response emitting the file's layout ranges.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<DataLakeFileLayoutRange> getLayout() {
+        return getLayout(null);
+    }
+
+    /**
+     * Returns the ranges that describe the file's physical layout.
+     *
      * <p>Each {@link DataLakeFileLayoutRange} is emitted as a paged item. File properties returned with a service page
      * are available through {@link Response#getHeaders()} when consuming the result with
      * {@link PagedFlux#byPage()}.</p>
+     * <p>If the service has no layout information, the result contains no ranges. Response headers remain available
+     * when consuming pages, and reads can continue using the client's configured endpoint.</p>
      * <p>
      * <strong>Implementation Note:</strong> This method currently proxies the Blob service {@code getLayout} API
      * through the wrapped {@link BlockBlobAsyncClient} because Data Lake does not yet have its own generated layout REST
      * client. This should be revisited if a Data Lake-native {@code getLayout} operation is added.
      *
-     * @param options {@link DataLakeFileGetLayoutOptions}
+     * @param options The layout options, or {@code null} to use the defaults.
      * @return A paged reactive response emitting the file's layout ranges.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedFlux<DataLakeFileLayoutRange> getLayout(DataLakeFileGetLayoutOptions options) {
+    public PagedFlux<DataLakeFileLayoutRange> getLayout(DataLakeFileGetLayoutOptions options) {
         return PagedFlux.create(() -> {
             Supplier<PageRetriever<String, PagedResponse<BlobLayoutRange>>> provider = BlobLayoutPagingAccessHelper
                 .getPageRetrieverProvider(blockBlobAsyncClient, Transforms.toBlobGetLayoutOptions(options));
@@ -216,8 +237,10 @@ public class DataLakeFileAsyncClient extends DataLakePathAsyncClient {
                 .setEncryptionAlgorithm(customerProvidedKey.getEncryptionAlgorithm());
         }
         return new DataLakeFileAsyncClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
-            getFileSystemName(), getObjectPath(), this.blockBlobAsyncClient, getSasToken(), finalCustomerProvidedKey,
-            isTokenCredentialAuthenticated());
+            getFileSystemName(), getObjectPath(),
+            this.blockBlobAsyncClient
+                .getCustomerProvidedKeyAsyncClient(Transforms.toBlobCustomerProvidedKey(customerProvidedKey)),
+            getSasToken(), finalCustomerProvidedKey, isTokenCredentialAuthenticated());
     }
 
     /**
@@ -1493,9 +1516,6 @@ public class DataLakeFileAsyncClient extends DataLakePathAsyncClient {
         try {
             FileReadOptions finalOptions = options == null ? new FileReadOptions() : options;
             Context context = BuilderHelper.addUpnHeader(finalOptions::isUserPrincipalName, null);
-            // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-            // context = StorageImplUtils.addDataLocalityEndpoint(context, finalOptions.getDataLocalityEndpoint());
-
             return blockBlobAsyncClient.downloadStreamWithResponse(Transforms.toBlobDownloadStreamOptions(finalOptions))
                 .contextWrite(FluxUtil.toReactorContext(context))
                 .map(Transforms::toFileReadAsyncResponse)
