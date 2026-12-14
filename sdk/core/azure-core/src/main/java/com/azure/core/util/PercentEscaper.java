@@ -42,8 +42,8 @@ public final class PercentEscaper {
      * @param safeCharacters ASCII characters, in addition to letters and digits, that won't be escaped; may be
      * {@code null} or empty.
      * @param usePlusForSpace If true {@code ' '} will be escaped as {@code '+'} instead of {@code "%20"}.
-     * @throws IllegalArgumentException If {@code safeCharacters} contains a non-ASCII character, or contains
-     * {@code ' '} while {@code usePlusForSpace} is true.
+     * @throws IllegalArgumentException If {@code safeCharacters} contains {@code ' '} while {@code usePlusForSpace}
+     * is true.
      */
     public PercentEscaper(String safeCharacters, boolean usePlusForSpace) {
         this.usePlusForSpace = usePlusForSpace;
@@ -55,13 +55,7 @@ public final class PercentEscaper {
 
         this.safeCharacterPoints = Arrays.copyOf(SAFE_CHARACTERS, 256); // 256 works as only ASCII characters are safe.
         if (!CoreUtils.isNullOrEmpty(safeCharacters)) {
-            safeCharacters.codePoints().forEach(c -> {
-                if (c > 0x7F) {
-                    throw LOGGER.logExceptionAsError(
-                        new IllegalArgumentException("'safeCharacters' can only contain ASCII characters."));
-                }
-                safeCharacterPoints[c] = true;
-            });
+            safeCharacters.codePoints().forEach(c -> safeCharacterPoints[c] = true);
         }
     }
 
