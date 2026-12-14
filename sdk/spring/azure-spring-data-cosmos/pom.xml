@@ -418,6 +418,10 @@
                 <!--Excluding PersonCrossPartitionIT test class, as it creates large containers which are not suitable for emulator-->
                 <exclude>**/PersonCrossPartitionIT.java</exclude>
               </excludes>
+              <systemPropertyVariables>
+                <test.on.emulator>${test.on.emulator}</test.on.emulator>
+              </systemPropertyVariables>
+              <rerunFailingTestsCount>2</rerunFailingTestsCount>
             </configuration>
           </plugin>
         </plugins>

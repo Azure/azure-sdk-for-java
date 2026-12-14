@@ -1,6 +1,6 @@
 # Release History
 
-## 2.56.0-beta.1 (Unreleased)
+## 2.57.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,25 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+## 2.56.0 (2026-12-09)
+
+
+### Breaking Changes
+
+#### `models.AzureFileVolume` was modified
+
+* `withUserAssignedIdentityClientId(java.lang.String)` was removed
+* `userAssignedIdentityClientId()` was removed
+
+### Features Added
+
+- Package API version: Microsoft.ContainerInstance to `2026-07-01`.
+
+#### `models.AzureFileVolume` was modified
+
+* `withUserManagedIdentityClientId(java.lang.String)` was added
+* `userManagedIdentityClientId()` was added
 
 ## 2.55.0 (2026-11-06)
 

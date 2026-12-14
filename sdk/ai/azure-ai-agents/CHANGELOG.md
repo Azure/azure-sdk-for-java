@@ -1,5 +1,11 @@
 # Release History
 
+## 2.12.0-beta.1 (Unreleased)
+
+### Features Added
+
+### Other Changes
+
 ## 2.11.0 (2026-12-11)
 
 ### Features Added
