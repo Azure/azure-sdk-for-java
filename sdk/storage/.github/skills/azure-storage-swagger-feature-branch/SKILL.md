@@ -1,6 +1,6 @@
 ---
 name: azure-storage-swagger-feature-branch
-description: 'Sets up azure-rest-api-specs branches for Storage handwritten Swagger work (Blob and File Share only), using the STG integration base normally or main for confirmed post-beta/pre-GA follow-ups. Use when asked to start Swagger work for a Storage feature or STG.'
+description: 'Sets up azure-rest-api-specs branches for Storage packages that consume handwritten Swagger, using the STG integration base normally or main for confirmed post-beta/pre-GA follow-ups. Use when asked to start Swagger work for a Storage feature or STG.'
 ---
 
 # Storage Swagger feature branch
@@ -25,22 +25,28 @@ current module still uses it before editing:
 |---|---|---|---|
 | Blob (`azure-storage-blob`) | `specification/storage/data-plane/BlobStorage` | `blob.json` | `sdk/storage/azure-storage-blob/swagger/README.md` |
 | File Share (`azure-storage-file-share`) | `specification/storage/data-plane/FileStorage` | `file.json` | `sdk/storage/azure-storage-file-share/swagger/README.md` |
+| Data Lake (`azure-storage-file-datalake`), while its Java configuration consumes Swagger | `specification/storage/data-plane/DataLakeStorage` | `DataLakeStorage.json` | `sdk/storage/azure-storage-file-datalake/swagger/README.md` |
 
 For another package, inspect its generation inputs instead of assuming it needs
 the same Swagger work. A TypeSpec-generated module uses its configured TypeSpec
 workflow rather than this handwritten-spec workflow.
+The source .NET package can use TypeSpec while Java still consumes handwritten
+Swagger. Data Lake may reference the legacy `Azure.Storage.Files.DataLake`
+directory; verify the corresponding contract on the selected base rather than
+treating a directory rename as a feature change.
 
 ## Inputs
 
-Ask for anything missing, one question at a time:
+Resolve these from source evidence and the module's actual generation inputs
+first. Ask one question only for an unresolved requirement or conflict:
 
-1. **Package:** Blob or File Share. Ask only if it is not already clear.
+1. **Package:** the Java package that actually consumes handwritten Swagger.
 2. **STG number,** e.g. `105`. Reuse the supplied or previously resolved value.
    If missing and a .NET PR is available, apply
    [PR-based STG resolution](../azure-storage-net-pr-analysis/SKILL.md#resolve-the-stg-number)
    before asking. Ask only if still missing or unclear.
-3. **Target service version:** the new version for normal integration, or the
-   actual consumed version for a post-beta/pre-GA follow-up.
+3. **Target spec API version:** the actual consumed version, or a separately
+   evidenced new version. Do not equate it with the STG release's latest enum.
 4. **Feature short name** for the branch, in kebab-case, e.g. `creation-time`.
 5. **TypeSpec source of truth:** the TypeSpec PR number or branch for the feature. It's needed for the edits later,
    not for creating the branches.
@@ -55,7 +61,9 @@ Ask for anything missing, one question at a time:
   one to use.
 - Check the remotes with `git remote -v`: `azure` must be `Azure/azure-rest-api-specs` and `origin` the user's fork.
   If the names differ, use the actual ones in every command below.
-- Run `git status --short`. If the working tree is dirty, stop and ask; don't stash or discard anything.
+- Inspect `git status --short` and existing worktrees. Preserve dirty checkouts;
+  when isolation is requested, create a separate worktree from the verified ref
+  rather than switching, stashing, or discarding their changes.
 - `git fetch azure`
 
 ### 2. Select the release-phase route
@@ -98,15 +106,22 @@ git ls-remote --exit-code --heads azure feature/storage/stg<N>base-swagger
 
 ### 4. Check that the new service version exists in the base (normal integration)
 
+Determine whether changing the consumed spec API version is necessary at all.
+An existing-contract correction, such as a missing optional request header,
+does not require a new version merely because the STG has a newer release enum.
+Use that existing version's handwritten file on the verified base when present,
+and skip version-copy work.
+
 ```powershell
 git cat-file -e azure/feature/storage/stg<N>base-swagger:<spec directory>/stable/<version>/<handwritten file>
 ```
 
 If it's missing, prepare the copy through its own PR and keep that PR unmerged
-during development. Do this once per package (Blob and File Share each get
-their own copy PR):
+during development. Do this once per affected package:
 
-1. Create `feature/storage/new<N>blobswagger` (Blob) or `feature/storage/new<N>fileswagger` (File Share) from
+1. Create a package-specific preparation branch, such as
+   `feature/storage/new<N>blobswagger` (Blob) or
+   `feature/storage/new<N>fileswagger` (File Share), from
    `azure/feature/storage/stg<N>base-swagger`.
 2. Copy the latest `stable/<previous version>/<handwritten file>` into `stable/<version>/`, unchanged except for
    `info.version`, which becomes the new version. No feature changes.
@@ -130,13 +145,18 @@ normally the STG Swagger base, or its declared unmerged preparation dependency.
 Do not use an unrelated feature as the base. Keep the feature and preparation
 changes separately reviewable:
 
+When isolation was requested, use `git worktree add -b <feature-branch>
+<feature-worktree> <verified-development-base>` instead of switching the
+skills checkout or another task's checkout. The switch example below applies
+only when no separate feature worktree is required.
+
 ```powershell
 git fetch azure
 git switch -c stg<N>/<feature-short-name> <verified-development-base>
 ```
 
 Then report the branch name, its base, and the file to edit:
-`<spec directory>/stable/<new version>/<handwritten file>`.
+`<spec directory>/stable/<consumed-or-new-version>/<handwritten file>`.
 
 ## Making the feature changes (when asked)
 
@@ -166,7 +186,7 @@ Then report the branch name, its base, and the file to edit:
 
 ## Rules
 
-- In normal integration, prepare one version-copy PR per package. Features use
+- When a new consumed version is required, prepare one version-copy PR per package. Features use
   that known foundation, which may remain unmerged until the release window.
 - One feature per branch and PR. Never combine the service-version copy with a feature.
 - Never stack unrelated feature PRs. Explicit preparation dependencies are
@@ -174,10 +194,12 @@ Then report the branch name, its base, and the file to edit:
   verified specs `main` base.
 - Normal feature PRs target the STG base, which later reaches `main` through its
   integration PR. Confirmed post-beta/pre-GA follow-ups target `main` directly.
-- Edit only the selected service version's handwritten file (`blob.json` / `file.json`), even when the TypeSpec `@added`
-  version is older. Never edit `generated_blob.json` or `generated_file.json` (they come from TypeSpec), and don't
+- Edit only the selected spec version's handwritten file (`blob.json`,
+  `file.json`, or `DataLakeStorage.json`), even when the TypeSpec `@added`
+  version is older. Never edit TypeSpec-emitted `generated_*.json` files, and don't
   edit unrelated versions.
-- Use `BlobStorage` / `FileStorage`, not the old `Microsoft.BlobStorage` / `Microsoft.FileStorage` directories.
+- Verify current `BlobStorage` / `FileStorage` / `DataLakeStorage` paths rather
+  than introducing obsolete directory layouts.
 - Keep feature PRs unmerged, even after validation, until the release owner
   authorizes integration of the entire STG.
 - During that release integration, after the Swagger changes reach `main`, the Java Swagger README must point at the file on `main`
