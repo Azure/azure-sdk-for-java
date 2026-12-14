@@ -141,6 +141,96 @@ Describe 'Java manual release-plan ID forwarding' -Tag 'UnitTest' {
         @(Find-YamlMap $manual stage Signing)[0].dependsOn | Should -BeExactly '${{parameters.DependsOn}}'
     }
 
+    It 'checks approval in Build after hashing artifacts and creating APIView revisions, not in Release' {
+        $ci = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/jobs/ci.yml') -Raw)
+        $build = @(Find-YamlMap $ci job Build)[0]
+        $approval = '/eng/common/pipelines/templates/steps/get-package-approval-status.yml'
+        $wrapper = '/eng/pipelines/templates/steps/check-package-approval.yml'
+        $order = @(
+            foreach ($step in $build.steps) {
+                foreach ($name in 'save-package-api-hash', 'create-apiview-revision', 'check-package-approval') {
+                    if (@(Find-YamlMap $step template "/eng/common/pipelines/templates/steps/$name.yml").Count -gt 0 -or
+                        @(Find-YamlMap $step template "/eng/pipelines/templates/steps/$name.yml").Count -gt 0) {
+                        $name
+                    }
+                }
+            }
+        )
+        $order | Should -Be @('save-package-api-hash', 'create-apiview-revision', 'check-package-approval')
+        $gate = @(Find-YamlMap $build template $wrapper)
+        $gate.Count | Should -Be 1
+        $filter = $gate[0].parameters.PackageInfoFiles[0]['${{ each artifact in parameters.ReleaseArtifacts }}'][0]
+        @($filter.Keys) | Should -Be @('${{ if not(or(contains(artifact.name, ''-spark''), contains(artifact.name, ''azure-cosmos-test''))) }}')
+        @($filter.Values)[0][0] | Should -BeExactly '$(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json'
+        @(Find-YamlMap $build template $approval).Count | Should -Be 0
+        foreach ($document in @($manual, $auto)) {
+            @(Find-YamlMap $document template $approval).Count | Should -Be 0
+            @(Find-YamlMap $document template $wrapper).Count | Should -Be 0
+            @(Find-YamlMap $document Operation CheckPackageApproval).Count | Should -Be 0
+        }
+    }
+
+    It 'checks approval in patch Build after creating APIView revisions, with the same exemptions' {
+        $patch = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/stages/archetype-sdk-client-patch.yml') -Raw)
+        $patchBuild = @(Find-YamlMap $patch job Build)[0]
+        $wrapper = '/eng/pipelines/templates/steps/check-package-approval.yml'
+        $guard = @($patchBuild.steps | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.Contains('${{ if gt(length(parameters.Artifacts), 0) }}') })
+        $guard.Count | Should -Be 1
+        $guarded = @($guard[0]['${{ if gt(length(parameters.Artifacts), 0) }}'])
+        @($guarded | ForEach-Object { $_.template }) | Should -Be @(
+            '/eng/common/pipelines/templates/steps/create-apiview-revision.yml',
+            $wrapper
+        )
+        @(Find-YamlMap $patch template '/eng/common/pipelines/templates/steps/get-package-approval-status.yml').Count | Should -Be 0
+        $filter = $guarded[1].parameters.PackageInfoFiles[0]['${{ each artifact in parameters.Artifacts }}'][0]
+        @($filter.Keys) | Should -Be @('${{ if not(or(contains(artifact.name, ''-spark''), contains(artifact.name, ''azure-cosmos-test''))) }}')
+        @($filter.Values)[0][0] | Should -BeExactly '$(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json'
+    }
+
+    It 'skips CLI install and approval when every artifact is exempt' {
+        $check = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/steps/check-package-approval.yml') -Raw)
+        $check.steps.Count | Should -Be 1
+        $guarded = $check.steps[0]['${{ if gt(length(parameters.PackageInfoFiles), 0) }}']
+        @($guarded | ForEach-Object { $_.template }) | Should -Be @(
+            '/eng/common/pipelines/templates/steps/install-azsdk-cli.yml',
+            '/eng/common/pipelines/templates/steps/get-package-approval-status.yml'
+        )
+        $guarded[1].parameters.PackageInfoFiles | Should -BeExactly '${{ parameters.PackageInfoFiles }}'
+    }
+
+    It 'records a successful publication even if the optional release-plan update warns' {
+        $status = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/jobs/java-release-package-status.yml') -Raw)
+        $record = @(Find-YamlMap $status displayName 'Record published packages in API Review Hub')[0]
+        $record.dependsOn | Should -BeExactly 'PublishDevFeedPackage'
+        $record.condition | Should -BeExactly "and(succeeded(), in(dependencies.PublishDevFeedPackage.result, 'Succeeded', 'SucceededWithIssues'))"
+    }
+
+    It 'keeps the APIView shipped upload after publishing in all three release paths' {
+        $patchRelease = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/stages/archetype-java-release-patch.yml') -Raw)
+        $publisher = '/eng/pipelines/templates/steps/java-dev-feed-publishing.yml'
+        $recorder = '/eng/pipelines/templates/jobs/java-release-package-status.yml'
+        $apiView = '/eng/common/pipelines/templates/steps/create-apireview.yml'
+        foreach ($document in @($manual, $patchRelease)) {
+            $job = @(Find-YamlMap $document job PublishDevFeedPackage)[0]
+            $steps = @($job.steps | Where-Object { $_['template'] -in @($publisher, $apiView) })
+            @($steps | ForEach-Object { $_['template'] }) | Should -Be @($publisher, $apiView)
+            $steps[1].parameters.MarkPackageAsShipped | Should -BeTrue
+        }
+
+        $uploadName = 'Mark auto-release packages as shipped in APIView'
+        $autoSteps = @($autoPublish.steps | Where-Object { $_['template'] -eq $publisher -or $_['displayName'] -eq $uploadName })
+        $autoSteps.Count | Should -Be 2
+        $autoSteps[0]['template'] | Should -BeExactly $publisher
+        $autoSteps[1]['displayName'] | Should -BeExactly $uploadName
+        $autoSteps[1].inputs.inlineScript | Should -Match '\$\(AutoReleaseArtifactsJson\)'
+        $autoSteps[1].inputs.inlineScript | Should -Match '/packages-signed-auto-release/PackageInfo/'
+        $autoSteps[1].inputs.inlineScript | Should -Match '-MarkPackageAsShipped \$true'
+
+        foreach ($document in @($manual, $auto, $patchRelease)) {
+            @(Find-YamlMap $document template $recorder).Count | Should -Be 1
+        }
+    }
+
     It 'keeps raw ID <Id> unchanged for downstream validation, including invalid numeric text' -TestCases @(
         @{ Id = '0' }, @{ Id = '2147483647' }, @{ Id = '2147483648' },
         @{ Id = '9007199254740993' }, @{ Id = '1.5' }, @{ Id = '-1' }, @{ Id = ' 42 ' },
