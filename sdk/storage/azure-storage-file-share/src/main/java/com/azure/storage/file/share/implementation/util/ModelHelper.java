@@ -611,8 +611,7 @@ public class ModelHelper {
                 headers.getXMsShareNextAllowedProvisionedBandwidthDowngradeTime())
             .setChangeFeedEnabled(headers.isXMsFileEnableChangeFeed())
             .setChangeFeedBlobContainerName(headers.getXMsFileBlobContainerForXfilesChangeFeed())
-            .setChangeFeedRetentionInDays(headers.getXMsFileChangeFeedRetentionInDays())
-            .setChangeFeedEnabledOn(headers.getXMsFileChangeFeedLastEnabledTime());
+            .setChangeFeedRetentionInDays(headers.getXMsFileChangeFeedRetentionInDays());
 
         return new SimpleResponse<>(response, shareProperties);
     }
