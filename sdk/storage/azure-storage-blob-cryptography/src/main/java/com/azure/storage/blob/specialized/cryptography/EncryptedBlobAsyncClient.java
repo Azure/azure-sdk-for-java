@@ -164,8 +164,37 @@ public class EncryptedBlobAsyncClient extends BlobAsyncClient {
         EncryptionScope encryptionScope, AsyncKeyEncryptionKey key, String keyWrapAlgorithm, String versionId,
         EncryptionVersion encryptionVersion, boolean requiresEncryption,
         BlobClientSideEncryptionOptions clientSideEncryptionOptions) {
+        this(pipeline, url, serviceVersion, accountName, containerName, blobName, snapshot, customerProvidedKey,
+            encryptionScope, key, keyWrapAlgorithm, versionId, encryptionVersion, requiresEncryption,
+            clientSideEncryptionOptions, null);
+    }
+
+    /**
+     * Package-private constructor for use by {@link EncryptedBlobClientBuilder}.
+     *
+     * @param pipeline The pipeline used to send and receive service requests.
+     * @param url The endpoint where to send service requests.
+     * @param serviceVersion The version of the service to receive requests.
+     * @param accountName The storage account name.
+     * @param containerName The container name.
+     * @param blobName The blob name.
+     * @param snapshot The snapshot identifier for the blob, pass {@code null} to interact with the blob directly.
+     * @param customerProvidedKey Customer provided key used during encryption of the blob's data on the server, pass
+     * {@code null} to allow the service to use its own encryption.
+     * @param key The key used to encrypt and decrypt data.
+     * @param keyWrapAlgorithm The algorithm used to wrap/unwrap the key during encryption.
+     * @param versionId The version identifier for the blob, pass {@code null} to interact with the latest blob
+     * version.
+     * @param requestPriority The priority, from 0 through 7, sent with every request, pass {@code null} to send no
+     * priority and use the service default.
+     */
+    EncryptedBlobAsyncClient(HttpPipeline pipeline, String url, BlobServiceVersion serviceVersion, String accountName,
+        String containerName, String blobName, String snapshot, CpkInfo customerProvidedKey,
+        EncryptionScope encryptionScope, AsyncKeyEncryptionKey key, String keyWrapAlgorithm, String versionId,
+        EncryptionVersion encryptionVersion, boolean requiresEncryption,
+        BlobClientSideEncryptionOptions clientSideEncryptionOptions, Integer requestPriority) {
         super(pipeline, url, serviceVersion, accountName, containerName, blobName, snapshot, customerProvidedKey,
-            encryptionScope, versionId);
+            encryptionScope, versionId, requestPriority);
 
         this.keyWrapper = key;
         this.keyWrapAlgorithm = keyWrapAlgorithm;
@@ -189,7 +218,7 @@ public class EncryptedBlobAsyncClient extends BlobAsyncClient {
         return new EncryptedBlobAsyncClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
             getContainerName(), getBlobName(), getSnapshotId(), getCustomerProvidedKey(), finalEncryptionScope,
             keyWrapper, keyWrapAlgorithm, getVersionId(), encryptionVersion, requiresEncryption,
-            clientSideEncryptionOptions);
+            clientSideEncryptionOptions, azureBlobStorage.getRequestPriority());
     }
 
     /**
@@ -209,7 +238,8 @@ public class EncryptedBlobAsyncClient extends BlobAsyncClient {
         }
         return new EncryptedBlobAsyncClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
             getContainerName(), getBlobName(), getSnapshotId(), finalCustomerProvidedKey, encryptionScope, keyWrapper,
-            keyWrapAlgorithm, getVersionId(), encryptionVersion, requiresEncryption, clientSideEncryptionOptions);
+            keyWrapAlgorithm, getVersionId(), encryptionVersion, requiresEncryption, clientSideEncryptionOptions,
+            azureBlobStorage.getRequestPriority());
     }
 
     boolean isEncryptionRequired() {

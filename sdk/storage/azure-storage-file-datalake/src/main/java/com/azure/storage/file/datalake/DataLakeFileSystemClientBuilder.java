@@ -572,6 +572,23 @@ public class DataLakeFileSystemClientBuilder implements TokenCredentialTrait<Dat
     }
 
     /**
+     * Sets the default priority, from 0 through 7, that the service applies to every request sent by clients created
+     * from this builder, including requests sent to the Blob endpoint. Priority 0 is the highest priority, 3 is the
+     * service default, and 7 is the lowest priority.
+     * <p>
+     * Values outside this range do not cause requests to fail; the service uses a priority of 3 instead. If not set, no
+     * priority is sent and the service default applies. To send requests with different priorities, create separate
+     * clients.
+     *
+     * @param defaultRequestPriority The default request priority, or {@code null} to send no priority.
+     * @return the updated DataLakeFileSystemClientBuilder object
+     */
+    public DataLakeFileSystemClientBuilder defaultRequestPriority(Integer defaultRequestPriority) {
+        blobContainerClientBuilder.defaultRequestPriority(defaultRequestPriority);
+        return this;
+    }
+
+    /**
      * Sets the Audience to use for authentication with Azure Active Directory (AAD). The audience is not considered
      * when using a shared key.
      * @param audience {@link DataLakeAudience} to be used when requesting a token from Azure Active Directory (AAD).

@@ -1230,6 +1230,7 @@ public class DataLakeDirectoryClient extends DataLakePathClient {
         return new SpecializedBlobClientBuilder().pipeline(getHttpPipeline())
             .serviceVersion(TransformUtils.toBlobServiceVersion(getServiceVersion()))
             .endpoint(blobUrl)
-            .blobName(pathName);
+            .blobName(pathName)
+            .defaultRequestPriority(dataLakeStorage.getRequestPriority());
     }
 }

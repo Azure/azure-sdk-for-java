@@ -229,6 +229,7 @@ public class BlobClientBase {
         this.azureBlobStorage = new AzureBlobStorageImplBuilder().pipeline(pipeline)
             .url(url)
             .version(serviceVersion.getVersion())
+            .requestPriority(client.azureBlobStorage.getRequestPriority())
             .buildClient();
         this.serviceVersion = serviceVersion;
 
@@ -384,6 +385,7 @@ public class BlobClientBase {
             .serviceVersion(this.serviceVersion)
             .customerProvidedKey(encryptionKey)
             .encryptionScope(this.getEncryptionScope())
+            .defaultRequestPriority(azureBlobStorage.getRequestPriority())
             .buildClient();
     }
 

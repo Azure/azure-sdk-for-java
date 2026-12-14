@@ -75,6 +75,7 @@ public final class BlobServiceClientBuilder implements TokenCredentialTrait<Blob
 
     private CpkInfo customerProvidedKey;
     private EncryptionScope encryptionScope;
+    private Integer defaultRequestPriority;
     private BlobContainerEncryptionScope blobContainerEncryptionScope;
     private StorageSharedKeyCredential storageSharedKeyCredential;
     private TokenCredential tokenCredential;
@@ -150,7 +151,7 @@ public final class BlobServiceClientBuilder implements TokenCredentialTrait<Blob
         anonymousAccess = !foundCredential;
 
         return new BlobServiceClient(pipeline, endpoint, serviceVersion, accountName, customerProvidedKey,
-            encryptionScope, blobContainerEncryptionScope, anonymousAccess);
+            encryptionScope, blobContainerEncryptionScope, anonymousAccess, defaultRequestPriority);
     }
 
     private HttpPipeline constructPipeline(BlobServiceVersion serviceVersion) {
@@ -159,7 +160,8 @@ public final class BlobServiceClientBuilder implements TokenCredentialTrait<Blob
         }
         return BuilderHelper.buildPipeline(storageSharedKeyCredential, tokenCredential, azureSasCredential, sasToken,
             endpoint, retryOptions, coreRetryOptions, logOptions, clientOptions, httpClient, perCallPolicies,
-            perRetryPolicies, configuration, audience, expectContinueOptions, LOGGER, sessionContext, serviceVersion);
+            perRetryPolicies, configuration, audience, expectContinueOptions, LOGGER, sessionContext, serviceVersion,
+            defaultRequestPriority);
     }
 
     /**
@@ -207,7 +209,7 @@ public final class BlobServiceClientBuilder implements TokenCredentialTrait<Blob
         anonymousAccess = !foundCredential;
 
         return new BlobServiceAsyncClient(pipeline, endpoint, serviceVersion, accountName, customerProvidedKey,
-            encryptionScope, blobContainerEncryptionScope, anonymousAccess);
+            encryptionScope, blobContainerEncryptionScope, anonymousAccess, defaultRequestPriority);
     }
 
     /**
@@ -268,6 +270,22 @@ public final class BlobServiceClientBuilder implements TokenCredentialTrait<Blob
             this.encryptionScope = new EncryptionScope().setEncryptionScope(encryptionScope);
         }
 
+        return this;
+    }
+
+    /**
+     * Sets the default priority, from 0 through 7, that the service applies to every request sent by clients created
+     * from this builder. Priority 0 is the highest priority, 3 is the service default, and 7 is the lowest priority.
+     * <p>
+     * Values outside this range do not cause requests to fail; the service uses a priority of 3 instead. If not set, no
+     * priority is sent and the service default applies. To send requests with different priorities, create separate
+     * clients.
+     *
+     * @param defaultRequestPriority The default request priority, or {@code null} to send no priority.
+     * @return the updated BlobServiceClientBuilder object
+     */
+    public BlobServiceClientBuilder defaultRequestPriority(Integer defaultRequestPriority) {
+        this.defaultRequestPriority = defaultRequestPriority;
         return this;
     }
 

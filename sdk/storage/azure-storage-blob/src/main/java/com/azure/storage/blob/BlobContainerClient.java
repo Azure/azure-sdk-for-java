@@ -136,13 +136,17 @@ public final class BlobContainerClient {
      * {@code null} to allow the service to use its own encryption.
      * @param encryptionScope Encryption scope used during encryption of the blob's data on the server, pass
      * {@code null} to allow the service to use its own encryption.
+     * @param blobContainerEncryptionScope Default encryption scope settings applied when creating the container.
+     * @param requestPriority The priority, from 0 through 7, sent with every request, pass {@code null} to send no
+     * priority and use the service default.
      */
     BlobContainerClient(HttpPipeline pipeline, String url, BlobServiceVersion serviceVersion, String accountName,
         String containerName, CpkInfo customerProvidedKey, EncryptionScope encryptionScope,
-        BlobContainerEncryptionScope blobContainerEncryptionScope) {
+        BlobContainerEncryptionScope blobContainerEncryptionScope, Integer requestPriority) {
         this.azureBlobStorage = new AzureBlobStorageImplBuilder().pipeline(pipeline)
             .url(url)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
         this.serviceVersion = serviceVersion;
 
@@ -196,7 +200,8 @@ public final class BlobContainerClient {
      */
     public BlobClient getBlobClient(String blobName, String snapshot) {
         return new BlobClient(new BlobAsyncClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(),
-            getAccountName(), getBlobContainerName(), blobName, snapshot, getCustomerProvidedKey(), encryptionScope));
+            getAccountName(), getBlobContainerName(), blobName, snapshot, getCustomerProvidedKey(), encryptionScope,
+            null, azureBlobStorage.getRequestPriority()));
     }
 
     /**
@@ -208,9 +213,9 @@ public final class BlobContainerClient {
      * @return A new {@link BlobClient} object which references the blob with the specified name in this container.
      */
     public BlobClient getBlobVersionClient(String blobName, String versionId) {
-        return new BlobClient(
-            new BlobAsyncClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
-                getBlobContainerName(), blobName, null, getCustomerProvidedKey(), encryptionScope, versionId));
+        return new BlobClient(new BlobAsyncClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(),
+            getAccountName(), getBlobContainerName(), blobName, null, getCustomerProvidedKey(), encryptionScope,
+            versionId, azureBlobStorage.getRequestPriority()));
     }
 
     /**
@@ -273,7 +278,17 @@ public final class BlobContainerClient {
             .blobContainerEncryptionScope(this.blobContainerEncryptionScope)
             .encryptionScope(this.getEncryptionScope())
             .customerProvidedKey(encryptionKey)
+            .defaultRequestPriority(azureBlobStorage.getRequestPriority())
             .buildClient();
+    }
+
+    /**
+     * Gets the default request priority sent with every request, used to pass it to derived clients.
+     *
+     * @return The default request priority, or {@code null} when none is configured.
+     */
+    Integer getRequestPriority() {
+        return azureBlobStorage.getRequestPriority();
     }
 
     /**

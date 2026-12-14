@@ -12,6 +12,7 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
 import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
+import com.azure.storage.blob.implementation.accesshelpers.RequestPriorityAccessHelper;
 import com.azure.storage.blob.implementation.models.EncryptionScope;
 import com.azure.storage.blob.implementation.util.BlobConstants;
 import com.azure.storage.blob.implementation.util.ModelHelper;
@@ -137,7 +138,8 @@ public class BlobClient extends BlobClientBase {
     public BlobClient getSnapshotClient(String snapshot) {
         BlobAsyncClient asyncClient = new BlobAsyncClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(),
             getAccountName(), getContainerName(), getBlobName(), snapshot, getCustomerProvidedKey(),
-            new EncryptionScope().setEncryptionScope(getEncryptionScope()), getVersionId());
+            new EncryptionScope().setEncryptionScope(getEncryptionScope()), getVersionId(),
+            RequestPriorityAccessHelper.getRequestPriority(client));
         return new BlobClient(asyncClient, getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
             getContainerName(), getBlobName(), snapshot, getCustomerProvidedKey(),
             new EncryptionScope().setEncryptionScope(getEncryptionScope()), getVersionId());
@@ -154,7 +156,8 @@ public class BlobClient extends BlobClientBase {
     public BlobClient getVersionClient(String versionId) {
         BlobAsyncClient asyncClient = new BlobAsyncClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(),
             getAccountName(), getContainerName(), getBlobName(), getSnapshotId(), getCustomerProvidedKey(),
-            new EncryptionScope().setEncryptionScope(getEncryptionScope()), versionId);
+            new EncryptionScope().setEncryptionScope(getEncryptionScope()), versionId,
+            RequestPriorityAccessHelper.getRequestPriority(client));
         return new BlobClient(asyncClient, getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
             getContainerName(), getBlobName(), getSnapshotId(), getCustomerProvidedKey(),
             new EncryptionScope().setEncryptionScope(getEncryptionScope()), versionId);

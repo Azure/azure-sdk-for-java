@@ -321,7 +321,8 @@ public final class BlockBlobClient extends BlobClientBase {
         BlobClientBuilder builder = new BlobClientBuilder().pipeline(getHttpPipeline())
             .endpoint(getBlobUrl())
             .snapshot(getSnapshotId())
-            .serviceVersion(getServiceVersion());
+            .serviceVersion(getServiceVersion())
+            .defaultRequestPriority(azureBlobStorage.getRequestPriority());
 
         CpkInfo cpk = getCustomerProvidedKey();
         if (cpk != null) {

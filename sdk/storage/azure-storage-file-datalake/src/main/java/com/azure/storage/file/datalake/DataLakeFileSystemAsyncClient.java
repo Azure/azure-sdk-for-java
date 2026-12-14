@@ -22,6 +22,7 @@ import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.blob.BlobContainerAsyncClient;
 import com.azure.storage.blob.BlobContainerClientBuilder;
 import com.azure.storage.blob.BlobUrlParts;
+import com.azure.storage.blob.implementation.accesshelpers.RequestPriorityAccessHelper;
 import com.azure.storage.blob.options.BlobContainerCreateOptions;
 import com.azure.storage.blob.specialized.BlockBlobAsyncClient;
 import com.azure.storage.common.StorageSharedKeyCredential;
@@ -133,16 +134,21 @@ public class DataLakeFileSystemAsyncClient {
     DataLakeFileSystemAsyncClient(HttpPipeline pipeline, String url, DataLakeServiceVersion serviceVersion,
         String accountName, String fileSystemName, BlobContainerAsyncClient blobContainerAsyncClient,
         AzureSasCredential sasToken, boolean isTokenCredentialAuthenticated) {
+        Integer requestPriority = blobContainerAsyncClient == null
+            ? null
+            : RequestPriorityAccessHelper.getRequestPriority(blobContainerAsyncClient);
         this.azureDataLakeStorage = new AzureDataLakeStorageRestAPIImplBuilder().pipeline(pipeline)
             .url(url)
             .fileSystem(fileSystemName)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
         String blobUrl = DataLakeImplUtils.endpointToDesiredEndpoint(url, "blob", "dfs");
         this.blobDataLakeStorageFs = new AzureDataLakeStorageRestAPIImplBuilder().pipeline(pipeline)
             .url(blobUrl)
             .fileSystem(fileSystemName)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
 
         this.serviceVersion = serviceVersion;
@@ -1702,6 +1708,7 @@ public class DataLakeFileSystemAsyncClient {
                 .fileSystem(blobDataLakeStorageFs.getFileSystem())
                 .path(deletedPath)
                 .version(serviceVersion.getVersion())
+                .requestPriority(blobDataLakeStorageFs.getRequestPriority())
                 .buildClient();
 
         // Initial rest call
@@ -1926,7 +1933,8 @@ public class DataLakeFileSystemAsyncClient {
 
         return new BlobContainerClientBuilder().pipeline(getHttpPipeline())
             .endpoint(newBlobEndpoint)
-            .serviceVersion(TransformUtils.toBlobServiceVersion(getServiceVersion()));
+            .serviceVersion(TransformUtils.toBlobServiceVersion(getServiceVersion()))
+            .defaultRequestPriority(azureDataLakeStorage.getRequestPriority());
     }
 
     //    BlobContainerAsyncClient getBlobContainerAsyncClient() {

@@ -104,10 +104,12 @@ public final class BlobServiceClient {
      * @param encryptionScope Encryption scope used during encryption of the blob's data on the server, pass
      * {@code null} to allow the service to use its own encryption.
      * @param anonymousAccess Whether the client was built with anonymousAccess
+     * @param requestPriority The priority, from 0 through 7, sent with every request, pass {@code null} to send no
+     * priority and use the service default.
      */
     BlobServiceClient(HttpPipeline pipeline, String url, BlobServiceVersion serviceVersion, String accountName,
         CpkInfo customerProvidedKey, EncryptionScope encryptionScope,
-        BlobContainerEncryptionScope blobContainerEncryptionScope, boolean anonymousAccess) {
+        BlobContainerEncryptionScope blobContainerEncryptionScope, boolean anonymousAccess, Integer requestPriority) {
         /* Check to make sure the uri is valid. We don't want the error to occur later in the generated layer
            when the sas token has already been applied. */
         try {
@@ -118,6 +120,7 @@ public final class BlobServiceClient {
         this.azureBlobStorage = new AzureBlobStorageImplBuilder().pipeline(pipeline)
             .url(url)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
         this.serviceVersion = serviceVersion;
 
@@ -149,7 +152,8 @@ public final class BlobServiceClient {
         }
 
         return new BlobContainerClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
-            containerName, customerProvidedKey, encryptionScope, blobContainerEncryptionScope);
+            containerName, customerProvidedKey, encryptionScope, blobContainerEncryptionScope,
+            azureBlobStorage.getRequestPriority());
     }
 
     /**
@@ -1197,4 +1201,13 @@ public final class BlobServiceClient {
     //
     //        return StorageImplUtils.blockWithOptionalTimeout(response, timeout);
     //    }
+
+    /**
+     * Gets the default request priority sent with every request, used to pass it to derived clients.
+     *
+     * @return The default request priority, or {@code null} when none is configured.
+     */
+    Integer getRequestPriority() {
+        return azureBlobStorage.getRequestPriority();
+    }
 }

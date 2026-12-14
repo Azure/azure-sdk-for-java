@@ -17,6 +17,7 @@ import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.blob.BlobContainerClient;
+import com.azure.storage.blob.implementation.accesshelpers.RequestPriorityAccessHelper;
 import com.azure.storage.blob.models.BlobContainerAccessPolicies;
 import com.azure.storage.blob.models.BlobContainerProperties;
 import com.azure.storage.blob.options.BlobContainerCreateOptions;
@@ -117,16 +118,20 @@ public class DataLakeFileSystemClient {
         BlobContainerClient blobContainerClient, HttpPipeline pipeline, String url,
         DataLakeServiceVersion serviceVersion, String accountName, String fileSystemName, AzureSasCredential sasToken,
         boolean isTokenCredentialAuthenticated) {
+        Integer requestPriority
+            = blobContainerClient == null ? null : RequestPriorityAccessHelper.getRequestPriority(blobContainerClient);
         this.azureDataLakeStorage = new AzureDataLakeStorageRestAPIImplBuilder().pipeline(pipeline)
             .url(url)
             .fileSystem(fileSystemName)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
         String blobUrl = DataLakeImplUtils.endpointToDesiredEndpoint(url, "blob", "dfs");
         this.blobDataLakeStorageFs = new AzureDataLakeStorageRestAPIImplBuilder().pipeline(pipeline)
             .url(blobUrl)
             .fileSystem(fileSystemName)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
 
         this.dataLakeFileSystemAsyncClient = dataLakeFileSystemAsyncClient;
@@ -1614,6 +1619,7 @@ public class DataLakeFileSystemClient {
                 .fileSystem(blobDataLakeStorageFs.getFileSystem())
                 .path(deletedPath)
                 .version(serviceVersion.getVersion())
+                .requestPriority(blobDataLakeStorageFs.getRequestPriority())
                 .buildClient();
 
         // Initial rest call

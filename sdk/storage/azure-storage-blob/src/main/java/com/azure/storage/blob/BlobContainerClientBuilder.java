@@ -74,6 +74,7 @@ public final class BlobContainerClientBuilder implements TokenCredentialTrait<Bl
 
     private CpkInfo customerProvidedKey;
     private EncryptionScope encryptionScope;
+    private Integer defaultRequestPriority;
     private BlobContainerEncryptionScope blobContainerEncryptionScope;
     private StorageSharedKeyCredential storageSharedKeyCredential;
     private TokenCredential tokenCredential;
@@ -156,7 +157,7 @@ public final class BlobContainerClientBuilder implements TokenCredentialTrait<Bl
         HttpPipeline pipeline = constructPipeline(blobContainerName, serviceVersion);
 
         return new BlobContainerClient(pipeline, endpoint, serviceVersion, accountName, blobContainerName,
-            customerProvidedKey, encryptionScope, blobContainerEncryptionScope);
+            customerProvidedKey, encryptionScope, blobContainerEncryptionScope, defaultRequestPriority);
     }
 
     /**
@@ -197,7 +198,7 @@ public final class BlobContainerClientBuilder implements TokenCredentialTrait<Bl
         HttpPipeline pipeline = constructPipeline(blobContainerName, serviceVersion);
 
         return new BlobContainerAsyncClient(pipeline, endpoint, serviceVersion, accountName, blobContainerName,
-            customerProvidedKey, encryptionScope, blobContainerEncryptionScope);
+            customerProvidedKey, encryptionScope, blobContainerEncryptionScope, defaultRequestPriority);
     }
 
     private HttpPipeline constructPipeline(String containerName, BlobServiceVersion serviceVersion) {
@@ -206,7 +207,8 @@ public final class BlobContainerClientBuilder implements TokenCredentialTrait<Bl
         }
         return BuilderHelper.buildPipeline(storageSharedKeyCredential, tokenCredential, azureSasCredential, sasToken,
             endpoint, retryOptions, coreRetryOptions, logOptions, clientOptions, httpClient, perCallPolicies,
-            perRetryPolicies, configuration, audience, expectContinueOptions, LOGGER, sessionContext, serviceVersion);
+            perRetryPolicies, configuration, audience, expectContinueOptions, LOGGER, sessionContext, serviceVersion,
+            defaultRequestPriority);
     }
 
     /**
@@ -270,6 +272,22 @@ public final class BlobContainerClientBuilder implements TokenCredentialTrait<Bl
             this.encryptionScope = new EncryptionScope().setEncryptionScope(encryptionScope);
         }
 
+        return this;
+    }
+
+    /**
+     * Sets the default priority, from 0 through 7, that the service applies to every request sent by clients created
+     * from this builder. Priority 0 is the highest priority, 3 is the service default, and 7 is the lowest priority.
+     * <p>
+     * Values outside this range do not cause requests to fail; the service uses a priority of 3 instead. If not set, no
+     * priority is sent and the service default applies. To send requests with different priorities, create separate
+     * clients.
+     *
+     * @param defaultRequestPriority The default request priority, or {@code null} to send no priority.
+     * @return the updated BlobContainerClientBuilder object
+     */
+    public BlobContainerClientBuilder defaultRequestPriority(Integer defaultRequestPriority) {
+        this.defaultRequestPriority = defaultRequestPriority;
         return this;
     }
 
