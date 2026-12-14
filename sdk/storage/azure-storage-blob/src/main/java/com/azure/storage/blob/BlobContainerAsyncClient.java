@@ -1244,7 +1244,7 @@ public final class BlobContainerAsyncClient {
             timeout).flatMap(response -> {
                 String contentType = response.getHeaders().getValue(com.azure.core.http.HttpHeaderName.CONTENT_TYPE);
 
-                return FluxUtil.collectBytesInByteBufferStream(response.getValue()).map(bytes -> {
+                return ModelHelper.collectListingResponseBody(response.getValue(), response.getHeaders()).map(bytes -> {
                     if (StorageImplUtils.hasMatchingHeaderValue(contentType,
                         Constants.ContentTypeConstants.APPLICATION_VND_APACHE_ARROW_STREAM)) {
                         ArrowListBlobsResult arrowResult = ArrowBlobListDeserializer.deserializeBytes(bytes);
@@ -1468,7 +1468,7 @@ public final class BlobContainerAsyncClient {
             .flatMap(response -> {
                 String contentType = response.getHeaders().getValue(com.azure.core.http.HttpHeaderName.CONTENT_TYPE);
 
-                return FluxUtil.collectBytesInByteBufferStream(response.getValue()).map(bytes -> {
+                return ModelHelper.collectListingResponseBody(response.getValue(), response.getHeaders()).map(bytes -> {
                     if (StorageImplUtils.hasMatchingHeaderValue(contentType,
                         Constants.ContentTypeConstants.APPLICATION_VND_APACHE_ARROW_STREAM)) {
                         ArrowListBlobsResult arrowResult = ArrowBlobListDeserializer.deserializeBytes(bytes);

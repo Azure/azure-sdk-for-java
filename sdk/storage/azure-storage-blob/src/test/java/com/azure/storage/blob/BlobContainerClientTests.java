@@ -91,15 +91,25 @@ public class BlobContainerClientTests {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = { false, true })
-    public void asyncListingDecodesArrow(boolean hierarchy) throws IOException {
+    @MethodSource("asyncArrowContentLengthSupplier")
+    public void asyncListingDecodesArrow(boolean hierarchy, String contentLength) throws IOException {
         byte[] bytes = arrowFixture();
+        AtomicBoolean streamed = new AtomicBoolean();
+        // Content-Length is only a buffer-size hint, so inaccurate or unusable values must not truncate the body.
         BlobContainerAsyncClient async
             = responseClient(bytes, Constants.ContentTypeConstants.APPLICATION_VND_APACHE_ARROW_STREAM,
-                String.valueOf(bytes.length), new AtomicBoolean()).buildAsyncClient();
+                contentLength == null ? null : contentLength.replace("{length}", String.valueOf(bytes.length)),
+                new AtomicBoolean(), streamed).buildAsyncClient();
         StepVerifier.create((hierarchy ? async.listBlobsByHierarchy("/") : async.listBlobs()).byPage().next())
             .assertNext(page -> assertListing(page, 2))
             .verifyComplete();
+        assertTrue(streamed.get());
+    }
+
+    private static Stream<Arguments> asyncArrowContentLengthSupplier() {
+        return Stream.of(false, true)
+            .flatMap(hierarchy -> Stream.of("{length}", "1", "0", null, "not-a-number", "-1", "9999999999")
+                .map(contentLength -> Arguments.of(hierarchy, contentLength)));
     }
 
     @ParameterizedTest
@@ -140,6 +150,19 @@ public class BlobContainerClientTests {
         assertTrue(closed.get());
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void asyncListingRejectsEmptyArrowBody(boolean hierarchy) {
+        BlobContainerAsyncClient async
+            = responseClient(new byte[0], Constants.ContentTypeConstants.APPLICATION_VND_APACHE_ARROW_STREAM, "0",
+                new AtomicBoolean()).buildAsyncClient();
+        StepVerifier.create((hierarchy ? async.listBlobsByHierarchy("/") : async.listBlobs()).byPage().next())
+            .verifyErrorSatisfies(error -> {
+                assertTrue(error instanceof BlobListArrowParseException);
+                assertEquals("ListBlobs Arrow parse failure: stream contained no schema.", error.getMessage());
+            });
+    }
+
     private static void assertListing(PagedResponse<BlobItem> page, int count) {
         assertEquals("nextPage", page.getContinuationToken());
         assertEquals(count, page.getValue().size());
@@ -168,9 +191,17 @@ public class BlobContainerClientTests {
 
     private static BlobContainerClientBuilder responseClient(byte[] bytes, String contentType, String contentLength,
         AtomicBoolean closed) {
-        HttpPipeline pipeline = new HttpPipelineBuilder().httpClient(request -> Mono
-            .just(new MockHttpResponse(request, 200, new HttpHeaders().set(HttpHeaderName.CONTENT_TYPE, contentType)
-                .set(HttpHeaderName.CONTENT_LENGTH, contentLength), bytes) {
+        return responseClient(bytes, contentType, contentLength, closed, new AtomicBoolean());
+    }
+
+    private static BlobContainerClientBuilder responseClient(byte[] bytes, String contentType, String contentLength,
+        AtomicBoolean closed, AtomicBoolean streamed) {
+        HttpHeaders headers = new HttpHeaders().set(HttpHeaderName.CONTENT_TYPE, contentType);
+        if (contentLength != null) {
+            headers.set(HttpHeaderName.CONTENT_LENGTH, contentLength);
+        }
+        HttpPipeline pipeline = new HttpPipelineBuilder()
+            .httpClient(request -> Mono.just(new MockHttpResponse(request, 200, headers, bytes) {
                 @Override
                 public InputStream getBodyAsInputStreamSync() {
                     return new ByteArrayInputStream(bytes) {
@@ -188,11 +219,15 @@ public class BlobContainerClientTests {
 
                 @Override
                 public Flux<ByteBuffer> getBody() {
-                    int split = bytes.length / 2;
-                    return Flux.just(ByteBuffer.wrap(bytes, 0, split),
-                        ByteBuffer.wrap(bytes, split, bytes.length - split));
+                    // Emit the body in several chunks so async listing must collect a multi-chunk stream.
+                    int third = bytes.length / 3;
+                    return Flux
+                        .just(ByteBuffer.wrap(bytes, 0, third), ByteBuffer.wrap(bytes, third, third),
+                            ByteBuffer.wrap(bytes, 2 * third, bytes.length - 2 * third))
+                        .doOnComplete(() -> streamed.set(true));
                 }
-            })).build();
+            }))
+            .build();
         return new BlobContainerClientBuilder().endpoint("https://account.blob.core.windows.net/container")
             .pipeline(pipeline);
     }

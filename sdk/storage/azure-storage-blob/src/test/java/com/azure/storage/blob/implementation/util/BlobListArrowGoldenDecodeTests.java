@@ -198,6 +198,45 @@ public class BlobListArrowGoldenDecodeTests {
             error.getMessage());
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void rejectsWrongColumnTypeOnlyWhenBlobRowReadsValue(boolean blobRowHasValue) throws IOException {
+        byte[] bytes;
+        try (InputStream fixture = openFixture("representative.arrow.base64")) {
+            bytes = readAll(fixture);
+        }
+        // Read the integer Content-Length column as the timestamp LastAccessTime field.
+        replaceBytes(bytes, "Content-Length", "LastAccessTime", 0);
+        // The column's validity bitmap is the seventh record batch buffer, after Name's and ResourceType's three each.
+        // Row 1 (the prefix) always has a value, which it never reads; row 0 (the blob) has one only when requested.
+        bytes[recordBatchBufferStart(bytes, 6)] = (byte) (blobRowHasValue ? 0b11 : 0b10);
+
+        if (blobRowHasValue) {
+            BlobListArrowParseException error = assertThrows(BlobListArrowParseException.class,
+                () -> ArrowBlobListDeserializer.deserializeBytes(bytes));
+            assertEquals("ListBlobs Arrow parse failure: field 'LastAccessTime' has unsupported timestamp column type "
+                + "'IntColumn'.", error.getMessage());
+        } else {
+            List<BlobItemInternal> items = ArrowBlobListDeserializer.deserializeBytes(bytes).getBlobItems();
+            assertEquals(2, items.size());
+            assertEquals("blob1", items.get(0).getName().getContent());
+            assertNull(items.get(0).getProperties().getLastAccessedOn());
+            assertNull(items.get(0).getProperties().getContentLength());
+            assertEquals("application/octet-stream", items.get(0).getProperties().getContentType());
+            assertTrue(items.get(1).isPrefix());
+        }
+    }
+
+    private static int recordBatchBufferStart(byte[] bytes, int bufferIndex) {
+        ByteBuffer buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
+        int schemaEnd = 8 + buffer.getInt(4);
+        int metadataLength = buffer.getInt(schemaEnd + 4);
+        Message message = Message.getRootAsMessage(ByteBuffer.wrap(bytes, schemaEnd + 8, metadataLength).slice());
+        RecordBatch record = (RecordBatch) message.header(new RecordBatch());
+        assertNotNull(record);
+        return schemaEnd + 8 + metadataLength + (int) record.buffers(bufferIndex).offset();
+    }
+
     private static void replaceBytes(byte[] bytes, String original, String replacement, int start) {
         byte[] search = original.getBytes(StandardCharsets.UTF_8);
         byte[] value = replacement.getBytes(StandardCharsets.UTF_8);

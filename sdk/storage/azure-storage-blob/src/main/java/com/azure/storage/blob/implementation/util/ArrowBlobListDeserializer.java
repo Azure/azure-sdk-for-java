@@ -45,9 +45,10 @@ public final class ArrowBlobListDeserializer {
 
     /**
      * The authoritative set of Arrow column names this deserializer knows how to read. It must mirror exactly the
-     * field names requested by {@link #readRow(Column[], int)}; the {@code alltypes} golden fixture drift-guard test
-     * asserts they stay in sync. Any column present in the response schema but absent from this set means the service
-     * has emitted a field this SDK version does not understand, which {@link #validateKnownColumns(Batch)} rejects.
+     * field names requested by {@link #readRow(BoundColumns, int)}; the {@code alltypes} golden fixture drift-guard
+     * test asserts they stay in sync. Any column present in the response schema but absent from this set means the
+     * service has emitted a field this SDK version does not understand, which {@link #validateKnownColumns(Batch)}
+     * rejects.
      */
     private static final ColumnName[] COLUMN_NAMES = ColumnName.values();
     private static final Set<String> KNOWN_COLUMNS = Collections
@@ -191,10 +192,7 @@ public final class ArrowBlobListDeserializer {
 
         for (Batch batch : decodedArrowStream.getBatches()) {
             validateKnownColumns(batch);
-            Column[] columns = new Column[COLUMN_NAMES.length];
-            for (ColumnName column : COLUMN_NAMES) {
-                columns[column.ordinal()] = batch.getColumn(column.fieldName);
-            }
+            BoundColumns columns = new BoundColumns(batch);
             int rowCount = batch.getRowCount();
             for (int i = 0; i < rowCount; i++) {
                 results.add(readRow(columns, i));
@@ -229,7 +227,7 @@ public final class ArrowBlobListDeserializer {
         }
     }
 
-    private static BlobItemInternal readRow(Column[] columns, int index) {
+    private static BlobItemInternal readRow(BoundColumns columns, int index) {
         BlobItemInternal item = new BlobItemInternal();
 
         String name = getVarChar(columns, ColumnName.NAME, index);
@@ -368,47 +366,95 @@ public final class ArrowBlobListDeserializer {
         return item;
     }
 
-    private static <T extends Column> T getColumn(Column[] columns, ColumnName name, int index, Class<T> type,
-        String typeLabel) {
-        Column column = columns[name.ordinal()];
+    /**
+     * A record batch's columns resolved by {@link ColumnName} ordinal, with each column's type resolved once per batch.
+     * A column whose decoded type doesn't match the type its field is read as is left out of the typed arrays, so it
+     * fails only when a row reads a non-null value from it, as the per-row lookups did.
+     */
+    private static final class BoundColumns {
+        private final Column[] columns = new Column[COLUMN_NAMES.length];
+        private final StringColumn[] strings = new StringColumn[COLUMN_NAMES.length];
+        private final IntColumn[] ints = new IntColumn[COLUMN_NAMES.length];
+        private final BoolColumn[] bools = new BoolColumn[COLUMN_NAMES.length];
+        private final TimestampColumn[] timestamps = new TimestampColumn[COLUMN_NAMES.length];
+        private final MapColumn[] maps = new MapColumn[COLUMN_NAMES.length];
+
+        BoundColumns(Batch batch) {
+            for (ColumnName name : COLUMN_NAMES) {
+                int ordinal = name.ordinal();
+                Column column = batch.getColumn(name.fieldName);
+                columns[ordinal] = column;
+                if (column instanceof StringColumn) {
+                    strings[ordinal] = (StringColumn) column;
+                } else if (column instanceof IntColumn) {
+                    ints[ordinal] = (IntColumn) column;
+                } else if (column instanceof BoolColumn) {
+                    bools[ordinal] = (BoolColumn) column;
+                } else if (column instanceof TimestampColumn) {
+                    timestamps[ordinal] = (TimestampColumn) column;
+                } else if (column instanceof MapColumn) {
+                    maps[ordinal] = (MapColumn) column;
+                }
+            }
+        }
+    }
+
+    /*
+     * Handles a field that isn't bound with the requested type: an absent column or a null cell reads as null, and a
+     * non-null cell in a column of another type is rejected.
+     */
+    private static <T> T unboundValue(BoundColumns columns, ColumnName name, int index, String typeLabel) {
+        Column column = columns.columns[name.ordinal()];
         if (column == null || column.isNull(index)) {
             return null;
         }
-        if (!type.isInstance(column)) {
-            throw new BlobListArrowParseException("ListBlobs Arrow parse failure: field '" + name.fieldName
-                + "' has unsupported " + typeLabel + " column type '" + column.getClass().getSimpleName() + "'.");
-        }
-        return type.cast(column);
+        throw new BlobListArrowParseException("ListBlobs Arrow parse failure: field '" + name.fieldName
+            + "' has unsupported " + typeLabel + " column type '" + column.getClass().getSimpleName() + "'.");
     }
 
     // region Arrow helpers
 
-    private static String getVarChar(Column[] columns, ColumnName name, int index) {
-        StringColumn column = getColumn(columns, name, index, StringColumn.class, "string");
-        return column == null ? null : column.get(index);
-    }
-
-    private static Long getUInt64(Column[] columns, ColumnName name, int index) {
-        IntColumn column = getColumn(columns, name, index, IntColumn.class, "integer");
-        return column == null ? null : column.get(index);
-    }
-
-    private static Boolean getBit(Column[] columns, ColumnName name, int index) {
-        BoolColumn column = getColumn(columns, name, index, BoolColumn.class, "boolean");
-        return column == null ? null : column.get(index);
-    }
-
-    private static OffsetDateTime getTimestamp(Column[] columns, ColumnName name, int index) {
-        TimestampColumn column = getColumn(columns, name, index, TimestampColumn.class, "timestamp");
+    private static String getVarChar(BoundColumns columns, ColumnName name, int index) {
+        StringColumn column = columns.strings[name.ordinal()];
         if (column == null) {
+            return unboundValue(columns, name, index, "string");
+        }
+        return column.isNull(index) ? null : column.get(index);
+    }
+
+    private static Long getUInt64(BoundColumns columns, ColumnName name, int index) {
+        IntColumn column = columns.ints[name.ordinal()];
+        if (column == null) {
+            return unboundValue(columns, name, index, "integer");
+        }
+        return column.isNull(index) ? null : column.get(index);
+    }
+
+    private static Boolean getBit(BoundColumns columns, ColumnName name, int index) {
+        BoolColumn column = columns.bools[name.ordinal()];
+        if (column == null) {
+            return unboundValue(columns, name, index, "boolean");
+        }
+        return column.isNull(index) ? null : column.get(index);
+    }
+
+    private static OffsetDateTime getTimestamp(BoundColumns columns, ColumnName name, int index) {
+        TimestampColumn column = columns.timestamps[name.ordinal()];
+        if (column == null) {
+            return unboundValue(columns, name, index, "timestamp");
+        }
+        if (column.isNull(index)) {
             return null;
         }
         return OffsetDateTime.ofInstant(Instant.ofEpochSecond(column.getEpochSeconds(index)), ZoneOffset.UTC);
     }
 
-    private static Map<String, String> getMap(Column[] columns, ColumnName name, int index) {
-        MapColumn column = getColumn(columns, name, index, MapColumn.class, "map");
-        return column == null ? null : column.get(index);
+    private static Map<String, String> getMap(BoundColumns columns, ColumnName name, int index) {
+        MapColumn column = columns.maps[name.ordinal()];
+        if (column == null) {
+            return unboundValue(columns, name, index, "map");
+        }
+        return column.isNull(index) ? null : column.get(index);
     }
 
     /**
