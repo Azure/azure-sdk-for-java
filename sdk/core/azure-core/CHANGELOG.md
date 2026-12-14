@@ -4,8 +4,9 @@
 
 ### Features Added
 
-- Added `UrlBuilder.encodePathSegment(String)`, which percent-encodes a URL path segment the same way `@PathParam`
-  values are encoded.
+- Added `UrlEscapers` and `PercentEscaper` to `com.azure.core.util`, making public the percent-encoders azure-core
+  uses for `@PathParam`, `@QueryParam` and `@FormParam` values, so clients that build URLs themselves encode them the
+  same way.
 
 ### Breaking Changes
 

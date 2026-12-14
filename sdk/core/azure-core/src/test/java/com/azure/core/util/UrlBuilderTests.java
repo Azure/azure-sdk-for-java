@@ -4,9 +4,6 @@
 package com.azure.core.util;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
@@ -24,13 +21,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class UrlBuilderTests {
@@ -747,41 +742,5 @@ public class UrlBuilderTests {
 
         // validate the size of the cache is not greater than 10000
         assertTrue(UrlBuilder.getParsedUrls().size() <= 10000);
-    }
-
-    @ParameterizedTest
-    @MethodSource("encodePathSegmentSupplier")
-    public void encodePathSegment(String segment, String expected) {
-        assertEquals(expected, UrlBuilder.encodePathSegment(segment));
-    }
-
-    private static Stream<Arguments> encodePathSegmentSupplier() {
-        return Stream.of(Arguments.of("", ""), Arguments.of("abcXYZ019-._~", "abcXYZ019-._~"),
-            // Sub-delimiters, ':' and '@' are valid in a path segment and kept.
-            Arguments.of("!$&'()*+,;=:@", "!$&'()*+,;=:@"),
-            // '/' is encoded so the value stays a single segment.
-            Arguments.of("dir/file", "dir%2Ffile"), Arguments.of("/..", "%2F.."), Arguments.of("a b", "a%20b"),
-            Arguments.of("100%", "100%25"), Arguments.of("a?b#c", "a%3Fb%23c"),
-            Arguments.of("\u00fc\u20ac", "%C3%BC%E2%82%AC"), Arguments.of("..", ".."));
-    }
-
-    @Test
-    public void encodePathSegmentMatchesPathParamEncoding() {
-        String segment = "dir/a b:c@+%\u00fc.txt";
-        String path = UrlBuilder.parse("https://account.core.windows.net")
-            .setPath("/" + UrlBuilder.encodePathSegment(segment))
-            .toString();
-
-        assertEquals("https://account.core.windows.net/dir%2Fa%20b:c@+%25%C3%BC.txt", path);
-    }
-
-    @Test
-    public void encodePathSegmentRejectsNull() {
-        assertThrows(NullPointerException.class, () -> UrlBuilder.encodePathSegment(null));
-    }
-
-    @Test
-    public void encodePathSegmentRejectsUnpairedSurrogate() {
-        assertThrows(IllegalStateException.class, () -> UrlBuilder.encodePathSegment("a\uD800b"));
     }
 }

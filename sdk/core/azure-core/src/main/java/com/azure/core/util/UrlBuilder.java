@@ -4,14 +4,12 @@
 package com.azure.core.util;
 
 import com.azure.core.implementation.ImplUtils;
-import com.azure.core.implementation.http.rest.UrlEscapers;
 
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -449,24 +447,6 @@ public final class UrlBuilder {
      */
     public static UrlBuilder parse(URL url) {
         return ImplUtils.parseUrl(url, true);
-    }
-
-    /**
-     * Percent-encodes a value as a single URL path segment, the same way a {@code @PathParam} value is encoded.
-     * <p>
-     * Unreserved characters ({@code A-Z a-z 0-9 - . _ ~}), sub-delimiters ({@code ! $ & ' ( ) * + , ; =}),
-     * {@code ':'} and {@code '@'} are kept as they are. Every other character, including {@code '/'} and
-     * {@code '%'}, is percent-encoded as UTF-8, so the result is always one path segment. Dot segments
-     * ({@code "."} and {@code ".."}) aren't encoded. The result can be passed to {@link #setPath(String)}.
-     *
-     * @param segment The path segment to encode.
-     * @return The encoded path segment.
-     * @throws NullPointerException If {@code segment} is null.
-     * @throws IllegalStateException If {@code segment} contains an unpaired surrogate character.
-     */
-    public static String encodePathSegment(String segment) {
-        Objects.requireNonNull(segment, "'segment' cannot be null.");
-        return UrlEscapers.PATH_ESCAPER.escape(segment);
     }
 
     private static String emptyToNull(String value) {

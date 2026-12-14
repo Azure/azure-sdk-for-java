@@ -1,12 +1,13 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License.
 
-package com.azure.core.implementation.http.rest;
+package com.azure.core.util;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.stream.Stream;
 
@@ -24,6 +25,15 @@ public class PercentEscaperTests {
     @Test
     public void cannotUseSpaceAsPlusAndSpaceAsSafeCharacter() {
         assertThrows(IllegalArgumentException.class, () -> new PercentEscaper(" ", true));
+    }
+
+    /**
+     * Tests that a non-ASCII safe character is rejected, as only ASCII characters can be left unencoded.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = { "\u00e9", "\u20ac", "\uD800\uDF48", "-\u00ff" })
+    public void cannotUseNonAsciiSafeCharacter(String safeCharacters) {
+        assertThrows(IllegalArgumentException.class, () -> new PercentEscaper(safeCharacters, false));
     }
 
     /**
