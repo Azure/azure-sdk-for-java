@@ -16,9 +16,9 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-communication-common` from `1.5.1` to version `1.5.2`.
-- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
-- Upgraded `azure-core-http-netty` from `1.18.0` to version `1.18.0`.
+- Upgraded `azure-communication-common` from `1.4.9` to version `1.5.2`.
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
 
 ## 1.3.1 (2026-11-02)
 

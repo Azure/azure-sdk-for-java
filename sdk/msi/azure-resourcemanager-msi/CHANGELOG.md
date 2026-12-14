@@ -16,8 +16,8 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
-- Upgraded `azure-resourcemanager-authorization` from `2.54.1` to version `2.54.2`.
+- Upgraded `azure-resourcemanager-resources` from `2.55.0` to version `2.56.2`.
+- Upgraded `azure-resourcemanager-authorization` from `2.53.14` to version `2.54.2`.
 
 ## 2.55.1 (2026-11-02)
 

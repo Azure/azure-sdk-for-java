@@ -90,10 +90,10 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-security-keyvault-secrets` from `4.13.1` to version `4.13.3`.
-- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
-- Upgraded `azure-resourcemanager-authorization` from `2.54.1` to version `2.54.2`.
-- Upgraded `azure-security-keyvault-keys` from `4.13.0` to version `4.13.2`.
+- Upgraded `azure-security-keyvault-secrets` from `4.12.0` to version `4.13.3`.
+- Upgraded `azure-resourcemanager-resources` from `2.55.0` to version `2.56.2`.
+- Upgraded `azure-resourcemanager-authorization` from `2.53.14` to version `2.54.2`.
+- Upgraded `azure-security-keyvault-keys` from `4.11.3` to version `4.13.2`.
 
 ## 2.57.1 (2026-11-02)
 

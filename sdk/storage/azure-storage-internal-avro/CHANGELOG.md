@@ -27,7 +27,7 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
 - Upgraded `azure-storage-common` from `12.36.2` to version `12.36.3`.
 
 ## 12.22.2 (2026-11-03)

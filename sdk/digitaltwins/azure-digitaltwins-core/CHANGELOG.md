@@ -16,9 +16,9 @@
 
 #### Dependency Updates
 
-- Upgraded `azure-core-serializer-json-jackson` from `1.7.1` to version `1.7.1`.
-- Upgraded `azure-core` from `1.62.0` to version `1.62.0`.
-- Upgraded `azure-core-http-netty` from `1.18.0` to version `1.18.0`.
+- Upgraded `azure-core-serializer-json-jackson` from `1.7.0` to version `1.7.1`.
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
 
 ## 1.6.1 (2026-11-02)
 
