@@ -23,7 +23,7 @@
 #### Dependency Updates
 
 - Upgraded `azure-messaging-eventhubs` from `5.22.1` to version `5.22.2`.
-- Upgraded `azure-storage-blob` from `12.36.0` to version `12.37.3`.
+- Upgraded `azure-storage-blob` from `12.37.1` to version `12.37.3`.
 
 ## 1.22.1 (2026-11-02)
 
