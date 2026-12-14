@@ -10,6 +10,7 @@
 
 - Fixed an initial OIDC request failure preventing later authentication attempts with the same `AzurePipelinesCredential` instance. ([#50916](https://github.com/Azure/azure-sdk-for-java/pull/50916))
 - Fixed client-credentials authentication to acquire a new token when handling a Continuous Access Evaluation (CAE) claims challenge. ([#50916](https://github.com/Azure/azure-sdk-for-java/pull/50916))
+- Fixed `AuthenticationUtil.getBearerTokenSupplier` sending a real HTTP request to `https://www.example.com` each time the supplier was called. The supplier now retrieves the token without any network calls other than those the credential makes. ([#51486](https://github.com/Azure/azure-sdk-for-java/issues/51486))
 
 ### Other Changes
 
