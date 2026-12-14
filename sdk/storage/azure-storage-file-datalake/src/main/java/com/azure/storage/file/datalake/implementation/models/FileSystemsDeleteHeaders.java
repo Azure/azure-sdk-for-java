@@ -23,6 +23,12 @@ public final class FileSystemsDeleteHeaders {
     private String xMsRequestId;
 
     /*
+     * The x-ms-request-priority property.
+     */
+    @Generated
+    private Integer xMsRequestPriority;
+
+    /*
      * The x-ms-version property.
      */
     @Generated
@@ -34,6 +40,8 @@ public final class FileSystemsDeleteHeaders {
     @Generated
     private DateTimeRfc1123 date;
 
+    private static final HttpHeaderName X_MS_REQUEST_PRIORITY = HttpHeaderName.fromString("x-ms-request-priority");
+
     private static final HttpHeaderName X_MS_VERSION = HttpHeaderName.fromString("x-ms-version");
 
     // HttpHeaders containing the raw property values.
@@ -44,6 +52,12 @@ public final class FileSystemsDeleteHeaders {
      */
     public FileSystemsDeleteHeaders(HttpHeaders rawHeaders) {
         this.xMsRequestId = rawHeaders.getValue(HttpHeaderName.X_MS_REQUEST_ID);
+        String xMsRequestPriority = rawHeaders.getValue(X_MS_REQUEST_PRIORITY);
+        if (xMsRequestPriority != null) {
+            this.xMsRequestPriority = Integer.parseInt(xMsRequestPriority);
+        } else {
+            this.xMsRequestPriority = null;
+        }
         this.xMsVersion = rawHeaders.getValue(X_MS_VERSION);
         String date = rawHeaders.getValue(HttpHeaderName.DATE);
         if (date != null) {
@@ -72,6 +86,28 @@ public final class FileSystemsDeleteHeaders {
     @Generated
     public FileSystemsDeleteHeaders setXMsRequestId(String xMsRequestId) {
         this.xMsRequestId = xMsRequestId;
+        return this;
+    }
+
+    /**
+     * Get the xMsRequestPriority property: The x-ms-request-priority property.
+     * 
+     * @return the xMsRequestPriority value.
+     */
+    @Generated
+    public Integer getXMsRequestPriority() {
+        return this.xMsRequestPriority;
+    }
+
+    /**
+     * Set the xMsRequestPriority property: The x-ms-request-priority property.
+     * 
+     * @param xMsRequestPriority the xMsRequestPriority value to set.
+     * @return the FileSystemsDeleteHeaders object itself.
+     */
+    @Generated
+    public FileSystemsDeleteHeaders setXMsRequestPriority(Integer xMsRequestPriority) {
+        this.xMsRequestPriority = xMsRequestPriority;
         return this;
     }
 

@@ -127,7 +127,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Get("/{containerName}/{blob}")
@@ -148,7 +149,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Get("/{containerName}/{blob}")
@@ -169,7 +171,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Get("/{containerName}/{blob}")
@@ -190,7 +193,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Head("/{containerName}/{blob}")
@@ -207,7 +211,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Head("/{containerName}/{blob}")
@@ -224,7 +229,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Head("/{containerName}/{blob}")
@@ -241,7 +247,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Head("/{containerName}/{blob}")
@@ -258,7 +265,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Delete("/{containerName}/{blob}")
@@ -274,6 +282,7 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @QueryParam("deletetype") BlobDeleteType blobDeleteType,
             @HeaderParam("x-ms-access-tier-if-modified-since") DateTimeRfc1123 accessTierIfModifiedSince,
             @HeaderParam("x-ms-access-tier-if-unmodified-since") DateTimeRfc1123 accessTierIfUnmodifiedSince,
@@ -292,6 +301,7 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @QueryParam("deletetype") BlobDeleteType blobDeleteType,
             @HeaderParam("x-ms-access-tier-if-modified-since") DateTimeRfc1123 accessTierIfModifiedSince,
             @HeaderParam("x-ms-access-tier-if-unmodified-since") DateTimeRfc1123 accessTierIfUnmodifiedSince,
@@ -310,6 +320,7 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @QueryParam("deletetype") BlobDeleteType blobDeleteType,
             @HeaderParam("x-ms-access-tier-if-modified-since") DateTimeRfc1123 accessTierIfModifiedSince,
             @HeaderParam("x-ms-access-tier-if-unmodified-since") DateTimeRfc1123 accessTierIfUnmodifiedSince,
@@ -328,6 +339,7 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @QueryParam("deletetype") BlobDeleteType blobDeleteType,
             @HeaderParam("x-ms-access-tier-if-modified-since") DateTimeRfc1123 accessTierIfModifiedSince,
             @HeaderParam("x-ms-access-tier-if-unmodified-since") DateTimeRfc1123 accessTierIfUnmodifiedSince,
@@ -350,7 +362,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}/{blob}")
         @ExpectedResponses({ 200, 204 })
@@ -369,7 +382,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}/{blob}")
         @ExpectedResponses({ 200, 204 })
@@ -388,7 +402,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}/{blob}")
         @ExpectedResponses({ 200, 204 })
@@ -407,7 +422,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -416,7 +432,8 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -425,7 +442,8 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -434,7 +452,8 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -443,7 +462,8 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -452,6 +472,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-expiry-option") BlobExpiryOptions expiryOptions,
             @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
 
@@ -462,6 +483,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-expiry-option") BlobExpiryOptions expiryOptions,
             @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
 
@@ -472,6 +494,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-expiry-option") BlobExpiryOptions expiryOptions,
             @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
 
@@ -482,6 +505,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-expiry-option") BlobExpiryOptions expiryOptions,
             @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
 
@@ -503,7 +527,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-if-tags") String ifTags,
             @HeaderParam("x-ms-blob-content-disposition") String contentDisposition,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -523,7 +548,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-if-tags") String ifTags,
             @HeaderParam("x-ms-blob-content-disposition") String contentDisposition,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -543,7 +569,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-if-tags") String ifTags,
             @HeaderParam("x-ms-blob-content-disposition") String contentDisposition,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -563,7 +590,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-if-tags") String ifTags,
             @HeaderParam("x-ms-blob-content-disposition") String contentDisposition,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -572,6 +600,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
             @HeaderParam("x-ms-immutability-policy-mode") BlobImmutabilityPolicyMode immutabilityPolicyMode,
@@ -585,6 +614,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
             @HeaderParam("x-ms-immutability-policy-mode") BlobImmutabilityPolicyMode immutabilityPolicyMode,
@@ -598,6 +628,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
             @HeaderParam("x-ms-immutability-policy-mode") BlobImmutabilityPolicyMode immutabilityPolicyMode,
@@ -611,6 +642,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
             @HeaderParam("x-ms-immutability-policy-mode") BlobImmutabilityPolicyMode immutabilityPolicyMode,
@@ -624,8 +656,8 @@ public final class BlobsImpl {
             @HostParam("url") String url, @PathParam("containerName") String containerName,
             @PathParam("blob") String blob, @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("snapshot") String snapshot, @QueryParam("versionid") String versionId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("snapshot") String snapshot,
+            @QueryParam("versionid") String versionId, @HeaderParam("Accept") String accept, Context context);
 
         @Delete("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -634,8 +666,8 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("snapshot") String snapshot, @QueryParam("versionid") String versionId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("snapshot") String snapshot,
+            @QueryParam("versionid") String versionId, @HeaderParam("Accept") String accept, Context context);
 
         @Delete("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -644,8 +676,8 @@ public final class BlobsImpl {
             @HostParam("url") String url, @PathParam("containerName") String containerName,
             @PathParam("blob") String blob, @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("snapshot") String snapshot, @QueryParam("versionid") String versionId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("snapshot") String snapshot,
+            @QueryParam("versionid") String versionId, @HeaderParam("Accept") String accept, Context context);
 
         @Delete("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -654,8 +686,8 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("snapshot") String snapshot, @QueryParam("versionid") String versionId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("snapshot") String snapshot,
+            @QueryParam("versionid") String versionId, @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -664,6 +696,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-legal-hold") boolean legalHold, @QueryParam("snapshot") String snapshot,
             @QueryParam("versionid") String versionId, @HeaderParam("Accept") String accept, Context context);
 
@@ -674,6 +707,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-legal-hold") boolean legalHold, @QueryParam("snapshot") String snapshot,
             @QueryParam("versionid") String versionId, @HeaderParam("Accept") String accept, Context context);
 
@@ -684,6 +718,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-legal-hold") boolean legalHold, @QueryParam("snapshot") String snapshot,
             @QueryParam("versionid") String versionId, @HeaderParam("Accept") String accept, Context context);
 
@@ -694,6 +729,7 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-legal-hold") boolean legalHold, @QueryParam("snapshot") String snapshot,
             @QueryParam("versionid") String versionId, @HeaderParam("Accept") String accept, Context context);
 
@@ -712,7 +748,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -730,7 +767,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -748,7 +786,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -766,7 +805,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -781,7 +821,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -796,7 +837,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -811,7 +853,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -826,7 +869,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -840,7 +884,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -854,7 +899,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -868,7 +914,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -882,7 +929,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -896,7 +944,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -910,7 +959,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -924,7 +974,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -938,7 +989,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -953,7 +1005,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -968,7 +1021,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -983,7 +1037,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -998,7 +1053,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -1012,7 +1068,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -1026,7 +1083,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -1040,7 +1098,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -1054,7 +1113,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -1073,7 +1133,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 201 })
@@ -1091,7 +1152,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 201 })
@@ -1109,7 +1171,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 201 })
@@ -1127,7 +1190,8 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 202 })
@@ -1147,8 +1211,9 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-copy-source") String copySource,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-tags") String blobTagsString,
-            @HeaderParam("x-ms-seal-blob") Boolean sealBlob,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
+            @HeaderParam("x-ms-tags") String blobTagsString, @HeaderParam("x-ms-seal-blob") Boolean sealBlob,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
             @HeaderParam("x-ms-immutability-policy-mode") BlobImmutabilityPolicyMode immutabilityPolicyMode,
             @HeaderParam("x-ms-legal-hold") Boolean legalHold, @HeaderParam("Accept") String accept, Context context);
@@ -1171,8 +1236,9 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-copy-source") String copySource,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-tags") String blobTagsString,
-            @HeaderParam("x-ms-seal-blob") Boolean sealBlob,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
+            @HeaderParam("x-ms-tags") String blobTagsString, @HeaderParam("x-ms-seal-blob") Boolean sealBlob,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
             @HeaderParam("x-ms-immutability-policy-mode") BlobImmutabilityPolicyMode immutabilityPolicyMode,
             @HeaderParam("x-ms-legal-hold") Boolean legalHold, @HeaderParam("Accept") String accept, Context context);
@@ -1195,8 +1261,9 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-copy-source") String copySource,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-tags") String blobTagsString,
-            @HeaderParam("x-ms-seal-blob") Boolean sealBlob,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
+            @HeaderParam("x-ms-tags") String blobTagsString, @HeaderParam("x-ms-seal-blob") Boolean sealBlob,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
             @HeaderParam("x-ms-immutability-policy-mode") BlobImmutabilityPolicyMode immutabilityPolicyMode,
             @HeaderParam("x-ms-legal-hold") Boolean legalHold, @HeaderParam("Accept") String accept, Context context);
@@ -1219,8 +1286,9 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-copy-source") String copySource,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-tags") String blobTagsString,
-            @HeaderParam("x-ms-seal-blob") Boolean sealBlob,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
+            @HeaderParam("x-ms-tags") String blobTagsString, @HeaderParam("x-ms-seal-blob") Boolean sealBlob,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
             @HeaderParam("x-ms-immutability-policy-mode") BlobImmutabilityPolicyMode immutabilityPolicyMode,
             @HeaderParam("x-ms-legal-hold") Boolean legalHold, @HeaderParam("Accept") String accept, Context context);
@@ -1242,6 +1310,7 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-copy-source") String copySource,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-source-content-md5") String sourceContentMD5,
             @HeaderParam("x-ms-tags") String blobTagsString,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
@@ -1270,6 +1339,7 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-copy-source") String copySource,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-source-content-md5") String sourceContentMD5,
             @HeaderParam("x-ms-tags") String blobTagsString,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
@@ -1298,6 +1368,7 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-copy-source") String copySource,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-source-content-md5") String sourceContentMD5,
             @HeaderParam("x-ms-tags") String blobTagsString,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
@@ -1326,6 +1397,7 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-copy-source") String copySource,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-source-content-md5") String sourceContentMD5,
             @HeaderParam("x-ms-tags") String blobTagsString,
             @HeaderParam("x-ms-immutability-policy-until-date") DateTimeRfc1123 immutabilityPolicyExpiry,
@@ -1345,7 +1417,8 @@ public final class BlobsImpl {
             @QueryParam("comp") String comp, @HeaderParam("x-ms-copy-action") String copyActionAbortConstant,
             @QueryParam("copyid") String copyId, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -1356,7 +1429,8 @@ public final class BlobsImpl {
             @QueryParam("comp") String comp, @HeaderParam("x-ms-copy-action") String copyActionAbortConstant,
             @QueryParam("copyid") String copyId, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -1367,7 +1441,8 @@ public final class BlobsImpl {
             @QueryParam("comp") String comp, @HeaderParam("x-ms-copy-action") String copyActionAbortConstant,
             @QueryParam("copyid") String copyId, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -1378,7 +1453,8 @@ public final class BlobsImpl {
             @QueryParam("comp") String comp, @HeaderParam("x-ms-copy-action") String copyActionAbortConstant,
             @QueryParam("copyid") String copyId, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}/{blob}")
@@ -1391,8 +1467,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-access-tier") AccessTier tier,
             @HeaderParam("x-ms-rehydrate-priority") RehydratePriority rehydratePriority,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-if-tags") String ifTags,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200, 202 })
@@ -1404,8 +1480,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-access-tier") AccessTier tier,
             @HeaderParam("x-ms-rehydrate-priority") RehydratePriority rehydratePriority,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-if-tags") String ifTags,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200, 202 })
@@ -1417,8 +1493,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-access-tier") AccessTier tier,
             @HeaderParam("x-ms-rehydrate-priority") RehydratePriority rehydratePriority,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-if-tags") String ifTags,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{containerName}/{blob}")
         @ExpectedResponses({ 200, 202 })
@@ -1430,8 +1506,8 @@ public final class BlobsImpl {
             @HeaderParam("x-ms-access-tier") AccessTier tier,
             @HeaderParam("x-ms-rehydrate-priority") RehydratePriority rehydratePriority,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-if-tags") String ifTags,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("Accept") String accept, Context context);
 
         @Get("/{containerName}/{blob}")
         @ExpectedResponses({ 200 })
@@ -1440,7 +1516,8 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("restype") String restype, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Get("/{containerName}/{blob}")
@@ -1450,7 +1527,8 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("restype") String restype, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Get("/{containerName}/{blob}")
@@ -1460,7 +1538,8 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("restype") String restype, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Get("/{containerName}/{blob}")
@@ -1470,7 +1549,8 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("restype") String restype, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Post("/{containerName}/{blob}")
@@ -1488,6 +1568,7 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") QueryRequest queryRequest, @HeaderParam("Accept") String accept,
             Context context);
 
@@ -1506,6 +1587,7 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") QueryRequest queryRequest, @HeaderParam("Accept") String accept,
             Context context);
 
@@ -1524,6 +1606,7 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") QueryRequest queryRequest, @HeaderParam("Accept") String accept,
             Context context);
 
@@ -1542,6 +1625,7 @@ public final class BlobsImpl {
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") QueryRequest queryRequest, @HeaderParam("Accept") String accept,
             Context context);
 
@@ -1552,8 +1636,9 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("snapshot") String snapshot, @QueryParam("versionid") String versionId,
-            @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("snapshot") String snapshot,
+            @QueryParam("versionid") String versionId, @HeaderParam("x-ms-if-tags") String ifTags,
+            @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-blob-if-modified-since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-blob-if-unmodified-since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-blob-if-match") String ifMatch,
@@ -1567,8 +1652,9 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("snapshot") String snapshot, @QueryParam("versionid") String versionId,
-            @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("snapshot") String snapshot,
+            @QueryParam("versionid") String versionId, @HeaderParam("x-ms-if-tags") String ifTags,
+            @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-blob-if-modified-since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-blob-if-unmodified-since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-blob-if-match") String ifMatch,
@@ -1582,8 +1668,9 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("snapshot") String snapshot, @QueryParam("versionid") String versionId,
-            @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("snapshot") String snapshot,
+            @QueryParam("versionid") String versionId, @HeaderParam("x-ms-if-tags") String ifTags,
+            @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-blob-if-modified-since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-blob-if-unmodified-since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-blob-if-match") String ifMatch,
@@ -1597,8 +1684,9 @@ public final class BlobsImpl {
             @PathParam("containerName") String containerName, @PathParam("blob") String blob,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("snapshot") String snapshot, @QueryParam("versionid") String versionId,
-            @HeaderParam("x-ms-if-tags") String ifTags, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("snapshot") String snapshot,
+            @QueryParam("versionid") String versionId, @HeaderParam("x-ms-if-tags") String ifTags,
+            @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-blob-if-modified-since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-blob-if-unmodified-since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-blob-if-match") String ifMatch,
@@ -1614,7 +1702,8 @@ public final class BlobsImpl {
             @QueryParam("timeout") Integer timeout, @QueryParam("versionid") String versionId,
             @HeaderParam("Content-MD5") String transactionalContentMD5,
             @HeaderParam("x-ms-content-crc64") String transactionalContentCrc64,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-if-tags") String ifTags,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-if-tags") String ifTags,
             @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-blob-if-modified-since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-blob-if-unmodified-since") DateTimeRfc1123 ifUnmodifiedSince,
@@ -1631,7 +1720,8 @@ public final class BlobsImpl {
             @QueryParam("timeout") Integer timeout, @QueryParam("versionid") String versionId,
             @HeaderParam("Content-MD5") String transactionalContentMD5,
             @HeaderParam("x-ms-content-crc64") String transactionalContentCrc64,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-if-tags") String ifTags,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-if-tags") String ifTags,
             @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-blob-if-modified-since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-blob-if-unmodified-since") DateTimeRfc1123 ifUnmodifiedSince,
@@ -1648,7 +1738,8 @@ public final class BlobsImpl {
             @QueryParam("timeout") Integer timeout, @QueryParam("versionid") String versionId,
             @HeaderParam("Content-MD5") String transactionalContentMD5,
             @HeaderParam("x-ms-content-crc64") String transactionalContentCrc64,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-if-tags") String ifTags,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-if-tags") String ifTags,
             @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-blob-if-modified-since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-blob-if-unmodified-since") DateTimeRfc1123 ifUnmodifiedSince,
@@ -1665,7 +1756,8 @@ public final class BlobsImpl {
             @QueryParam("timeout") Integer timeout, @QueryParam("versionid") String versionId,
             @HeaderParam("Content-MD5") String transactionalContentMD5,
             @HeaderParam("x-ms-content-crc64") String transactionalContentCrc64,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-if-tags") String ifTags,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-if-tags") String ifTags,
             @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-blob-if-modified-since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-blob-if-unmodified-since") DateTimeRfc1123 ifUnmodifiedSince,
@@ -1794,7 +1886,7 @@ public final class BlobsImpl {
             .download(this.client.getUrl(), containerName, blob, snapshot, versionId, timeout, range, leaseId,
                 rangeGetContentMD5, rangeGetContentCRC64, structuredBodyType, encryptionKey, encryptionKeySha256,
                 encryptionAlgorithm, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2015,11 +2107,10 @@ public final class BlobsImpl {
             = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
-        return service
-            .downloadNoCustomHeaders(this.client.getUrl(), containerName, blob, snapshot, versionId, timeout, range,
-                leaseId, rangeGetContentMD5, rangeGetContentCRC64, structuredBodyType, encryptionKey,
-                encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
-                ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept, context)
+        return service.downloadNoCustomHeaders(this.client.getUrl(), containerName, blob, snapshot, versionId, timeout,
+            range, leaseId, rangeGetContentMD5, rangeGetContentCRC64, structuredBodyType, encryptionKey,
+            encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
+            ifNoneMatch, ifTags, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2092,7 +2183,8 @@ public final class BlobsImpl {
             return service.downloadSync(this.client.getUrl(), containerName, blob, snapshot, versionId, timeout, range,
                 leaseId, rangeGetContentMD5, rangeGetContentCRC64, structuredBodyType, encryptionKey,
                 encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
-                ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept, context);
+                ifNoneMatch, ifTags, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2219,7 +2311,8 @@ public final class BlobsImpl {
             return service.downloadNoCustomHeadersSync(this.client.getUrl(), containerName, blob, snapshot, versionId,
                 timeout, range, leaseId, rangeGetContentMD5, rangeGetContentCRC64, structuredBodyType, encryptionKey,
                 encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
-                ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept, context);
+                ifNoneMatch, ifTags, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2327,8 +2420,8 @@ public final class BlobsImpl {
         return service
             .getProperties(this.client.getUrl(), containerName, blob, snapshot, versionId, timeout, leaseId,
                 encryptionKey, encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept,
-                context)
+                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2518,8 +2611,8 @@ public final class BlobsImpl {
         return service
             .getPropertiesNoCustomHeaders(this.client.getUrl(), containerName, blob, snapshot, versionId, timeout,
                 leaseId, encryptionKey, encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept,
-                context)
+                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2583,8 +2676,8 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.getPropertiesSync(this.client.getUrl(), containerName, blob, snapshot, versionId, timeout,
                 leaseId, encryptionKey, encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept,
-                context);
+                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2689,7 +2782,7 @@ public final class BlobsImpl {
             return service.getPropertiesNoCustomHeadersSync(this.client.getUrl(), containerName, blob, snapshot,
                 versionId, timeout, leaseId, encryptionKey, encryptionKeySha256, encryptionAlgorithm,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2831,8 +2924,8 @@ public final class BlobsImpl {
         return service
             .delete(this.client.getUrl(), containerName, blob, snapshot, versionId, timeout, leaseId, deleteSnapshots,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, blobDeleteType, accessTierIfModifiedSinceConverted,
-                accessTierIfUnmodifiedSinceConverted, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), blobDeleteType,
+                accessTierIfModifiedSinceConverted, accessTierIfUnmodifiedSinceConverted, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3103,8 +3196,8 @@ public final class BlobsImpl {
         return service
             .deleteNoCustomHeaders(this.client.getUrl(), containerName, blob, snapshot, versionId, timeout, leaseId,
                 deleteSnapshots, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, blobDeleteType, accessTierIfModifiedSinceConverted,
-                accessTierIfUnmodifiedSinceConverted, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), blobDeleteType,
+                accessTierIfModifiedSinceConverted, accessTierIfUnmodifiedSinceConverted, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3179,8 +3272,8 @@ public final class BlobsImpl {
                 = accessTierIfUnmodifiedSince == null ? null : new DateTimeRfc1123(accessTierIfUnmodifiedSince);
             return service.deleteSync(this.client.getUrl(), containerName, blob, snapshot, versionId, timeout, leaseId,
                 deleteSnapshots, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, blobDeleteType, accessTierIfModifiedSinceConverted,
-                accessTierIfUnmodifiedSinceConverted, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), blobDeleteType,
+                accessTierIfModifiedSinceConverted, accessTierIfUnmodifiedSinceConverted, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3319,8 +3412,9 @@ public final class BlobsImpl {
                 = accessTierIfUnmodifiedSince == null ? null : new DateTimeRfc1123(accessTierIfUnmodifiedSince);
             return service.deleteNoCustomHeadersSync(this.client.getUrl(), containerName, blob, snapshot, versionId,
                 timeout, leaseId, deleteSnapshots, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
-                ifNoneMatch, ifTags, this.client.getVersion(), requestId, blobDeleteType,
-                accessTierIfModifiedSinceConverted, accessTierIfUnmodifiedSinceConverted, accept, context);
+                ifNoneMatch, ifTags, this.client.getVersion(), requestId, this.client.getRequestPriority(),
+                blobDeleteType, accessTierIfModifiedSinceConverted, accessTierIfUnmodifiedSinceConverted, accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3454,7 +3548,7 @@ public final class BlobsImpl {
             .getLayout(this.client.getUrl(), containerName, blob, comp, snapshot, versionId, marker, maxresults,
                 timeout, range, leaseId, ifTags, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
                 ifNoneMatch, encryptionKey, encryptionKeySha256, encryptionAlgorithm, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3692,7 +3786,7 @@ public final class BlobsImpl {
             .getLayoutNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, snapshot, versionId, marker,
                 maxresults, timeout, range, leaseId, ifTags, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
                 ifMatch, ifNoneMatch, encryptionKey, encryptionKeySha256, encryptionAlgorithm, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3769,7 +3863,7 @@ public final class BlobsImpl {
             return service.getLayoutSync(this.client.getUrl(), containerName, blob, comp, snapshot, versionId, marker,
                 maxresults, timeout, range, leaseId, ifTags, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
                 ifMatch, ifNoneMatch, encryptionKey, encryptionKeySha256, encryptionAlgorithm, this.client.getVersion(),
-                requestId, accept, context);
+                requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3904,7 +3998,8 @@ public final class BlobsImpl {
             return service.getLayoutNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, snapshot,
                 versionId, marker, maxresults, timeout, range, leaseId, ifTags, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, encryptionKey, encryptionKeySha256,
-                encryptionAlgorithm, this.client.getVersion(), requestId, accept, context);
+                encryptionAlgorithm, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3956,7 +4051,7 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .undelete(this.client.getUrl(), containerName, blob, comp, timeout, this.client.getVersion(), requestId,
-                accept, context)
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4053,7 +4148,7 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .undeleteNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, timeout, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4080,7 +4175,7 @@ public final class BlobsImpl {
             final String comp = "undelete";
             final String accept = "application/xml";
             return service.undeleteSync(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4128,7 +4223,7 @@ public final class BlobsImpl {
             final String comp = "undelete";
             final String accept = "application/xml";
             return service.undeleteNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4185,7 +4280,7 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .setExpiry(this.client.getUrl(), containerName, blob, comp, timeout, this.client.getVersion(), requestId,
-                expiryOptions, expiresOn, accept, context)
+                this.client.getRequestPriority(), expiryOptions, expiresOn, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4291,7 +4386,8 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .setExpiryNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, expiryOptions, expiresOn, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), expiryOptions, expiresOn, accept,
+                context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4320,7 +4416,8 @@ public final class BlobsImpl {
             final String comp = "expiry";
             final String accept = "application/xml";
             return service.setExpirySync(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, expiryOptions, expiresOn, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), expiryOptions, expiresOn, accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4373,7 +4470,8 @@ public final class BlobsImpl {
             final String comp = "expiry";
             final String accept = "application/xml";
             return service.setExpiryNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, expiryOptions, expiresOn, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), expiryOptions, expiresOn, accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4484,7 +4582,7 @@ public final class BlobsImpl {
             .setHttpHeaders(this.client.getUrl(), containerName, blob, comp, timeout, cacheControl, contentType,
                 contentMd5Converted, contentEncoding, contentLanguage, leaseId, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, contentDisposition, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4663,7 +4761,7 @@ public final class BlobsImpl {
             .setHttpHeadersNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, timeout, cacheControl,
                 contentType, contentMd5Converted, contentEncoding, contentLanguage, leaseId, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, contentDisposition, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4738,7 +4836,7 @@ public final class BlobsImpl {
             return service.setHttpHeadersSync(this.client.getUrl(), containerName, blob, comp, timeout, cacheControl,
                 contentType, contentMd5Converted, contentEncoding, contentLanguage, leaseId, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, contentDisposition, this.client.getVersion(),
-                requestId, accept, context);
+                requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4845,7 +4943,7 @@ public final class BlobsImpl {
             return service.setHttpHeadersNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, timeout,
                 cacheControl, contentType, contentMd5Converted, contentEncoding, contentLanguage, leaseId,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, contentDisposition,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4926,8 +5024,8 @@ public final class BlobsImpl {
             = immutabilityPolicyExpiry == null ? null : new DateTimeRfc1123(immutabilityPolicyExpiry);
         return service
             .setImmutabilityPolicy(this.client.getUrl(), containerName, blob, comp, timeout, this.client.getVersion(),
-                requestId, ifUnmodifiedSinceConverted, immutabilityPolicyExpiryConverted, immutabilityPolicyMode,
-                snapshot, versionId, accept, context)
+                requestId, this.client.getRequestPriority(), ifUnmodifiedSinceConverted,
+                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, snapshot, versionId, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5076,8 +5174,8 @@ public final class BlobsImpl {
             = immutabilityPolicyExpiry == null ? null : new DateTimeRfc1123(immutabilityPolicyExpiry);
         return service
             .setImmutabilityPolicyNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, ifUnmodifiedSinceConverted, immutabilityPolicyExpiryConverted,
-                immutabilityPolicyMode, snapshot, versionId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), ifUnmodifiedSinceConverted,
+                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, snapshot, versionId, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5120,8 +5218,8 @@ public final class BlobsImpl {
             DateTimeRfc1123 immutabilityPolicyExpiryConverted
                 = immutabilityPolicyExpiry == null ? null : new DateTimeRfc1123(immutabilityPolicyExpiry);
             return service.setImmutabilityPolicySync(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, ifUnmodifiedSinceConverted, immutabilityPolicyExpiryConverted,
-                immutabilityPolicyMode, snapshot, versionId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), ifUnmodifiedSinceConverted,
+                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, snapshot, versionId, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5197,8 +5295,9 @@ public final class BlobsImpl {
             DateTimeRfc1123 immutabilityPolicyExpiryConverted
                 = immutabilityPolicyExpiry == null ? null : new DateTimeRfc1123(immutabilityPolicyExpiry);
             return service.setImmutabilityPolicyNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp,
-                timeout, this.client.getVersion(), requestId, ifUnmodifiedSinceConverted,
-                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, snapshot, versionId, accept, context);
+                timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(),
+                ifUnmodifiedSinceConverted, immutabilityPolicyExpiryConverted, immutabilityPolicyMode, snapshot,
+                versionId, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5262,9 +5361,8 @@ public final class BlobsImpl {
         Context context) {
         final String comp = "immutabilityPolicies";
         final String accept = "application/xml";
-        return service
-            .deleteImmutabilityPolicy(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, snapshot, versionId, accept, context)
+        return service.deleteImmutabilityPolicy(this.client.getUrl(), containerName, blob, comp, timeout,
+            this.client.getVersion(), requestId, this.client.getRequestPriority(), snapshot, versionId, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5384,9 +5482,8 @@ public final class BlobsImpl {
         String blob, Integer timeout, String requestId, String snapshot, String versionId, Context context) {
         final String comp = "immutabilityPolicies";
         final String accept = "application/xml";
-        return service
-            .deleteImmutabilityPolicyNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, snapshot, versionId, accept, context)
+        return service.deleteImmutabilityPolicyNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, timeout,
+            this.client.getVersion(), requestId, this.client.getRequestPriority(), snapshot, versionId, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5420,7 +5517,8 @@ public final class BlobsImpl {
             final String comp = "immutabilityPolicies";
             final String accept = "application/xml";
             return service.deleteImmutabilityPolicySync(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, snapshot, versionId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), snapshot, versionId, accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5482,7 +5580,8 @@ public final class BlobsImpl {
             final String comp = "immutabilityPolicies";
             final String accept = "application/xml";
             return service.deleteImmutabilityPolicyNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp,
-                timeout, this.client.getVersion(), requestId, snapshot, versionId, accept, context);
+                timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(), snapshot, versionId,
+                accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5550,7 +5649,7 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .setLegalHold(this.client.getUrl(), containerName, blob, comp, timeout, this.client.getVersion(), requestId,
-                legalHold, snapshot, versionId, accept, context)
+                this.client.getRequestPriority(), legalHold, snapshot, versionId, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5676,7 +5775,8 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .setLegalHoldNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, legalHold, snapshot, versionId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), legalHold, snapshot, versionId,
+                accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5710,7 +5810,8 @@ public final class BlobsImpl {
             final String comp = "legalhold";
             final String accept = "application/xml";
             return service.setLegalHoldSync(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, legalHold, snapshot, versionId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), legalHold, snapshot, versionId,
+                accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5773,7 +5874,8 @@ public final class BlobsImpl {
             final String comp = "legalhold";
             final String accept = "application/xml";
             return service.setLegalHoldNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, legalHold, snapshot, versionId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), legalHold, snapshot, versionId,
+                accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5890,8 +5992,8 @@ public final class BlobsImpl {
         return service
             .setMetadata(this.client.getUrl(), containerName, blob, comp, timeout, metadata, leaseId, encryptionKey,
                 encryptionKeySha256, encryptionAlgorithm, encryptionScope, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept,
-                context)
+                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6092,8 +6194,8 @@ public final class BlobsImpl {
         return service
             .setMetadataNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, timeout, metadata, leaseId,
                 encryptionKey, encryptionKeySha256, encryptionAlgorithm, encryptionScope, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept,
-                context)
+                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6164,8 +6266,8 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.setMetadataSync(this.client.getUrl(), containerName, blob, comp, timeout, metadata, leaseId,
                 encryptionKey, encryptionKeySha256, encryptionAlgorithm, encryptionScope, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept,
-                context);
+                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -6278,7 +6380,7 @@ public final class BlobsImpl {
             return service.setMetadataNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, timeout,
                 metadata, leaseId, encryptionKey, encryptionKeySha256, encryptionAlgorithm, encryptionScope,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -6366,7 +6468,7 @@ public final class BlobsImpl {
         return service
             .acquireLease(this.client.getUrl(), containerName, blob, comp, action, timeout, duration, proposedLeaseId,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6529,7 +6631,7 @@ public final class BlobsImpl {
         return service
             .acquireLeaseNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, action, timeout, duration,
                 proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6577,7 +6679,7 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.acquireLeaseSync(this.client.getUrl(), containerName, blob, comp, action, timeout, duration,
                 proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -6661,7 +6763,8 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.acquireLeaseNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, action,
                 timeout, duration, proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
-                ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept, context);
+                ifNoneMatch, ifTags, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -6738,7 +6841,7 @@ public final class BlobsImpl {
         return service
             .releaseLease(this.client.getUrl(), containerName, blob, comp, action, timeout, leaseId,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6880,7 +6983,7 @@ public final class BlobsImpl {
         return service
             .releaseLeaseNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, action, timeout, leaseId,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6922,7 +7025,7 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.releaseLeaseSync(this.client.getUrl(), containerName, blob, comp, action, timeout, leaseId,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -6996,7 +7099,7 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.releaseLeaseNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, action,
                 timeout, leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7073,7 +7176,7 @@ public final class BlobsImpl {
         return service
             .renewLease(this.client.getUrl(), containerName, blob, comp, action, timeout, leaseId,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7215,7 +7318,7 @@ public final class BlobsImpl {
         return service
             .renewLeaseNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, action, timeout, leaseId,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7257,7 +7360,7 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.renewLeaseSync(this.client.getUrl(), containerName, blob, comp, action, timeout, leaseId,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7331,7 +7434,7 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.renewLeaseNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, action,
                 timeout, leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7415,7 +7518,7 @@ public final class BlobsImpl {
         return service
             .changeLease(this.client.getUrl(), containerName, blob, comp, action, timeout, leaseId, proposedLeaseId,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7571,7 +7674,7 @@ public final class BlobsImpl {
         return service
             .changeLeaseNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, action, timeout, leaseId,
                 proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7617,7 +7720,7 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.changeLeaseSync(this.client.getUrl(), containerName, blob, comp, action, timeout, leaseId,
                 proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7697,7 +7800,8 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.changeLeaseNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, action,
                 timeout, leaseId, proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
-                ifNoneMatch, ifTags, this.client.getVersion(), requestId, accept, context);
+                ifNoneMatch, ifTags, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7785,7 +7889,7 @@ public final class BlobsImpl {
         return service
             .breakLease(this.client.getUrl(), containerName, blob, comp, action, timeout, breakPeriod,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7947,7 +8051,7 @@ public final class BlobsImpl {
         return service
             .breakLeaseNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, action, timeout, breakPeriod,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7994,7 +8098,7 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.breakLeaseSync(this.client.getUrl(), containerName, blob, comp, action, timeout, breakPeriod,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -8078,7 +8182,7 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.breakLeaseNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, action,
                 timeout, breakPeriod, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch,
-                ifTags, this.client.getVersion(), requestId, accept, context);
+                ifTags, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -8194,7 +8298,7 @@ public final class BlobsImpl {
             .createSnapshot(this.client.getUrl(), containerName, blob, comp, timeout, metadata, encryptionKey,
                 encryptionKeySha256, encryptionAlgorithm, encryptionScope, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, leaseId, this.client.getVersion(), requestId,
-                accept, context)
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -8393,7 +8497,7 @@ public final class BlobsImpl {
             .createSnapshotNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, timeout, metadata,
                 encryptionKey, encryptionKeySha256, encryptionAlgorithm, encryptionScope, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, leaseId, this.client.getVersion(), requestId,
-                accept, context)
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -8464,7 +8568,7 @@ public final class BlobsImpl {
             return service.createSnapshotSync(this.client.getUrl(), containerName, blob, comp, timeout, metadata,
                 encryptionKey, encryptionKeySha256, encryptionAlgorithm, encryptionScope, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, leaseId, this.client.getVersion(), requestId,
-                accept, context);
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -8575,7 +8679,7 @@ public final class BlobsImpl {
             return service.createSnapshotNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, timeout,
                 metadata, encryptionKey, encryptionKeySha256, encryptionAlgorithm, encryptionScope,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, leaseId,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -8715,8 +8819,9 @@ public final class BlobsImpl {
             .startCopyFromURL(this.client.getUrl(), containerName, blob, timeout, metadata, tier, rehydratePriority,
                 sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted, sourceIfMatch, sourceIfNoneMatch,
                 sourceIfTags, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                copySource, leaseId, this.client.getVersion(), requestId, blobTagsString, sealBlob,
-                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, legalHold, accept, context)
+                copySource, leaseId, this.client.getVersion(), requestId, this.client.getRequestPriority(),
+                blobTagsString, sealBlob, immutabilityPolicyExpiryConverted, immutabilityPolicyMode, legalHold, accept,
+                context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -8979,8 +9084,9 @@ public final class BlobsImpl {
             .startCopyFromURLNoCustomHeaders(this.client.getUrl(), containerName, blob, timeout, metadata, tier,
                 rehydratePriority, sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted, sourceIfMatch,
                 sourceIfNoneMatch, sourceIfTags, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
-                ifNoneMatch, ifTags, copySource, leaseId, this.client.getVersion(), requestId, blobTagsString, sealBlob,
-                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, legalHold, accept, context)
+                ifNoneMatch, ifTags, copySource, leaseId, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), blobTagsString, sealBlob, immutabilityPolicyExpiryConverted,
+                immutabilityPolicyMode, legalHold, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -9055,8 +9161,9 @@ public final class BlobsImpl {
             return service.startCopyFromURLSync(this.client.getUrl(), containerName, blob, timeout, metadata, tier,
                 rehydratePriority, sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted, sourceIfMatch,
                 sourceIfNoneMatch, sourceIfTags, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
-                ifNoneMatch, ifTags, copySource, leaseId, this.client.getVersion(), requestId, blobTagsString, sealBlob,
-                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, legalHold, accept, context);
+                ifNoneMatch, ifTags, copySource, leaseId, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), blobTagsString, sealBlob, immutabilityPolicyExpiryConverted,
+                immutabilityPolicyMode, legalHold, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -9192,8 +9299,9 @@ public final class BlobsImpl {
             return service.startCopyFromURLNoCustomHeadersSync(this.client.getUrl(), containerName, blob, timeout,
                 metadata, tier, rehydratePriority, sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted,
                 sourceIfMatch, sourceIfNoneMatch, sourceIfTags, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                ifMatch, ifNoneMatch, ifTags, copySource, leaseId, this.client.getVersion(), requestId, blobTagsString,
-                sealBlob, immutabilityPolicyExpiryConverted, immutabilityPolicyMode, legalHold, accept, context);
+                ifMatch, ifNoneMatch, ifTags, copySource, leaseId, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), blobTagsString, sealBlob, immutabilityPolicyExpiryConverted,
+                immutabilityPolicyMode, legalHold, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -9353,9 +9461,9 @@ public final class BlobsImpl {
             .copyFromURL(this.client.getUrl(), containerName, blob, xMsRequiresSync, timeout, metadata, tier,
                 sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted, sourceIfMatch, sourceIfNoneMatch,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, copySource, leaseId,
-                this.client.getVersion(), requestId, sourceContentMD5Converted, blobTagsString,
-                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, legalHold, copySourceAuthorization,
-                encryptionScope, copySourceTags, fileRequestIntent, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), sourceContentMD5Converted,
+                blobTagsString, immutabilityPolicyExpiryConverted, immutabilityPolicyMode, legalHold,
+                copySourceAuthorization, encryptionScope, copySourceTags, fileRequestIntent, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -9652,9 +9760,9 @@ public final class BlobsImpl {
             .copyFromURLNoCustomHeaders(this.client.getUrl(), containerName, blob, xMsRequiresSync, timeout, metadata,
                 tier, sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted, sourceIfMatch,
                 sourceIfNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                copySource, leaseId, this.client.getVersion(), requestId, sourceContentMD5Converted, blobTagsString,
-                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, legalHold, copySourceAuthorization,
-                encryptionScope, copySourceTags, fileRequestIntent, accept, context)
+                copySource, leaseId, this.client.getVersion(), requestId, this.client.getRequestPriority(),
+                sourceContentMD5Converted, blobTagsString, immutabilityPolicyExpiryConverted, immutabilityPolicyMode,
+                legalHold, copySourceAuthorization, encryptionScope, copySourceTags, fileRequestIntent, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -9742,9 +9850,10 @@ public final class BlobsImpl {
             return service.copyFromURLSync(this.client.getUrl(), containerName, blob, xMsRequiresSync, timeout,
                 metadata, tier, sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted, sourceIfMatch,
                 sourceIfNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags,
-                copySource, leaseId, this.client.getVersion(), requestId, sourceContentMD5Converted, blobTagsString,
-                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, legalHold, copySourceAuthorization,
-                encryptionScope, copySourceTags, fileRequestIntent, accept, context);
+                copySource, leaseId, this.client.getVersion(), requestId, this.client.getRequestPriority(),
+                sourceContentMD5Converted, blobTagsString, immutabilityPolicyExpiryConverted, immutabilityPolicyMode,
+                legalHold, copySourceAuthorization, encryptionScope, copySourceTags, fileRequestIntent, accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -9900,9 +10009,9 @@ public final class BlobsImpl {
                 timeout, metadata, tier, sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted,
                 sourceIfMatch, sourceIfNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
                 ifNoneMatch, ifTags, copySource, leaseId, this.client.getVersion(), requestId,
-                sourceContentMD5Converted, blobTagsString, immutabilityPolicyExpiryConverted, immutabilityPolicyMode,
-                legalHold, copySourceAuthorization, encryptionScope, copySourceTags, fileRequestIntent, accept,
-                context);
+                this.client.getRequestPriority(), sourceContentMD5Converted, blobTagsString,
+                immutabilityPolicyExpiryConverted, immutabilityPolicyMode, legalHold, copySourceAuthorization,
+                encryptionScope, copySourceTags, fileRequestIntent, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -9963,7 +10072,7 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .abortCopyFromURL(this.client.getUrl(), containerName, blob, comp, copyActionAbortConstant, copyId, timeout,
-                leaseId, this.client.getVersion(), requestId, accept, context)
+                leaseId, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -10074,7 +10183,8 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .abortCopyFromURLNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, copyActionAbortConstant,
-                copyId, timeout, leaseId, this.client.getVersion(), requestId, accept, context)
+                copyId, timeout, leaseId, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -10105,8 +10215,8 @@ public final class BlobsImpl {
             final String copyActionAbortConstant = "abort";
             final String accept = "application/xml";
             return service.abortCopyFromURLSync(this.client.getUrl(), containerName, blob, comp,
-                copyActionAbortConstant, copyId, timeout, leaseId, this.client.getVersion(), requestId, accept,
-                context);
+                copyActionAbortConstant, copyId, timeout, leaseId, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -10162,8 +10272,8 @@ public final class BlobsImpl {
             final String copyActionAbortConstant = "abort";
             final String accept = "application/xml";
             return service.abortCopyFromURLNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp,
-                copyActionAbortConstant, copyId, timeout, leaseId, this.client.getVersion(), requestId, accept,
-                context);
+                copyActionAbortConstant, copyId, timeout, leaseId, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -10244,7 +10354,8 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .setTier(this.client.getUrl(), containerName, blob, comp, snapshot, versionId, timeout, tier,
-                rehydratePriority, this.client.getVersion(), requestId, leaseId, ifTags, accept, context)
+                rehydratePriority, this.client.getVersion(), requestId, this.client.getRequestPriority(), leaseId,
+                ifTags, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -10400,7 +10511,8 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .setTierNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, snapshot, versionId, timeout, tier,
-                rehydratePriority, this.client.getVersion(), requestId, leaseId, ifTags, accept, context)
+                rehydratePriority, this.client.getVersion(), requestId, this.client.getRequestPriority(), leaseId,
+                ifTags, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -10441,7 +10553,8 @@ public final class BlobsImpl {
             final String comp = "tier";
             final String accept = "application/xml";
             return service.setTierSync(this.client.getUrl(), containerName, blob, comp, snapshot, versionId, timeout,
-                tier, rehydratePriority, this.client.getVersion(), requestId, leaseId, ifTags, accept, context);
+                tier, rehydratePriority, this.client.getVersion(), requestId, this.client.getRequestPriority(), leaseId,
+                ifTags, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -10518,8 +10631,8 @@ public final class BlobsImpl {
             final String comp = "tier";
             final String accept = "application/xml";
             return service.setTierNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, snapshot,
-                versionId, timeout, tier, rehydratePriority, this.client.getVersion(), requestId, leaseId, ifTags,
-                accept, context);
+                versionId, timeout, tier, rehydratePriority, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), leaseId, ifTags, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -10572,7 +10685,7 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .getAccountInfo(this.client.getUrl(), containerName, blob, restype, comp, timeout, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -10669,7 +10782,7 @@ public final class BlobsImpl {
         final String accept = "application/xml";
         return service
             .getAccountInfoNoCustomHeaders(this.client.getUrl(), containerName, blob, restype, comp, timeout,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -10697,7 +10810,7 @@ public final class BlobsImpl {
             final String comp = "properties";
             final String accept = "application/xml";
             return service.getAccountInfoSync(this.client.getUrl(), containerName, blob, restype, comp, timeout,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -10746,7 +10859,7 @@ public final class BlobsImpl {
             final String comp = "properties";
             final String accept = "application/xml";
             return service.getAccountInfoNoCustomHeadersSync(this.client.getUrl(), containerName, blob, restype, comp,
-                timeout, this.client.getVersion(), requestId, accept, context);
+                timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -10852,7 +10965,8 @@ public final class BlobsImpl {
         return service
             .query(this.client.getUrl(), containerName, blob, comp, snapshot, timeout, leaseId, encryptionKey,
                 encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
-                ifNoneMatch, ifTags, this.client.getVersion(), requestId, queryRequest, accept, context)
+                ifNoneMatch, ifTags, this.client.getVersion(), requestId, this.client.getRequestPriority(),
+                queryRequest, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -11037,7 +11151,7 @@ public final class BlobsImpl {
             .queryNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, snapshot, timeout, leaseId,
                 encryptionKey, encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId,
-                queryRequest, accept, context)
+                this.client.getRequestPriority(), queryRequest, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -11101,7 +11215,7 @@ public final class BlobsImpl {
             return service.querySync(this.client.getUrl(), containerName, blob, comp, snapshot, timeout, leaseId,
                 encryptionKey, encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId,
-                queryRequest, accept, context);
+                this.client.getRequestPriority(), queryRequest, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -11209,7 +11323,7 @@ public final class BlobsImpl {
             return service.queryNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, snapshot, timeout,
                 leaseId, encryptionKey, encryptionKeySha256, encryptionAlgorithm, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, ifTags, this.client.getVersion(), requestId,
-                queryRequest, accept, context);
+                this.client.getRequestPriority(), queryRequest, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -11297,8 +11411,8 @@ public final class BlobsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .getTags(this.client.getUrl(), containerName, blob, comp, timeout, this.client.getVersion(), requestId,
-                snapshot, versionId, ifTags, leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch,
-                ifNoneMatch, accept, context)
+                this.client.getRequestPriority(), snapshot, versionId, ifTags, leaseId, ifModifiedSinceConverted,
+                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -11464,8 +11578,8 @@ public final class BlobsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .getTagsNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, timeout, this.client.getVersion(),
-                requestId, snapshot, versionId, ifTags, leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                ifMatch, ifNoneMatch, accept, context)
+                requestId, this.client.getRequestPriority(), snapshot, versionId, ifTags, leaseId,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -11512,8 +11626,8 @@ public final class BlobsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.getTagsSync(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, snapshot, versionId, ifTags, leaseId, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), snapshot, versionId, ifTags,
+                leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -11603,8 +11717,8 @@ public final class BlobsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.getTagsNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp, timeout,
-                this.client.getVersion(), requestId, snapshot, versionId, ifTags, leaseId, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), snapshot, versionId, ifTags,
+                leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -11694,8 +11808,9 @@ public final class BlobsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .setTags(this.client.getUrl(), containerName, blob, comp, this.client.getVersion(), timeout, versionId,
-                transactionalContentMD5Converted, transactionalContentCrc64Converted, requestId, ifTags, leaseId,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, tags, accept, context)
+                transactionalContentMD5Converted, transactionalContentCrc64Converted, requestId,
+                this.client.getRequestPriority(), ifTags, leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                ifMatch, ifNoneMatch, tags, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -11861,9 +11976,11 @@ public final class BlobsImpl {
             = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
-        return service.setTagsNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, this.client.getVersion(),
-            timeout, versionId, transactionalContentMD5Converted, transactionalContentCrc64Converted, requestId, ifTags,
-            leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, tags, accept, context)
+        return service
+            .setTagsNoCustomHeaders(this.client.getUrl(), containerName, blob, comp, this.client.getVersion(), timeout,
+                versionId, transactionalContentMD5Converted, transactionalContentCrc64Converted, requestId,
+                this.client.getRequestPriority(), ifTags, leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                ifMatch, ifNoneMatch, tags, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -11912,8 +12029,8 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.setTagsSync(this.client.getUrl(), containerName, blob, comp, this.client.getVersion(),
                 timeout, versionId, transactionalContentMD5Converted, transactionalContentCrc64Converted, requestId,
-                ifTags, leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, tags,
-                accept, context);
+                this.client.getRequestPriority(), ifTags, leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                ifMatch, ifNoneMatch, tags, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -12000,8 +12117,8 @@ public final class BlobsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.setTagsNoCustomHeadersSync(this.client.getUrl(), containerName, blob, comp,
                 this.client.getVersion(), timeout, versionId, transactionalContentMD5Converted,
-                transactionalContentCrc64Converted, requestId, ifTags, leaseId, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, tags, accept, context);
+                transactionalContentCrc64Converted, requestId, this.client.getRequestPriority(), ifTags, leaseId,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, ifMatch, ifNoneMatch, tags, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }

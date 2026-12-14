@@ -111,6 +111,23 @@ public class DataLakeStorageCustomization extends Customization {
 
         PackageCustomization implementation = customization.getPackage("com.azure.storage.file.datalake.implementation");
         updateImplToMapInternalException(implementation);
+        makeRequestPriorityNullable(implementation, "AzureDataLakeStorageRestAPIImpl");
+    }
+
+    /**
+     * The generator emits optional client-level integer parameters as primitives, which would send priority 0 (the
+     * highest) when no priority was configured. Use {@code Integer} so an unset priority omits the header.
+     *
+     * @param implPackage The implementation package.
+     * @param className The generated service client class.
+     */
+    private static void makeRequestPriorityNullable(PackageCustomization implPackage, String className) {
+        implPackage.getClass(className).customizeAst(ast -> ast.getClassByName(className).ifPresent(clazz -> {
+            clazz.getFieldByName("requestPriority").ifPresent(field -> field.getVariable(0).setType("Integer"));
+            clazz.getMethodsByName("getRequestPriority").forEach(method -> method.setType("Integer"));
+            clazz.getConstructors().forEach(constructor -> constructor.getParameterByName("requestPriority")
+                .ifPresent(parameter -> parameter.setType("Integer")));
+        }));
     }
 
     /**

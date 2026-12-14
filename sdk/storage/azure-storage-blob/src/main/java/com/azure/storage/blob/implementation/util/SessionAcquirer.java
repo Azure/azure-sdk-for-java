@@ -125,7 +125,7 @@ final class SessionAcquirer {
         Context acquisitionContext = context.addData(SESSION_ACQUISITION_CONTEXT_KEY, true)
             .addData(DataLocalityPolicy.LAYOUT_ENDPOINT_KEY, "");
         return client.getContainers()
-            .createSessionWithResponseAsync(containerName, config, null, null, acquisitionContext);
+            .createSessionNoCustomHeadersWithResponseAsync(containerName, config, null, null, acquisitionContext);
     }
 
     /**

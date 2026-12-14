@@ -102,7 +102,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<PathsCreateHeaders, Void>> create(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("resource") PathResourceType resource,
             @QueryParam("continuation") String continuation, @QueryParam("mode") PathRenameMode mode,
             @HeaderParam("x-ms-cache-control") String cacheControl,
@@ -137,7 +138,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<Void>> createNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("resource") PathResourceType resource,
             @QueryParam("continuation") String continuation, @QueryParam("mode") PathRenameMode mode,
             @HeaderParam("x-ms-cache-control") String cacheControl,
@@ -172,7 +174,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<PathsCreateHeaders, Void> createSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("resource") PathResourceType resource,
             @QueryParam("continuation") String continuation, @QueryParam("mode") PathRenameMode mode,
             @HeaderParam("x-ms-cache-control") String cacheControl,
@@ -207,7 +210,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<Void> createNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("resource") PathResourceType resource,
             @QueryParam("continuation") String continuation, @QueryParam("mode") PathRenameMode mode,
             @HeaderParam("x-ms-cache-control") String cacheControl,
@@ -242,7 +246,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<PathsUpdateHeaders, SetAccessControlRecursiveResponse>> update(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("action") PathUpdateAction action,
             @QueryParam("maxRecords") Integer maxRecords, @QueryParam("continuation") String continuation,
             @QueryParam("mode") PathSetAccessControlRecursiveMode mode, @QueryParam("forceFlag") Boolean forceFlag,
@@ -270,7 +275,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<SetAccessControlRecursiveResponse>> updateNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("action") PathUpdateAction action,
             @QueryParam("maxRecords") Integer maxRecords, @QueryParam("continuation") String continuation,
             @QueryParam("mode") PathSetAccessControlRecursiveMode mode, @QueryParam("forceFlag") Boolean forceFlag,
@@ -298,7 +304,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<PathsUpdateHeaders, SetAccessControlRecursiveResponse>> update(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("action") PathUpdateAction action,
             @QueryParam("maxRecords") Integer maxRecords, @QueryParam("continuation") String continuation,
             @QueryParam("mode") PathSetAccessControlRecursiveMode mode, @QueryParam("forceFlag") Boolean forceFlag,
@@ -326,7 +333,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<SetAccessControlRecursiveResponse>> updateNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("action") PathUpdateAction action,
             @QueryParam("maxRecords") Integer maxRecords, @QueryParam("continuation") String continuation,
             @QueryParam("mode") PathSetAccessControlRecursiveMode mode, @QueryParam("forceFlag") Boolean forceFlag,
@@ -354,7 +362,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<PathsUpdateHeaders, SetAccessControlRecursiveResponse> updateSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("action") PathUpdateAction action,
             @QueryParam("maxRecords") Integer maxRecords, @QueryParam("continuation") String continuation,
             @QueryParam("mode") PathSetAccessControlRecursiveMode mode, @QueryParam("forceFlag") Boolean forceFlag,
@@ -382,7 +391,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<SetAccessControlRecursiveResponse> updateNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("action") PathUpdateAction action,
             @QueryParam("maxRecords") Integer maxRecords, @QueryParam("continuation") String continuation,
             @QueryParam("mode") PathSetAccessControlRecursiveMode mode, @QueryParam("forceFlag") Boolean forceFlag,
@@ -410,7 +420,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<PathsLeaseHeaders, Void>> lease(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-lease-action") PathLeaseAction xMsLeaseAction,
             @HeaderParam("x-ms-lease-duration") Integer xMsLeaseDuration,
@@ -426,7 +437,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<Void>> leaseNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-lease-action") PathLeaseAction xMsLeaseAction,
             @HeaderParam("x-ms-lease-duration") Integer xMsLeaseDuration,
@@ -442,7 +454,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<PathsLeaseHeaders, Void> leaseSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-lease-action") PathLeaseAction xMsLeaseAction,
             @HeaderParam("x-ms-lease-duration") Integer xMsLeaseDuration,
@@ -458,7 +471,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<Void> leaseNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-lease-action") PathLeaseAction xMsLeaseAction,
             @HeaderParam("x-ms-lease-duration") Integer xMsLeaseDuration,
@@ -474,7 +488,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<PathsReadHeaders, Flux<ByteBuffer>>> read(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Range") String range,
             @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-range-get-content-md5") Boolean xMsRangeGetContentMd5,
@@ -491,7 +506,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<StreamResponse> readNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Range") String range,
             @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-range-get-content-md5") Boolean xMsRangeGetContentMd5,
@@ -508,7 +524,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<PathsReadHeaders, InputStream> readSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Range") String range,
             @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-range-get-content-md5") Boolean xMsRangeGetContentMd5,
@@ -525,7 +542,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<InputStream> readNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Range") String range,
             @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-range-get-content-md5") Boolean xMsRangeGetContentMd5,
@@ -542,7 +560,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<PathsGetPropertiesHeaders, Void>> getProperties(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("action") PathGetPropertiesAction action,
             @QueryParam("upn") Boolean upn, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
@@ -555,7 +574,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<Void>> getPropertiesNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("action") PathGetPropertiesAction action,
             @QueryParam("upn") Boolean upn, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
@@ -568,7 +588,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<PathsGetPropertiesHeaders, Void> getPropertiesSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("action") PathGetPropertiesAction action,
             @QueryParam("upn") Boolean upn, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
@@ -581,7 +602,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<Void> getPropertiesNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("action") PathGetPropertiesAction action,
             @QueryParam("upn") Boolean upn, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
@@ -594,7 +616,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<PathsDeleteHeaders, Void>> delete(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("recursive") Boolean recursive,
             @QueryParam("continuation") String continuation, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
@@ -607,7 +630,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<Void>> deleteNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("recursive") Boolean recursive,
             @QueryParam("continuation") String continuation, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
@@ -620,7 +644,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<PathsDeleteHeaders, Void> deleteSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("recursive") Boolean recursive,
             @QueryParam("continuation") String continuation, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
@@ -633,7 +658,8 @@ public final class PathsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<Void> deleteNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("recursive") Boolean recursive,
             @QueryParam("continuation") String continuation, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("If-Match") String ifMatch, @HeaderParam("If-None-Match") String ifNoneMatch,
@@ -653,7 +679,8 @@ public final class PathsImpl {
             @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("Accept") String accept, Context context);
 
         @Patch("/{filesystem}/{path}")
@@ -668,7 +695,8 @@ public final class PathsImpl {
             @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("Accept") String accept, Context context);
 
         @Patch("/{filesystem}/{path}")
@@ -683,7 +711,8 @@ public final class PathsImpl {
             @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("Accept") String accept, Context context);
 
         @Patch("/{filesystem}/{path}")
@@ -698,7 +727,8 @@ public final class PathsImpl {
             @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("Accept") String accept, Context context);
 
         @Patch("/{filesystem}/{path}")
@@ -710,8 +740,9 @@ public final class PathsImpl {
                 @QueryParam("timeout") Integer timeout, @QueryParam("continuation") String continuation,
                 @QueryParam("mode") PathSetAccessControlRecursiveMode mode, @QueryParam("forceFlag") Boolean forceFlag,
                 @QueryParam("maxRecords") Integer maxRecords, @HeaderParam("x-ms-acl") String acl,
-                @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
-                @HeaderParam("Accept") String accept, Context context);
+                @HeaderParam("x-ms-client-request-id") String requestId,
+                @HeaderParam("x-ms-request-priority") Integer requestPriority,
+                @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
 
         @Patch("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -722,7 +753,8 @@ public final class PathsImpl {
             @QueryParam("continuation") String continuation, @QueryParam("mode") PathSetAccessControlRecursiveMode mode,
             @QueryParam("forceFlag") Boolean forceFlag, @QueryParam("maxRecords") Integer maxRecords,
             @HeaderParam("x-ms-acl") String acl, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("Accept") String accept, Context context);
 
         @Patch("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -733,8 +765,9 @@ public final class PathsImpl {
                 @QueryParam("timeout") Integer timeout, @QueryParam("continuation") String continuation,
                 @QueryParam("mode") PathSetAccessControlRecursiveMode mode, @QueryParam("forceFlag") Boolean forceFlag,
                 @QueryParam("maxRecords") Integer maxRecords, @HeaderParam("x-ms-acl") String acl,
-                @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
-                @HeaderParam("Accept") String accept, Context context);
+                @HeaderParam("x-ms-client-request-id") String requestId,
+                @HeaderParam("x-ms-request-priority") Integer requestPriority,
+                @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
 
         @Patch("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -745,7 +778,8 @@ public final class PathsImpl {
             @QueryParam("continuation") String continuation, @QueryParam("mode") PathSetAccessControlRecursiveMode mode,
             @QueryParam("forceFlag") Boolean forceFlag, @QueryParam("maxRecords") Integer maxRecords,
             @HeaderParam("x-ms-acl") String acl, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("Accept") String accept, Context context);
 
         @Patch("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -767,7 +801,8 @@ public final class PathsImpl {
             @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-encryption-key") String encryptionKey,
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
@@ -793,7 +828,8 @@ public final class PathsImpl {
             @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-encryption-key") String encryptionKey,
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
@@ -819,7 +855,8 @@ public final class PathsImpl {
             @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-encryption-key") String encryptionKey,
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
@@ -845,7 +882,8 @@ public final class PathsImpl {
             @HeaderParam("If-None-Match") String ifNoneMatch,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-encryption-key") String encryptionKey,
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
@@ -863,7 +901,8 @@ public final class PathsImpl {
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-lease-action") LeaseAction leaseAction,
             @HeaderParam("x-ms-lease-duration") Long leaseDuration,
             @HeaderParam("x-ms-proposed-lease-id") String proposedLeaseId,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-encryption-key") String encryptionKey,
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
@@ -884,7 +923,8 @@ public final class PathsImpl {
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-lease-action") LeaseAction leaseAction,
             @HeaderParam("x-ms-lease-duration") Long leaseDuration,
             @HeaderParam("x-ms-proposed-lease-id") String proposedLeaseId,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-encryption-key") String encryptionKey,
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
@@ -905,7 +945,8 @@ public final class PathsImpl {
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-lease-action") LeaseAction leaseAction,
             @HeaderParam("x-ms-lease-duration") Long leaseDuration,
             @HeaderParam("x-ms-proposed-lease-id") String proposedLeaseId,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-encryption-key") String encryptionKey,
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
@@ -926,7 +967,8 @@ public final class PathsImpl {
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-lease-action") LeaseAction leaseAction,
             @HeaderParam("x-ms-lease-duration") Long leaseDuration,
             @HeaderParam("x-ms-proposed-lease-id") String proposedLeaseId,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-encryption-key") String encryptionKey,
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
@@ -947,7 +989,8 @@ public final class PathsImpl {
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-lease-action") LeaseAction leaseAction,
             @HeaderParam("x-ms-lease-duration") Long leaseDuration,
             @HeaderParam("x-ms-proposed-lease-id") String proposedLeaseId,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-encryption-key") String encryptionKey,
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
@@ -968,7 +1011,8 @@ public final class PathsImpl {
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-lease-action") LeaseAction leaseAction,
             @HeaderParam("x-ms-lease-duration") Long leaseDuration,
             @HeaderParam("x-ms-proposed-lease-id") String proposedLeaseId,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-encryption-key") String encryptionKey,
             @HeaderParam("x-ms-encryption-key-sha256") String encryptionKeySha256,
             @HeaderParam("x-ms-encryption-algorithm") EncryptionAlgorithmType encryptionAlgorithm,
@@ -984,6 +1028,7 @@ public final class PathsImpl {
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-expiry-option") PathExpiryOptions expiryOptions,
             @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
 
@@ -994,6 +1039,7 @@ public final class PathsImpl {
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-expiry-option") PathExpiryOptions expiryOptions,
             @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
 
@@ -1004,6 +1050,7 @@ public final class PathsImpl {
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-expiry-option") PathExpiryOptions expiryOptions,
             @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
 
@@ -1014,6 +1061,7 @@ public final class PathsImpl {
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-expiry-option") PathExpiryOptions expiryOptions,
             @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
 
@@ -1024,7 +1072,8 @@ public final class PathsImpl {
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-undelete-source") String undeleteSource,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -1033,7 +1082,8 @@ public final class PathsImpl {
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-undelete-source") String undeleteSource,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -1042,7 +1092,8 @@ public final class PathsImpl {
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-undelete-source") String undeleteSource,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -1051,7 +1102,8 @@ public final class PathsImpl {
             @PathParam("filesystem") String fileSystem, @PathParam("path") String path, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-undelete-source") String undeleteSource,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
     }
 
     /**
@@ -1306,13 +1358,13 @@ public final class PathsImpl {
         DateTimeRfc1123 sourceIfUnmodifiedSinceConverted
             = sourceIfUnmodifiedSince == null ? null : new DateTimeRfc1123(sourceIfUnmodifiedSince);
         return service
-            .create(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId, timeout,
-                this.client.getVersion(), resource, continuation, mode, cacheControl, contentEncoding, contentLanguage,
-                contentDisposition, contentType, renameSource, leaseId, sourceLeaseId, properties, permissions, umask,
-                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, sourceIfMatch,
-                sourceIfNoneMatch, sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted, encryptionKey,
-                encryptionKeySha256, encryptionAlgorithm, owner, group, acl, proposedLeaseId, leaseDuration,
-                expiryOptions, expiresOn, encryptionContext, accept, context)
+            .create(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), resource, continuation, mode,
+                cacheControl, contentEncoding, contentLanguage, contentDisposition, contentType, renameSource, leaseId,
+                sourceLeaseId, properties, permissions, umask, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
+                ifUnmodifiedSinceConverted, sourceIfMatch, sourceIfNoneMatch, sourceIfModifiedSinceConverted,
+                sourceIfUnmodifiedSinceConverted, encryptionKey, encryptionKeySha256, encryptionAlgorithm, owner, group,
+                acl, proposedLeaseId, leaseDuration, expiryOptions, expiresOn, encryptionContext, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -1732,12 +1784,12 @@ public final class PathsImpl {
             = sourceIfUnmodifiedSince == null ? null : new DateTimeRfc1123(sourceIfUnmodifiedSince);
         return service
             .createNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
-                timeout, this.client.getVersion(), resource, continuation, mode, cacheControl, contentEncoding,
-                contentLanguage, contentDisposition, contentType, renameSource, leaseId, sourceLeaseId, properties,
-                permissions, umask, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                sourceIfMatch, sourceIfNoneMatch, sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted,
-                encryptionKey, encryptionKeySha256, encryptionAlgorithm, owner, group, acl, proposedLeaseId,
-                leaseDuration, expiryOptions, expiresOn, encryptionContext, accept, context)
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), resource, continuation, mode,
+                cacheControl, contentEncoding, contentLanguage, contentDisposition, contentType, renameSource, leaseId,
+                sourceLeaseId, properties, permissions, umask, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
+                ifUnmodifiedSinceConverted, sourceIfMatch, sourceIfNoneMatch, sourceIfModifiedSinceConverted,
+                sourceIfUnmodifiedSinceConverted, encryptionKey, encryptionKeySha256, encryptionAlgorithm, owner, group,
+                acl, proposedLeaseId, leaseDuration, expiryOptions, expiresOn, encryptionContext, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -1912,9 +1964,9 @@ public final class PathsImpl {
             DateTimeRfc1123 sourceIfUnmodifiedSinceConverted
                 = sourceIfUnmodifiedSince == null ? null : new DateTimeRfc1123(sourceIfUnmodifiedSince);
             return service.createSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(),
-                requestId, timeout, this.client.getVersion(), resource, continuation, mode, cacheControl,
-                contentEncoding, contentLanguage, contentDisposition, contentType, renameSource, leaseId, sourceLeaseId,
-                properties, permissions, umask, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), resource, continuation,
+                mode, cacheControl, contentEncoding, contentLanguage, contentDisposition, contentType, renameSource,
+                leaseId, sourceLeaseId, properties, permissions, umask, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
                 ifUnmodifiedSinceConverted, sourceIfMatch, sourceIfNoneMatch, sourceIfModifiedSinceConverted,
                 sourceIfUnmodifiedSinceConverted, encryptionKey, encryptionKeySha256, encryptionAlgorithm, owner, group,
                 acl, proposedLeaseId, leaseDuration, expiryOptions, expiresOn, encryptionContext, accept, context);
@@ -2172,12 +2224,13 @@ public final class PathsImpl {
             DateTimeRfc1123 sourceIfUnmodifiedSinceConverted
                 = sourceIfUnmodifiedSince == null ? null : new DateTimeRfc1123(sourceIfUnmodifiedSince);
             return service.createNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getPath(), requestId, timeout, this.client.getVersion(), resource, continuation, mode,
-                cacheControl, contentEncoding, contentLanguage, contentDisposition, contentType, renameSource, leaseId,
-                sourceLeaseId, properties, permissions, umask, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, sourceIfMatch, sourceIfNoneMatch, sourceIfModifiedSinceConverted,
-                sourceIfUnmodifiedSinceConverted, encryptionKey, encryptionKeySha256, encryptionAlgorithm, owner, group,
-                acl, proposedLeaseId, leaseDuration, expiryOptions, expiresOn, encryptionContext, accept, context);
+                this.client.getPath(), requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(),
+                resource, continuation, mode, cacheControl, contentEncoding, contentLanguage, contentDisposition,
+                contentType, renameSource, leaseId, sourceLeaseId, properties, permissions, umask, ifMatch, ifNoneMatch,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, sourceIfMatch, sourceIfNoneMatch,
+                sourceIfModifiedSinceConverted, sourceIfUnmodifiedSinceConverted, encryptionKey, encryptionKeySha256,
+                encryptionAlgorithm, owner, group, acl, proposedLeaseId, leaseDuration, expiryOptions, expiresOn,
+                encryptionContext, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -2434,12 +2487,12 @@ public final class PathsImpl {
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
-            .update(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId, timeout,
-                this.client.getVersion(), action, maxRecords, continuation, mode, forceFlag, position,
-                retainUncommittedData, close, contentLength, contentMd5Converted, leaseId, cacheControl, contentType,
-                contentDisposition, contentEncoding, contentLanguage, properties, owner, group, permissions, acl,
-                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, structuredBodyType,
-                structuredContentLength, body, accept, context)
+            .update(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), action, maxRecords, continuation,
+                mode, forceFlag, position, retainUncommittedData, close, contentLength, contentMd5Converted, leaseId,
+                cacheControl, contentType, contentDisposition, contentEncoding, contentLanguage, properties, owner,
+                group, permissions, acl, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                structuredBodyType, structuredContentLength, body, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -2891,11 +2944,11 @@ public final class PathsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .updateNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
-                timeout, this.client.getVersion(), action, maxRecords, continuation, mode, forceFlag, position,
-                retainUncommittedData, close, contentLength, contentMd5Converted, leaseId, cacheControl, contentType,
-                contentDisposition, contentEncoding, contentLanguage, properties, owner, group, permissions, acl,
-                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, structuredBodyType,
-                structuredContentLength, body, accept, context)
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), action, maxRecords, continuation,
+                mode, forceFlag, position, retainUncommittedData, close, contentLength, contentMd5Converted, leaseId,
+                cacheControl, contentType, contentDisposition, contentEncoding, contentLanguage, properties, owner,
+                group, permissions, acl, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                structuredBodyType, structuredContentLength, body, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -3150,12 +3203,12 @@ public final class PathsImpl {
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
-            .update(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId, timeout,
-                this.client.getVersion(), action, maxRecords, continuation, mode, forceFlag, position,
-                retainUncommittedData, close, contentLength, contentMd5Converted, leaseId, cacheControl, contentType,
-                contentDisposition, contentEncoding, contentLanguage, properties, owner, group, permissions, acl,
-                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, structuredBodyType,
-                structuredContentLength, body, accept, context)
+            .update(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), action, maxRecords, continuation,
+                mode, forceFlag, position, retainUncommittedData, close, contentLength, contentMd5Converted, leaseId,
+                cacheControl, contentType, contentDisposition, contentEncoding, contentLanguage, properties, owner,
+                group, permissions, acl, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                structuredBodyType, structuredContentLength, body, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -3607,11 +3660,11 @@ public final class PathsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .updateNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
-                timeout, this.client.getVersion(), action, maxRecords, continuation, mode, forceFlag, position,
-                retainUncommittedData, close, contentLength, contentMd5Converted, leaseId, cacheControl, contentType,
-                contentDisposition, contentEncoding, contentLanguage, properties, owner, group, permissions, acl,
-                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, structuredBodyType,
-                structuredContentLength, body, accept, context)
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), action, maxRecords, continuation,
+                mode, forceFlag, position, retainUncommittedData, close, contentLength, contentMd5Converted, leaseId,
+                cacheControl, contentType, contentDisposition, contentEncoding, contentLanguage, properties, owner,
+                group, permissions, acl, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                structuredBodyType, structuredContentLength, body, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -3769,11 +3822,12 @@ public final class PathsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.updateSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(),
-                requestId, timeout, this.client.getVersion(), action, maxRecords, continuation, mode, forceFlag,
-                position, retainUncommittedData, close, contentLength, contentMd5Converted, leaseId, cacheControl,
-                contentType, contentDisposition, contentEncoding, contentLanguage, properties, owner, group,
-                permissions, acl, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                structuredBodyType, structuredContentLength, body, accept, context);
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), action, maxRecords,
+                continuation, mode, forceFlag, position, retainUncommittedData, close, contentLength,
+                contentMd5Converted, leaseId, cacheControl, contentType, contentDisposition, contentEncoding,
+                contentLanguage, properties, owner, group, permissions, acl, ifMatch, ifNoneMatch,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, structuredBodyType, structuredContentLength, body,
+                accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -4032,11 +4086,12 @@ public final class PathsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.updateNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getPath(), requestId, timeout, this.client.getVersion(), action, maxRecords, continuation,
-                mode, forceFlag, position, retainUncommittedData, close, contentLength, contentMd5Converted, leaseId,
-                cacheControl, contentType, contentDisposition, contentEncoding, contentLanguage, properties, owner,
-                group, permissions, acl, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                structuredBodyType, structuredContentLength, body, accept, context);
+                this.client.getPath(), requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(),
+                action, maxRecords, continuation, mode, forceFlag, position, retainUncommittedData, close,
+                contentLength, contentMd5Converted, leaseId, cacheControl, contentType, contentDisposition,
+                contentEncoding, contentLanguage, properties, owner, group, permissions, acl, ifMatch, ifNoneMatch,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, structuredBodyType, structuredContentLength, body,
+                accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -4153,10 +4208,10 @@ public final class PathsImpl {
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
-            .lease(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId, timeout,
-                this.client.getVersion(), xMsLeaseAction, this.client.getXMsLeaseDuration(), xMsLeaseBreakPeriod,
-                leaseId, proposedLeaseId, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                accept, context)
+            .lease(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), xMsLeaseAction,
+                this.client.getXMsLeaseDuration(), xMsLeaseBreakPeriod, leaseId, proposedLeaseId, ifMatch, ifNoneMatch,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -4357,9 +4412,9 @@ public final class PathsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .leaseNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
-                timeout, this.client.getVersion(), xMsLeaseAction, this.client.getXMsLeaseDuration(),
-                xMsLeaseBreakPeriod, leaseId, proposedLeaseId, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, accept, context)
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), xMsLeaseAction,
+                this.client.getXMsLeaseDuration(), xMsLeaseBreakPeriod, leaseId, proposedLeaseId, ifMatch, ifNoneMatch,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -4433,9 +4488,9 @@ public final class PathsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.leaseSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(),
-                requestId, timeout, this.client.getVersion(), xMsLeaseAction, this.client.getXMsLeaseDuration(),
-                xMsLeaseBreakPeriod, leaseId, proposedLeaseId, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, accept, context);
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), xMsLeaseAction,
+                this.client.getXMsLeaseDuration(), xMsLeaseBreakPeriod, leaseId, proposedLeaseId, ifMatch, ifNoneMatch,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -4550,9 +4605,9 @@ public final class PathsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.leaseNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getPath(), requestId, timeout, this.client.getVersion(), xMsLeaseAction,
-                this.client.getXMsLeaseDuration(), xMsLeaseBreakPeriod, leaseId, proposedLeaseId, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context);
+                this.client.getPath(), requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(),
+                xMsLeaseAction, this.client.getXMsLeaseDuration(), xMsLeaseBreakPeriod, leaseId, proposedLeaseId,
+                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -4671,10 +4726,10 @@ public final class PathsImpl {
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
-            .read(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId, timeout,
-                this.client.getVersion(), range, leaseId, xMsRangeGetContentMd5, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, encryptionKey, encryptionKeySha256,
-                encryptionAlgorithm, accept, context)
+            .read(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), range, leaseId,
+                xMsRangeGetContentMd5, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                encryptionKey, encryptionKeySha256, encryptionAlgorithm, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -4865,9 +4920,9 @@ public final class PathsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .readNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
-                timeout, this.client.getVersion(), range, leaseId, xMsRangeGetContentMd5, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, encryptionKey, encryptionKeySha256,
-                encryptionAlgorithm, accept, context)
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), range, leaseId,
+                xMsRangeGetContentMd5, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                encryptionKey, encryptionKeySha256, encryptionAlgorithm, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -4949,9 +5004,9 @@ public final class PathsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.readSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
-                timeout, this.client.getVersion(), range, leaseId, xMsRangeGetContentMd5, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, encryptionKey, encryptionKeySha256,
-                encryptionAlgorithm, accept, context);
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), range, leaseId,
+                xMsRangeGetContentMd5, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                encryptionKey, encryptionKeySha256, encryptionAlgorithm, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -5073,9 +5128,9 @@ public final class PathsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.readNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getPath(), requestId, timeout, this.client.getVersion(), range, leaseId,
-                xMsRangeGetContentMd5, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                encryptionKey, encryptionKeySha256, encryptionAlgorithm, accept, context);
+                this.client.getPath(), requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(),
+                range, leaseId, xMsRangeGetContentMd5, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
+                ifUnmodifiedSinceConverted, encryptionKey, encryptionKeySha256, encryptionAlgorithm, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -5185,9 +5240,9 @@ public final class PathsImpl {
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
-            .getProperties(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId, timeout,
-                this.client.getVersion(), action, upn, leaseId, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, accept, context)
+            .getProperties(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), action, upn, leaseId, ifMatch,
+                ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -5374,8 +5429,8 @@ public final class PathsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .getPropertiesNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(),
-                requestId, timeout, this.client.getVersion(), action, upn, leaseId, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context)
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), action, upn, leaseId,
+                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -5444,8 +5499,8 @@ public final class PathsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.getPropertiesSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(),
-                requestId, timeout, this.client.getVersion(), action, upn, leaseId, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context);
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), action, upn, leaseId,
+                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -5550,8 +5605,9 @@ public final class PathsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.getPropertiesNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getPath(), requestId, timeout, this.client.getVersion(), action, upn, leaseId, ifMatch,
-                ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context);
+                this.client.getPath(), requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(),
+                action, upn, leaseId, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
+                accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -5659,9 +5715,9 @@ public final class PathsImpl {
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
-            .delete(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId, timeout,
-                this.client.getVersion(), recursive, continuation, leaseId, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, paginated, accept, context)
+            .delete(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), recursive, continuation, leaseId,
+                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, paginated, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -5845,8 +5901,8 @@ public final class PathsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .deleteNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), requestId,
-                timeout, this.client.getVersion(), recursive, continuation, leaseId, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, paginated, accept, context)
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), recursive, continuation, leaseId,
+                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, paginated, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -5915,8 +5971,9 @@ public final class PathsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.deleteSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(),
-                requestId, timeout, this.client.getVersion(), recursive, continuation, leaseId, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, paginated, accept, context);
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), recursive, continuation,
+                leaseId, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, paginated, accept,
+                context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -6021,8 +6078,9 @@ public final class PathsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.deleteNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getPath(), requestId, timeout, this.client.getVersion(), recursive, continuation, leaseId,
-                ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, paginated, accept, context);
+                this.client.getPath(), requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(),
+                recursive, continuation, leaseId, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
+                ifUnmodifiedSinceConverted, paginated, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -6126,7 +6184,8 @@ public final class PathsImpl {
         return service
             .setAccessControl(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), action, timeout,
                 leaseId, owner, group, permissions, acl, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, requestId, this.client.getVersion(), accept, context)
+                ifUnmodifiedSinceConverted, requestId, this.client.getRequestPriority(), this.client.getVersion(),
+                accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -6293,9 +6352,11 @@ public final class PathsImpl {
             = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
-        return service.setAccessControlNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(),
-            this.client.getPath(), action, timeout, leaseId, owner, group, permissions, acl, ifMatch, ifNoneMatch,
-            ifModifiedSinceConverted, ifUnmodifiedSinceConverted, requestId, this.client.getVersion(), accept, context)
+        return service
+            .setAccessControlNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(),
+                action, timeout, leaseId, owner, group, permissions, acl, ifMatch, ifNoneMatch,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, requestId, this.client.getRequestPriority(),
+                this.client.getVersion(), accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -6362,8 +6423,8 @@ public final class PathsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.setAccessControlSync(this.client.getUrl(), this.client.getFileSystem(),
                 this.client.getPath(), action, timeout, leaseId, owner, group, permissions, acl, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, requestId, this.client.getVersion(), accept,
-                context);
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, requestId, this.client.getRequestPriority(),
+                this.client.getVersion(), accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -6463,8 +6524,8 @@ public final class PathsImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.setAccessControlNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
                 this.client.getPath(), action, timeout, leaseId, owner, group, permissions, acl, ifMatch, ifNoneMatch,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, requestId, this.client.getVersion(), accept,
-                context);
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, requestId, this.client.getRequestPriority(),
+                this.client.getVersion(), accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -6547,8 +6608,8 @@ public final class PathsImpl {
         final String accept = "application/json";
         return service
             .setAccessControlRecursive(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), action,
-                timeout, continuation, mode, forceFlag, maxRecords, acl, requestId, this.client.getVersion(), accept,
-                context)
+                timeout, continuation, mode, forceFlag, maxRecords, acl, requestId, this.client.getRequestPriority(),
+                this.client.getVersion(), accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -6708,7 +6769,7 @@ public final class PathsImpl {
         return service
             .setAccessControlRecursiveNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(),
                 this.client.getPath(), action, timeout, continuation, mode, forceFlag, maxRecords, acl, requestId,
-                this.client.getVersion(), accept, context)
+                this.client.getRequestPriority(), this.client.getVersion(), accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -6751,7 +6812,7 @@ public final class PathsImpl {
             final String accept = "application/json";
             return service.setAccessControlRecursiveSync(this.client.getUrl(), this.client.getFileSystem(),
                 this.client.getPath(), action, timeout, continuation, mode, forceFlag, maxRecords, acl, requestId,
-                this.client.getVersion(), accept, context);
+                this.client.getRequestPriority(), this.client.getVersion(), accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -6836,7 +6897,8 @@ public final class PathsImpl {
             final String accept = "application/json";
             return service.setAccessControlRecursiveNoCustomHeadersSync(this.client.getUrl(),
                 this.client.getFileSystem(), this.client.getPath(), action, timeout, continuation, mode, forceFlag,
-                maxRecords, acl, requestId, this.client.getVersion(), accept, context);
+                maxRecords, acl, requestId, this.client.getRequestPriority(), this.client.getVersion(), accept,
+                context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -7034,7 +7096,8 @@ public final class PathsImpl {
                 position, retainUncommittedData, close, contentLength, contentMd5Converted, leaseId, leaseAction,
                 leaseDuration, proposedLeaseId, cacheControl, contentType, contentDisposition, contentEncoding,
                 contentLanguage, ifMatch, ifNoneMatch, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, requestId,
-                this.client.getVersion(), encryptionKey, encryptionKeySha256, encryptionAlgorithm, accept, context)
+                this.client.getRequestPriority(), this.client.getVersion(), encryptionKey, encryptionKeySha256,
+                encryptionAlgorithm, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -7344,8 +7407,8 @@ public final class PathsImpl {
                 timeout, position, retainUncommittedData, close, contentLength, contentMd5Converted, leaseId,
                 leaseAction, leaseDuration, proposedLeaseId, cacheControl, contentType, contentDisposition,
                 contentEncoding, contentLanguage, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, requestId, this.client.getVersion(), encryptionKey, encryptionKeySha256,
-                encryptionAlgorithm, accept, context)
+                ifUnmodifiedSinceConverted, requestId, this.client.getRequestPriority(), this.client.getVersion(),
+                encryptionKey, encryptionKeySha256, encryptionAlgorithm, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -7483,8 +7546,8 @@ public final class PathsImpl {
                 action, timeout, position, retainUncommittedData, close, contentLength, contentMd5Converted, leaseId,
                 leaseAction, leaseDuration, proposedLeaseId, cacheControl, contentType, contentDisposition,
                 contentEncoding, contentLanguage, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, requestId, this.client.getVersion(), encryptionKey, encryptionKeySha256,
-                encryptionAlgorithm, accept, context);
+                ifUnmodifiedSinceConverted, requestId, this.client.getRequestPriority(), this.client.getVersion(),
+                encryptionKey, encryptionKeySha256, encryptionAlgorithm, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -7678,8 +7741,8 @@ public final class PathsImpl {
                 this.client.getPath(), action, timeout, position, retainUncommittedData, close, contentLength,
                 contentMd5Converted, leaseId, leaseAction, leaseDuration, proposedLeaseId, cacheControl, contentType,
                 contentDisposition, contentEncoding, contentLanguage, ifMatch, ifNoneMatch, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, requestId, this.client.getVersion(), encryptionKey, encryptionKeySha256,
-                encryptionAlgorithm, accept, context);
+                ifUnmodifiedSinceConverted, requestId, this.client.getRequestPriority(), this.client.getVersion(),
+                encryptionKey, encryptionKeySha256, encryptionAlgorithm, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -7815,9 +7878,9 @@ public final class PathsImpl {
         return service
             .appendData(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), action, position,
                 timeout, contentLength, transactionalContentHashConverted, transactionalContentCrc64Converted, leaseId,
-                leaseAction, leaseDuration, proposedLeaseId, requestId, this.client.getVersion(), encryptionKey,
-                encryptionKeySha256, encryptionAlgorithm, flush, structuredBodyType, structuredContentLength, body,
-                accept, context)
+                leaseAction, leaseDuration, proposedLeaseId, requestId, this.client.getRequestPriority(),
+                this.client.getVersion(), encryptionKey, encryptionKeySha256, encryptionAlgorithm, flush,
+                structuredBodyType, structuredContentLength, body, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -8055,9 +8118,9 @@ public final class PathsImpl {
         return service
             .appendDataNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), action,
                 position, timeout, contentLength, transactionalContentHashConverted, transactionalContentCrc64Converted,
-                leaseId, leaseAction, leaseDuration, proposedLeaseId, requestId, this.client.getVersion(),
-                encryptionKey, encryptionKeySha256, encryptionAlgorithm, flush, structuredBodyType,
-                structuredContentLength, body, accept, context)
+                leaseId, leaseAction, leaseDuration, proposedLeaseId, requestId, this.client.getRequestPriority(),
+                this.client.getVersion(), encryptionKey, encryptionKeySha256, encryptionAlgorithm, flush,
+                structuredBodyType, structuredContentLength, body, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -8191,9 +8254,9 @@ public final class PathsImpl {
         return service
             .appendData(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), action, position,
                 timeout, contentLength, transactionalContentHashConverted, transactionalContentCrc64Converted, leaseId,
-                leaseAction, leaseDuration, proposedLeaseId, requestId, this.client.getVersion(), encryptionKey,
-                encryptionKeySha256, encryptionAlgorithm, flush, structuredBodyType, structuredContentLength, body,
-                accept, context)
+                leaseAction, leaseDuration, proposedLeaseId, requestId, this.client.getRequestPriority(),
+                this.client.getVersion(), encryptionKey, encryptionKeySha256, encryptionAlgorithm, flush,
+                structuredBodyType, structuredContentLength, body, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -8431,9 +8494,9 @@ public final class PathsImpl {
         return service
             .appendDataNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), action,
                 position, timeout, contentLength, transactionalContentHashConverted, transactionalContentCrc64Converted,
-                leaseId, leaseAction, leaseDuration, proposedLeaseId, requestId, this.client.getVersion(),
-                encryptionKey, encryptionKeySha256, encryptionAlgorithm, flush, structuredBodyType,
-                structuredContentLength, body, accept, context)
+                leaseId, leaseAction, leaseDuration, proposedLeaseId, requestId, this.client.getRequestPriority(),
+                this.client.getVersion(), encryptionKey, encryptionKeySha256, encryptionAlgorithm, flush,
+                structuredBodyType, structuredContentLength, body, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -8516,8 +8579,8 @@ public final class PathsImpl {
             return service.appendDataSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(),
                 action, position, timeout, contentLength, transactionalContentHashConverted,
                 transactionalContentCrc64Converted, leaseId, leaseAction, leaseDuration, proposedLeaseId, requestId,
-                this.client.getVersion(), encryptionKey, encryptionKeySha256, encryptionAlgorithm, flush,
-                structuredBodyType, structuredContentLength, body, accept, context);
+                this.client.getRequestPriority(), this.client.getVersion(), encryptionKey, encryptionKeySha256,
+                encryptionAlgorithm, flush, structuredBodyType, structuredContentLength, body, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -8650,8 +8713,8 @@ public final class PathsImpl {
             return service.appendDataNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
                 this.client.getPath(), action, position, timeout, contentLength, transactionalContentHashConverted,
                 transactionalContentCrc64Converted, leaseId, leaseAction, leaseDuration, proposedLeaseId, requestId,
-                this.client.getVersion(), encryptionKey, encryptionKeySha256, encryptionAlgorithm, flush,
-                structuredBodyType, structuredContentLength, body, accept, context);
+                this.client.getRequestPriority(), this.client.getVersion(), encryptionKey, encryptionKeySha256,
+                encryptionAlgorithm, flush, structuredBodyType, structuredContentLength, body, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -8703,7 +8766,8 @@ public final class PathsImpl {
         final String accept = "application/json";
         return service
             .setExpiry(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), comp, timeout,
-                this.client.getVersion(), requestId, expiryOptions, expiresOn, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), expiryOptions, expiresOn, accept,
+                context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -8800,7 +8864,8 @@ public final class PathsImpl {
         final String accept = "application/json";
         return service
             .setExpiryNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), comp,
-                timeout, this.client.getVersion(), requestId, expiryOptions, expiresOn, accept, context)
+                timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(), expiryOptions,
+                expiresOn, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -8827,7 +8892,8 @@ public final class PathsImpl {
             final String comp = "expiry";
             final String accept = "application/json";
             return service.setExpirySync(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), comp,
-                timeout, this.client.getVersion(), requestId, expiryOptions, expiresOn, accept, context);
+                timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(), expiryOptions,
+                expiresOn, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -8875,8 +8941,8 @@ public final class PathsImpl {
             final String comp = "expiry";
             final String accept = "application/json";
             return service.setExpiryNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getPath(), comp, timeout, this.client.getVersion(), requestId, expiryOptions, expiresOn,
-                accept, context);
+                this.client.getPath(), comp, timeout, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), expiryOptions, expiresOn, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -8927,7 +8993,7 @@ public final class PathsImpl {
         final String accept = "application/json";
         return service
             .undelete(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), comp, timeout,
-                undeleteSource, this.client.getVersion(), requestId, accept, context)
+                undeleteSource, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -9023,7 +9089,8 @@ public final class PathsImpl {
         final String accept = "application/json";
         return service
             .undeleteNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), comp,
-                timeout, undeleteSource, this.client.getVersion(), requestId, accept, context)
+                timeout, undeleteSource, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -9050,7 +9117,8 @@ public final class PathsImpl {
             final String comp = "undelete";
             final String accept = "application/json";
             return service.undeleteSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), comp,
-                timeout, undeleteSource, this.client.getVersion(), requestId, accept, context);
+                timeout, undeleteSource, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -9098,8 +9166,8 @@ public final class PathsImpl {
             final String comp = "undelete";
             final String accept = "application/json";
             return service.undeleteNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getPath(), comp, timeout, undeleteSource, this.client.getVersion(), requestId, accept,
-                context);
+                this.client.getPath(), comp, timeout, undeleteSource, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }

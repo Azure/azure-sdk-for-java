@@ -68,7 +68,8 @@ public final class ServicesImpl {
         Mono<ResponseBase<ServicesListFileSystemsHeaders, FileSystemList>> listFileSystems(@HostParam("url") String url,
             @QueryParam("resource") String resource, @QueryParam("prefix") String prefix,
             @QueryParam("continuation") String continuation, @QueryParam("maxResults") Integer maxResults,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
 
         @Get("/")
@@ -77,7 +78,8 @@ public final class ServicesImpl {
         Mono<Response<FileSystemList>> listFileSystemsNoCustomHeaders(@HostParam("url") String url,
             @QueryParam("resource") String resource, @QueryParam("prefix") String prefix,
             @QueryParam("continuation") String continuation, @QueryParam("maxResults") Integer maxResults,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
 
         @Get("/")
@@ -86,7 +88,8 @@ public final class ServicesImpl {
         ResponseBase<ServicesListFileSystemsHeaders, FileSystemList> listFileSystemsSync(@HostParam("url") String url,
             @QueryParam("resource") String resource, @QueryParam("prefix") String prefix,
             @QueryParam("continuation") String continuation, @QueryParam("maxResults") Integer maxResults,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
 
         @Get("/")
@@ -95,7 +98,8 @@ public final class ServicesImpl {
         Response<FileSystemList> listFileSystemsNoCustomHeadersSync(@HostParam("url") String url,
             @QueryParam("resource") String resource, @QueryParam("prefix") String prefix,
             @QueryParam("continuation") String continuation, @QueryParam("maxResults") Integer maxResults,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
     }
 
@@ -127,8 +131,9 @@ public final class ServicesImpl {
         final String resource = "account";
         final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listFileSystems(this.client.getUrl(), resource, prefix, continuation,
-                maxResults, requestId, timeout, this.client.getVersion(), accept, context))
+            .withContext(
+                context -> service.listFileSystems(this.client.getUrl(), resource, prefix, continuation, maxResults,
+                    requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), accept, context))
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException)
             .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
                 res.getValue().getFilesystems(), null, res.getDeserializedHeaders()));
@@ -163,8 +168,8 @@ public final class ServicesImpl {
         final String resource = "account";
         final String accept = "application/json";
         return service
-            .listFileSystems(this.client.getUrl(), resource, prefix, continuation, maxResults, requestId, timeout,
-                this.client.getVersion(), accept, context)
+            .listFileSystems(this.client.getUrl(), resource, prefix, continuation, maxResults, requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException)
             .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
                 res.getValue().getFilesystems(), null, res.getDeserializedHeaders()));
@@ -258,7 +263,8 @@ public final class ServicesImpl {
         final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listFileSystemsNoCustomHeaders(this.client.getUrl(), resource, prefix,
-                continuation, maxResults, requestId, timeout, this.client.getVersion(), accept, context))
+                continuation, maxResults, requestId, this.client.getRequestPriority(), timeout,
+                this.client.getVersion(), accept, context))
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException)
             .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
                 res.getValue().getFilesystems(), null, null));
@@ -294,7 +300,7 @@ public final class ServicesImpl {
         final String accept = "application/json";
         return service
             .listFileSystemsNoCustomHeaders(this.client.getUrl(), resource, prefix, continuation, maxResults, requestId,
-                timeout, this.client.getVersion(), accept, context)
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException)
             .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
                 res.getValue().getFilesystems(), null, null));
@@ -387,9 +393,9 @@ public final class ServicesImpl {
         try {
             final String resource = "account";
             final String accept = "application/json";
-            ResponseBase<ServicesListFileSystemsHeaders, FileSystemList> res
-                = service.listFileSystemsSync(this.client.getUrl(), resource, prefix, continuation, maxResults,
-                    requestId, timeout, this.client.getVersion(), accept, Context.NONE);
+            ResponseBase<ServicesListFileSystemsHeaders, FileSystemList> res = service.listFileSystemsSync(
+                this.client.getUrl(), resource, prefix, continuation, maxResults, requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), accept, Context.NONE);
             return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
                 res.getValue().getFilesystems(), null, res.getDeserializedHeaders());
         } catch (DataLakeStorageExceptionInternal internalException) {
@@ -428,7 +434,7 @@ public final class ServicesImpl {
             final String accept = "application/json";
             ResponseBase<ServicesListFileSystemsHeaders, FileSystemList> res
                 = service.listFileSystemsSync(this.client.getUrl(), resource, prefix, continuation, maxResults,
-                    requestId, timeout, this.client.getVersion(), accept, context);
+                    requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), accept, context);
             return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
                 res.getValue().getFilesystems(), null, res.getDeserializedHeaders());
         } catch (DataLakeStorageExceptionInternal internalException) {
@@ -524,7 +530,8 @@ public final class ServicesImpl {
             final String resource = "account";
             final String accept = "application/json";
             Response<FileSystemList> res = service.listFileSystemsNoCustomHeadersSync(this.client.getUrl(), resource,
-                prefix, continuation, maxResults, requestId, timeout, this.client.getVersion(), accept, Context.NONE);
+                prefix, continuation, maxResults, requestId, this.client.getRequestPriority(), timeout,
+                this.client.getVersion(), accept, Context.NONE);
             return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
                 res.getValue().getFilesystems(), null, null);
         } catch (DataLakeStorageExceptionInternal internalException) {
@@ -562,7 +569,8 @@ public final class ServicesImpl {
             final String resource = "account";
             final String accept = "application/json";
             Response<FileSystemList> res = service.listFileSystemsNoCustomHeadersSync(this.client.getUrl(), resource,
-                prefix, continuation, maxResults, requestId, timeout, this.client.getVersion(), accept, context);
+                prefix, continuation, maxResults, requestId, this.client.getRequestPriority(), timeout,
+                this.client.getVersion(), accept, context);
             return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
                 res.getValue().getFilesystems(), null, null);
         } catch (DataLakeStorageExceptionInternal internalException) {

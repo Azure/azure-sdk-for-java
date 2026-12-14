@@ -32,6 +32,7 @@ import com.azure.storage.blob.implementation.models.ContainersAcquireLeaseHeader
 import com.azure.storage.blob.implementation.models.ContainersBreakLeaseHeaders;
 import com.azure.storage.blob.implementation.models.ContainersChangeLeaseHeaders;
 import com.azure.storage.blob.implementation.models.ContainersCreateHeaders;
+import com.azure.storage.blob.implementation.models.ContainersCreateSessionHeaders;
 import com.azure.storage.blob.implementation.models.ContainersDeleteHeaders;
 import com.azure.storage.blob.implementation.models.ContainersFilterBlobsHeaders;
 import com.azure.storage.blob.implementation.models.ContainersGetAccessPolicyHeaders;
@@ -111,6 +112,7 @@ public final class ContainersImpl {
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-meta-") Map<String, String> metadata,
             @HeaderParam("x-ms-blob-public-access") PublicAccessType access,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-default-encryption-scope") String defaultEncryptionScope,
             @HeaderParam("x-ms-deny-encryption-scope-override") Boolean encryptionScopeOverridePrevented,
             @HeaderParam("Accept") String accept, Context context);
@@ -123,6 +125,7 @@ public final class ContainersImpl {
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-meta-") Map<String, String> metadata,
             @HeaderParam("x-ms-blob-public-access") PublicAccessType access,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-default-encryption-scope") String defaultEncryptionScope,
             @HeaderParam("x-ms-deny-encryption-scope-override") Boolean encryptionScopeOverridePrevented,
             @HeaderParam("Accept") String accept, Context context);
@@ -135,6 +138,7 @@ public final class ContainersImpl {
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-meta-") Map<String, String> metadata,
             @HeaderParam("x-ms-blob-public-access") PublicAccessType access,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-default-encryption-scope") String defaultEncryptionScope,
             @HeaderParam("x-ms-deny-encryption-scope-override") Boolean encryptionScopeOverridePrevented,
             @HeaderParam("Accept") String accept, Context context);
@@ -147,6 +151,7 @@ public final class ContainersImpl {
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-meta-") Map<String, String> metadata,
             @HeaderParam("x-ms-blob-public-access") PublicAccessType access,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-default-encryption-scope") String defaultEncryptionScope,
             @HeaderParam("x-ms-deny-encryption-scope-override") Boolean encryptionScopeOverridePrevented,
             @HeaderParam("Accept") String accept, Context context);
@@ -158,7 +163,8 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -167,7 +173,8 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -176,7 +183,8 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -185,7 +193,8 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Delete("/{containerName}")
         @ExpectedResponses({ 202 })
@@ -196,7 +205,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Delete("/{containerName}")
         @ExpectedResponses({ 202 })
@@ -207,7 +217,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Delete("/{containerName}")
         @ExpectedResponses({ 202 })
@@ -218,7 +229,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Delete("/{containerName}")
         @ExpectedResponses({ 202 })
@@ -229,7 +241,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -240,7 +253,8 @@ public final class ContainersImpl {
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-meta-") Map<String, String> metadata,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -251,7 +265,8 @@ public final class ContainersImpl {
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-meta-") Map<String, String> metadata,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -262,7 +277,8 @@ public final class ContainersImpl {
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-meta-") Map<String, String> metadata,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -273,7 +289,8 @@ public final class ContainersImpl {
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-meta-") Map<String, String> metadata,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -283,7 +300,8 @@ public final class ContainersImpl {
             @QueryParam("restype") String restype, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -292,7 +310,8 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Get("/{containerName}")
@@ -303,7 +322,8 @@ public final class ContainersImpl {
             @QueryParam("restype") String restype, @QueryParam("comp") String comp,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-lease-id") String leaseId,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -312,7 +332,8 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-lease-id") String leaseId, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Put("/{containerName}")
@@ -326,6 +347,7 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") BlobSignedIdentifierWrapper containerAcl,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -340,6 +362,7 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") BlobSignedIdentifierWrapper containerAcl,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -354,6 +377,7 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") BlobSignedIdentifierWrapper containerAcl,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -368,6 +392,7 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") BlobSignedIdentifierWrapper containerAcl,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -378,6 +403,7 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-deleted-container-name") String deletedContainerName,
             @HeaderParam("x-ms-deleted-container-version") String deletedContainerVersion,
             @HeaderParam("Accept") String accept, Context context);
@@ -389,6 +415,7 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-deleted-container-name") String deletedContainerName,
             @HeaderParam("x-ms-deleted-container-version") String deletedContainerVersion,
             @HeaderParam("Accept") String accept, Context context);
@@ -400,6 +427,7 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-deleted-container-name") String deletedContainerName,
             @HeaderParam("x-ms-deleted-container-version") String deletedContainerVersion,
             @HeaderParam("Accept") String accept, Context context);
@@ -411,6 +439,7 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-deleted-container-name") String deletedContainerName,
             @HeaderParam("x-ms-deleted-container-version") String deletedContainerVersion,
             @HeaderParam("Accept") String accept, Context context);
@@ -422,6 +451,7 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-source-container-name") String sourceContainerName,
             @HeaderParam("x-ms-source-lease-id") String sourceLeaseId, @HeaderParam("Accept") String accept,
             Context context);
@@ -433,6 +463,7 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-source-container-name") String sourceContainerName,
             @HeaderParam("x-ms-source-lease-id") String sourceLeaseId, @HeaderParam("Accept") String accept,
             Context context);
@@ -444,6 +475,7 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-source-container-name") String sourceContainerName,
             @HeaderParam("x-ms-source-lease-id") String sourceLeaseId, @HeaderParam("Accept") String accept,
             Context context);
@@ -455,6 +487,7 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @HeaderParam("x-ms-source-container-name") String sourceContainerName,
             @HeaderParam("x-ms-source-lease-id") String sourceLeaseId, @HeaderParam("Accept") String accept,
             Context context);
@@ -467,6 +500,7 @@ public final class ContainersImpl {
             @QueryParam("comp") String comp, @HeaderParam("Content-Length") long contentLength,
             @HeaderParam("Content-Type") String multipartContentType, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") Flux<ByteBuffer> body, @HeaderParam("Accept") String accept, Context context);
 
         @Post("/{containerName}")
@@ -477,6 +511,7 @@ public final class ContainersImpl {
             @QueryParam("comp") String comp, @HeaderParam("Content-Length") long contentLength,
             @HeaderParam("Content-Type") String multipartContentType, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") Flux<ByteBuffer> body, @HeaderParam("Accept") String accept, Context context);
 
         @Post("/{containerName}")
@@ -487,6 +522,7 @@ public final class ContainersImpl {
             @QueryParam("comp") String comp, @HeaderParam("Content-Length") long contentLength,
             @HeaderParam("Content-Type") String multipartContentType, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") BinaryData body, @HeaderParam("Accept") String accept, Context context);
 
         @Post("/{containerName}")
@@ -497,6 +533,7 @@ public final class ContainersImpl {
             @QueryParam("comp") String comp, @HeaderParam("Content-Length") long contentLength,
             @HeaderParam("Content-Type") String multipartContentType, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") BinaryData body, @HeaderParam("Accept") String accept, Context context);
 
         @Post("/{containerName}")
@@ -507,6 +544,7 @@ public final class ContainersImpl {
             @QueryParam("comp") String comp, @HeaderParam("Content-Length") long contentLength,
             @HeaderParam("Content-Type") String multipartContentType, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") BinaryData body, @HeaderParam("Accept") String accept, Context context);
 
         @Post("/{containerName}")
@@ -517,6 +555,7 @@ public final class ContainersImpl {
             @QueryParam("comp") String comp, @HeaderParam("Content-Length") long contentLength,
             @HeaderParam("Content-Type") String multipartContentType, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") BinaryData body, @HeaderParam("Accept") String accept, Context context);
 
         @Get("/{containerName}")
@@ -526,9 +565,9 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("where") String where, @QueryParam("marker") String marker,
-            @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("where") String where,
+            @QueryParam("marker") String marker, @QueryParam("maxresults") Integer maxresults,
+            @QueryParam("include") String include, @HeaderParam("Accept") String accept, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -537,9 +576,9 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("where") String where, @QueryParam("marker") String marker,
-            @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("where") String where,
+            @QueryParam("marker") String marker, @QueryParam("maxresults") Integer maxresults,
+            @QueryParam("include") String include, @HeaderParam("Accept") String accept, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -548,9 +587,9 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("where") String where, @QueryParam("marker") String marker,
-            @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("where") String where,
+            @QueryParam("marker") String marker, @QueryParam("maxresults") Integer maxresults,
+            @QueryParam("include") String include, @HeaderParam("Accept") String accept, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -559,9 +598,9 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @QueryParam("where") String where, @QueryParam("marker") String marker,
-            @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("where") String where,
+            @QueryParam("marker") String marker, @QueryParam("maxresults") Integer maxresults,
+            @QueryParam("include") String include, @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 201 })
@@ -574,7 +613,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 201 })
@@ -587,7 +627,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 201 })
@@ -600,7 +641,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 201 })
@@ -613,7 +655,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -625,7 +668,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -637,7 +681,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -649,7 +694,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -661,7 +707,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -673,7 +720,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -685,7 +733,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -697,7 +746,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -709,7 +759,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 202 })
@@ -721,7 +772,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 202 })
@@ -733,7 +785,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 202 })
@@ -745,7 +798,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 202 })
@@ -757,7 +811,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -770,7 +825,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -783,7 +839,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -796,7 +853,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Put("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -809,7 +867,8 @@ public final class ContainersImpl {
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -820,7 +879,8 @@ public final class ContainersImpl {
             @QueryParam("marker") String marker, @QueryParam("maxresults") Integer maxresults,
             @QueryParam("include") String include, @QueryParam("startFrom") String startFrom,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Get("/{containerName}")
@@ -832,7 +892,8 @@ public final class ContainersImpl {
             @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
             @QueryParam("startFrom") String startFrom, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -843,7 +904,8 @@ public final class ContainersImpl {
             @QueryParam("marker") String marker, @QueryParam("maxresults") Integer maxresults,
             @QueryParam("include") String include, @QueryParam("startFrom") String startFrom,
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
             Context context);
 
         @Get("/{containerName}")
@@ -855,7 +917,8 @@ public final class ContainersImpl {
             @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
             @QueryParam("startFrom") String startFrom, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -868,7 +931,8 @@ public final class ContainersImpl {
                 @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
                 @QueryParam("timeout") Integer timeout, @QueryParam("startFrom") String startFrom,
                 @QueryParam("endBefore") String endBefore, @HeaderParam("x-ms-version") String version,
-                @HeaderParam("x-ms-client-request-id") String requestId, Context context);
+                @HeaderParam("x-ms-client-request-id") String requestId,
+                @HeaderParam("x-ms-request-priority") Integer requestPriority, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -880,7 +944,7 @@ public final class ContainersImpl {
             @QueryParam("include") String include, @QueryParam("timeout") Integer timeout,
             @QueryParam("startFrom") String startFrom, @QueryParam("endBefore") String endBefore,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -893,7 +957,7 @@ public final class ContainersImpl {
             @QueryParam("include") String include, @QueryParam("timeout") Integer timeout,
             @QueryParam("startFrom") String startFrom, @QueryParam("endBefore") String endBefore,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -905,7 +969,7 @@ public final class ContainersImpl {
             @QueryParam("include") String include, @QueryParam("timeout") Integer timeout,
             @QueryParam("startFrom") String startFrom, @QueryParam("endBefore") String endBefore,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -917,7 +981,8 @@ public final class ContainersImpl {
                 @QueryParam("marker") String marker, @QueryParam("maxresults") Integer maxresults,
                 @QueryParam("include") String include, @QueryParam("startFrom") String startFrom,
                 @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
-                @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+                @HeaderParam("x-ms-client-request-id") String requestId,
+                @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
                 Context context);
 
         @Get("/{containerName}")
@@ -930,7 +995,8 @@ public final class ContainersImpl {
             @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
             @QueryParam("startFrom") String startFrom, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -942,7 +1008,8 @@ public final class ContainersImpl {
                 @QueryParam("marker") String marker, @QueryParam("maxresults") Integer maxresults,
                 @QueryParam("include") String include, @QueryParam("startFrom") String startFrom,
                 @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
-                @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+                @HeaderParam("x-ms-client-request-id") String requestId,
+                @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
                 Context context);
 
         @Get("/{containerName}")
@@ -955,7 +1022,8 @@ public final class ContainersImpl {
             @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
             @QueryParam("startFrom") String startFrom, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -969,7 +1037,7 @@ public final class ContainersImpl {
                 @QueryParam("include") String include, @QueryParam("timeout") Integer timeout,
                 @QueryParam("startFrom") String startFrom, @QueryParam("endBefore") String endBefore,
                 @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-                Context context);
+                @HeaderParam("x-ms-request-priority") Integer requestPriority, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -981,7 +1049,8 @@ public final class ContainersImpl {
             @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
             @QueryParam("timeout") Integer timeout, @QueryParam("startFrom") String startFrom,
             @QueryParam("endBefore") String endBefore, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, Context context);
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -995,7 +1064,7 @@ public final class ContainersImpl {
                 @QueryParam("include") String include, @QueryParam("timeout") Integer timeout,
                 @QueryParam("startFrom") String startFrom, @QueryParam("endBefore") String endBefore,
                 @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-                Context context);
+                @HeaderParam("x-ms-request-priority") Integer requestPriority, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -1007,7 +1076,8 @@ public final class ContainersImpl {
             @QueryParam("maxresults") Integer maxresults, @QueryParam("include") String include,
             @QueryParam("timeout") Integer timeout, @QueryParam("startFrom") String startFrom,
             @QueryParam("endBefore") String endBefore, @HeaderParam("x-ms-version") String version,
-            @HeaderParam("x-ms-client-request-id") String requestId, Context context);
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -1016,7 +1086,8 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -1025,7 +1096,8 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -1034,7 +1106,8 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{containerName}")
         @ExpectedResponses({ 200 })
@@ -1043,25 +1116,52 @@ public final class ContainersImpl {
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Post("/{containerName}")
         @ExpectedResponses({ 201 })
         @UnexpectedResponseExceptionType(BlobStorageExceptionInternal.class)
-        Mono<Response<CreateSessionResponse>> createSession(@HostParam("url") String url,
-            @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
-            @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
-            @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+        Mono<ResponseBase<ContainersCreateSessionHeaders, CreateSessionResponse>> createSession(
+            @HostParam("url") String url, @PathParam("containerName") String containerName,
+            @QueryParam("restype") String restype, @QueryParam("comp") String comp,
+            @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") CreateSessionConfiguration createSessionConfiguration,
             @HeaderParam("Accept") String accept, Context context);
 
         @Post("/{containerName}")
         @ExpectedResponses({ 201 })
         @UnexpectedResponseExceptionType(BlobStorageExceptionInternal.class)
-        Response<CreateSessionResponse> createSessionSync(@HostParam("url") String url,
+        Mono<Response<CreateSessionResponse>> createSessionNoCustomHeaders(@HostParam("url") String url,
             @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
             @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
+            @BodyParam("application/xml") CreateSessionConfiguration createSessionConfiguration,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Post("/{containerName}")
+        @ExpectedResponses({ 201 })
+        @UnexpectedResponseExceptionType(BlobStorageExceptionInternal.class)
+        ResponseBase<ContainersCreateSessionHeaders, CreateSessionResponse> createSessionSync(
+            @HostParam("url") String url, @PathParam("containerName") String containerName,
+            @QueryParam("restype") String restype, @QueryParam("comp") String comp,
+            @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
+            @BodyParam("application/xml") CreateSessionConfiguration createSessionConfiguration,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Post("/{containerName}")
+        @ExpectedResponses({ 201 })
+        @UnexpectedResponseExceptionType(BlobStorageExceptionInternal.class)
+        Response<CreateSessionResponse> createSessionNoCustomHeadersSync(@HostParam("url") String url,
+            @PathParam("containerName") String containerName, @QueryParam("restype") String restype,
+            @QueryParam("comp") String comp, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority,
             @BodyParam("application/xml") CreateSessionConfiguration createSessionConfiguration,
             @HeaderParam("Accept") String accept, Context context);
     }
@@ -1142,7 +1242,8 @@ public final class ContainersImpl {
         Boolean encryptionScopeOverridePrevented = encryptionScopeOverridePreventedInternal;
         return service
             .create(this.client.getUrl(), containerName, restype, timeout, metadata, access, this.client.getVersion(),
-                requestId, defaultEncryptionScope, encryptionScopeOverridePrevented, accept, context)
+                requestId, this.client.getRequestPriority(), defaultEncryptionScope, encryptionScopeOverridePrevented,
+                accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1288,8 +1389,8 @@ public final class ContainersImpl {
         Boolean encryptionScopeOverridePrevented = encryptionScopeOverridePreventedInternal;
         return service
             .createNoCustomHeaders(this.client.getUrl(), containerName, restype, timeout, metadata, access,
-                this.client.getVersion(), requestId, defaultEncryptionScope, encryptionScopeOverridePrevented, accept,
-                context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), defaultEncryptionScope,
+                encryptionScopeOverridePrevented, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1336,8 +1437,8 @@ public final class ContainersImpl {
             }
             Boolean encryptionScopeOverridePrevented = encryptionScopeOverridePreventedInternal;
             return service.createSync(this.client.getUrl(), containerName, restype, timeout, metadata, access,
-                this.client.getVersion(), requestId, defaultEncryptionScope, encryptionScopeOverridePrevented, accept,
-                context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), defaultEncryptionScope,
+                encryptionScopeOverridePrevented, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1415,8 +1516,8 @@ public final class ContainersImpl {
             }
             Boolean encryptionScopeOverridePrevented = encryptionScopeOverridePreventedInternal;
             return service.createNoCustomHeadersSync(this.client.getUrl(), containerName, restype, timeout, metadata,
-                access, this.client.getVersion(), requestId, defaultEncryptionScope, encryptionScopeOverridePrevented,
-                accept, context);
+                access, this.client.getVersion(), requestId, this.client.getRequestPriority(), defaultEncryptionScope,
+                encryptionScopeOverridePrevented, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1470,7 +1571,7 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .getProperties(this.client.getUrl(), containerName, restype, timeout, leaseId, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1571,7 +1672,7 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .getPropertiesNoCustomHeaders(this.client.getUrl(), containerName, restype, timeout, leaseId,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1599,7 +1700,7 @@ public final class ContainersImpl {
             final String restype = "container";
             final String accept = "application/xml";
             return service.getPropertiesSync(this.client.getUrl(), containerName, restype, timeout, leaseId,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1649,7 +1750,7 @@ public final class ContainersImpl {
             final String restype = "container";
             final String accept = "application/xml";
             return service.getPropertiesNoCustomHeadersSync(this.client.getUrl(), containerName, restype, timeout,
-                leaseId, this.client.getVersion(), requestId, accept, context);
+                leaseId, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1718,7 +1819,8 @@ public final class ContainersImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .delete(this.client.getUrl(), containerName, restype, timeout, leaseId, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept, context)
+                ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, this.client.getRequestPriority(),
+                accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1839,8 +1941,10 @@ public final class ContainersImpl {
             = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
-        return service.deleteNoCustomHeaders(this.client.getUrl(), containerName, restype, timeout, leaseId,
-            ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept, context)
+        return service
+            .deleteNoCustomHeaders(this.client.getUrl(), containerName, restype, timeout, leaseId,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1877,8 +1981,8 @@ public final class ContainersImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.deleteSync(this.client.getUrl(), containerName, restype, timeout, leaseId,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept,
-                context);
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1942,8 +2046,8 @@ public final class ContainersImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.deleteNoCustomHeadersSync(this.client.getUrl(), containerName, restype, timeout, leaseId,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept,
-                context);
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2017,7 +2121,8 @@ public final class ContainersImpl {
             = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
         return service
             .setMetadata(this.client.getUrl(), containerName, restype, comp, timeout, leaseId, metadata,
-                ifModifiedSinceConverted, this.client.getVersion(), requestId, accept, context)
+                ifModifiedSinceConverted, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2151,7 +2256,8 @@ public final class ContainersImpl {
             = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
         return service
             .setMetadataNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, timeout, leaseId, metadata,
-                ifModifiedSinceConverted, this.client.getVersion(), requestId, accept, context)
+                ifModifiedSinceConverted, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2190,7 +2296,8 @@ public final class ContainersImpl {
             DateTimeRfc1123 ifModifiedSinceConverted
                 = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
             return service.setMetadataSync(this.client.getUrl(), containerName, restype, comp, timeout, leaseId,
-                metadata, ifModifiedSinceConverted, this.client.getVersion(), requestId, accept, context);
+                metadata, ifModifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2258,7 +2365,8 @@ public final class ContainersImpl {
             DateTimeRfc1123 ifModifiedSinceConverted
                 = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
             return service.setMetadataNoCustomHeadersSync(this.client.getUrl(), containerName, restype, comp, timeout,
-                leaseId, metadata, ifModifiedSinceConverted, this.client.getVersion(), requestId, accept, context);
+                leaseId, metadata, ifModifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2317,7 +2425,7 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .getAccessPolicy(this.client.getUrl(), containerName, restype, comp, timeout, leaseId,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2422,7 +2530,7 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .getAccessPolicyNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, timeout, leaseId,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2451,7 +2559,7 @@ public final class ContainersImpl {
             final String comp = "acl";
             final String accept = "application/xml";
             return service.getAccessPolicySync(this.client.getUrl(), containerName, restype, comp, timeout, leaseId,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2508,7 +2616,8 @@ public final class ContainersImpl {
             final String comp = "acl";
             final String accept = "application/xml";
             return service.getAccessPolicyNoCustomHeadersSync(this.client.getUrl(), containerName, restype, comp,
-                timeout, leaseId, this.client.getVersion(), requestId, accept, context);
+                timeout, leaseId, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2584,7 +2693,7 @@ public final class ContainersImpl {
         return service
             .setAccessPolicy(this.client.getUrl(), containerName, restype, comp, timeout, leaseId, access,
                 ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
-                containerAclConverted, accept, context)
+                this.client.getRequestPriority(), containerAclConverted, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2723,7 +2832,7 @@ public final class ContainersImpl {
         return service
             .setAccessPolicyNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, timeout, leaseId,
                 access, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
-                containerAclConverted, accept, context)
+                this.client.getRequestPriority(), containerAclConverted, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2765,7 +2874,7 @@ public final class ContainersImpl {
             BlobSignedIdentifierWrapper containerAclConverted = new BlobSignedIdentifierWrapper(containerAcl);
             return service.setAccessPolicySync(this.client.getUrl(), containerName, restype, comp, timeout, leaseId,
                 access, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
-                containerAclConverted, accept, context);
+                this.client.getRequestPriority(), containerAclConverted, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2838,7 +2947,8 @@ public final class ContainersImpl {
             BlobSignedIdentifierWrapper containerAclConverted = new BlobSignedIdentifierWrapper(containerAcl);
             return service.setAccessPolicyNoCustomHeadersSync(this.client.getUrl(), containerName, restype, comp,
                 timeout, leaseId, access, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                this.client.getVersion(), requestId, containerAclConverted, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), containerAclConverted, accept,
+                context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2899,7 +3009,7 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .restore(this.client.getUrl(), containerName, restype, comp, timeout, this.client.getVersion(), requestId,
-                deletedContainerName, deletedContainerVersion, accept, context)
+                this.client.getRequestPriority(), deletedContainerName, deletedContainerVersion, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3012,7 +3122,8 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .restoreNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, deletedContainerName, deletedContainerVersion, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), deletedContainerName,
+                deletedContainerVersion, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3043,7 +3154,8 @@ public final class ContainersImpl {
             final String comp = "undelete";
             final String accept = "application/xml";
             return service.restoreSync(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, deletedContainerName, deletedContainerVersion, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), deletedContainerName,
+                deletedContainerVersion, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3100,7 +3212,8 @@ public final class ContainersImpl {
             final String comp = "undelete";
             final String accept = "application/xml";
             return service.restoreNoCustomHeadersSync(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, deletedContainerName, deletedContainerVersion, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), deletedContainerName,
+                deletedContainerVersion, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3158,7 +3271,7 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .rename(this.client.getUrl(), containerName, restype, comp, timeout, this.client.getVersion(), requestId,
-                sourceContainerName, sourceLeaseId, accept, context)
+                this.client.getRequestPriority(), sourceContainerName, sourceLeaseId, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3265,7 +3378,8 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .renameNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, sourceContainerName, sourceLeaseId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), sourceContainerName,
+                sourceLeaseId, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3295,7 +3409,8 @@ public final class ContainersImpl {
             final String comp = "rename";
             final String accept = "application/xml";
             return service.renameSync(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, sourceContainerName, sourceLeaseId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), sourceContainerName,
+                sourceLeaseId, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3349,7 +3464,8 @@ public final class ContainersImpl {
             final String comp = "rename";
             final String accept = "application/xml";
             return service.renameNoCustomHeadersSync(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, sourceContainerName, sourceLeaseId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), sourceContainerName,
+                sourceLeaseId, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3411,7 +3527,7 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .submitBatch(this.client.getUrl(), containerName, restype, comp, contentLength, multipartContentType,
-                timeout, this.client.getVersion(), requestId, body, accept, context)
+                timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(), body, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3522,7 +3638,8 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .submitBatchNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, contentLength,
-                multipartContentType, timeout, this.client.getVersion(), requestId, body, accept, context)
+                multipartContentType, timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(),
+                body, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3582,7 +3699,7 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .submitBatch(this.client.getUrl(), containerName, restype, comp, contentLength, multipartContentType,
-                timeout, this.client.getVersion(), requestId, body, accept, context)
+                timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(), body, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3693,7 +3810,8 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .submitBatchNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, contentLength,
-                multipartContentType, timeout, this.client.getVersion(), requestId, body, accept, context)
+                multipartContentType, timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(),
+                body, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3725,7 +3843,8 @@ public final class ContainersImpl {
             final String comp = "batch";
             final String accept = "application/xml";
             return service.submitBatchSync(this.client.getUrl(), containerName, restype, comp, contentLength,
-                multipartContentType, timeout, this.client.getVersion(), requestId, body, accept, context);
+                multipartContentType, timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(),
+                body, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3787,8 +3906,8 @@ public final class ContainersImpl {
             final String comp = "batch";
             final String accept = "application/xml";
             return service.submitBatchNoCustomHeadersSync(this.client.getUrl(), containerName, restype, comp,
-                contentLength, multipartContentType, timeout, this.client.getVersion(), requestId, body, accept,
-                context);
+                contentLength, multipartContentType, timeout, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), body, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3875,7 +3994,8 @@ public final class ContainersImpl {
                 .collect(Collectors.joining(","));
         return service
             .filterBlobs(this.client.getUrl(), containerName, restype, comp, timeout, this.client.getVersion(),
-                requestId, where, marker, maxresults, includeConverted, accept, context)
+                requestId, this.client.getRequestPriority(), where, marker, maxresults, includeConverted, accept,
+                context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4031,7 +4151,8 @@ public final class ContainersImpl {
                 .collect(Collectors.joining(","));
         return service
             .filterBlobsNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, where, marker, maxresults, includeConverted, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), where, marker, maxresults,
+                includeConverted, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4077,7 +4198,8 @@ public final class ContainersImpl {
                     .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                     .collect(Collectors.joining(","));
             return service.filterBlobsSync(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, where, marker, maxresults, includeConverted, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), where, marker, maxresults,
+                includeConverted, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4163,7 +4285,8 @@ public final class ContainersImpl {
                     .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                     .collect(Collectors.joining(","));
             return service.filterBlobsNoCustomHeadersSync(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, where, marker, maxresults, includeConverted, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), where, marker, maxresults,
+                includeConverted, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4245,7 +4368,7 @@ public final class ContainersImpl {
         return service
             .acquireLease(this.client.getUrl(), containerName, comp, restype, action, timeout, duration,
                 proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4394,7 +4517,7 @@ public final class ContainersImpl {
         return service
             .acquireLeaseNoCustomHeaders(this.client.getUrl(), containerName, comp, restype, action, timeout, duration,
                 proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4439,7 +4562,7 @@ public final class ContainersImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.acquireLeaseSync(this.client.getUrl(), containerName, comp, restype, action, timeout,
                 duration, proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4517,7 +4640,7 @@ public final class ContainersImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.acquireLeaseNoCustomHeadersSync(this.client.getUrl(), containerName, comp, restype, action,
                 timeout, duration, proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4586,8 +4709,10 @@ public final class ContainersImpl {
             = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
-        return service.releaseLease(this.client.getUrl(), containerName, comp, restype, action, timeout, leaseId,
-            ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept, context)
+        return service
+            .releaseLease(this.client.getUrl(), containerName, comp, restype, action, timeout, leaseId,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4712,8 +4837,8 @@ public final class ContainersImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .releaseLeaseNoCustomHeaders(this.client.getUrl(), containerName, comp, restype, action, timeout, leaseId,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept,
-                context)
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -4753,7 +4878,7 @@ public final class ContainersImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.releaseLeaseSync(this.client.getUrl(), containerName, comp, restype, action, timeout,
                 leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
-                accept, context);
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4820,7 +4945,7 @@ public final class ContainersImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.releaseLeaseNoCustomHeadersSync(this.client.getUrl(), containerName, comp, restype, action,
                 timeout, leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(),
-                requestId, accept, context);
+                requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -4889,8 +5014,10 @@ public final class ContainersImpl {
             = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
-        return service.renewLease(this.client.getUrl(), containerName, comp, restype, action, timeout, leaseId,
-            ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept, context)
+        return service
+            .renewLease(this.client.getUrl(), containerName, comp, restype, action, timeout, leaseId,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5015,8 +5142,8 @@ public final class ContainersImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .renewLeaseNoCustomHeaders(this.client.getUrl(), containerName, comp, restype, action, timeout, leaseId,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept,
-                context)
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5055,8 +5182,8 @@ public final class ContainersImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.renewLeaseSync(this.client.getUrl(), containerName, comp, restype, action, timeout, leaseId,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept,
-                context);
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5123,7 +5250,7 @@ public final class ContainersImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.renewLeaseNoCustomHeadersSync(this.client.getUrl(), containerName, comp, restype, action,
                 timeout, leaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(),
-                requestId, accept, context);
+                requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5202,8 +5329,10 @@ public final class ContainersImpl {
             = ifModifiedSince == null ? null : new DateTimeRfc1123(ifModifiedSince);
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
-        return service.breakLease(this.client.getUrl(), containerName, comp, restype, action, timeout, breakPeriod,
-            ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept, context)
+        return service
+            .breakLease(this.client.getUrl(), containerName, comp, restype, action, timeout, breakPeriod,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5348,8 +5477,8 @@ public final class ContainersImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .breakLeaseNoCustomHeaders(this.client.getUrl(), containerName, comp, restype, action, timeout, breakPeriod,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept,
-                context)
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5394,7 +5523,7 @@ public final class ContainersImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.breakLeaseSync(this.client.getUrl(), containerName, comp, restype, action, timeout,
                 breakPeriod, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
-                accept, context);
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5472,7 +5601,7 @@ public final class ContainersImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.breakLeaseNoCustomHeadersSync(this.client.getUrl(), containerName, comp, restype, action,
                 timeout, breakPeriod, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(),
-                requestId, accept, context);
+                requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5549,8 +5678,8 @@ public final class ContainersImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .changeLease(this.client.getUrl(), containerName, comp, restype, action, timeout, leaseId, proposedLeaseId,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId, accept,
-                context)
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5691,7 +5820,7 @@ public final class ContainersImpl {
         return service
             .changeLeaseNoCustomHeaders(this.client.getUrl(), containerName, comp, restype, action, timeout, leaseId,
                 proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -5734,7 +5863,7 @@ public final class ContainersImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.changeLeaseSync(this.client.getUrl(), containerName, comp, restype, action, timeout, leaseId,
                 proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, this.client.getVersion(),
-                requestId, accept, context);
+                requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5808,7 +5937,7 @@ public final class ContainersImpl {
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.changeLeaseNoCustomHeadersSync(this.client.getUrl(), containerName, comp, restype, action,
                 timeout, leaseId, proposedLeaseId, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -5895,7 +6024,8 @@ public final class ContainersImpl {
                 .collect(Collectors.joining(","));
         return service
             .listBlobFlatSegment(this.client.getUrl(), containerName, restype, comp, prefix, marker, maxresults,
-                includeConverted, startFrom, timeout, this.client.getVersion(), requestId, accept, context)
+                includeConverted, startFrom, timeout, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6056,7 +6186,8 @@ public final class ContainersImpl {
                 .collect(Collectors.joining(","));
         return service
             .listBlobFlatSegmentNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, prefix, marker,
-                maxresults, includeConverted, startFrom, timeout, this.client.getVersion(), requestId, accept, context)
+                maxresults, includeConverted, startFrom, timeout, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6103,7 +6234,8 @@ public final class ContainersImpl {
                     .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                     .collect(Collectors.joining(","));
             return service.listBlobFlatSegmentSync(this.client.getUrl(), containerName, restype, comp, prefix, marker,
-                maxresults, includeConverted, startFrom, timeout, this.client.getVersion(), requestId, accept, context);
+                maxresults, includeConverted, startFrom, timeout, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -6192,7 +6324,7 @@ public final class ContainersImpl {
                     .collect(Collectors.joining(","));
             return service.listBlobFlatSegmentNoCustomHeadersSync(this.client.getUrl(), containerName, restype, comp,
                 prefix, marker, maxresults, includeConverted, startFrom, timeout, this.client.getVersion(), requestId,
-                accept, context);
+                this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -6286,7 +6418,7 @@ public final class ContainersImpl {
         return service
             .listBlobFlatSegmentApacheArrow(this.client.getUrl(), containerName, restype, comp, accept, prefix, marker,
                 maxresults, includeConverted, timeout, startFrom, endBefore, this.client.getVersion(), requestId,
-                context)
+                this.client.getRequestPriority(), context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6457,7 +6589,7 @@ public final class ContainersImpl {
         return service
             .listBlobFlatSegmentApacheArrowNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, accept,
                 prefix, marker, maxresults, includeConverted, timeout, startFrom, endBefore, this.client.getVersion(),
-                requestId, context)
+                requestId, this.client.getRequestPriority(), context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6508,7 +6640,7 @@ public final class ContainersImpl {
                     .collect(Collectors.joining(","));
             return service.listBlobFlatSegmentApacheArrowSync(this.client.getUrl(), containerName, restype, comp,
                 accept, prefix, marker, maxresults, includeConverted, timeout, startFrom, endBefore,
-                this.client.getVersion(), requestId, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -6602,7 +6734,7 @@ public final class ContainersImpl {
                     .collect(Collectors.joining(","));
             return service.listBlobFlatSegmentApacheArrowNoCustomHeadersSync(this.client.getUrl(), containerName,
                 restype, comp, accept, prefix, marker, maxresults, includeConverted, timeout, startFrom, endBefore,
-                this.client.getVersion(), requestId, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -6697,7 +6829,8 @@ public final class ContainersImpl {
                 .collect(Collectors.joining(","));
         return service
             .listBlobHierarchySegment(this.client.getUrl(), containerName, restype, comp, prefix, delimiter, marker,
-                maxresults, includeConverted, startFrom, timeout, this.client.getVersion(), requestId, accept, context)
+                maxresults, includeConverted, startFrom, timeout, this.client.getVersion(), requestId,
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6872,7 +7005,7 @@ public final class ContainersImpl {
         return service
             .listBlobHierarchySegmentNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, prefix,
                 delimiter, marker, maxresults, includeConverted, startFrom, timeout, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -6924,7 +7057,7 @@ public final class ContainersImpl {
                     .collect(Collectors.joining(","));
             return service.listBlobHierarchySegmentSync(this.client.getUrl(), containerName, restype, comp, prefix,
                 delimiter, marker, maxresults, includeConverted, startFrom, timeout, this.client.getVersion(),
-                requestId, accept, context);
+                requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7020,7 +7153,7 @@ public final class ContainersImpl {
                     .collect(Collectors.joining(","));
             return service.listBlobHierarchySegmentNoCustomHeadersSync(this.client.getUrl(), containerName, restype,
                 comp, prefix, delimiter, marker, maxresults, includeConverted, startFrom, timeout,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7120,7 +7253,7 @@ public final class ContainersImpl {
         return service
             .listBlobHierarchySegmentApacheArrow(this.client.getUrl(), containerName, restype, comp, accept, prefix,
                 delimiter, marker, maxresults, includeConverted, timeout, startFrom, endBefore,
-                this.client.getVersion(), requestId, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7304,7 +7437,7 @@ public final class ContainersImpl {
         return service
             .listBlobHierarchySegmentApacheArrowNoCustomHeaders(this.client.getUrl(), containerName, restype, comp,
                 accept, prefix, delimiter, marker, maxresults, includeConverted, timeout, startFrom, endBefore,
-                this.client.getVersion(), requestId, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7358,7 +7491,7 @@ public final class ContainersImpl {
                     .collect(Collectors.joining(","));
             return service.listBlobHierarchySegmentApacheArrowSync(this.client.getUrl(), containerName, restype, comp,
                 accept, prefix, delimiter, marker, maxresults, includeConverted, timeout, startFrom, endBefore,
-                this.client.getVersion(), requestId, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7458,7 +7591,7 @@ public final class ContainersImpl {
                     .collect(Collectors.joining(","));
             return service.listBlobHierarchySegmentApacheArrowNoCustomHeadersSync(this.client.getUrl(), containerName,
                 restype, comp, accept, prefix, delimiter, marker, maxresults, includeConverted, timeout, startFrom,
-                endBefore, this.client.getVersion(), requestId, context);
+                endBefore, this.client.getVersion(), requestId, this.client.getRequestPriority(), context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7509,7 +7642,7 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .getAccountInfo(this.client.getUrl(), containerName, restype, comp, timeout, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7602,7 +7735,7 @@ public final class ContainersImpl {
         final String accept = "application/xml";
         return service
             .getAccountInfoNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, accept, context)
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7629,7 +7762,7 @@ public final class ContainersImpl {
             final String comp = "properties";
             final String accept = "application/xml";
             return service.getAccountInfoSync(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7676,7 +7809,7 @@ public final class ContainersImpl {
             final String comp = "properties";
             final String accept = "application/xml";
             return service.getAccountInfoNoCustomHeadersSync(this.client.getUrl(), containerName, restype, comp,
-                timeout, this.client.getVersion(), requestId, accept, context);
+                timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7695,11 +7828,12 @@ public final class ContainersImpl {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
+     * @return the response body along with {@link ResponseBase} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<CreateSessionResponse>> createSessionWithResponseAsync(String containerName,
-        CreateSessionConfiguration createSessionConfiguration, Integer timeout, String requestId) {
+    public Mono<ResponseBase<ContainersCreateSessionHeaders, CreateSessionResponse>> createSessionWithResponseAsync(
+        String containerName, CreateSessionConfiguration createSessionConfiguration, Integer timeout,
+        String requestId) {
         return FluxUtil
             .withContext(context -> createSessionWithResponseAsync(containerName, createSessionConfiguration, timeout,
                 requestId, context))
@@ -7720,17 +7854,18 @@ public final class ContainersImpl {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
+     * @return the response body along with {@link ResponseBase} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<CreateSessionResponse>> createSessionWithResponseAsync(String containerName,
-        CreateSessionConfiguration createSessionConfiguration, Integer timeout, String requestId, Context context) {
+    public Mono<ResponseBase<ContainersCreateSessionHeaders, CreateSessionResponse>> createSessionWithResponseAsync(
+        String containerName, CreateSessionConfiguration createSessionConfiguration, Integer timeout, String requestId,
+        Context context) {
         final String restype = "container";
         final String comp = "session";
         final String accept = "application/xml";
         return service
             .createSession(this.client.getUrl(), containerName, restype, comp, timeout, this.client.getVersion(),
-                requestId, createSessionConfiguration, accept, context)
+                requestId, this.client.getRequestPriority(), createSessionConfiguration, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -7791,21 +7926,76 @@ public final class ContainersImpl {
      * Timeouts for Blob Service Operations.&lt;/a&gt;.
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<CreateSessionResponse>> createSessionNoCustomHeadersWithResponseAsync(String containerName,
+        CreateSessionConfiguration createSessionConfiguration, Integer timeout, String requestId) {
+        return FluxUtil
+            .withContext(context -> createSessionNoCustomHeadersWithResponseAsync(containerName,
+                createSessionConfiguration, timeout, requestId, context))
+            .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
+    }
+
+    /**
+     * The Create Session operation enables users to create a session scoped to a container.
+     *
+     * @param containerName The container name.
+     * @param createSessionConfiguration The createSessionConfiguration parameter.
+     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
+     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
+     * Timeouts for Blob Service Operations.&lt;/a&gt;.
+     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
+     * analytics logs when storage analytics logging is enabled.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body along with {@link Response}.
+     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<CreateSessionResponse> createSessionWithResponse(String containerName,
+    public Mono<Response<CreateSessionResponse>> createSessionNoCustomHeadersWithResponseAsync(String containerName,
         CreateSessionConfiguration createSessionConfiguration, Integer timeout, String requestId, Context context) {
+        final String restype = "container";
+        final String comp = "session";
+        final String accept = "application/xml";
+        return service
+            .createSessionNoCustomHeaders(this.client.getUrl(), containerName, restype, comp, timeout,
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), createSessionConfiguration,
+                accept, context)
+            .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
+    }
+
+    /**
+     * The Create Session operation enables users to create a session scoped to a container.
+     *
+     * @param containerName The container name.
+     * @param createSessionConfiguration The createSessionConfiguration parameter.
+     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
+     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
+     * Timeouts for Blob Service Operations.&lt;/a&gt;.
+     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
+     * analytics logs when storage analytics logging is enabled.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link ResponseBase}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ResponseBase<ContainersCreateSessionHeaders, CreateSessionResponse> createSessionWithResponse(
+        String containerName, CreateSessionConfiguration createSessionConfiguration, Integer timeout, String requestId,
+        Context context) {
         try {
             final String restype = "container";
             final String comp = "session";
             final String accept = "application/xml";
             return service.createSessionSync(this.client.getUrl(), containerName, restype, comp, timeout,
-                this.client.getVersion(), requestId, createSessionConfiguration, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), createSessionConfiguration,
+                accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -7832,6 +8022,37 @@ public final class ContainersImpl {
         try {
             return createSessionWithResponse(containerName, createSessionConfiguration, timeout, requestId,
                 Context.NONE).getValue();
+        } catch (BlobStorageExceptionInternal internalException) {
+            throw ModelHelper.mapToBlobStorageException(internalException);
+        }
+    }
+
+    /**
+     * The Create Session operation enables users to create a session scoped to a container.
+     *
+     * @param containerName The container name.
+     * @param createSessionConfiguration The createSessionConfiguration parameter.
+     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
+     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
+     * Timeouts for Blob Service Operations.&lt;/a&gt;.
+     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
+     * analytics logs when storage analytics logging is enabled.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<CreateSessionResponse> createSessionNoCustomHeadersWithResponse(String containerName,
+        CreateSessionConfiguration createSessionConfiguration, Integer timeout, String requestId, Context context) {
+        try {
+            final String restype = "container";
+            final String comp = "session";
+            final String accept = "application/xml";
+            return service.createSessionNoCustomHeadersSync(this.client.getUrl(), containerName, restype, comp, timeout,
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), createSessionConfiguration,
+                accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }

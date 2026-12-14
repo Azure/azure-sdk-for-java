@@ -16,7 +16,7 @@ autorest
 ### Code generation settings
 ``` yaml
 use: '@autorest/java@4.1.63'
-input-file: https://raw.githubusercontent.com/Azure/azure-rest-api-specs/refs/heads/main/specification/storage/data-plane/BlobStorage/stable/2027-03-07/blob.json
+input-file: https://raw.githubusercontent.com/browndav-msft/azure-rest-api-specs/e6a87dfe2699cf60bf7432588c44cb258c39269e/specification/storage/data-plane/BlobStorage/stable/2027-05-07/blob.json
 java: true
 output-folder: ../
 namespace: com.azure.storage.blob
@@ -718,4 +718,14 @@ directive:
           "description": ""
         }
       ];
+```
+
+### Make RequestPriority a client-level parameter
+The request priority is configured once per client and sent on every request, like File Share's `fileRequestIntent`.
+``` yaml
+directive:
+- from: swagger-document
+  where: $.parameters.RequestPriority
+  transform: >
+    $["x-ms-parameter-location"] = "client";
 ```
