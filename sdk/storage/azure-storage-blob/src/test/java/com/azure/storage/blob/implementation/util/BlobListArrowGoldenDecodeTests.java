@@ -5,20 +5,31 @@ package com.azure.storage.blob.implementation.util;
 
 import com.azure.storage.blob.implementation.models.BlobItemInternal;
 import com.azure.storage.blob.implementation.models.BlobListArrowParseException;
+import com.azure.storage.blob.implementation.util.apachearrow.Message;
+import com.azure.storage.blob.implementation.util.apachearrow.RecordBatch;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,10 +45,181 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class BlobListArrowGoldenDecodeTests {
 
-    @Test
-    public void decodesRepresentativePayload() throws IOException {
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = { "exact", "1", "0", "-1", "8192", "invalid", "9223372036854775807", "9223372036854775808" })
+    public void decodesShortReadsWithLengthHint(String hint) throws IOException {
+        byte[] bytes;
+        try (InputStream fixture = openFixture("representative.arrow.base64")) {
+            bytes = readAll(fixture);
+        }
+        InputStream stream = new ByteArrayInputStream(bytes) {
+            @Override
+            public synchronized int read(byte[] destination, int offset, int length) {
+                return super.read(destination, offset, Math.min(7, length));
+            }
+        };
         ArrowBlobListDeserializer.ArrowListBlobsResult result
-            = ArrowBlobListDeserializer.deserialize(openFixture("representative.arrow.base64"));
+            = ArrowBlobListDeserializer.deserialize(stream, "exact".equals(hint) ? String.valueOf(bytes.length) : hint);
+        assertEquals(2, result.getBlobItems().size());
+        assertEquals("blob1", result.getBlobItems().get(0).getName().getContent());
+        assertEquals("dir/", result.getBlobItems().get(1).getName().getContent());
+        assertEquals("nextPage", result.getNextMarker());
+    }
+
+    @Test
+    public void accurateLengthReadsDirectlyIntoRetainedBuffer() throws IOException {
+        byte[] bytes;
+        try (InputStream fixture = openFixture("representative.arrow.base64")) {
+            bytes = readAll(fixture);
+        }
+        AtomicReference<byte[]> destinationBuffer = new AtomicReference<>();
+        InputStream stream = new ByteArrayInputStream(bytes) {
+            @Override
+            public synchronized int read(byte[] destination, int offset, int length) {
+                byte[] previous = destinationBuffer.getAndSet(destination);
+                if (previous != null) {
+                    assertSame(previous, destination);
+                }
+                return super.read(destination, offset, Math.min(7, length));
+            }
+        };
+        BlobListArrowStreamReader.DecodedArrowStream decoded
+            = BlobListArrowStreamReader.read(stream, String.valueOf(bytes.length));
+        assertEquals(bytes.length, destinationBuffer.get().length);
+        assertSame(destinationBuffer.get(), decoded.getBatches().get(0).getColumn("Name").body.array());
+    }
+
+    @Test
+    public void oversizedHintDoesNotPreallocateOversizedBuffer() throws IOException {
+        byte[] bytes;
+        try (InputStream fixture = openFixture("representative.arrow.base64")) {
+            bytes = readAll(fixture);
+        }
+        InputStream stream = new ByteArrayInputStream(bytes) {
+            @Override
+            public synchronized int read(byte[] destination, int offset, int length) {
+                assertEquals(8192, destination.length);
+                return super.read(destination, offset, length);
+            }
+        };
+        assertEquals(2,
+            ArrowBlobListDeserializer.deserialize(stream, String.valueOf(Long.MAX_VALUE)).getBlobItems().size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { -1, 0, Integer.MAX_VALUE })
+    public void preservesStringOffsetBoundariesWithSpareBufferCapacity(int end) throws IOException {
+        byte[] bytes;
+        try (InputStream fixture = openFixture("representative.arrow.base64")) {
+            bytes = readAll(fixture);
+        }
+        ByteBuffer buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
+        int schemaEnd = 8 + buffer.getInt(4);
+        int metadataLength = buffer.getInt(schemaEnd + 4);
+        Message message = Message.getRootAsMessage(ByteBuffer.wrap(bytes, schemaEnd + 8, metadataLength).slice());
+        RecordBatch record = (RecordBatch) message.header(new RecordBatch());
+        assertNotNull(record);
+        int bodyStart = schemaEnd + 8 + metadataLength;
+        int offsetsStart = bodyStart + (int) record.buffers(1).offset();
+        int stringEnd
+            = end == Integer.MAX_VALUE ? bytes.length - bodyStart - (int) record.buffers(2).offset() + 1 : end;
+        buffer.putInt(offsetsStart + Integer.BYTES, stringEnd);
+
+        if (end == 0) {
+            assertEquals("",
+                ArrowBlobListDeserializer.deserialize(new ByteArrayInputStream(bytes), "8192")
+                    .getBlobItems()
+                    .get(0)
+                    .getName()
+                    .getContent());
+        } else {
+            BlobListArrowParseException error = assertThrows(BlobListArrowParseException.class,
+                () -> ArrowBlobListDeserializer.deserialize(new ByteArrayInputStream(bytes), "8192"));
+            assertTrue(error.getMessage().contains("invalid offsets"), error.getMessage());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void decodesOwnedBytesWithoutCopyAndHandlesUtf8(boolean buffered) throws IOException {
+        byte[] bytes;
+        try (InputStream fixture = openFixture("representative.arrow.base64")) {
+            bytes = readAll(fixture);
+        }
+        replaceBytes(bytes, "blob1", "\u00e9\u732b", 0);
+        replaceBytes(bytes, "k1", "\u00e9", 0);
+        replaceBytes(bytes, "v1", "\u00fc", 0);
+        BlobListArrowStreamReader.DecodedArrowStream decoded = BlobListArrowStreamReader.read(bytes);
+        assertSame(bytes, decoded.getBatches().get(0).getColumn("Name").body.array());
+        ArrowBlobListDeserializer.ArrowListBlobsResult result = buffered
+            ? ArrowBlobListDeserializer.deserializeBytes(bytes)
+            : ArrowBlobListDeserializer.deserialize(new ByteArrayInputStream(bytes));
+        Arrays.fill(bytes, (byte) 0);
+        assertEquals("\u00e9\u732b", result.getBlobItems().get(0).getName().getContent());
+        assertEquals("dir/", result.getBlobItems().get(1).getName().getContent());
+        assertEquals("\u00fc", result.getBlobItems().get(0).getMetadata().get("\u00e9"));
+    }
+
+    @Test
+    public void bindsColumnsForEachRecordBatch() throws IOException {
+        byte[] bytes;
+        try (InputStream fixture = openFixture("representative.arrow.base64")) {
+            bytes = readAll(fixture);
+        }
+        ByteBuffer buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
+        int schemaEnd = 8 + buffer.getInt(4);
+        Message record
+            = Message.getRootAsMessage(ByteBuffer.wrap(bytes, schemaEnd + 8, buffer.getInt(schemaEnd + 4)).slice());
+        int recordEnd = schemaEnd + 8 + buffer.getInt(schemaEnd + 4) + (int) record.bodyLength();
+        int recordLength = recordEnd - schemaEnd;
+        byte[] combined = Arrays.copyOf(bytes, bytes.length + recordLength);
+        System.arraycopy(bytes, schemaEnd, combined, recordEnd, bytes.length - schemaEnd);
+        replaceBytes(combined, "blob1", "blob2", recordEnd);
+
+        List<BlobItemInternal> items = ArrowBlobListDeserializer.deserializeBytes(combined).getBlobItems();
+        assertEquals(4, items.size());
+        assertEquals("blob1", items.get(0).getName().getContent());
+        assertEquals("blob2", items.get(2).getName().getContent());
+        assertTrue(items.get(1).isPrefix());
+        assertTrue(items.get(3).isPrefix());
+    }
+
+    @Test
+    public void preservesWrongColumnTypeError() throws IOException {
+        byte[] bytes;
+        try (InputStream fixture = openFixture("representative.arrow.base64")) {
+            bytes = readAll(fixture);
+        }
+        replaceBytes(bytes, "Name", "Tags", 0);
+        BlobListArrowParseException error
+            = assertThrows(BlobListArrowParseException.class, () -> ArrowBlobListDeserializer.deserializeBytes(bytes));
+        assertEquals("ListBlobs Arrow parse failure: field 'Tags' has unsupported map column type 'StringColumn'.",
+            error.getMessage());
+    }
+
+    private static void replaceBytes(byte[] bytes, String original, String replacement, int start) {
+        byte[] search = original.getBytes(StandardCharsets.UTF_8);
+        byte[] value = replacement.getBytes(StandardCharsets.UTF_8);
+        assertEquals(search.length, value.length);
+        for (int i = start; i <= bytes.length - search.length; i++) {
+            boolean matches = true;
+            for (int j = 0; j < search.length; j++) {
+                matches &= bytes[i + j] == search[j];
+            }
+            if (matches) {
+                System.arraycopy(value, 0, bytes, i, value.length);
+                return;
+            }
+        }
+        throw new AssertionError("Fixture does not contain " + original);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void decodesRepresentativePayload(boolean buffered) throws IOException {
+        ArrowBlobListDeserializer.ArrowListBlobsResult result
+            = deserializeFixture("representative.arrow.base64", buffered);
 
         // Schema metadata.
         assertEquals("nextPage", result.getNextMarker());
@@ -72,12 +254,12 @@ public class BlobListArrowGoldenDecodeTests {
         assertFalse(items.isEmpty());
     }
 
-    @Test
-    public void allColumnsFixtureDecodesWithoutRejection() throws IOException {
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void allColumnsFixtureDecodesWithoutRejection(boolean buffered) throws IOException {
         // Every column the SDK claims to handle is present in this full-schema fixture and must decode without the
         // unknown-column guard firing (no false positives) and without a type-mismatch error.
-        ArrowBlobListDeserializer.ArrowListBlobsResult result
-            = ArrowBlobListDeserializer.deserialize(openFixture("allcolumns.arrow.base64"));
+        ArrowBlobListDeserializer.ArrowListBlobsResult result = deserializeFixture("allcolumns.arrow.base64", buffered);
 
         List<BlobItemInternal> items = result.getBlobItems();
         assertEquals(1, items.size());
@@ -110,6 +292,18 @@ public class BlobListArrowGoldenDecodeTests {
             BlobListArrowParseException ex
                 = assertThrows(BlobListArrowParseException.class, () -> ArrowBlobListDeserializer.deserialize(stream));
             assertTrue(ex.getMessage().contains("FutureField"), "Unexpected message: " + ex.getMessage());
+        }
+        BlobListArrowParseException ex = assertThrows(BlobListArrowParseException.class,
+            () -> deserializeFixture("reject-unknown-column.arrow.base64", true));
+        assertTrue(ex.getMessage().contains("FutureField"), "Unexpected message: " + ex.getMessage());
+    }
+
+    private static ArrowBlobListDeserializer.ArrowListBlobsResult deserializeFixture(String name, boolean buffered)
+        throws IOException {
+        try (InputStream stream = openFixture(name)) {
+            return buffered
+                ? ArrowBlobListDeserializer.deserializeBytes(readAll(stream))
+                : ArrowBlobListDeserializer.deserialize(stream);
         }
     }
 

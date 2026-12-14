@@ -18,13 +18,13 @@ import com.azure.storage.blob.implementation.util.apachearrow.TimeUnit;
 import com.azure.storage.blob.implementation.util.apachearrow.Timestamp;
 import com.azure.storage.blob.implementation.util.apachearrow.Type;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -47,6 +47,9 @@ import java.util.Set;
 final class BlobListArrowStreamReader {
     // This is hex representation of the maximum value of an unsigned 32-bit integer.
     private static final int CONTINUATION_MARKER = 0xFFFFFFFF;
+    private static final int DEFAULT_BUFFER_SIZE = 8192;
+    private static final int MAX_INITIAL_BUFFER_SIZE = 16 * 1024 * 1024;
+    private static final int MAX_ARRAY_SIZE = Integer.MAX_VALUE - 8;
 
     private BlobListArrowStreamReader() {
     }
@@ -105,21 +108,37 @@ final class BlobListArrowStreamReader {
      * @throws BlobListArrowParseException if the stream is malformed or uses an unsupported feature.
      */
     static DecodedArrowStream read(InputStream stream) {
-        byte[] bytes;
+        return read(stream, null);
+    }
+
+    static DecodedArrowStream read(InputStream stream, String contentLength) {
         try {
-            bytes = readAll(stream);
+            return read(readAll(stream, contentLength));
         } catch (IOException e) {
             throw new BlobListArrowParseException("ListBlobs Arrow parse failure: unable to read IPC stream.", e);
         }
+    }
 
-        ByteBuffer steamBuffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
+    /**
+     * Decodes an already-buffered Arrow IPC response without copying its contents.
+     *
+     * @param bytes the response bytes, which must not be modified while decoding.
+     * @return the decoded schema metadata and record batches backed by the response bytes.
+     */
+    static DecodedArrowStream read(byte[] bytes) {
+        return read(ByteBuffer.wrap(bytes));
+    }
+
+    private static DecodedArrowStream read(ByteBuffer steamBuffer) {
+        steamBuffer.order(ByteOrder.LITTLE_ENDIAN);
+        byte[] bytes = steamBuffer.array();
 
         Map<String, String> schemaMetadata = null;
         List<ArrowField> fields = null;
         List<Batch> batches = new ArrayList<>();
 
         int pos = 0;
-        int length = bytes.length;
+        int length = steamBuffer.limit();
         while (atLeastFourBytesRemaining(pos, length)) {
             int marker = steamBuffer.getInt(pos);
             pos += 4;
@@ -178,7 +197,7 @@ final class BlobListArrowStreamReader {
                     throw new BlobListArrowParseException(
                         "ListBlobs Arrow parse failure: compressed record batches are not supported.");
                 }
-                batches.add(buildBatch(fields, recordBatch, steamBuffer, bodyStart));
+                batches.add(buildBatch(fields, recordBatch, steamBuffer, bodyStart, (int) bodyLength));
             } else if (headerType == MessageHeader.DICTIONARY_BATCH) {
                 throw new BlobListArrowParseException(
                     "ListBlobs Arrow parse failure: dictionary-encoded streams are not supported.");
@@ -216,8 +235,9 @@ final class BlobListArrowStreamReader {
         return header;
     }
 
-    private static Batch buildBatch(List<ArrowField> fields, RecordBatch recordBatch, ByteBuffer body, int bodyStart) {
-        BatchCursor cursor = new BatchCursor(recordBatch, body, bodyStart);
+    private static Batch buildBatch(List<ArrowField> fields, RecordBatch recordBatch, ByteBuffer body, int bodyStart,
+        int bodyLength) {
+        BatchCursor cursor = new BatchCursor(recordBatch, body, bodyStart, bodyLength);
         Map<String, Column> columns = new LinkedHashMap<>();
         for (ArrowField field : fields) {
             columns.put(field.name, buildColumn(field, cursor));
@@ -326,14 +346,52 @@ final class BlobListArrowStreamReader {
         return metadata;
     }
 
-    private static byte[] readAll(InputStream stream) throws IOException {
-        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        byte[] chunk = new byte[8192];
-        int read;
-        while ((read = stream.read(chunk)) != -1) {
-            buffer.write(chunk, 0, read);
+    private static ByteBuffer readAll(InputStream stream, String contentLength) throws IOException {
+        byte[] bytes = new byte[initialBufferSize(contentLength)];
+        int length = 0;
+        while (true) {
+            if (length == bytes.length) {
+                // Check EOF before growing so an accurate length hint needs only one allocation.
+                int next = stream.read();
+                if (next == -1) {
+                    break;
+                }
+                if (length == MAX_ARRAY_SIZE) {
+                    throw new IOException("ListBlobs Arrow IPC stream exceeds the maximum array size.");
+                }
+                bytes = Arrays.copyOf(bytes, (int) Math.min((long) bytes.length * 2, MAX_ARRAY_SIZE));
+                bytes[length++] = (byte) next;
+                continue;
+            }
+            int read = stream.read(bytes, length, bytes.length - length);
+            if (read == -1) {
+                break;
+            }
+            if (read == 0) {
+                int next = stream.read();
+                if (next == -1) {
+                    break;
+                }
+                bytes[length++] = (byte) next;
+            } else {
+                length += read;
+            }
         }
-        return buffer.toByteArray();
+        return ByteBuffer.wrap(bytes, 0, length);
+    }
+
+    private static int initialBufferSize(String contentLength) {
+        if (contentLength != null) {
+            try {
+                long length = Long.parseLong(contentLength);
+                if (length > 0 && length <= MAX_INITIAL_BUFFER_SIZE) {
+                    return (int) length;
+                }
+            } catch (NumberFormatException ignored) {
+                // An unusable size hint must not prevent decoding an otherwise valid response.
+            }
+        }
+        return DEFAULT_BUFFER_SIZE;
     }
 
     /**
@@ -362,13 +420,15 @@ final class BlobListArrowStreamReader {
         private final RecordBatch recordBatch;
         private final ByteBuffer body;
         private final int bodyStart;
+        private final int bodyLength;
         private int nodeIndex;
         private int bufferIndex;
 
-        BatchCursor(RecordBatch recordBatch, ByteBuffer body, int bodyStart) {
+        BatchCursor(RecordBatch recordBatch, ByteBuffer body, int bodyStart, int bodyLength) {
             this.recordBatch = recordBatch;
             this.body = body;
             this.bodyStart = bodyStart;
+            this.bodyLength = bodyLength;
         }
 
         FieldNode nextNode() {
@@ -385,14 +445,20 @@ final class BlobListArrowStreamReader {
                     "ListBlobs Arrow parse failure: record batch is missing expected buffers.");
             }
             Buffer buffer = recordBatch.buffers(bufferIndex++);
-            return new BufferRegion(buffer.offset(), buffer.length());
+            long offset = buffer.offset();
+            long length = buffer.length();
+            if (offset < 0 || length < 0 || offset > bodyLength - length) {
+                throw new BlobListArrowParseException(
+                    "ListBlobs Arrow parse failure: record batch buffer is outside the message body.");
+            }
+            return new BufferRegion(offset, length);
         }
     }
 
     /**
      * Offset and length of a single buffer within the record batch body.
      */
-    private static final class BufferRegion {
+    static final class BufferRegion {
         private final long offset;
         private final long length;
 
@@ -443,14 +509,19 @@ final class BlobListArrowStreamReader {
         }
 
         String get(int index) {
+            if (index < 0 || (index + 2L) * 4 > offsets.length) {
+                throw new BlobListArrowParseException(
+                    "ListBlobs Arrow parse failure: string offsets buffer is too short for value " + index + ".");
+            }
             int start = body.getInt(bodyStart + (int) offsets.offset + index * 4);
             int end = body.getInt(bodyStart + (int) offsets.offset + (index + 1) * 4);
-            int dataStart = bodyStart + (int) data.offset + start;
-            byte[] valueBytes = new byte[end - start];
-            for (int i = 0; i < valueBytes.length; i++) {
-                valueBytes[i] = body.get(dataStart + i);
+            if (start < 0 || end < start || end > data.length) {
+                throw new BlobListArrowParseException("ListBlobs Arrow parse failure: string value " + index
+                    + " has invalid offsets [" + start + ", " + end + ").");
             }
-            return new String(valueBytes, StandardCharsets.UTF_8);
+            // The data region was validated against the record-batch body, so this cannot overflow or escape it.
+            int dataStart = bodyStart + (int) data.offset + start;
+            return new String(body.array(), body.arrayOffset() + dataStart, end - start, StandardCharsets.UTF_8);
         }
     }
 

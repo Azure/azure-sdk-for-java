@@ -4,14 +4,27 @@
 package com.azure.storage.blob.implementation.util;
 
 import com.azure.storage.blob.implementation.models.BlobListArrowParseException;
+import com.azure.storage.blob.implementation.util.apachearrow.Buffer;
+import com.azure.storage.blob.implementation.util.apachearrow.Message;
+import com.azure.storage.blob.implementation.util.apachearrow.MessageHeader;
+import com.azure.storage.blob.implementation.util.apachearrow.RecordBatch;
+import com.azure.storage.blob.implementation.util.flatbuffers.Struct;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -23,6 +36,48 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (null and empty streams).
  */
 public class BlobListArrowStreamReaderRejectionTests {
+
+    @Test
+    public void preservesReadFailureAndDoesNotCloseCallerStream() {
+        IOException cause = new IOException("test read failure");
+        InputStream stream = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw cause;
+            }
+
+            @Override
+            public void close() {
+                throw new AssertionError("The caller owns this stream");
+            }
+        };
+        BlobListArrowParseException error
+            = assertThrows(BlobListArrowParseException.class, () -> ArrowBlobListDeserializer.deserialize(stream, "1"));
+        assertEquals("ListBlobs Arrow parse failure: unable to read IPC stream.", error.getMessage());
+        assertSame(cause, error.getCause());
+    }
+
+    @Test
+    public void rejectsNullBytes() {
+        BlobListArrowParseException error
+            = assertThrows(BlobListArrowParseException.class, () -> ArrowBlobListDeserializer.deserializeBytes(null));
+        assertEquals("ListBlobs Arrow parse failure: input byte array is null.", error.getMessage());
+    }
+
+    @Test
+    public void rejectsBytesWithNoSchema() {
+        BlobListArrowParseException ex = assertThrows(BlobListArrowParseException.class,
+            () -> ArrowBlobListDeserializer.deserializeBytes(new byte[0]));
+        assertTrue(ex.getMessage().contains("stream contained no schema"), "Unexpected message: " + ex.getMessage());
+    }
+
+    @Test
+    public void sizeHintDoesNotHideTruncatedMetadata() {
+        byte[] bytes = { -1, -1, -1, -1, 16, 0, 0, 0 };
+        BlobListArrowParseException error = assertThrows(BlobListArrowParseException.class,
+            () -> ArrowBlobListDeserializer.deserialize(new ByteArrayInputStream(bytes), "8192"));
+        assertEquals("ListBlobs Arrow parse failure: message metadata length is out of bounds.", error.getMessage());
+    }
 
     @Test
     public void rejectsNullStream() {
@@ -59,12 +114,116 @@ public class BlobListArrowStreamReaderRejectionTests {
         assertRejected("reject-map-nonstring.arrow.base64", "map entries must be string keys and values");
     }
 
+    @Test
+    public void decodesValidAndEmptyStringValues() {
+        BlobListArrowStreamReader.StringColumn column
+            = stringColumn(new int[] { 0, 2, 2 }, "hi".getBytes(StandardCharsets.UTF_8), 2);
+        assertEquals("hi", column.get(0));
+        assertEquals("", column.get(1));
+    }
+
+    @Test
+    public void rejectsDecreasingStringOffsets() {
+        assertInvalidString(stringColumn(new int[] { 2, 1 }, "hi".getBytes(StandardCharsets.UTF_8), 2));
+    }
+
+    @Test
+    public void rejectsOverflowingStringLength() {
+        assertInvalidString(
+            stringColumn(new int[] { Integer.MAX_VALUE, Integer.MIN_VALUE }, "hi".getBytes(StandardCharsets.UTF_8), 2));
+    }
+
+    @Test
+    public void rejectsNegativeStringOffset() {
+        assertInvalidString(stringColumn(new int[] { -1, 1 }, "hi".getBytes(StandardCharsets.UTF_8), 2));
+    }
+
+    @Test
+    public void rejectsStringOffsetBeyondDataBuffer() {
+        assertInvalidString(stringColumn(new int[] { 0, 3 }, "hi".getBytes(StandardCharsets.UTF_8), 2));
+    }
+
+    @Test
+    public void rejectsTruncatedStringOffsetsBuffer() {
+        BlobListArrowStreamReader.StringColumn column
+            = stringColumn(new int[] { 0, 2 }, "hi".getBytes(StandardCharsets.UTF_8), 2);
+        BlobListArrowParseException ex = assertThrows(BlobListArrowParseException.class, () -> column.get(1));
+        assertTrue(ex.getMessage().contains("offsets buffer is too short"), "Unexpected message: " + ex.getMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = { -1, Long.MAX_VALUE, 4294967296L })
+    public void rejectsBufferOutsideRecordBatchBody(long offset) throws Exception {
+        byte[] bytes;
+        try (InputStream stream = openFixture("representative.arrow.base64")) {
+            bytes = readAll(stream);
+        }
+        corruptFirstRecordBatchBufferOffset(bytes, offset);
+
+        BlobListArrowParseException ex
+            = assertThrows(BlobListArrowParseException.class, () -> ArrowBlobListDeserializer.deserializeBytes(bytes));
+        assertTrue(ex.getMessage().contains("outside the message body"), "Unexpected message: " + ex.getMessage());
+        ex = assertThrows(BlobListArrowParseException.class,
+            () -> ArrowBlobListDeserializer.deserialize(new ByteArrayInputStream(bytes)));
+        assertTrue(ex.getMessage().contains("outside the message body"), "Unexpected message: " + ex.getMessage());
+        ex = assertThrows(BlobListArrowParseException.class,
+            () -> ArrowBlobListDeserializer.deserialize(new ByteArrayInputStream(bytes), "8192"));
+        assertTrue(ex.getMessage().contains("outside the message body"), "Unexpected message: " + ex.getMessage());
+    }
+
     // region helpers
+
+    /**
+     * Overwrites the offset of the first buffer in the first record batch of a modern (continuation-marker) stream.
+     */
+    private static void corruptFirstRecordBatchBufferOffset(byte[] bytes, long newOffset) throws Exception {
+        ByteBuffer stream = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
+        int pos = 0;
+        while (pos + 8 <= bytes.length) {
+            int metadataLength = stream.getInt(pos + 4);
+            pos += 8;
+            ByteBuffer messageBuffer
+                = ByteBuffer.wrap(bytes, pos, metadataLength).slice().order(ByteOrder.LITTLE_ENDIAN);
+            Message message = Message.getRootAsMessage(messageBuffer);
+            if (message.headerType() == MessageHeader.RECORD_BATCH) {
+                Buffer buffer = ((RecordBatch) message.header(new RecordBatch())).buffers(0);
+                Field bbPos = Struct.class.getDeclaredField("bb_pos");
+                bbPos.setAccessible(true);
+                stream.putLong(messageBuffer.arrayOffset() + bbPos.getInt(buffer), newOffset);
+                return;
+            }
+            pos += metadataLength + (int) message.bodyLength();
+        }
+        throw new IllegalStateException("fixture contains no record batch");
+    }
+
+    private static BlobListArrowStreamReader.StringColumn stringColumn(int[] offsets, byte[] data,
+        long declaredDataLength) {
+        ByteBuffer body = ByteBuffer.allocate(offsets.length * 4 + data.length).order(ByteOrder.LITTLE_ENDIAN);
+        for (int offset : offsets) {
+            body.putInt(offset);
+        }
+        body.put(data);
+        return new BlobListArrowStreamReader.StringColumn(offsets.length - 1, null,
+            new BlobListArrowStreamReader.BufferRegion(0, offsets.length * 4L),
+            new BlobListArrowStreamReader.BufferRegion(offsets.length * 4L, declaredDataLength), body, 0);
+    }
+
+    private static void assertInvalidString(BlobListArrowStreamReader.StringColumn column) {
+        BlobListArrowParseException ex = assertThrows(BlobListArrowParseException.class, () -> column.get(0));
+        assertTrue(ex.getMessage().contains("invalid offsets"), "Unexpected message: " + ex.getMessage());
+    }
 
     private static void assertRejected(String fixture, String expectedMessageFragment) throws IOException {
         try (InputStream stream = openFixture(fixture)) {
             BlobListArrowParseException ex
                 = assertThrows(BlobListArrowParseException.class, () -> ArrowBlobListDeserializer.deserialize(stream));
+            assertTrue(ex.getMessage().contains(expectedMessageFragment), "Unexpected message: " + ex.getMessage());
+        }
+        try (InputStream stream = openFixture(fixture)) {
+            byte[] bytes = readAll(stream);
+            BlobListArrowParseException ex = assertThrows(BlobListArrowParseException.class,
+                () -> ArrowBlobListDeserializer.deserializeBytes(bytes));
             assertTrue(ex.getMessage().contains(expectedMessageFragment), "Unexpected message: " + ex.getMessage());
         }
     }
