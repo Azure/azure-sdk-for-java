@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -82,13 +81,9 @@ public final class ServerEndpointFilesNotSyncingError implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ServerEndpointFilesNotSyncingError.
      */
     public static ServerEndpointFilesNotSyncingError fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerEndpointFilesNotSyncingError deserializedServerEndpointFilesNotSyncingError
-                = new ServerEndpointFilesNotSyncingError();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServerEndpointFilesNotSyncingError::new,
+            (deserializedServerEndpointFilesNotSyncingError, fieldName, reader) -> {
                 if ("errorCode".equals(fieldName)) {
                     deserializedServerEndpointFilesNotSyncingError.errorCode = reader.getNullable(JsonReader::getInt);
                 } else if ("persistentCount".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class ServerEndpointFilesNotSyncingError implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerEndpointFilesNotSyncingError;
-        });
+            });
     }
 }

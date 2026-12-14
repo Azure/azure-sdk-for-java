@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.fluent.models.DiscoveredSecuritySolutionInner;
 import java.io.IOException;
@@ -82,13 +81,8 @@ public final class DiscoveredSecuritySolutionList implements JsonSerializable<Di
      * @throws IOException If an error occurs while reading the DiscoveredSecuritySolutionList.
      */
     public static DiscoveredSecuritySolutionList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiscoveredSecuritySolutionList deserializedDiscoveredSecuritySolutionList
-                = new DiscoveredSecuritySolutionList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiscoveredSecuritySolutionList::new, (deserializedDiscoveredSecuritySolutionList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<DiscoveredSecuritySolutionInner> value
                         = reader.readArray(reader1 -> DiscoveredSecuritySolutionInner.fromJson(reader1));
@@ -98,9 +92,6 @@ public final class DiscoveredSecuritySolutionList implements JsonSerializable<Di
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiscoveredSecuritySolutionList;
-        });
+            });
     }
 }

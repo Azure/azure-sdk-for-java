@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,11 +101,8 @@ public final class VoiceAgentAudioConfiguration implements JsonSerializable<Voic
      */
     @Generated
     public static VoiceAgentAudioConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VoiceAgentAudioConfiguration deserializedVoiceAgentAudioConfiguration = new VoiceAgentAudioConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.agents.implementation.ClientUtils.readObject(jsonReader, VoiceAgentAudioConfiguration::new,
+            (deserializedVoiceAgentAudioConfiguration, fieldName, reader) -> {
                 if ("input".equals(fieldName)) {
                     deserializedVoiceAgentAudioConfiguration.input = VoiceAgentAudioInputConfiguration.fromJson(reader);
                 } else if ("output".equals(fieldName)) {
@@ -115,8 +111,6 @@ public final class VoiceAgentAudioConfiguration implements JsonSerializable<Voic
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedVoiceAgentAudioConfiguration;
-        });
+            });
     }
 }

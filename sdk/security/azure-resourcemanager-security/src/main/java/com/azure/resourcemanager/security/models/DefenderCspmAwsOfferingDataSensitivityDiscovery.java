@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,13 +100,9 @@ public final class DefenderCspmAwsOfferingDataSensitivityDiscovery
      * @throws IOException If an error occurs while reading the DefenderCspmAwsOfferingDataSensitivityDiscovery.
      */
     public static DefenderCspmAwsOfferingDataSensitivityDiscovery fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefenderCspmAwsOfferingDataSensitivityDiscovery deserializedDefenderCspmAwsOfferingDataSensitivityDiscovery
-                = new DefenderCspmAwsOfferingDataSensitivityDiscovery();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefenderCspmAwsOfferingDataSensitivityDiscovery::new,
+            (deserializedDefenderCspmAwsOfferingDataSensitivityDiscovery, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedDefenderCspmAwsOfferingDataSensitivityDiscovery.enabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -116,9 +111,6 @@ public final class DefenderCspmAwsOfferingDataSensitivityDiscovery
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefenderCspmAwsOfferingDataSensitivityDiscovery;
-        });
+            });
     }
 }

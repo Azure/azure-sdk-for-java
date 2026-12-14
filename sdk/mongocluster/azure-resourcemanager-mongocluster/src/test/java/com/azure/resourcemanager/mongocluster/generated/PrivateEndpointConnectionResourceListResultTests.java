@@ -13,14 +13,14 @@ public final class PrivateEndpointConnectionResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateEndpointConnectionResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"groupIds\":[\"hijco\",\"jctbza\",\"s\",\"sycbkbfk\"],\"privateEndpoint\":{\"id\":\"dkexxppofm\"},\"privateLinkServiceConnectionState\":{\"status\":\"Rejected\",\"description\":\"fjpgddtocjjxhvp\",\"actionsRequired\":\"uexhdzx\"},\"provisioningState\":\"Failed\"},\"id\":\"ojnxqbzvdd\",\"name\":\"t\",\"type\":\"ndei\"}],\"nextLink\":\"twnpzaoqvuhrhcf\"}")
+            "{\"value\":[{\"properties\":{\"groupIds\":[\"mmajtjaodx\",\"bnbdxkqpxokajion\",\"imexgstxgcpodgma\"],\"privateEndpoint\":{\"id\":\"mvdjwzrlovmc\"},\"privateLinkServiceConnectionState\":{\"status\":\"Approved\",\"description\":\"j\",\"actionsRequired\":\"ejctbzaqsqsycb\"},\"provisioningState\":\"Failed\"},\"id\":\"gukdkexxppo\",\"name\":\"mxaxc\",\"type\":\"jpgd\"},{\"properties\":{\"groupIds\":[\"jjxhvpmo\"],\"privateEndpoint\":{\"id\":\"hd\"},\"privateLinkServiceConnectionState\":{\"status\":\"Rejected\",\"description\":\"qeojnxqbzvddntw\",\"actionsRequired\":\"eic\"},\"provisioningState\":\"Succeeded\"},\"id\":\"pzaoqvuhr\",\"name\":\"cffcyddglmj\",\"type\":\"hjq\"}],\"nextLink\":\"pyeicxm\"}")
             .toObject(PrivateEndpointConnectionResourceListResult.class);
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED,
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED,
             model.value().get(0).properties().privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("fjpgddtocjjxhvp",
+        Assertions.assertEquals("j",
             model.value().get(0).properties().privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("uexhdzx",
+        Assertions.assertEquals("ejctbzaqsqsycb",
             model.value().get(0).properties().privateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("twnpzaoqvuhrhcf", model.nextLink());
+        Assertions.assertEquals("pyeicxm", model.nextLink());
     }
 }

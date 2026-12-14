@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.BackupStorageRedundancy;
 import com.azure.resourcemanager.sql.models.DatabaseKey;
@@ -160,13 +159,9 @@ public final class RestorableDroppedDatabaseProperties
      * @throws IOException If an error occurs while reading the RestorableDroppedDatabaseProperties.
      */
     public static RestorableDroppedDatabaseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestorableDroppedDatabaseProperties deserializedRestorableDroppedDatabaseProperties
-                = new RestorableDroppedDatabaseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestorableDroppedDatabaseProperties::new,
+            (deserializedRestorableDroppedDatabaseProperties, fieldName, reader) -> {
                 if ("databaseName".equals(fieldName)) {
                     deserializedRestorableDroppedDatabaseProperties.databaseName = reader.getString();
                 } else if ("maxSizeBytes".equals(fieldName)) {
@@ -190,9 +185,6 @@ public final class RestorableDroppedDatabaseProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestorableDroppedDatabaseProperties;
-        });
+            });
     }
 }

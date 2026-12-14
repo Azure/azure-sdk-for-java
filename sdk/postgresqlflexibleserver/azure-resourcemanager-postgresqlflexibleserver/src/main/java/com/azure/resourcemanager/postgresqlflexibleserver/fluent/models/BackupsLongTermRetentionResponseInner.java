@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.ExecutionStatus;
 import java.io.IOException;
@@ -149,22 +148,15 @@ public final class BackupsLongTermRetentionResponseInner
      * @throws IOException If an error occurs while reading the BackupsLongTermRetentionResponseInner.
      */
     public static BackupsLongTermRetentionResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BackupsLongTermRetentionResponseInner deserializedBackupsLongTermRetentionResponseInner
-                = new BackupsLongTermRetentionResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, BackupsLongTermRetentionResponseInner::new,
+            (deserializedBackupsLongTermRetentionResponseInner, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedBackupsLongTermRetentionResponseInner.innerProperties
                         = LtrBackupOperationResponseProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBackupsLongTermRetentionResponseInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,20 +76,13 @@ public final class AlertRulePatchProperties implements JsonSerializable<AlertRul
      * @throws IOException If an error occurs while reading the AlertRulePatchProperties.
      */
     public static AlertRulePatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AlertRulePatchProperties deserializedAlertRulePatchProperties = new AlertRulePatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AlertRulePatchProperties::new, (deserializedAlertRulePatchProperties, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedAlertRulePatchProperties.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAlertRulePatchProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerserviceaimanager.implementation;
 
+import static com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerserviceaimanager.fluent.AIManagerNamespacesClient;
@@ -223,6 +224,8 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a AIManagerNamespace.
      * 
@@ -237,11 +240,9 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AIManagerNamespaceInner>> getWithResponseAsync(String resourceGroupName, String aiManagerName,
         String namespaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -262,37 +263,15 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AIManagerNamespace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AIManagerNamespaceInner> getWithResponse(String resourceGroupName, String aiManagerName,
         String namespaceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, aiManagerName, namespaceName, accept, context);
+            resourceGroupName, aiManagerName, namespaceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AIManagerNamespace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AIManagerNamespaceInner get(String resourceGroupName, String aiManagerName, String namespaceName) {
         return getWithResponse(resourceGroupName, aiManagerName, namespaceName, Context.NONE).getValue();
@@ -316,13 +295,9 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String aiManagerName, String namespaceName, AIManagerNamespaceInner resource, String ifMatch,
         String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, aiManagerName, namespaceName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, aiManagerName, namespaceName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -342,11 +317,8 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String aiManagerName,
         String namespaceName, AIManagerNamespaceInner resource, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, aiManagerName, namespaceName,
-            contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, aiManagerName, namespaceName, resource, ifMatch,
+            ifNoneMatch, Context.NONE);
     }
 
     /**
@@ -367,11 +339,9 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String aiManagerName,
         String namespaceName, AIManagerNamespaceInner resource, String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, aiManagerName, namespaceName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -423,68 +393,17 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
             this.client.getContext());
     }
 
-    /**
-     * Create a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the AI Manager namespace resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<AIManagerNamespaceInner>, AIManagerNamespaceInner> beginCreateOrUpdate(
-        String resourceGroupName, String aiManagerName, String namespaceName, AIManagerNamespaceInner resource,
-        String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, aiManagerName, namespaceName,
-            resource, ifMatch, ifNoneMatch);
-        return this.client.<AIManagerNamespaceInner, AIManagerNamespaceInner>getLroResult(response,
-            AIManagerNamespaceInner.class, AIManagerNamespaceInner.class, Context.NONE);
-    }
-
-    /**
-     * Create a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the AI Manager namespace resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AIManagerNamespaceInner>, AIManagerNamespaceInner> beginCreateOrUpdate(
         String resourceGroupName, String aiManagerName, String namespaceName, AIManagerNamespaceInner resource) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, aiManagerName, namespaceName,
-            resource, ifMatch, ifNoneMatch);
-        return this.client.<AIManagerNamespaceInner, AIManagerNamespaceInner>getLroResult(response,
-            AIManagerNamespaceInner.class, AIManagerNamespaceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, aiManagerName, namespaceName, resource, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Create a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the AI Manager namespace resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AIManagerNamespaceInner>, AIManagerNamespaceInner> beginCreateOrUpdate(
         String resourceGroupName, String aiManagerName, String namespaceName, AIManagerNamespaceInner resource,
@@ -539,47 +458,22 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the AI Manager namespace resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AIManagerNamespaceInner createOrUpdate(String resourceGroupName, String aiManagerName, String namespaceName,
         AIManagerNamespaceInner resource) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        return beginCreateOrUpdate(resourceGroupName, aiManagerName, namespaceName, resource, ifMatch, ifNoneMatch)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, aiManagerName, namespaceName, resource, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Create a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the AI Manager namespace resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AIManagerNamespaceInner createOrUpdate(String resourceGroupName, String aiManagerName, String namespaceName,
         AIManagerNamespaceInner resource, String ifMatch, String ifNoneMatch, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, aiManagerName, namespaceName, resource, ifMatch, ifNoneMatch,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, aiManagerName, namespaceName,
+            resource, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -597,10 +491,10 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String aiManagerName,
         String namespaceName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, aiManagerName, namespaceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, ifMatch, aiManagerName, namespaceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -618,8 +512,7 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String aiManagerName,
         String namespaceName, String ifMatch) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, aiManagerName, namespaceName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, aiManagerName, namespaceName, ifMatch, Context.NONE);
     }
 
     /**
@@ -684,57 +577,15 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
             this.client.getContext());
     }
 
-    /**
-     * Delete a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String aiManagerName,
-        String namespaceName, String ifMatch) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, aiManagerName, namespaceName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Delete a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String aiManagerName,
         String namespaceName) {
         final String ifMatch = null;
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, aiManagerName, namespaceName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, aiManagerName, namespaceName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Delete a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String aiManagerName,
         String namespaceName, String ifMatch, Context context) {
@@ -780,38 +631,19 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String aiManagerName, String namespaceName) {
         final String ifMatch = null;
-        beginDelete(resourceGroupName, aiManagerName, namespaceName, ifMatch).getFinalResult();
+        delete(resourceGroupName, aiManagerName, namespaceName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Delete a AIManagerNamespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String aiManagerName, String namespaceName, String ifMatch,
         Context context) {
-        beginDelete(resourceGroupName, aiManagerName, namespaceName, ifMatch, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, aiManagerName, namespaceName, ifMatch, context));
     }
 
     /**
@@ -828,13 +660,12 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AIManagerNamespaceInner>> listByAIManagerSinglePageAsync(String resourceGroupName,
         String aiManagerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAIManager(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, accept, context))
-            .<PagedResponse<AIManagerNamespaceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAIManager(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, aiManagerName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -858,27 +689,6 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param aiManagerName The name of the AI Manager resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AIManagerNamespace list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AIManagerNamespaceInner> listByAIManagerSinglePage(String resourceGroupName,
-        String aiManagerName) {
-        final String accept = "application/json";
-        Response<AIManagerNamespaceListResult> res
-            = service.listByAIManagerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List AIManagerNamespace resources by AIManager.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -888,41 +698,19 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AIManagerNamespaceInner> listByAIManagerSinglePage(String resourceGroupName,
         String aiManagerName, Context context) {
-        final String accept = "application/json";
         Response<AIManagerNamespaceListResult> res
             = service.listByAIManagerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List AIManagerNamespace resources by AIManager.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AIManagerNamespace list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AIManagerNamespaceInner> listByAIManager(String resourceGroupName, String aiManagerName) {
-        return new PagedIterable<>(() -> listByAIManagerSinglePage(resourceGroupName, aiManagerName),
-            nextLink -> listByAIManagerNextSinglePage(nextLink));
+        return listByAIManager(resourceGroupName, aiManagerName, Context.NONE);
     }
 
-    /**
-     * List AIManagerNamespace resources by AIManager.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AIManagerNamespace list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AIManagerNamespaceInner> listByAIManager(String resourceGroupName, String aiManagerName,
         Context context) {
@@ -944,11 +732,9 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CredentialResultsInner>> listCredentialWithResponseAsync(String resourceGroupName,
         String aiManagerName, String namespaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listCredential(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listCredential(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -969,37 +755,16 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists the credentials of an AI Manager namespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list credential result response along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CredentialResultsInner> listCredentialWithResponse(String resourceGroupName, String aiManagerName,
         String namespaceName, Context context) {
-        final String accept = "application/json";
         return service.listCredentialSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Lists the credentials of an AI Manager namespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list credential result response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CredentialResultsInner listCredential(String resourceGroupName, String aiManagerName, String namespaceName) {
         return listCredentialWithResponse(resourceGroupName, aiManagerName, namespaceName, Context.NONE).getValue();
@@ -1020,11 +785,9 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NamespaceAccessInfoInner>> listAccessKeysWithResponseAsync(String resourceGroupName,
         String aiManagerName, String namespaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAccessKeys(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAccessKeys(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1046,39 +809,16 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns the namespace-scoped LLM gateway endpoint and the current API keys.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return access information for an AI Manager namespace, including the OpenAI-compatible gateway endpoint and the
-     * API keys used to authenticate against it along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NamespaceAccessInfoInner> listAccessKeysWithResponse(String resourceGroupName, String aiManagerName,
         String namespaceName, Context context) {
-        final String accept = "application/json";
         return service.listAccessKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Returns the namespace-scoped LLM gateway endpoint and the current API keys.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return access information for an AI Manager namespace, including the OpenAI-compatible gateway endpoint and the
-     * API keys used to authenticate against it.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NamespaceAccessInfoInner listAccessKeys(String resourceGroupName, String aiManagerName,
         String namespaceName) {
@@ -1102,11 +842,9 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NamespaceAccessInfoInner>> rotateKeysWithResponseAsync(String resourceGroupName,
         String aiManagerName, String namespaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.rotateKeys(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.rotateKeys(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1130,43 +868,16 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Rotates the namespace-scoped LLM gateway API keys. A new key is generated and installed as `primaryKey`, and the
-     * previous `primaryKey` overwrites `secondaryKey` so clients can roll over without downtime. Returns the updated
-     * access info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return access information for an AI Manager namespace, including the OpenAI-compatible gateway endpoint and the
-     * API keys used to authenticate against it along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NamespaceAccessInfoInner> rotateKeysWithResponse(String resourceGroupName, String aiManagerName,
         String namespaceName, Context context) {
-        final String accept = "application/json";
         return service.rotateKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, aiManagerName, namespaceName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Rotates the namespace-scoped LLM gateway API keys. A new key is generated and installed as `primaryKey`, and the
-     * previous `primaryKey` overwrites `secondaryKey` so clients can roll over without downtime. Returns the updated
-     * access info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param aiManagerName The name of the AI Manager resource.
-     * @param namespaceName The name of the AI Manager namespace resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return access information for an AI Manager namespace, including the OpenAI-compatible gateway endpoint and the
-     * API keys used to authenticate against it.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NamespaceAccessInfoInner rotateKeys(String resourceGroupName, String aiManagerName, String namespaceName) {
         return rotateKeysWithResponse(resourceGroupName, aiManagerName, namespaceName, Context.NONE).getValue();
@@ -1184,12 +895,10 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AIManagerNamespaceInner>> listByAIManagerNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAIManagerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AIManagerNamespaceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByAIManagerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1203,11 +912,7 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AIManagerNamespaceInner> listByAIManagerNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AIManagerNamespaceListResult> res
-            = service.listByAIManagerNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByAIManagerNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1222,10 +927,8 @@ public final class AIManagerNamespacesClientImpl implements AIManagerNamespacesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AIManagerNamespaceInner> listByAIManagerNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AIManagerNamespaceListResult> res
-            = service.listByAIManagerNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByAIManagerNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

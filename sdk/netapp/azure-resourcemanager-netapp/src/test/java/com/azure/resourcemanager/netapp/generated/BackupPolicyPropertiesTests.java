@@ -12,24 +12,24 @@ public final class BackupPolicyPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupPolicyProperties model = BinaryData.fromString(
-            "{\"backupPolicyId\":\"hzv\",\"provisioningState\":\"tdwkqbrq\",\"dailyBackupsToKeep\":965192802,\"weeklyBackupsToKeep\":1150856748,\"monthlyBackupsToKeep\":1389326915,\"volumesAssigned\":1580176854,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"dtiirqt\",\"volumeResourceId\":\"oaxoruzfgsqu\",\"backupsCount\":1674082550,\"policyEnabled\":false},{\"volumeName\":\"l\",\"volumeResourceId\":\"tramxjez\",\"backupsCount\":800812531,\"policyEnabled\":true},{\"volumeName\":\"uqlcvydy\",\"volumeResourceId\":\"tdooaoj\",\"backupsCount\":1614496522,\"policyEnabled\":true},{\"volumeName\":\"oo\",\"volumeResourceId\":\"wnujhemmsbvdk\",\"backupsCount\":1224512622,\"policyEnabled\":false}]}")
+            "{\"backupPolicyId\":\"szrnwo\",\"provisioningState\":\"ndfpwpj\",\"dailyBackupsToKeep\":1007403747,\"weeklyBackupsToKeep\":1108840022,\"monthlyBackupsToKeep\":85653434,\"volumesAssigned\":775770123,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"szfjvfbgofelja\",\"volumeResourceId\":\"qmqhldvriii\",\"backupsCount\":1756672367,\"policyEnabled\":false},{\"volumeName\":\"hfkvtvsexsowuel\",\"volumeResourceId\":\"hhahhxvrhmzkwpjg\",\"backupsCount\":856431804,\"policyEnabled\":false}]}")
             .toObject(BackupPolicyProperties.class);
-        Assertions.assertEquals(965192802, model.dailyBackupsToKeep());
-        Assertions.assertEquals(1150856748, model.weeklyBackupsToKeep());
-        Assertions.assertEquals(1389326915, model.monthlyBackupsToKeep());
+        Assertions.assertEquals(1007403747, model.dailyBackupsToKeep());
+        Assertions.assertEquals(1108840022, model.weeklyBackupsToKeep());
+        Assertions.assertEquals(85653434, model.monthlyBackupsToKeep());
         Assertions.assertFalse(model.enabled());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupPolicyProperties model = new BackupPolicyProperties().withDailyBackupsToKeep(965192802)
-            .withWeeklyBackupsToKeep(1150856748)
-            .withMonthlyBackupsToKeep(1389326915)
+        BackupPolicyProperties model = new BackupPolicyProperties().withDailyBackupsToKeep(1007403747)
+            .withWeeklyBackupsToKeep(1108840022)
+            .withMonthlyBackupsToKeep(85653434)
             .withEnabled(false);
         model = BinaryData.fromObject(model).toObject(BackupPolicyProperties.class);
-        Assertions.assertEquals(965192802, model.dailyBackupsToKeep());
-        Assertions.assertEquals(1150856748, model.weeklyBackupsToKeep());
-        Assertions.assertEquals(1389326915, model.monthlyBackupsToKeep());
+        Assertions.assertEquals(1007403747, model.dailyBackupsToKeep());
+        Assertions.assertEquals(1108840022, model.weeklyBackupsToKeep());
+        Assertions.assertEquals(85653434, model.monthlyBackupsToKeep());
         Assertions.assertFalse(model.enabled());
     }
 }

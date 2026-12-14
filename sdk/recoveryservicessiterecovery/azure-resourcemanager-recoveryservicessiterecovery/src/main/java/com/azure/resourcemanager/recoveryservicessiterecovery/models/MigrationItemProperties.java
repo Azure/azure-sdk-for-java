@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -345,12 +344,8 @@ public final class MigrationItemProperties implements JsonSerializable<Migration
      * @throws IOException If an error occurs while reading the MigrationItemProperties.
      */
     public static MigrationItemProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MigrationItemProperties deserializedMigrationItemProperties = new MigrationItemProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MigrationItemProperties::new, (deserializedMigrationItemProperties, fieldName, reader) -> {
                 if ("machineName".equals(fieldName)) {
                     deserializedMigrationItemProperties.machineName = reader.getString();
                 } else if ("policyId".equals(fieldName)) {
@@ -403,9 +398,6 @@ public final class MigrationItemProperties implements JsonSerializable<Migration
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMigrationItemProperties;
-        });
+            });
     }
 }

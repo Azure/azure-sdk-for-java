@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -93,12 +92,8 @@ public final class Layer2ConfigurationPatch implements JsonSerializable<Layer2Co
      * @throws IOException If an error occurs while reading the Layer2ConfigurationPatch.
      */
     public static Layer2ConfigurationPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Layer2ConfigurationPatch deserializedLayer2ConfigurationPatch = new Layer2ConfigurationPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Layer2ConfigurationPatch::new, (deserializedLayer2ConfigurationPatch, fieldName, reader) -> {
                 if ("mtu".equals(fieldName)) {
                     deserializedLayer2ConfigurationPatch.mtu = reader.getNullable(JsonReader::getInt);
                 } else if ("interfaces".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class Layer2ConfigurationPatch implements JsonSerializable<Layer2Co
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLayer2ConfigurationPatch;
-        });
+            });
     }
 }

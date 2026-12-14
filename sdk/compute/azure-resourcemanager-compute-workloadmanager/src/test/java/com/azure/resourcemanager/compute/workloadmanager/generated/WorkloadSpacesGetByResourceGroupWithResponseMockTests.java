@@ -10,6 +10,7 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.models.AzureCloud;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentityType;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpace;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -21,7 +22,7 @@ public final class WorkloadSpacesGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Updating\"},\"location\":\"t\",\"tags\":{\"ruwiqzbqjvsov\":\"pulexxbczw\"},\"id\":\"yokacspkw\",\"name\":\"hzdobpxjmflbvvnc\",\"type\":\"rkcciwwzjuqk\"}";
+            = "{\"properties\":{\"provisioningState\":\"Canceled\",\"state\":\"Deleting\",\"operationStatus\":{\"kubernetesBinding\":{\"state\":\"Pending\",\"providerResourceId\":\"ankxmyskpbhenb\",\"message\":\"cxy\"},\"serverlessBinding\":{\"state\":\"Failed\",\"providerResourceId\":\"nrs\",\"message\":\"lqidyby\"},\"runtimeLink\":{\"state\":\"Pending\",\"providerResourceId\":\"clha\",\"message\":\"dbabp\"},\"capabilities\":[{\"name\":\"rqlfktsthsucocmn\",\"state\":\"Failed\",\"message\":\"zt\"},{\"name\":\"bt\",\"state\":\"Pending\",\"message\":\"qpuedckzywbiex\"},{\"name\":\"fey\",\"state\":\"NotRequested\",\"message\":\"xibxujwbhqwalm\"},{\"name\":\"zyoxaepdkzjan\",\"state\":\"Pending\",\"message\":\"rhdwbavxbniw\"}]}},\"identity\":{\"principalId\":\"wz\",\"tenantId\":\"dbpgnxytxhp\",\"type\":\"None\"},\"location\":\"zpfzabglc\",\"tags\":{\"lbbovplw\":\"wtctyqi\",\"gu\":\"bhvgy\",\"fpl\":\"svmkfssxquk\",\"xnkjzkdesl\":\"mg\"},\"id\":\"vlopwiyighx\",\"name\":\"kdwzbaiuebbaumny\",\"type\":\"upedeojnabckhs\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +32,11 @@ public final class WorkloadSpacesGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         WorkloadSpace response = manager.workloadSpaces()
-            .getByResourceGroupWithResponse("poczvyifqrvkdvjs", "lrmv", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("jggmebfsiarbu", "rcvpnazzmhjrunmp", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("t", response.location());
-        Assertions.assertEquals("pulexxbczw", response.tags().get("ruwiqzbqjvsov"));
+        Assertions.assertEquals("zpfzabglc", response.location());
+        Assertions.assertEquals("wtctyqi", response.tags().get("lbbovplw"));
+        Assertions.assertEquals(SystemAssignedServiceIdentityType.NONE, response.identity().type());
     }
 }

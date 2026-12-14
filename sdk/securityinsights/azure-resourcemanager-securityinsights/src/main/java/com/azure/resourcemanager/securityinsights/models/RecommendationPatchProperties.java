@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,13 @@ public final class RecommendationPatchProperties implements JsonSerializable<Rec
      * @throws IOException If an error occurs while reading the RecommendationPatchProperties.
      */
     public static RecommendationPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecommendationPatchProperties deserializedRecommendationPatchProperties
-                = new RecommendationPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RecommendationPatchProperties::new, (deserializedRecommendationPatchProperties, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedRecommendationPatchProperties.state = State.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecommendationPatchProperties;
-        });
+            });
     }
 }

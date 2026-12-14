@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.iothub.implementation;
 
+import static com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.iothub.fluent.CertificatesClient;
 import com.azure.resourcemanager.iothub.fluent.models.CertificateDescriptionInner;
 import com.azure.resourcemanager.iothub.fluent.models.CertificateListDescriptionInner;
@@ -187,6 +188,8 @@ public final class CertificatesClientImpl implements CertificatesClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the certificate.
      * 
@@ -205,11 +208,9 @@ public final class CertificatesClientImpl implements CertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CertificateDescriptionInner>> getWithResponseAsync(String resourceGroupName,
         String resourceName, String certificateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -234,45 +235,15 @@ public final class CertificatesClientImpl implements CertificatesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the certificate.
-     * 
-     * Returns the certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param certificateName The name of the certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the certificate.
-     * 
-     * Returns the certificate along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateDescriptionInner> getWithResponse(String resourceGroupName, String resourceName,
         String certificateName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, certificateName, accept, context);
+            resourceGroupName, resourceName, certificateName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the certificate.
-     * 
-     * Returns the certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param certificateName The name of the certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the certificate.
-     * 
-     * Returns the certificate.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateDescriptionInner get(String resourceGroupName, String resourceName, String certificateName) {
         return getWithResponse(resourceGroupName, resourceName, certificateName, Context.NONE).getValue();
@@ -298,13 +269,9 @@ public final class CertificatesClientImpl implements CertificatesClient {
     private Mono<Response<CertificateDescriptionInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String resourceName, String certificateName, CertificateDescriptionInner certificateDescription,
         String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch, contentType,
-                accept, certificateDescription, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, certificateDescription, context), () -> this.client.getContext());
     }
 
     /**
@@ -329,48 +296,17 @@ public final class CertificatesClientImpl implements CertificatesClient {
             ifMatch).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Upload the certificate to the IoT hub.
-     * 
-     * Adds new or replaces existing certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param certificateName The name of the certificate.
-     * @param certificateDescription The certificate body.
-     * @param ifMatch ETag of the Certificate. Do not specify for creating a brand new certificate. Required to update
-     * an existing certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the X509 Certificate along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateDescriptionInner> createOrUpdateWithResponse(String resourceGroupName,
         String resourceName, String certificateName, CertificateDescriptionInner certificateDescription, String ifMatch,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch, contentType,
-            accept, certificateDescription, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, certificateDescription, context);
     }
 
-    /**
-     * Upload the certificate to the IoT hub.
-     * 
-     * Adds new or replaces existing certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param certificateName The name of the certificate.
-     * @param certificateDescription The certificate body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the X509 Certificate.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateDescriptionInner createOrUpdate(String resourceGroupName, String resourceName,
         String certificateName, CertificateDescriptionInner certificateDescription) {
@@ -396,10 +332,10 @@ public final class CertificatesClientImpl implements CertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         String certificateName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -423,21 +359,7 @@ public final class CertificatesClientImpl implements CertificatesClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete an X509 certificate.
-     * 
-     * Deletes an existing X509 certificate or does nothing if it does not exist.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param certificateName The name of the certificate.
-     * @param ifMatch ETag of the Certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, String certificateName,
         String ifMatch, Context context) {
@@ -445,19 +367,7 @@ public final class CertificatesClientImpl implements CertificatesClient {
             this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch, context);
     }
 
-    /**
-     * Delete an X509 certificate.
-     * 
-     * Deletes an existing X509 certificate or does nothing if it does not exist.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param certificateName The name of the certificate.
-     * @param ifMatch ETag of the Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceName, String certificateName, String ifMatch) {
         deleteWithResponse(resourceGroupName, resourceName, certificateName, ifMatch, Context.NONE);
@@ -480,11 +390,10 @@ public final class CertificatesClientImpl implements CertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CertificateListDescriptionInner>> listByIotHubWithResponseAsync(String resourceGroupName,
         String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByIotHub(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByIotHub(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -507,43 +416,15 @@ public final class CertificatesClientImpl implements CertificatesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the certificate list.
-     * 
-     * Returns the list of certificates.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the certificate list.
-     * 
-     * Returns the list of certificates along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateListDescriptionInner> listByIotHubWithResponse(String resourceGroupName,
         String resourceName, Context context) {
-        final String accept = "application/json";
         return service.listByIotHubSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the certificate list.
-     * 
-     * Returns the list of certificates.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the certificate list.
-     * 
-     * Returns the list of certificates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateListDescriptionInner listByIotHub(String resourceGroupName, String resourceName) {
         return listByIotHubWithResponse(resourceGroupName, resourceName, Context.NONE).getValue();
@@ -567,12 +448,9 @@ public final class CertificatesClientImpl implements CertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CertificateWithNonceDescriptionInner>> generateVerificationCodeWithResponseAsync(
         String resourceGroupName, String resourceName, String certificateName, String ifMatch) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generateVerificationCode(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
-                certificateName, ifMatch, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.generateVerificationCode(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
+            certificateName, ifMatch, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -597,46 +475,16 @@ public final class CertificatesClientImpl implements CertificatesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Generate verification code for proof of possession flow.
-     * 
-     * Generates verification code for proof of possession flow. The verification code will be used to generate a leaf
-     * certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param certificateName The name of the certificate.
-     * @param ifMatch ETag of the Certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the X509 Certificate along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateWithNonceDescriptionInner> generateVerificationCodeWithResponse(String resourceGroupName,
         String resourceName, String certificateName, String ifMatch, Context context) {
-        final String accept = "application/json";
         return service.generateVerificationCodeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Generate verification code for proof of possession flow.
-     * 
-     * Generates verification code for proof of possession flow. The verification code will be used to generate a leaf
-     * certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param certificateName The name of the certificate.
-     * @param ifMatch ETag of the Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the X509 Certificate.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateWithNonceDescriptionInner generateVerificationCode(String resourceGroupName, String resourceName,
         String certificateName, String ifMatch) {
@@ -664,13 +512,11 @@ public final class CertificatesClientImpl implements CertificatesClient {
     private Mono<Response<CertificateDescriptionInner>> verifyWithResponseAsync(String resourceGroupName,
         String resourceName, String certificateName, String ifMatch,
         CertificateVerificationDescription certificateVerificationBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.verify(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch, contentType,
-                accept, certificateVerificationBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.verify(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch,
+                APPLICATION_JSON, APPLICATION_JSON, certificateVerificationBody, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -696,50 +542,17 @@ public final class CertificatesClientImpl implements CertificatesClient {
             certificateVerificationBody).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Verify certificate's private key possession.
-     * 
-     * Verifies the certificate's private key possession by providing the leaf cert issued by the verifying pre uploaded
-     * certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param certificateName The name of the certificate.
-     * @param ifMatch ETag of the Certificate.
-     * @param certificateVerificationBody The name of the certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the X509 Certificate along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateDescriptionInner> verifyWithResponse(String resourceGroupName, String resourceName,
         String certificateName, String ifMatch, CertificateVerificationDescription certificateVerificationBody,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.verifySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch, contentType,
-            accept, certificateVerificationBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, certificateName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, certificateVerificationBody, context);
     }
 
-    /**
-     * Verify certificate's private key possession.
-     * 
-     * Verifies the certificate's private key possession by providing the leaf cert issued by the verifying pre uploaded
-     * certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the IoT hub.
-     * @param certificateName The name of the certificate.
-     * @param ifMatch ETag of the Certificate.
-     * @param certificateVerificationBody The name of the certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the X509 Certificate.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateDescriptionInner verify(String resourceGroupName, String resourceName, String certificateName,
         String ifMatch, CertificateVerificationDescription certificateVerificationBody) {

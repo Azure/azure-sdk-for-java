@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,12 +66,8 @@ public final class MdeOnboardingDataListInner implements JsonSerializable<MdeOnb
      * @throws IOException If an error occurs while reading the MdeOnboardingDataListInner.
      */
     public static MdeOnboardingDataListInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MdeOnboardingDataListInner deserializedMdeOnboardingDataListInner = new MdeOnboardingDataListInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MdeOnboardingDataListInner::new, (deserializedMdeOnboardingDataListInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<MdeOnboardingDataInner> value
                         = reader.readArray(reader1 -> MdeOnboardingDataInner.fromJson(reader1));
@@ -80,9 +75,6 @@ public final class MdeOnboardingDataListInner implements JsonSerializable<MdeOnb
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMdeOnboardingDataListInner;
-        });
+            });
     }
 }

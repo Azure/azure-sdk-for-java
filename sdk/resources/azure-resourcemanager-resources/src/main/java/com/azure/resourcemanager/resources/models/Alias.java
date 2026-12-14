@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -148,12 +147,8 @@ public final class Alias implements JsonSerializable<Alias> {
      * @throws IOException If an error occurs while reading the Alias.
      */
     public static Alias fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Alias deserializedAlias = new Alias();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Alias::new, (deserializedAlias, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedAlias.name = reader.getString();
                 } else if ("paths".equals(fieldName)) {
@@ -170,9 +165,6 @@ public final class Alias implements JsonSerializable<Alias> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAlias;
-        });
+            });
     }
 }

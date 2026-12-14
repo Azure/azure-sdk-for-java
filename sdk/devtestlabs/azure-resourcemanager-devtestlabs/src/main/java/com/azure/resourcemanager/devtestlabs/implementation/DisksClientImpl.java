@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.devtestlabs.implementation;
 
+import static com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.devtestlabs.fluent.DisksClient;
@@ -234,6 +235,8 @@ public final class DisksClientImpl implements DisksClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get disk.
      * 
@@ -250,11 +253,9 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiskInner>> getWithResponseAsync(String resourceGroupName, String labName, String userName,
         String name, String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, expand, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -276,40 +277,15 @@ public final class DisksClientImpl implements DisksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get disk.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param expand Specify the $expand query. Example: 'properties($select=diskType)'.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiskInner> getWithResponse(String resourceGroupName, String labName, String userName, String name,
         String expand, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, labName, userName, name, expand, accept, context);
+            resourceGroupName, labName, userName, name, expand, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get disk.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiskInner get(String resourceGroupName, String labName, String userName, String name) {
         final String expand = null;
@@ -332,13 +308,9 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String labName,
         String userName, String name, DiskInner disk) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType, accept, disk,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, APPLICATION_JSON,
+            APPLICATION_JSON, disk, context), () -> this.client.getContext());
     }
 
     /**
@@ -357,11 +329,7 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String labName, String userName,
         String name, DiskInner disk) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType, accept, disk,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, labName, userName, name, disk, Context.NONE);
     }
 
     /**
@@ -381,11 +349,9 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String labName, String userName,
         String name, DiskInner disk, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType, accept, disk,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, APPLICATION_JSON,
+            APPLICATION_JSON, disk, context);
     }
 
     /**
@@ -410,40 +376,14 @@ public final class DisksClientImpl implements DisksClient {
             DiskInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or replace an existing disk. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param disk A Disk.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Disk.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DiskInner>, DiskInner> beginCreateOrUpdate(String resourceGroupName, String labName,
         String userName, String name, DiskInner disk) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, labName, userName, name, disk);
-        return this.client.<DiskInner, DiskInner>getLroResult(response, DiskInner.class, DiskInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, labName, userName, name, disk, Context.NONE);
     }
 
-    /**
-     * Create or replace an existing disk. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param disk A Disk.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Disk.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DiskInner>, DiskInner> beginCreateOrUpdate(String resourceGroupName, String labName,
         String userName, String name, DiskInner disk, Context context) {
@@ -472,43 +412,19 @@ public final class DisksClientImpl implements DisksClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or replace an existing disk. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param disk A Disk.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Disk.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiskInner createOrUpdate(String resourceGroupName, String labName, String userName, String name,
         DiskInner disk) {
-        return beginCreateOrUpdate(resourceGroupName, labName, userName, name, disk).getFinalResult();
+        return createOrUpdate(resourceGroupName, labName, userName, name, disk, Context.NONE);
     }
 
-    /**
-     * Create or replace an existing disk. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param disk A Disk.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Disk.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiskInner createOrUpdate(String resourceGroupName, String labName, String userName, String name,
         DiskInner disk, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, labName, userName, name, disk, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, labName, userName, name, disk, context));
     }
 
     /**
@@ -527,13 +443,9 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiskInner>> updateWithResponseAsync(String resourceGroupName, String labName, String userName,
         String name, DiskFragment disk) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType, accept, disk,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, APPLICATION_JSON,
+            APPLICATION_JSON, disk, context), () -> this.client.getContext());
     }
 
     /**
@@ -556,43 +468,16 @@ public final class DisksClientImpl implements DisksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Allows modifying tags of disks. All other properties will be ignored.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param disk A Disk.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Disk along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiskInner> updateWithResponse(String resourceGroupName, String labName, String userName,
         String name, DiskFragment disk, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType, accept, disk,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, APPLICATION_JSON,
+            APPLICATION_JSON, disk, context);
     }
 
-    /**
-     * Allows modifying tags of disks. All other properties will be ignored.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param disk A Disk.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Disk.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiskInner update(String resourceGroupName, String labName, String userName, String name, DiskFragment disk) {
         return updateWithResponse(resourceGroupName, labName, userName, name, disk, Context.NONE).getValue();
@@ -613,10 +498,10 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String labName,
         String userName, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -634,8 +519,7 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String labName, String userName,
         String name) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, Context.NONE);
+        return deleteWithResponse(resourceGroupName, labName, userName, name, Context.NONE);
     }
 
     /**
@@ -678,38 +562,14 @@ public final class DisksClientImpl implements DisksClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete disk. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String labName, String userName,
         String name) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, labName, userName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, labName, userName, name, Context.NONE);
     }
 
-    /**
-     * Delete disk. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String labName, String userName,
         String name, Context context) {
@@ -735,37 +595,16 @@ public final class DisksClientImpl implements DisksClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete disk. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String labName, String userName, String name) {
-        beginDelete(resourceGroupName, labName, userName, name).getFinalResult();
+        delete(resourceGroupName, labName, userName, name, Context.NONE);
     }
 
-    /**
-     * Delete disk. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String labName, String userName, String name, Context context) {
-        beginDelete(resourceGroupName, labName, userName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, labName, userName, name, context));
     }
 
     /**
@@ -787,14 +626,12 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskInner>> listSinglePageAsync(String resourceGroupName, String labName,
         String userName, String expand, String filter, Integer top, String orderby) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, expand, filter, top, orderby,
-                accept, context))
-            .<PagedResponse<DiskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, labName, userName, expand, filter, top, orderby, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -852,32 +689,6 @@ public final class DisksClientImpl implements DisksClient {
      * @param filter The filter to apply to the operation. Example: '$filter=contains(name,'myName').
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param orderby The ordering expression for the results, using OData notation. Example: '$orderby=name desc'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DiskInner> listSinglePage(String resourceGroupName, String labName, String userName,
-        String expand, String filter, Integer top, String orderby) {
-        final String accept = "application/json";
-        Response<DiskList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, labName, userName, expand, filter, top, orderby, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List disks in a given user profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param expand Specify the $expand query. Example: 'properties($select=diskType)'.
-     * @param filter The filter to apply to the operation. Example: '$filter=contains(name,'myName').
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param orderby The ordering expression for the results, using OData notation. Example: '$orderby=name desc'.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -887,52 +698,23 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DiskInner> listSinglePage(String resourceGroupName, String labName, String userName,
         String expand, String filter, Integer top, String orderby, Context context) {
-        final String accept = "application/json";
         Response<DiskList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, labName, userName, expand, filter, top, orderby, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, labName, userName, expand, filter, top, orderby, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List disks in a given user profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DiskInner> list(String resourceGroupName, String labName, String userName) {
         final String expand = null;
         final String filter = null;
         final Integer top = null;
         final String orderby = null;
-        return new PagedIterable<>(
-            () -> listSinglePage(resourceGroupName, labName, userName, expand, filter, top, orderby),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, labName, userName, expand, filter, top, orderby, Context.NONE);
     }
 
-    /**
-     * List disks in a given user profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param expand Specify the $expand query. Example: 'properties($select=diskType)'.
-     * @param filter The filter to apply to the operation. Example: '$filter=contains(name,'myName').
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param orderby The ordering expression for the results, using OData notation. Example: '$orderby=name desc'.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DiskInner> list(String resourceGroupName, String labName, String userName, String expand,
         String filter, Integer top, String orderby, Context context) {
@@ -957,12 +739,9 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> attachWithResponseAsync(String resourceGroupName, String labName,
         String userName, String name, AttachDiskProperties attachDiskProperties) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.attach(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType,
-                attachDiskProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.attach(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, APPLICATION_JSON,
+            attachDiskProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -981,10 +760,7 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> attachWithResponse(String resourceGroupName, String labName, String userName,
         String name, AttachDiskProperties attachDiskProperties) {
-        final String contentType = "application/json";
-        return service.attachSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType,
-            attachDiskProperties, Context.NONE);
+        return attachWithResponse(resourceGroupName, labName, userName, name, attachDiskProperties, Context.NONE);
     }
 
     /**
@@ -1004,9 +780,8 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> attachWithResponse(String resourceGroupName, String labName, String userName,
         String name, AttachDiskProperties attachDiskProperties, Context context) {
-        final String contentType = "application/json";
         return service.attachSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, APPLICATION_JSON,
             attachDiskProperties, context);
     }
 
@@ -1032,41 +807,14 @@ public final class DisksClientImpl implements DisksClient {
             this.client.getContext());
     }
 
-    /**
-     * Attach and create the lease of the disk to the virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param attachDiskProperties Properties of the disk to attach.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginAttach(String resourceGroupName, String labName, String userName,
         String name, AttachDiskProperties attachDiskProperties) {
-        Response<BinaryData> response
-            = attachWithResponse(resourceGroupName, labName, userName, name, attachDiskProperties);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginAttach(resourceGroupName, labName, userName, name, attachDiskProperties, Context.NONE);
     }
 
-    /**
-     * Attach and create the lease of the disk to the virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param attachDiskProperties Properties of the disk to attach.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginAttach(String resourceGroupName, String labName, String userName,
         String name, AttachDiskProperties attachDiskProperties, Context context) {
@@ -1095,41 +843,19 @@ public final class DisksClientImpl implements DisksClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Attach and create the lease of the disk to the virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param attachDiskProperties Properties of the disk to attach.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void attach(String resourceGroupName, String labName, String userName, String name,
         AttachDiskProperties attachDiskProperties) {
-        beginAttach(resourceGroupName, labName, userName, name, attachDiskProperties).getFinalResult();
+        attach(resourceGroupName, labName, userName, name, attachDiskProperties, Context.NONE);
     }
 
-    /**
-     * Attach and create the lease of the disk to the virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param attachDiskProperties Properties of the disk to attach.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void attach(String resourceGroupName, String labName, String userName, String name,
         AttachDiskProperties attachDiskProperties, Context context) {
-        beginAttach(resourceGroupName, labName, userName, name, attachDiskProperties, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginAttach(resourceGroupName, labName, userName, name, attachDiskProperties, context));
     }
 
     /**
@@ -1149,12 +875,9 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> detachWithResponseAsync(String resourceGroupName, String labName,
         String userName, String name, DetachDiskProperties detachDiskProperties) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.detach(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType,
-                detachDiskProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.detach(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, APPLICATION_JSON,
+            detachDiskProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1174,10 +897,7 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> detachWithResponse(String resourceGroupName, String labName, String userName,
         String name, DetachDiskProperties detachDiskProperties) {
-        final String contentType = "application/json";
-        return service.detachSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType,
-            detachDiskProperties, Context.NONE);
+        return detachWithResponse(resourceGroupName, labName, userName, name, detachDiskProperties, Context.NONE);
     }
 
     /**
@@ -1198,9 +918,8 @@ public final class DisksClientImpl implements DisksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> detachWithResponse(String resourceGroupName, String labName, String userName,
         String name, DetachDiskProperties detachDiskProperties, Context context) {
-        final String contentType = "application/json";
         return service.detachSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, labName, userName, name, APPLICATION_JSON,
             detachDiskProperties, context);
     }
 
@@ -1227,43 +946,14 @@ public final class DisksClientImpl implements DisksClient {
             this.client.getContext());
     }
 
-    /**
-     * Detach and break the lease of the disk attached to the virtual machine. This operation can take a while to
-     * complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param detachDiskProperties Properties of the disk to detach.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDetach(String resourceGroupName, String labName, String userName,
         String name, DetachDiskProperties detachDiskProperties) {
-        Response<BinaryData> response
-            = detachWithResponse(resourceGroupName, labName, userName, name, detachDiskProperties);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDetach(resourceGroupName, labName, userName, name, detachDiskProperties, Context.NONE);
     }
 
-    /**
-     * Detach and break the lease of the disk attached to the virtual machine. This operation can take a while to
-     * complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param detachDiskProperties Properties of the disk to detach.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDetach(String resourceGroupName, String labName, String userName,
         String name, DetachDiskProperties detachDiskProperties, Context context) {
@@ -1293,43 +983,19 @@ public final class DisksClientImpl implements DisksClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Detach and break the lease of the disk attached to the virtual machine. This operation can take a while to
-     * complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param detachDiskProperties Properties of the disk to detach.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void detach(String resourceGroupName, String labName, String userName, String name,
         DetachDiskProperties detachDiskProperties) {
-        beginDetach(resourceGroupName, labName, userName, name, detachDiskProperties).getFinalResult();
+        detach(resourceGroupName, labName, userName, name, detachDiskProperties, Context.NONE);
     }
 
-    /**
-     * Detach and break the lease of the disk attached to the virtual machine. This operation can take a while to
-     * complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param userName The name of the user profile.
-     * @param name The name of the disk.
-     * @param detachDiskProperties Properties of the disk to detach.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void detach(String resourceGroupName, String labName, String userName, String name,
         DetachDiskProperties detachDiskProperties, Context context) {
-        beginDetach(resourceGroupName, labName, userName, name, detachDiskProperties, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDetach(resourceGroupName, labName, userName, name, detachDiskProperties, context));
     }
 
     /**
@@ -1344,11 +1010,10 @@ public final class DisksClientImpl implements DisksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DiskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1362,10 +1027,7 @@ public final class DisksClientImpl implements DisksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DiskInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DiskList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1380,9 +1042,7 @@ public final class DisksClientImpl implements DisksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DiskInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<DiskList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DiskList> res = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

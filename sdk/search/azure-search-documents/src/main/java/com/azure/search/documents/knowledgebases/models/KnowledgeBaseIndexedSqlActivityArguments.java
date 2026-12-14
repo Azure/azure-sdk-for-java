@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,19 +61,14 @@ public final class KnowledgeBaseIndexedSqlActivityArguments
      */
     @Generated
     public static KnowledgeBaseIndexedSqlActivityArguments fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KnowledgeBaseIndexedSqlActivityArguments deserializedKnowledgeBaseIndexedSqlActivityArguments
-                = new KnowledgeBaseIndexedSqlActivityArguments();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            KnowledgeBaseIndexedSqlActivityArguments::new,
+            (deserializedKnowledgeBaseIndexedSqlActivityArguments, fieldName, reader) -> {
                 if ("search".equals(fieldName)) {
                     deserializedKnowledgeBaseIndexedSqlActivityArguments.search = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedKnowledgeBaseIndexedSqlActivityArguments;
-        });
+            });
     }
 }

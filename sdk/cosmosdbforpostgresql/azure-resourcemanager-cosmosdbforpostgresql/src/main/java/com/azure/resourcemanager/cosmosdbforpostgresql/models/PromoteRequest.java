@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmosdbforpostgresql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class PromoteRequest implements JsonSerializable<PromoteRequest> {
      * @throws IOException If an error occurs while reading the PromoteRequest.
      */
     public static PromoteRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PromoteRequest deserializedPromoteRequest = new PromoteRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmosdbforpostgresql.implementation.ResourceManagerUtils
+            .readObject(jsonReader, PromoteRequest::new, (deserializedPromoteRequest, fieldName, reader) -> {
                 if ("enableGeoBackup".equals(fieldName)) {
                     deserializedPromoteRequest.enableGeoBackup = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPromoteRequest;
-        });
+            });
     }
 }

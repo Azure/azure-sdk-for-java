@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagemover.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagemover.fluent.models.ProjectUpdateProperties;
 import java.io.IOException;
@@ -79,20 +78,13 @@ public final class ProjectUpdateParameters implements JsonSerializable<ProjectUp
      * @throws IOException If an error occurs while reading the ProjectUpdateParameters.
      */
     public static ProjectUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProjectUpdateParameters deserializedProjectUpdateParameters = new ProjectUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProjectUpdateParameters::new, (deserializedProjectUpdateParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedProjectUpdateParameters.innerProperties = ProjectUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProjectUpdateParameters;
-        });
+            });
     }
 }

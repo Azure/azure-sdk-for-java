@@ -13,21 +13,23 @@ public final class QuotaAvailabilityRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaAvailabilityRequest model = BinaryData.fromString(
-            "{\"name\":\"dqbwpypqtgsfja\",\"type\":\"Microsoft.NetApp/netAppAccounts\",\"resourceGroup\":\"slhhxudbxv\"}")
+            "{\"name\":\"fdgugeyzi\",\"type\":\"Microsoft.NetApp/netAppAccounts/capacityPools\",\"resourceGroup\":\"rkyui\"}")
             .toObject(QuotaAvailabilityRequest.class);
-        Assertions.assertEquals("dqbwpypqtgsfja", model.name());
-        Assertions.assertEquals(CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS, model.type());
-        Assertions.assertEquals("slhhxudbxv", model.resourceGroup());
+        Assertions.assertEquals("fdgugeyzi", model.name());
+        Assertions.assertEquals(CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS_CAPACITY_POOLS,
+            model.type());
+        Assertions.assertEquals("rkyui", model.resourceGroup());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        QuotaAvailabilityRequest model = new QuotaAvailabilityRequest().withName("dqbwpypqtgsfja")
-            .withType(CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS)
-            .withResourceGroup("slhhxudbxv");
+        QuotaAvailabilityRequest model = new QuotaAvailabilityRequest().withName("fdgugeyzi")
+            .withType(CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS_CAPACITY_POOLS)
+            .withResourceGroup("rkyui");
         model = BinaryData.fromObject(model).toObject(QuotaAvailabilityRequest.class);
-        Assertions.assertEquals("dqbwpypqtgsfja", model.name());
-        Assertions.assertEquals(CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS, model.type());
-        Assertions.assertEquals("slhhxudbxv", model.resourceGroup());
+        Assertions.assertEquals("fdgugeyzi", model.name());
+        Assertions.assertEquals(CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS_CAPACITY_POOLS,
+            model.type());
+        Assertions.assertEquals("rkyui", model.resourceGroup());
     }
 }

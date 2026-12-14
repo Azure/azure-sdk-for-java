@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -69,12 +68,8 @@ public final class ExtensionFeatureMetadata implements JsonSerializable<Extensio
      * @throws IOException If an error occurs while reading the ExtensionFeatureMetadata.
      */
     public static ExtensionFeatureMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExtensionFeatureMetadata deserializedExtensionFeatureMetadata = new ExtensionFeatureMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExtensionFeatureMetadata::new, (deserializedExtensionFeatureMetadata, fieldName, reader) -> {
                 if ("extensionFeatureTags".equals(fieldName)) {
                     List<ExtensionFeatureTag> extensionFeatureTags
                         = reader.readArray(reader1 -> ExtensionFeatureTag.fromJson(reader1));
@@ -82,9 +77,6 @@ public final class ExtensionFeatureMetadata implements JsonSerializable<Extensio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExtensionFeatureMetadata;
-        });
+            });
     }
 }

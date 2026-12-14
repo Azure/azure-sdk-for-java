@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appcontainers.models.AppInsightsConfiguration;
 import com.azure.resourcemanager.appcontainers.models.AppLogsConfiguration;
@@ -604,12 +603,8 @@ public final class ManagedEnvironmentProperties implements JsonSerializable<Mana
      * @throws IOException If an error occurs while reading the ManagedEnvironmentProperties.
      */
     public static ManagedEnvironmentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedEnvironmentProperties deserializedManagedEnvironmentProperties = new ManagedEnvironmentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedEnvironmentProperties::new, (deserializedManagedEnvironmentProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedManagedEnvironmentProperties.provisioningState
                         = EnvironmentProvisioningState.fromString(reader.getString());
@@ -673,9 +668,6 @@ public final class ManagedEnvironmentProperties implements JsonSerializable<Mana
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedEnvironmentProperties;
-        });
+            });
     }
 }

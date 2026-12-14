@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,11 +25,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.DaprComponentResiliencyPoliciesClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.DaprComponentResiliencyPolicyInner;
 import com.azure.resourcemanager.appcontainers.implementation.models.DaprComponentResiliencyPoliciesCollection;
@@ -166,6 +167,8 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Dapr component resiliency policy.
      * 
@@ -186,10 +189,9 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DaprComponentResiliencyPolicyInner>> getWithResponseAsync(String resourceGroupName,
         String environmentName, String componentName, String name) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, componentName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, componentName, name, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -215,47 +217,15 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Dapr component resiliency policy.
-     * 
-     * Gets the details of a resiliency policy for a Dapr component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param componentName Name of the Dapr Component.
-     * @param name Name of the Dapr Component Resiliency Policy.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Dapr component resiliency policy.
-     * 
-     * Gets the details of a resiliency policy for a Dapr component along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DaprComponentResiliencyPolicyInner> getWithResponse(String resourceGroupName,
         String environmentName, String componentName, String name, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, environmentName, componentName, name, accept, context);
+            resourceGroupName, environmentName, componentName, name, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Dapr component resiliency policy.
-     * 
-     * Gets the details of a resiliency policy for a Dapr component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param componentName Name of the Dapr Component.
-     * @param name Name of the Dapr Component Resiliency Policy.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Dapr component resiliency policy.
-     * 
-     * Gets the details of a resiliency policy for a Dapr component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DaprComponentResiliencyPolicyInner get(String resourceGroupName, String environmentName,
         String componentName, String name) {
@@ -281,13 +251,11 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
     private Mono<Response<DaprComponentResiliencyPolicyInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String environmentName, String componentName, String name,
         DaprComponentResiliencyPolicyInner daprComponentResiliencyPolicyEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, componentName, name, contentType,
-                accept, daprComponentResiliencyPolicyEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, componentName, name,
+                APPLICATION_JSON, APPLICATION_JSON, daprComponentResiliencyPolicyEnvelope, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -313,48 +281,17 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
             daprComponentResiliencyPolicyEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a Dapr component resiliency policy.
-     * 
-     * Creates or updates a resiliency policy for a Dapr component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param componentName Name of the Dapr Component.
-     * @param name Name of the Dapr Component Resiliency Policy.
-     * @param daprComponentResiliencyPolicyEnvelope Configuration details of the Dapr Component Resiliency Policy.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return dapr Component Resiliency Policy along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DaprComponentResiliencyPolicyInner> createOrUpdateWithResponse(String resourceGroupName,
         String environmentName, String componentName, String name,
         DaprComponentResiliencyPolicyInner daprComponentResiliencyPolicyEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, componentName, name, contentType,
-            accept, daprComponentResiliencyPolicyEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, componentName, name, APPLICATION_JSON,
+            APPLICATION_JSON, daprComponentResiliencyPolicyEnvelope, context);
     }
 
-    /**
-     * Creates or updates a Dapr component resiliency policy.
-     * 
-     * Creates or updates a resiliency policy for a Dapr component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param componentName Name of the Dapr Component.
-     * @param name Name of the Dapr Component Resiliency Policy.
-     * @param daprComponentResiliencyPolicyEnvelope Configuration details of the Dapr Component Resiliency Policy.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return dapr Component Resiliency Policy.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DaprComponentResiliencyPolicyInner createOrUpdate(String resourceGroupName, String environmentName,
         String componentName, String name, DaprComponentResiliencyPolicyInner daprComponentResiliencyPolicyEnvelope) {
@@ -379,10 +316,10 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String environmentName,
         String componentName, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, componentName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, componentName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -406,21 +343,7 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a Dapr component resiliency policy.
-     * 
-     * Delete a resiliency policy for a Dapr component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param componentName Name of the Dapr Component.
-     * @param name Name of the Dapr Component Resiliency Policy.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String environmentName, String componentName,
         String name, Context context) {
@@ -428,19 +351,7 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
             this.client.getSubscriptionId(), resourceGroupName, environmentName, componentName, name, context);
     }
 
-    /**
-     * Delete a Dapr component resiliency policy.
-     * 
-     * Delete a resiliency policy for a Dapr component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param componentName Name of the Dapr Component.
-     * @param name Name of the Dapr Component Resiliency Policy.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String environmentName, String componentName, String name) {
         deleteWithResponse(resourceGroupName, environmentName, componentName, name, Context.NONE);
@@ -465,13 +376,12 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DaprComponentResiliencyPolicyInner>> listSinglePageAsync(String resourceGroupName,
         String environmentName, String componentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, componentName, accept, context))
-            .<PagedResponse<DaprComponentResiliencyPolicyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, environmentName, componentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -504,32 +414,6 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param environmentName Name of the managed environment.
      * @param componentName Name of the Dapr Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the resiliency policies for a Dapr component.
-     * 
-     * Lists the resiliency policies configured for a Dapr component along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DaprComponentResiliencyPolicyInner> listSinglePage(String resourceGroupName,
-        String environmentName, String componentName) {
-        final String accept = "application/json";
-        Response<DaprComponentResiliencyPoliciesCollection> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, environmentName, componentName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get the resiliency policies for a Dapr component.
-     * 
-     * Lists the resiliency policies configured for a Dapr component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param componentName Name of the Dapr Component.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -541,52 +425,20 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DaprComponentResiliencyPolicyInner> listSinglePage(String resourceGroupName,
         String environmentName, String componentName, Context context) {
-        final String accept = "application/json";
         Response<DaprComponentResiliencyPoliciesCollection> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, environmentName, componentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, environmentName, componentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get the resiliency policies for a Dapr component.
-     * 
-     * Lists the resiliency policies configured for a Dapr component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param componentName Name of the Dapr Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the resiliency policies for a Dapr component.
-     * 
-     * Lists the resiliency policies configured for a Dapr component as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DaprComponentResiliencyPolicyInner> list(String resourceGroupName, String environmentName,
         String componentName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, environmentName, componentName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, environmentName, componentName, Context.NONE);
     }
 
-    /**
-     * Get the resiliency policies for a Dapr component.
-     * 
-     * Lists the resiliency policies configured for a Dapr component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param componentName Name of the Dapr Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the resiliency policies for a Dapr component.
-     * 
-     * Lists the resiliency policies configured for a Dapr component as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DaprComponentResiliencyPolicyInner> list(String resourceGroupName, String environmentName,
         String componentName, Context context) {
@@ -610,11 +462,10 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DaprComponentResiliencyPolicyInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DaprComponentResiliencyPolicyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -632,11 +483,7 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DaprComponentResiliencyPolicyInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DaprComponentResiliencyPoliciesCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -655,10 +502,8 @@ public final class DaprComponentResiliencyPoliciesClientImpl implements DaprComp
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DaprComponentResiliencyPolicyInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DaprComponentResiliencyPoliciesCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

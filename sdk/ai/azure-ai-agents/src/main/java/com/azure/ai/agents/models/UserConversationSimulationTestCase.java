@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -172,12 +171,9 @@ public final class UserConversationSimulationTestCase implements JsonSerializabl
      */
     @Generated
     public static UserConversationSimulationTestCase fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserConversationSimulationTestCase deserializedUserConversationSimulationTestCase
-                = new UserConversationSimulationTestCase();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.agents.implementation.ClientUtils.readObject(jsonReader,
+            UserConversationSimulationTestCase::new,
+            (deserializedUserConversationSimulationTestCase, fieldName, reader) -> {
                 if ("test_case_id".equals(fieldName)) {
                     deserializedUserConversationSimulationTestCase.testCaseId = reader.getString();
                 } else if ("test_case_category".equals(fieldName)) {
@@ -190,8 +186,6 @@ public final class UserConversationSimulationTestCase implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedUserConversationSimulationTestCase;
-        });
+            });
     }
 }

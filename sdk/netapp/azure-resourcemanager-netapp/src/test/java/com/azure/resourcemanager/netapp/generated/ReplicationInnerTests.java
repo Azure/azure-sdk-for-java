@@ -14,11 +14,11 @@ public final class ReplicationInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ReplicationInner model = BinaryData.fromString(
-            "{\"replicationId\":\"eriofzpyqs\",\"endpointType\":\"src\",\"replicationSchedule\":\"_10minutely\",\"remoteVolumeResourceId\":\"ets\",\"remoteVolumeRegion\":\"szhedplvw\",\"mirrorState\":\"Uninitialized\",\"replicationCreationTime\":\"2021-06-28T18:18:03Z\",\"replicationDeletionTime\":\"2021-05-24T21:25:26Z\"}")
+            "{\"replicationId\":\"piohgwxrtfu\",\"endpointType\":\"dst\",\"replicationSchedule\":\"daily\",\"remoteVolumeResourceId\":\"yqagvrvm\",\"remoteVolumeRegion\":\"k\",\"mirrorState\":\"Uninitialized\",\"replicationCreationTime\":\"2021-08-06T01:41:57Z\",\"replicationDeletionTime\":\"2021-10-02T23:42:56Z\"}")
             .toObject(ReplicationInner.class);
-        Assertions.assertEquals(EndpointType.SRC, model.endpointType());
-        Assertions.assertEquals(ReplicationSchedule.ONE_ZEROMINUTELY, model.replicationSchedule());
-        Assertions.assertEquals("ets", model.remoteVolumeResourceId());
-        Assertions.assertEquals("szhedplvw", model.remoteVolumeRegion());
+        Assertions.assertEquals(EndpointType.DST, model.endpointType());
+        Assertions.assertEquals(ReplicationSchedule.DAILY, model.replicationSchedule());
+        Assertions.assertEquals("yqagvrvm", model.remoteVolumeResourceId());
+        Assertions.assertEquals("k", model.remoteVolumeRegion());
     }
 }

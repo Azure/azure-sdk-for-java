@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -165,12 +164,8 @@ public final class ManagementGroupProperties implements JsonSerializable<Managem
      * @throws IOException If an error occurs while reading the ManagementGroupProperties.
      */
     public static ManagementGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagementGroupProperties deserializedManagementGroupProperties = new ManagementGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagementGroupProperties::new, (deserializedManagementGroupProperties, fieldName, reader) -> {
                 if ("serverCount".equals(fieldName)) {
                     deserializedManagementGroupProperties.serverCount = reader.getNullable(JsonReader::getInt);
                 } else if ("isGateway".equals(fieldName)) {
@@ -192,9 +187,6 @@ public final class ManagementGroupProperties implements JsonSerializable<Managem
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagementGroupProperties;
-        });
+            });
     }
 }

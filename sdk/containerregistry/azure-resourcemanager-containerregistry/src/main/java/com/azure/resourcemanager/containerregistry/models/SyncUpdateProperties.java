@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -34,11 +33,6 @@ public final class SyncUpdateProperties implements JsonSerializable<SyncUpdatePr
      * format P[n]Y[n]M[n]DT[n]H[n]M[n]S as per ISO8601.
      */
     private Duration messageTtl;
-
-    /*
-     * The authentication type used for the connected registry to sync with its parent.
-     */
-    private AuthType authType;
 
     /**
      * Creates an instance of SyncUpdateProperties class.
@@ -113,26 +107,6 @@ public final class SyncUpdateProperties implements JsonSerializable<SyncUpdatePr
     }
 
     /**
-     * Get the authType property: The authentication type used for the connected registry to sync with its parent.
-     * 
-     * @return the authType value.
-     */
-    public AuthType authType() {
-        return this.authType;
-    }
-
-    /**
-     * Set the authType property: The authentication type used for the connected registry to sync with its parent.
-     * 
-     * @param authType the authType value to set.
-     * @return the SyncUpdateProperties object itself.
-     */
-    public SyncUpdateProperties withAuthType(AuthType authType) {
-        this.authType = authType;
-        return this;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -149,7 +123,6 @@ public final class SyncUpdateProperties implements JsonSerializable<SyncUpdatePr
         jsonWriter.writeStringField("schedule", this.schedule);
         jsonWriter.writeStringField("syncWindow", CoreUtils.durationToStringWithDays(this.syncWindow));
         jsonWriter.writeStringField("messageTtl", CoreUtils.durationToStringWithDays(this.messageTtl));
-        jsonWriter.writeStringField("authType", this.authType == null ? null : this.authType.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -162,12 +135,8 @@ public final class SyncUpdateProperties implements JsonSerializable<SyncUpdatePr
      * @throws IOException If an error occurs while reading the SyncUpdateProperties.
      */
     public static SyncUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SyncUpdateProperties deserializedSyncUpdateProperties = new SyncUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SyncUpdateProperties::new, (deserializedSyncUpdateProperties, fieldName, reader) -> {
                 if ("schedule".equals(fieldName)) {
                     deserializedSyncUpdateProperties.schedule = reader.getString();
                 } else if ("syncWindow".equals(fieldName)) {
@@ -176,14 +145,9 @@ public final class SyncUpdateProperties implements JsonSerializable<SyncUpdatePr
                 } else if ("messageTtl".equals(fieldName)) {
                     deserializedSyncUpdateProperties.messageTtl
                         = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
-                } else if ("authType".equals(fieldName)) {
-                    deserializedSyncUpdateProperties.authType = AuthType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSyncUpdateProperties;
-        });
+            });
     }
 }

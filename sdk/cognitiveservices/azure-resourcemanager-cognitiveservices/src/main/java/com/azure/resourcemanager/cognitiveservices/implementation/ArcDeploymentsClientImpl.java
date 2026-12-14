@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.ArcDeploymentsClient;
@@ -182,6 +183,8 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified Arc deployment associated with the Cognitive Services account.
      * 
@@ -198,11 +201,9 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ArcDeploymentInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -224,39 +225,15 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Arc deployment associated with the Cognitive Services account along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ArcDeploymentInner> getWithResponse(String resourceGroupName, String accountName,
         String deploymentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, deploymentName, accept, context);
+            resourceGroupName, accountName, deploymentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Arc deployment associated with the Cognitive Services account.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ArcDeploymentInner get(String resourceGroupName, String accountName, String deploymentName) {
         return getWithResponse(resourceGroupName, accountName, deploymentName, Context.NONE).getValue();
@@ -279,13 +256,9 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String deploymentName, ArcDeploymentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -305,11 +278,7 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String deploymentName, ArcDeploymentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, accountName, deploymentName, resource, Context.NONE);
     }
 
     /**
@@ -330,11 +299,9 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String deploymentName, ArcDeploymentInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -360,44 +327,14 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
             ArcDeploymentInner.class, ArcDeploymentInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates an Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param resource The Arc deployment properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of cognitive Services account Arc deployment, backed by
-     * customer-managed Arc-enabled Kubernetes resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ArcDeploymentInner>, ArcDeploymentInner> beginCreateOrUpdate(String resourceGroupName,
         String accountName, String deploymentName, ArcDeploymentInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, accountName, deploymentName, resource);
-        return this.client.<ArcDeploymentInner, ArcDeploymentInner>getLroResult(response, ArcDeploymentInner.class,
-            ArcDeploymentInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, accountName, deploymentName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates an Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param resource The Arc deployment properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of cognitive Services account Arc deployment, backed by
-     * customer-managed Arc-enabled Kubernetes resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ArcDeploymentInner>, ArcDeploymentInner> beginCreateOrUpdate(String resourceGroupName,
         String accountName, String deploymentName, ArcDeploymentInner resource, Context context) {
@@ -428,43 +365,19 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates an Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param resource The Arc deployment properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return cognitive Services account Arc deployment, backed by customer-managed Arc-enabled Kubernetes resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ArcDeploymentInner createOrUpdate(String resourceGroupName, String accountName, String deploymentName,
         ArcDeploymentInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, deploymentName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, accountName, deploymentName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates an Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param resource The Arc deployment properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return cognitive Services account Arc deployment, backed by customer-managed Arc-enabled Kubernetes resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ArcDeploymentInner createOrUpdate(String resourceGroupName, String accountName, String deploymentName,
         ArcDeploymentInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, deploymentName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, accountName, deploymentName, resource, context));
     }
 
     /**
@@ -484,13 +397,9 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String accountName,
         String deploymentName, ArcDeploymentUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -510,11 +419,7 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String accountName, String deploymentName,
         ArcDeploymentUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, accountName, deploymentName, properties, Context.NONE);
     }
 
     /**
@@ -535,11 +440,9 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String accountName, String deploymentName,
         ArcDeploymentUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -565,43 +468,14 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
             ArcDeploymentInner.class, ArcDeploymentInner.class, this.client.getContext());
     }
 
-    /**
-     * Updates the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param properties The Arc deployment update properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of cognitive Services account Arc deployment, backed by
-     * customer-managed Arc-enabled Kubernetes resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ArcDeploymentInner>, ArcDeploymentInner> beginUpdate(String resourceGroupName,
         String accountName, String deploymentName, ArcDeploymentUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, accountName, deploymentName, properties);
-        return this.client.<ArcDeploymentInner, ArcDeploymentInner>getLroResult(response, ArcDeploymentInner.class,
-            ArcDeploymentInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, accountName, deploymentName, properties, Context.NONE);
     }
 
-    /**
-     * Updates the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param properties The Arc deployment update properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of cognitive Services account Arc deployment, backed by
-     * customer-managed Arc-enabled Kubernetes resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ArcDeploymentInner>, ArcDeploymentInner> beginUpdate(String resourceGroupName,
         String accountName, String deploymentName, ArcDeploymentUpdate properties, Context context) {
@@ -632,43 +506,19 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param properties The Arc deployment update properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return cognitive Services account Arc deployment, backed by customer-managed Arc-enabled Kubernetes resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ArcDeploymentInner update(String resourceGroupName, String accountName, String deploymentName,
         ArcDeploymentUpdate properties) {
-        return beginUpdate(resourceGroupName, accountName, deploymentName, properties).getFinalResult();
+        return update(resourceGroupName, accountName, deploymentName, properties, Context.NONE);
     }
 
-    /**
-     * Updates the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param properties The Arc deployment update properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return cognitive Services account Arc deployment, backed by customer-managed Arc-enabled Kubernetes resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ArcDeploymentInner update(String resourceGroupName, String accountName, String deploymentName,
         ArcDeploymentUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, accountName, deploymentName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, accountName, deploymentName, properties, context));
     }
 
     /**
@@ -688,10 +538,10 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String deploymentName, Boolean force) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, force, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, force, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -711,8 +561,7 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String accountName, String deploymentName,
         Boolean force) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, deploymentName, force, Context.NONE);
+        return deleteWithResponse(resourceGroupName, accountName, deploymentName, force, Context.NONE);
     }
 
     /**
@@ -782,62 +631,15 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param force Whether to delete the Arc deployment even when its associated extension is disconnected. Defaults to
-     * false.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
-        String deploymentName, Boolean force) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, accountName, deploymentName, force);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Deletes the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String deploymentName) {
         final Boolean force = null;
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, accountName, deploymentName, force);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, accountName, deploymentName, force, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param force Whether to delete the Arc deployment even when its associated extension is disconnected. Defaults to
-     * false.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String deploymentName, Boolean force, Context context) {
@@ -885,41 +687,19 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String deploymentName) {
         final Boolean force = null;
-        beginDelete(resourceGroupName, accountName, deploymentName, force).getFinalResult();
+        delete(resourceGroupName, accountName, deploymentName, force, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Arc deployment associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param deploymentName The name of the Arc deployment associated with the Cognitive Services Account. The name
-     * must be unique within the account across deployments, managedComputeDeployments, and arcDeployments.
-     * @param force Whether to delete the Arc deployment even when its associated extension is disconnected. Defaults to
-     * false.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String deploymentName, Boolean force,
         Context context) {
-        beginDelete(resourceGroupName, accountName, deploymentName, force, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, accountName, deploymentName, force, context));
     }
 
     /**
@@ -935,13 +715,12 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ArcDeploymentInner>> listSinglePageAsync(String resourceGroupName, String accountName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context))
-            .<PagedResponse<ArcDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -966,25 +745,6 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param accountName The name of Cognitive Services account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Arc deployments associated with the Cognitive Services account along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ArcDeploymentInner> listSinglePage(String resourceGroupName, String accountName) {
-        final String accept = "application/json";
-        Response<ArcDeploymentListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the Arc deployments associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -994,42 +754,18 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ArcDeploymentInner> listSinglePage(String resourceGroupName, String accountName,
         Context context) {
-        final String accept = "application/json";
         Response<ArcDeploymentListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the Arc deployments associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Arc deployments associated with the Cognitive Services account as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ArcDeploymentInner> list(String resourceGroupName, String accountName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, accountName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, accountName, Context.NONE);
     }
 
-    /**
-     * Gets the Arc deployments associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Arc deployments associated with the Cognitive Services account as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ArcDeploymentInner> list(String resourceGroupName, String accountName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, accountName, context),
@@ -1048,11 +784,10 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ArcDeploymentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ArcDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1066,11 +801,7 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ArcDeploymentInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ArcDeploymentListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1085,10 +816,8 @@ public final class ArcDeploymentsClientImpl implements ArcDeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ArcDeploymentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ArcDeploymentListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

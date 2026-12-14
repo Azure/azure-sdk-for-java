@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.VnetConnectionsClient;
@@ -172,6 +173,8 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the properties of a VnetConnection.
      * 
@@ -186,10 +189,9 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VnetConnectionInner>> getWithResponseAsync(String resourceGroupName, String sandboxGroupName,
         String vnetConnectionName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, vnetConnectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, vnetConnectionName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -210,37 +212,15 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the properties of a VnetConnection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
-     * @param vnetConnectionName The name of the VnetConnection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of a VnetConnection along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VnetConnectionInner> getWithResponse(String resourceGroupName, String sandboxGroupName,
         String vnetConnectionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, sandboxGroupName, vnetConnectionName, accept, context);
+            resourceGroupName, sandboxGroupName, vnetConnectionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the properties of a VnetConnection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
-     * @param vnetConnectionName The name of the VnetConnection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of a VnetConnection.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VnetConnectionInner get(String resourceGroupName, String sandboxGroupName, String vnetConnectionName) {
         return getWithResponse(resourceGroupName, sandboxGroupName, vnetConnectionName, Context.NONE).getValue();
@@ -262,13 +242,9 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VnetConnectionInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String sandboxGroupName, String vnetConnectionName, VnetConnectionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, vnetConnectionName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, vnetConnectionName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -290,41 +266,16 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update a VnetConnection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
-     * @param vnetConnectionName The name of the VnetConnection.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual network connection associated with a SandboxGroup along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VnetConnectionInner> createOrUpdateWithResponse(String resourceGroupName, String sandboxGroupName,
         String vnetConnectionName, VnetConnectionInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, vnetConnectionName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, vnetConnectionName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
-    /**
-     * Create or update a VnetConnection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
-     * @param vnetConnectionName The name of the VnetConnection.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual network connection associated with a SandboxGroup.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VnetConnectionInner createOrUpdate(String resourceGroupName, String sandboxGroupName,
         String vnetConnectionName, VnetConnectionInner resource) {
@@ -346,10 +297,10 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String sandboxGroupName,
         String vnetConnectionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, vnetConnectionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, vnetConnectionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -366,8 +317,7 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String sandboxGroupName,
         String vnetConnectionName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, vnetConnectionName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, sandboxGroupName, vnetConnectionName, Context.NONE);
     }
 
     /**
@@ -409,36 +359,14 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a VnetConnection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
-     * @param vnetConnectionName The name of the VnetConnection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String sandboxGroupName,
         String vnetConnectionName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, sandboxGroupName, vnetConnectionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, sandboxGroupName, vnetConnectionName, Context.NONE);
     }
 
-    /**
-     * Delete a VnetConnection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
-     * @param vnetConnectionName The name of the VnetConnection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String sandboxGroupName,
         String vnetConnectionName, Context context) {
@@ -464,35 +392,17 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a VnetConnection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
-     * @param vnetConnectionName The name of the VnetConnection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String sandboxGroupName, String vnetConnectionName) {
-        beginDelete(resourceGroupName, sandboxGroupName, vnetConnectionName).getFinalResult();
+        delete(resourceGroupName, sandboxGroupName, vnetConnectionName, Context.NONE);
     }
 
-    /**
-     * Delete a VnetConnection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
-     * @param vnetConnectionName The name of the VnetConnection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String sandboxGroupName, String vnetConnectionName, Context context) {
-        beginDelete(resourceGroupName, sandboxGroupName, vnetConnectionName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, sandboxGroupName, vnetConnectionName, context));
     }
 
     /**
@@ -509,13 +419,12 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VnetConnectionInner>> listBySandboxGroupSinglePageAsync(String resourceGroupName,
         String sandboxGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySandboxGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, accept, context))
-            .<PagedResponse<VnetConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySandboxGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -539,27 +448,6 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param sandboxGroupName The name of the SandboxGroup.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VnetConnection list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<VnetConnectionInner> listBySandboxGroupSinglePage(String resourceGroupName,
-        String sandboxGroupName) {
-        final String accept = "application/json";
-        Response<VnetConnectionListResult> res
-            = service.listBySandboxGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all VnetConnections in the specified SandboxGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -569,41 +457,19 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VnetConnectionInner> listBySandboxGroupSinglePage(String resourceGroupName,
         String sandboxGroupName, Context context) {
-        final String accept = "application/json";
         Response<VnetConnectionListResult> res
             = service.listBySandboxGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, sandboxGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all VnetConnections in the specified SandboxGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VnetConnection list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VnetConnectionInner> listBySandboxGroup(String resourceGroupName, String sandboxGroupName) {
-        return new PagedIterable<>(() -> listBySandboxGroupSinglePage(resourceGroupName, sandboxGroupName),
-            nextLink -> listBySandboxGroupNextSinglePage(nextLink));
+        return listBySandboxGroup(resourceGroupName, sandboxGroupName, Context.NONE);
     }
 
-    /**
-     * List all VnetConnections in the specified SandboxGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param sandboxGroupName The name of the SandboxGroup.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VnetConnection list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VnetConnectionInner> listBySandboxGroup(String resourceGroupName, String sandboxGroupName,
         Context context) {
@@ -623,13 +489,10 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VnetConnectionInner>> listBySandboxGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySandboxGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<VnetConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySandboxGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -643,11 +506,7 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VnetConnectionInner> listBySandboxGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<VnetConnectionListResult> res
-            = service.listBySandboxGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySandboxGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -662,10 +521,8 @@ public final class VnetConnectionsClientImpl implements VnetConnectionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VnetConnectionInner> listBySandboxGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<VnetConnectionListResult> res
-            = service.listBySandboxGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySandboxGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

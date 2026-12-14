@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -397,12 +396,8 @@ public final class MonitorProperties implements JsonSerializable<MonitorProperti
      * @throws IOException If an error occurs while reading the MonitorProperties.
      */
     public static MonitorProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MonitorProperties deserializedMonitorProperties = new MonitorProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MonitorProperties::new, (deserializedMonitorProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedMonitorProperties.provisioningState = ProvisioningState.fromString(reader.getString());
                 } else if ("monitoringStatus".equals(fieldName)) {
@@ -437,9 +432,6 @@ public final class MonitorProperties implements JsonSerializable<MonitorProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMonitorProperties;
-        });
+            });
     }
 }

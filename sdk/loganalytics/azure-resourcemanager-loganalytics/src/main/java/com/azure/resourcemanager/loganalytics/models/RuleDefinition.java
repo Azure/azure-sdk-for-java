@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -200,12 +199,8 @@ public final class RuleDefinition implements JsonSerializable<RuleDefinition> {
      * @throws IOException If an error occurs while reading the RuleDefinition.
      */
     public static RuleDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RuleDefinition deserializedRuleDefinition = new RuleDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RuleDefinition::new, (deserializedRuleDefinition, fieldName, reader) -> {
                 if ("query".equals(fieldName)) {
                     deserializedRuleDefinition.query = reader.getString();
                 } else if ("binSize".equals(fieldName)) {
@@ -222,9 +217,6 @@ public final class RuleDefinition implements JsonSerializable<RuleDefinition> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRuleDefinition;
-        });
+            });
     }
 }

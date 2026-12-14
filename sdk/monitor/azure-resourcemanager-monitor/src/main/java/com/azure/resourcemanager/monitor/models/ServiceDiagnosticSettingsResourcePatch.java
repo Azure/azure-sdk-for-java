@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.fluent.models.ServiceDiagnosticSettings;
 import java.io.IOException;
@@ -244,13 +243,9 @@ public final class ServiceDiagnosticSettingsResourcePatch
      * @throws IOException If an error occurs while reading the ServiceDiagnosticSettingsResourcePatch.
      */
     public static ServiceDiagnosticSettingsResourcePatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceDiagnosticSettingsResourcePatch deserializedServiceDiagnosticSettingsResourcePatch
-                = new ServiceDiagnosticSettingsResourcePatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServiceDiagnosticSettingsResourcePatch::new,
+            (deserializedServiceDiagnosticSettingsResourcePatch, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedServiceDiagnosticSettingsResourcePatch.tags = tags;
@@ -260,9 +255,6 @@ public final class ServiceDiagnosticSettingsResourcePatch
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceDiagnosticSettingsResourcePatch;
-        });
+            });
     }
 }

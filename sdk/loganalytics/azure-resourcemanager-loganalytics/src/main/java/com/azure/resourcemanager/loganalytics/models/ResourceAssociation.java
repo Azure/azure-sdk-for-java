@@ -7,7 +7,6 @@ package com.azure.resourcemanager.loganalytics.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class ResourceAssociation implements JsonSerializable<ResourceAssoc
      * @throws IOException If an error occurs while reading the ResourceAssociation.
      */
     public static ResourceAssociation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceAssociation deserializedResourceAssociation = new ResourceAssociation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceAssociation::new, (deserializedResourceAssociation, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedResourceAssociation.name = reader.getString();
                 } else if ("accessMode".equals(fieldName)) {
@@ -84,9 +79,6 @@ public final class ResourceAssociation implements JsonSerializable<ResourceAssoc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceAssociation;
-        });
+            });
     }
 }

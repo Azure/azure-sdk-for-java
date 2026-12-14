@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -65,21 +64,14 @@ public final class AccessRulePropertiesSubscription implements JsonSerializable<
      * @throws IOException If an error occurs while reading the AccessRulePropertiesSubscription.
      */
     public static AccessRulePropertiesSubscription fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessRulePropertiesSubscription deserializedAccessRulePropertiesSubscription
-                = new AccessRulePropertiesSubscription();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessRulePropertiesSubscription::new,
+            (deserializedAccessRulePropertiesSubscription, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedAccessRulePropertiesSubscription.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessRulePropertiesSubscription;
-        });
+            });
     }
 }

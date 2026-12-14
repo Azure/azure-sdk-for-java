@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerinstance.models.ContainerGroupProfileStub;
 import com.azure.resourcemanager.containerinstance.models.ElasticProfile;
@@ -191,12 +190,8 @@ public final class NGroupProperties implements JsonSerializable<NGroupProperties
      * @throws IOException If an error occurs while reading the NGroupProperties.
      */
     public static NGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NGroupProperties deserializedNGroupProperties = new NGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NGroupProperties::new, (deserializedNGroupProperties, fieldName, reader) -> {
                 if ("elasticProfile".equals(fieldName)) {
                     deserializedNGroupProperties.elasticProfile = ElasticProfile.fromJson(reader);
                 } else if ("placementProfile".equals(fieldName)) {
@@ -213,9 +208,6 @@ public final class NGroupProperties implements JsonSerializable<NGroupProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNGroupProperties;
-        });
+            });
     }
 }

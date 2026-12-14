@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.models.InformationType;
 import com.azure.resourcemanager.security.models.SensitivityLabel;
@@ -149,13 +148,9 @@ public final class InformationProtectionPolicyProperties
      * @throws IOException If an error occurs while reading the InformationProtectionPolicyProperties.
      */
     public static InformationProtectionPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InformationProtectionPolicyProperties deserializedInformationProtectionPolicyProperties
-                = new InformationProtectionPolicyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InformationProtectionPolicyProperties::new,
+            (deserializedInformationProtectionPolicyProperties, fieldName, reader) -> {
                 if ("lastModifiedUtc".equals(fieldName)) {
                     deserializedInformationProtectionPolicyProperties.lastModifiedUtc = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -172,9 +167,6 @@ public final class InformationProtectionPolicyProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInformationProtectionPolicyProperties;
-        });
+            });
     }
 }

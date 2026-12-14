@@ -18,7 +18,8 @@ import java.util.function.Function;
 
 /**
  * Async poller class used by {@code beginStartNode} to implement polling logic for starting a {@link BatchNode}.
- * Returns {@link BatchNode} values during polling and the final {@link BatchNode} upon successful completion.
+ * Returns {@link BatchNode} values during polling and completes successfully once the node is idle or running.
+ * Reports failure if the node becomes unusable or its start task fails.
  */
 public final class NodeStartPollerAsync {
 
@@ -63,15 +64,20 @@ public final class NodeStartPollerAsync {
     public Function<PollingContext<BatchNode>, Mono<PollResponse<BatchNode>>> getPollOperation() {
         return ctx -> {
             RequestOptions pollOptions = new RequestOptions().setContext(this.requestContext);
-            return batchAsyncClient.getNodeWithResponse(poolId, nodeId, pollOptions).flatMap(resp -> {
+            return batchAsyncClient.getNodeWithResponse(poolId, nodeId, pollOptions).map(resp -> {
                 BatchNode node = resp.getValue().toObject(BatchNode.class);
                 BatchNodeState state = node.getState();
 
-                LongRunningOperationStatus status = (state == BatchNodeState.STARTING)
-                    ? LongRunningOperationStatus.IN_PROGRESS
-                    : LongRunningOperationStatus.SUCCESSFULLY_COMPLETED;
+                LongRunningOperationStatus status;
+                if (BatchNodeState.IDLE.equals(state) || BatchNodeState.RUNNING.equals(state)) {
+                    status = LongRunningOperationStatus.SUCCESSFULLY_COMPLETED;
+                } else if (BatchNodeState.UNUSABLE.equals(state) || BatchNodeState.START_TASK_FAILED.equals(state)) {
+                    status = LongRunningOperationStatus.FAILED;
+                } else {
+                    status = LongRunningOperationStatus.IN_PROGRESS;
+                }
 
-                return Mono.just(new PollResponse<>(status, node));
+                return new PollResponse<>(status, node);
             });
         };
     }

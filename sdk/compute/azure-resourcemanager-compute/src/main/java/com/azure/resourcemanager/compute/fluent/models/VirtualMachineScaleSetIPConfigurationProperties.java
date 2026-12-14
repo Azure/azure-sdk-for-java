@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.ApiEntityReference;
 import com.azure.resourcemanager.compute.models.IpVersion;
@@ -332,13 +331,9 @@ public final class VirtualMachineScaleSetIPConfigurationProperties
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetIPConfigurationProperties.
      */
     public static VirtualMachineScaleSetIPConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineScaleSetIPConfigurationProperties deserializedVirtualMachineScaleSetIPConfigurationProperties
-                = new VirtualMachineScaleSetIPConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineScaleSetIPConfigurationProperties::new,
+            (deserializedVirtualMachineScaleSetIPConfigurationProperties, fieldName, reader) -> {
                 if ("subnet".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetIPConfigurationProperties.subnet
                         = ApiEntityReference.fromJson(reader);
@@ -377,9 +372,6 @@ public final class VirtualMachineScaleSetIPConfigurationProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineScaleSetIPConfigurationProperties;
-        });
+            });
     }
 }

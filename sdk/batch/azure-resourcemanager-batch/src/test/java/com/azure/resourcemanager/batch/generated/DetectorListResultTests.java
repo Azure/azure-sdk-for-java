@@ -12,10 +12,10 @@ public final class DetectorListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DetectorListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"value\":\"fcyddg\"},\"etag\":\"jthjqkwpyei\",\"tags\":{\"pbobjo\":\"qciwqvhkhixuigdt\"},\"id\":\"m\",\"name\":\"w\",\"type\":\"a\"},{\"properties\":{\"value\":\"hrzayvvtpgvdf\"},\"etag\":\"otkftutqxlngx\",\"tags\":{\"xkrxdqmi\":\"gug\",\"abhjybi\":\"tthzrvqd\",\"ktzlcuiywg\":\"ehoqfbowskan\",\"nhzgpphrcgyn\":\"ywgndrv\"},\"id\":\"cpecfvmmcoofs\",\"name\":\"lzevgbmqjqab\",\"type\":\"y\"},{\"properties\":{\"value\":\"vkwlzuvccfwnf\"},\"etag\":\"acfi\",\"tags\":{\"qbqqwxr\":\"ebxetqgtzxdp\"},\"id\":\"eallnwsubisnj\",\"name\":\"mpmngnzscxaqwoo\",\"type\":\"hcbonqvpkvlr\"},{\"properties\":{\"value\":\"ea\"},\"etag\":\"ipheoflokeyyien\",\"tags\":{\"jumasx\":\"lwtgrhpdj\",\"qyeg\":\"zj\",\"hejjz\":\"alhbx\"},\"id\":\"dudgwdslfhot\",\"name\":\"mcy\",\"type\":\"pwlbjnpg\"}],\"nextLink\":\"ftadehxnltyfs\"}")
+            "{\"value\":[{\"properties\":{\"value\":\"ummajtjaod\"},\"etag\":\"bnbdxkqpxokajion\",\"tags\":{\"stxgc\":\"ex\",\"lovmclwhijcoe\":\"odgmaajrmvdjwz\",\"qsycbkbfkgu\":\"ctbzaq\"},\"id\":\"kexxppof\",\"name\":\"xaxcfjpgddtocjjx\",\"type\":\"vpmouexhdzxib\"},{\"properties\":{\"value\":\"jnxqbzvddntwn\"},\"etag\":\"icbtwnpzao\",\"tags\":{\"qkwpyeicxmqc\":\"hrhcffcyddglmjth\",\"pbobjo\":\"wqvhkhixuigdt\",\"w\":\"hm\",\"a\":\"a\"},\"id\":\"rzayv\",\"name\":\"t\",\"type\":\"gvdfgiotkftutq\"}],\"nextLink\":\"ngxlefgugnxkrxdq\"}")
             .toObject(DetectorListResult.class);
-        Assertions.assertEquals("qciwqvhkhixuigdt", model.value().get(0).tags().get("pbobjo"));
-        Assertions.assertEquals("fcyddg", model.value().get(0).value());
-        Assertions.assertEquals("ftadehxnltyfs", model.nextLink());
+        Assertions.assertEquals("ex", model.value().get(0).tags().get("stxgc"));
+        Assertions.assertEquals("ummajtjaod", model.value().get(0).value());
+        Assertions.assertEquals("ngxlefgugnxkrxdq", model.nextLink());
     }
 }

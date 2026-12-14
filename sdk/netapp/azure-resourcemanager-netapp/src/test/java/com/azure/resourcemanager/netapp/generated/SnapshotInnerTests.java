@@ -12,15 +12,15 @@ public final class SnapshotInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SnapshotInner model = BinaryData.fromString(
-            "{\"properties\":{\"snapshotId\":\"aljutiiswac\",\"created\":\"2021-11-02T15:00:13Z\",\"provisioningState\":\"k\"},\"location\":\"zewk\",\"id\":\"hqcrailvpnpp\",\"name\":\"uflrwd\",\"type\":\"hdlxyjrxsagafcn\"}")
+            "{\"properties\":{\"snapshotId\":\"syyceuzsoibjud\",\"created\":\"2021-08-08T12:59:01Z\",\"provisioningState\":\"trthzvaytdwkqbr\"},\"location\":\"ubpaxhe\",\"id\":\"i\",\"name\":\"ivpdtiir\",\"type\":\"tdqoaxoruzfgsq\"}")
             .toObject(SnapshotInner.class);
-        Assertions.assertEquals("zewk", model.location());
+        Assertions.assertEquals("ubpaxhe", model.location());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SnapshotInner model = new SnapshotInner().withLocation("zewk");
+        SnapshotInner model = new SnapshotInner().withLocation("ubpaxhe");
         model = BinaryData.fromObject(model).toObject(SnapshotInner.class);
-        Assertions.assertEquals("zewk", model.location());
+        Assertions.assertEquals("ubpaxhe", model.location());
     }
 }

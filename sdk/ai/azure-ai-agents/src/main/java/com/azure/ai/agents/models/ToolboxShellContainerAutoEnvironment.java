@@ -36,7 +36,9 @@ public final class ToolboxShellContainerAutoEnvironment extends ToolboxShellEnvi
     private ContainerMemoryLimit memoryLimit;
 
     /*
-     * An optional list of skills referenced by id or inline data.
+     * An optional list of skills referenced by id or inline data. Across all inline skills in this list, decoded ZIP
+     * data must total at most 50 MiB and Base64 text must total at most 70,254,592 characters, including line breaks.
+     * Skill references do not count toward these limits.
      */
     @Generated
     private List<ContainerSkill> skills;
@@ -111,7 +113,9 @@ public final class ToolboxShellContainerAutoEnvironment extends ToolboxShellEnvi
     }
 
     /**
-     * Get the skills property: An optional list of skills referenced by id or inline data.
+     * Get the skills property: An optional list of skills referenced by id or inline data. Across all inline skills in
+     * this list, decoded ZIP data must total at most 50 MiB and Base64 text must total at most 70,254,592 characters,
+     * including line breaks. Skill references do not count toward these limits.
      *
      * @return the skills value.
      */
@@ -121,7 +125,9 @@ public final class ToolboxShellContainerAutoEnvironment extends ToolboxShellEnvi
     }
 
     /**
-     * Set the skills property: An optional list of skills referenced by id or inline data.
+     * Set the skills property: An optional list of skills referenced by id or inline data. Across all inline skills in
+     * this list, decoded ZIP data must total at most 50 MiB and Base64 text must total at most 70,254,592 characters,
+     * including line breaks. Skill references do not count toward these limits.
      *
      * @param skills the skills value to set.
      * @return the ToolboxShellContainerAutoEnvironment object itself.

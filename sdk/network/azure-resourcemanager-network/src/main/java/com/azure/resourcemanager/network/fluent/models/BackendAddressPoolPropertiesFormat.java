@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.GatewayLoadBalancerTunnelInterface;
 import com.azure.resourcemanager.network.models.LoadBalancerBackendAddress;
@@ -310,13 +309,9 @@ public final class BackendAddressPoolPropertiesFormat implements JsonSerializabl
      * @throws IOException If an error occurs while reading the BackendAddressPoolPropertiesFormat.
      */
     public static BackendAddressPoolPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BackendAddressPoolPropertiesFormat deserializedBackendAddressPoolPropertiesFormat
-                = new BackendAddressPoolPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BackendAddressPoolPropertiesFormat::new,
+            (deserializedBackendAddressPoolPropertiesFormat, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedBackendAddressPoolPropertiesFormat.location = reader.getString();
                 } else if ("tunnelInterfaces".equals(fieldName)) {
@@ -356,9 +351,6 @@ public final class BackendAddressPoolPropertiesFormat implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBackendAddressPoolPropertiesFormat;
-        });
+            });
     }
 }

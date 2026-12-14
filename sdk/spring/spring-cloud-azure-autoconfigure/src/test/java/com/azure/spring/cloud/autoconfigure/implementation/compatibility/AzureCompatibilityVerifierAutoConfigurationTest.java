@@ -28,7 +28,11 @@ class AzureCompatibilityVerifierAutoConfigurationTest {
     void testCompatibilityVerifierPropertiesEnabled() {
         this.contextRunner
             .withPropertyValues("spring.cloud.azure.compatibility-verifier.enabled=true")
-            .run(context -> assertThat(context).hasSingleBean(AzureSpringBootVersionVerifier.class));
+            .run(context -> {
+                assertThat(context).hasSingleBean(AzureSpringBootVersionVerifier.class);
+                assertThat(context.getBean(AzureCompatibilityVerifierProperties.class).getCompatibleBootVersions())
+                    .containsExactly("4.0.x", "4.1.x", "4.2.x");
+            });
     }
 
     @Test

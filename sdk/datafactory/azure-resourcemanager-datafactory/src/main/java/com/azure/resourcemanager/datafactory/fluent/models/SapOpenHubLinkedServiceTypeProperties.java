@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.SecretBase;
 import java.io.IOException;
@@ -374,13 +373,9 @@ public final class SapOpenHubLinkedServiceTypeProperties
      * @throws IOException If an error occurs while reading the SapOpenHubLinkedServiceTypeProperties.
      */
     public static SapOpenHubLinkedServiceTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SapOpenHubLinkedServiceTypeProperties deserializedSapOpenHubLinkedServiceTypeProperties
-                = new SapOpenHubLinkedServiceTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SapOpenHubLinkedServiceTypeProperties::new,
+            (deserializedSapOpenHubLinkedServiceTypeProperties, fieldName, reader) -> {
                 if ("server".equals(fieldName)) {
                     deserializedSapOpenHubLinkedServiceTypeProperties.server = reader.readUntyped();
                 } else if ("systemNumber".equals(fieldName)) {
@@ -406,9 +401,6 @@ public final class SapOpenHubLinkedServiceTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSapOpenHubLinkedServiceTypeProperties;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AfcConfiguration;
 import com.azure.resourcemanager.network.models.AzureFirewallApplicationRuleCollection;
@@ -109,6 +108,11 @@ public final class AzureFirewallPropertiesFormat implements JsonSerializable<Azu
      * Indicates whether the AI security add-on is enabled for the Azure Firewall.
      */
     private Boolean aiSecurityAddOn;
+
+    /*
+     * The TCP idle timeout for the Azure Firewall, in minutes. Valid values range from 4 to 64, inclusive.
+     */
+    private Integer tcpIdleTimeoutInMinutes;
 
     /**
      * Creates an instance of AzureFirewallPropertiesFormat class.
@@ -411,6 +415,28 @@ public final class AzureFirewallPropertiesFormat implements JsonSerializable<Azu
     }
 
     /**
+     * Get the tcpIdleTimeoutInMinutes property: The TCP idle timeout for the Azure Firewall, in minutes. Valid values
+     * range from 4 to 64, inclusive.
+     * 
+     * @return the tcpIdleTimeoutInMinutes value.
+     */
+    public Integer tcpIdleTimeoutInMinutes() {
+        return this.tcpIdleTimeoutInMinutes;
+    }
+
+    /**
+     * Set the tcpIdleTimeoutInMinutes property: The TCP idle timeout for the Azure Firewall, in minutes. Valid values
+     * range from 4 to 64, inclusive.
+     * 
+     * @param tcpIdleTimeoutInMinutes the tcpIdleTimeoutInMinutes value to set.
+     * @return the AzureFirewallPropertiesFormat object itself.
+     */
+    public AzureFirewallPropertiesFormat withTcpIdleTimeoutInMinutes(Integer tcpIdleTimeoutInMinutes) {
+        this.tcpIdleTimeoutInMinutes = tcpIdleTimeoutInMinutes;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -473,6 +499,7 @@ public final class AzureFirewallPropertiesFormat implements JsonSerializable<Azu
             (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("autoscaleConfiguration", this.autoscaleConfiguration);
         jsonWriter.writeBooleanField("aiSecurityAddOn", this.aiSecurityAddOn);
+        jsonWriter.writeNumberField("tcpIdleTimeoutInMinutes", this.tcpIdleTimeoutInMinutes);
         return jsonWriter.writeEndObject();
     }
 
@@ -485,13 +512,8 @@ public final class AzureFirewallPropertiesFormat implements JsonSerializable<Azu
      * @throws IOException If an error occurs while reading the AzureFirewallPropertiesFormat.
      */
     public static AzureFirewallPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureFirewallPropertiesFormat deserializedAzureFirewallPropertiesFormat
-                = new AzureFirewallPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureFirewallPropertiesFormat::new, (deserializedAzureFirewallPropertiesFormat, fieldName, reader) -> {
                 if ("applicationRuleCollections".equals(fieldName)) {
                     List<AzureFirewallApplicationRuleCollection> applicationRuleCollections
                         = reader.readArray(reader1 -> AzureFirewallApplicationRuleCollection.fromJson(reader1));
@@ -540,12 +562,12 @@ public final class AzureFirewallPropertiesFormat implements JsonSerializable<Azu
                 } else if ("aiSecurityAddOn".equals(fieldName)) {
                     deserializedAzureFirewallPropertiesFormat.aiSecurityAddOn
                         = reader.getNullable(JsonReader::getBoolean);
+                } else if ("tcpIdleTimeoutInMinutes".equals(fieldName)) {
+                    deserializedAzureFirewallPropertiesFormat.tcpIdleTimeoutInMinutes
+                        = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureFirewallPropertiesFormat;
-        });
+            });
     }
 }

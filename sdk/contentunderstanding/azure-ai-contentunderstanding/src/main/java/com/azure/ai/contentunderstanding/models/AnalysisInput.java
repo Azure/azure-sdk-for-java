@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -195,11 +194,8 @@ public final class AnalysisInput implements JsonSerializable<AnalysisInput> {
      */
     @Generated
     public static AnalysisInput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AnalysisInput deserializedAnalysisInput = new AnalysisInput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.contentunderstanding.implementation.ClientUtils.readObject(jsonReader, AnalysisInput::new,
+            (deserializedAnalysisInput, fieldName, reader) -> {
                 if ("url".equals(fieldName)) {
                     deserializedAnalysisInput.url = reader.getString();
                 } else if ("data".equals(fieldName)) {
@@ -213,9 +209,7 @@ public final class AnalysisInput implements JsonSerializable<AnalysisInput> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedAnalysisInput;
-        });
+            });
     }
 
     /**

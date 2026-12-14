@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,12 +75,8 @@ public final class BenchmarkReference implements JsonSerializable<BenchmarkRefer
      * @throws IOException If an error occurs while reading the BenchmarkReference.
      */
     public static BenchmarkReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BenchmarkReference deserializedBenchmarkReference = new BenchmarkReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BenchmarkReference::new, (deserializedBenchmarkReference, fieldName, reader) -> {
                 if ("benchmark".equals(fieldName)) {
                     deserializedBenchmarkReference.benchmark = reader.getString();
                 } else if ("reference".equals(fieldName)) {
@@ -89,9 +84,6 @@ public final class BenchmarkReference implements JsonSerializable<BenchmarkRefer
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBenchmarkReference;
-        });
+            });
     }
 }

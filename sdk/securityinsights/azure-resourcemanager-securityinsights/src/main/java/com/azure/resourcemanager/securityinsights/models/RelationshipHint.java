@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class RelationshipHint implements JsonSerializable<RelationshipHint
      * @throws IOException If an error occurs while reading the RelationshipHint.
      */
     public static RelationshipHint fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RelationshipHint deserializedRelationshipHint = new RelationshipHint();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String jsonFieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RelationshipHint::new, (deserializedRelationshipHint, jsonFieldName, reader) -> {
                 if ("fieldName".equals(jsonFieldName)) {
                     deserializedRelationshipHint.fieldName = reader.getString();
                 } else if ("source".equals(jsonFieldName)) {
@@ -83,9 +78,6 @@ public final class RelationshipHint implements JsonSerializable<RelationshipHint
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRelationshipHint;
-        });
+            });
     }
 }

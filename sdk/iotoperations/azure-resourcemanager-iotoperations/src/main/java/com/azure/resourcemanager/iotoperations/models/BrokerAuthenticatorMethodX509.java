@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -123,13 +122,8 @@ public final class BrokerAuthenticatorMethodX509 implements JsonSerializable<Bro
      * @throws IOException If an error occurs while reading the BrokerAuthenticatorMethodX509.
      */
     public static BrokerAuthenticatorMethodX509 fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BrokerAuthenticatorMethodX509 deserializedBrokerAuthenticatorMethodX509
-                = new BrokerAuthenticatorMethodX509();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BrokerAuthenticatorMethodX509::new, (deserializedBrokerAuthenticatorMethodX509, fieldName, reader) -> {
                 if ("authorizationAttributes".equals(fieldName)) {
                     Map<String, BrokerAuthenticatorMethodX509Attributes> authorizationAttributes
                         = reader.readMap(reader1 -> BrokerAuthenticatorMethodX509Attributes.fromJson(reader1));
@@ -142,9 +136,6 @@ public final class BrokerAuthenticatorMethodX509 implements JsonSerializable<Bro
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBrokerAuthenticatorMethodX509;
-        });
+            });
     }
 }

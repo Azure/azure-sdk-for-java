@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.fluent.DataCollectionRuleAssociationsClient;
 import com.azure.resourcemanager.monitor.fluent.models.DataCollectionRuleAssociationProxyOnlyResourceInner;
 import com.azure.resourcemanager.monitor.implementation.models.DataCollectionRuleAssociationProxyOnlyResourceListResult;
@@ -153,6 +155,22 @@ public final class DataCollectionRuleAssociationsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE = "2024-03-11";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Lists associations for the specified data collection endpoint.
      * 
@@ -167,31 +185,23 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>
         listByDataCollectionEndpointSinglePageAsync(String resourceGroupName, String dataCollectionEndpointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(dataCollectionEndpointName, "dataCollectionEndpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (dataCollectionEndpointName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter dataCollectionEndpointName is required and cannot be null."));
-        }
-        final String apiVersion = "2024-03-11";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByDataCollectionEndpoint(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, dataCollectionEndpointName, accept, context))
-            .<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByDataCollectionEndpoint(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, dataCollectionEndpointName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -210,43 +220,23 @@ public final class DataCollectionRuleAssociationsClientImpl
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>
         listByDataCollectionEndpointSinglePageAsync(String resourceGroupName, String dataCollectionEndpointName,
             Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(dataCollectionEndpointName, "dataCollectionEndpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (dataCollectionEndpointName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter dataCollectionEndpointName is required and cannot be null."));
-        }
-        final String apiVersion = "2024-03-11";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service
-            .listByDataCollectionEndpoint(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, dataCollectionEndpointName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByDataCollectionEndpoint(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, dataCollectionEndpointName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists associations for the specified data collection endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dataCollectionEndpointName The name of the data collection endpoint. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataCollectionRuleAssociationProxyOnlyResource list operation as paginated response
-     * with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<DataCollectionRuleAssociationProxyOnlyResourceInner>
         listByDataCollectionEndpointAsync(String resourceGroupName, String dataCollectionEndpointName) {
@@ -275,35 +265,14 @@ public final class DataCollectionRuleAssociationsClientImpl
             nextLink -> listByDataCollectionEndpointNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists associations for the specified data collection endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dataCollectionEndpointName The name of the data collection endpoint. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataCollectionRuleAssociationProxyOnlyResource list operation as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DataCollectionRuleAssociationProxyOnlyResourceInner>
         listByDataCollectionEndpoint(String resourceGroupName, String dataCollectionEndpointName) {
         return new PagedIterable<>(listByDataCollectionEndpointAsync(resourceGroupName, dataCollectionEndpointName));
     }
 
-    /**
-     * Lists associations for the specified data collection endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dataCollectionEndpointName The name of the data collection endpoint. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataCollectionRuleAssociationProxyOnlyResource list operation as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DataCollectionRuleAssociationProxyOnlyResourceInner>
         listByDataCollectionEndpoint(String resourceGroupName, String dataCollectionEndpointName, Context context) {
@@ -311,37 +280,22 @@ public final class DataCollectionRuleAssociationsClientImpl
             listByDataCollectionEndpointAsync(resourceGroupName, dataCollectionEndpointName, context));
     }
 
-    /**
-     * Returns the specified association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return definition of generic ARM proxy resource along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DataCollectionRuleAssociationProxyOnlyResourceInner>> getWithResponseAsync(String resourceUri,
         String associationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        if (associationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter associationName is required and cannot be null."));
+        if ((validationError = validateNotNull(associationName, "associationName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-03-11";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, resourceUri, associationName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE,
+            resourceUri, associationName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -359,106 +313,60 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DataCollectionRuleAssociationProxyOnlyResourceInner>> getWithResponseAsync(String resourceUri,
         String associationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        if (associationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter associationName is required and cannot be null."));
+        if ((validationError = validateNotNull(associationName, "associationName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-03-11";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, resourceUri, associationName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE, resourceUri,
+            associationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns the specified association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return definition of generic ARM proxy resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DataCollectionRuleAssociationProxyOnlyResourceInner> getAsync(String resourceUri,
         String associationName) {
         return getWithResponseAsync(resourceUri, associationName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns the specified association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return definition of generic ARM proxy resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DataCollectionRuleAssociationProxyOnlyResourceInner> getWithResponse(String resourceUri,
         String associationName, Context context) {
         return getWithResponseAsync(resourceUri, associationName, context).block();
     }
 
-    /**
-     * Returns the specified association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return definition of generic ARM proxy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DataCollectionRuleAssociationProxyOnlyResourceInner get(String resourceUri, String associationName) {
         return getWithResponse(resourceUri, associationName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates or updates an association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @param body The payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return definition of generic ARM proxy resource along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DataCollectionRuleAssociationProxyOnlyResourceInner>> createWithResponseAsync(
         String resourceUri, String associationName, DataCollectionRuleAssociationProxyOnlyResourceInner body) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        if (associationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter associationName is required and cannot be null."));
+        if ((validationError = validateNotNull(associationName, "associationName")) != null) {
+            return Mono.error(validationError);
         }
         if (body != null) {
             body.validate();
         }
-        final String apiVersion = "2024-03-11";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), apiVersion, resourceUri, associationName,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE,
+            resourceUri, associationName, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -478,37 +386,25 @@ public final class DataCollectionRuleAssociationsClientImpl
     private Mono<Response<DataCollectionRuleAssociationProxyOnlyResourceInner>> createWithResponseAsync(
         String resourceUri, String associationName, DataCollectionRuleAssociationProxyOnlyResourceInner body,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        if (associationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter associationName is required and cannot be null."));
+        if ((validationError = validateNotNull(associationName, "associationName")) != null) {
+            return Mono.error(validationError);
         }
         if (body != null) {
             body.validate();
         }
-        final String apiVersion = "2024-03-11";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), apiVersion, resourceUri, associationName, accept, body,
-            context);
+        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE, resourceUri,
+            associationName, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Creates or updates an association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return definition of generic ARM proxy resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DataCollectionRuleAssociationProxyOnlyResourceInner> createAsync(String resourceUri,
         String associationName) {
@@ -517,68 +413,35 @@ public final class DataCollectionRuleAssociationsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates an association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @param body The payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return definition of generic ARM proxy resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DataCollectionRuleAssociationProxyOnlyResourceInner> createWithResponse(String resourceUri,
         String associationName, DataCollectionRuleAssociationProxyOnlyResourceInner body, Context context) {
         return createWithResponseAsync(resourceUri, associationName, body, context).block();
     }
 
-    /**
-     * Creates or updates an association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return definition of generic ARM proxy resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DataCollectionRuleAssociationProxyOnlyResourceInner create(String resourceUri, String associationName) {
         final DataCollectionRuleAssociationProxyOnlyResourceInner body = null;
         return createWithResponse(resourceUri, associationName, body, Context.NONE).getValue();
     }
 
-    /**
-     * Deletes an association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceUri, String associationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        if (associationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter associationName is required and cannot be null."));
+        if ((validationError = validateNotNull(associationName, "associationName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-03-11";
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), apiVersion, resourceUri, associationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE,
+            resourceUri, associationName, context), () -> this.client.getContext());
     }
 
     /**
@@ -594,62 +457,34 @@ public final class DataCollectionRuleAssociationsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceUri, String associationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        if (associationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter associationName is required and cannot be null."));
+        if ((validationError = validateNotNull(associationName, "associationName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-03-11";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, resourceUri, associationName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE, resourceUri,
+            associationName, context);
     }
 
-    /**
-     * Deletes an association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceUri, String associationName) {
         return deleteWithResponseAsync(resourceUri, associationName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes an association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceUri, String associationName, Context context) {
         return deleteWithResponseAsync(resourceUri, associationName, context).block();
     }
 
-    /**
-     * Deletes an association.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param associationName The name of the association. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String associationName) {
         deleteWithResponse(resourceUri, associationName, Context.NONE);
@@ -668,22 +503,19 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>
         listByResourceSinglePageAsync(String resourceUri) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-03-11";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResource(this.client.getEndpoint(), apiVersion, resourceUri, accept, context))
-            .<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResource(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE, resourceUri,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -700,31 +532,21 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>
         listByResourceSinglePageAsync(String resourceUri, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-03-11";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResource(this.client.getEndpoint(), apiVersion, resourceUri, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .listByResource(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE, resourceUri,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists associations for the specified resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataCollectionRuleAssociationProxyOnlyResource list operation as paginated response
-     * with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<DataCollectionRuleAssociationProxyOnlyResourceInner> listByResourceAsync(String resourceUri) {
         return new PagedFlux<>(() -> listByResourceSinglePageAsync(resourceUri),
@@ -749,32 +571,13 @@ public final class DataCollectionRuleAssociationsClientImpl
             nextLink -> listByResourceNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists associations for the specified resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataCollectionRuleAssociationProxyOnlyResource list operation as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DataCollectionRuleAssociationProxyOnlyResourceInner> listByResource(String resourceUri) {
         return new PagedIterable<>(listByResourceAsync(resourceUri));
     }
 
-    /**
-     * Lists associations for the specified resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataCollectionRuleAssociationProxyOnlyResource list operation as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DataCollectionRuleAssociationProxyOnlyResourceInner> listByResource(String resourceUri,
         Context context) {
@@ -797,32 +600,23 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>> listByRuleSinglePageAsync(
         String resourceGroupName, String dataCollectionRuleName, String skipToken, Integer top) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(dataCollectionRuleName, "dataCollectionRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (dataCollectionRuleName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter dataCollectionRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2024-03-11";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByRule(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, dataCollectionRuleName, skipToken, top, accept, context))
-            .<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByRule(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, dataCollectionRuleName, skipToken, top,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -842,45 +636,25 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>> listByRuleSinglePageAsync(
         String resourceGroupName, String dataCollectionRuleName, String skipToken, Integer top, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(dataCollectionRuleName, "dataCollectionRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (dataCollectionRuleName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter dataCollectionRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2024-03-11";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByRule(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                dataCollectionRuleName, skipToken, top, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByRule(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_THREE_ONE_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, dataCollectionRuleName, skipToken, top,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists associations for the specified data collection rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dataCollectionRuleName The name of the data collection rule. The name is case insensitive.
-     * @param skipToken (Optional) The continuation token for paginated responses.
-     * @param top (Optional) The max number of items to return per page.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataCollectionRuleAssociationProxyOnlyResource list operation as paginated response
-     * with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<DataCollectionRuleAssociationProxyOnlyResourceInner> listByRuleAsync(String resourceGroupName,
         String dataCollectionRuleName, String skipToken, Integer top) {
@@ -889,17 +663,7 @@ public final class DataCollectionRuleAssociationsClientImpl
             nextLink -> listByRuleNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * Lists associations for the specified data collection rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dataCollectionRuleName The name of the data collection rule. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataCollectionRuleAssociationProxyOnlyResource list operation as paginated response
-     * with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<DataCollectionRuleAssociationProxyOnlyResourceInner> listByRuleAsync(String resourceGroupName,
         String dataCollectionRuleName) {
@@ -932,17 +696,7 @@ public final class DataCollectionRuleAssociationsClientImpl
             nextLink -> listByRuleNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists associations for the specified data collection rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dataCollectionRuleName The name of the data collection rule. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataCollectionRuleAssociationProxyOnlyResource list operation as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DataCollectionRuleAssociationProxyOnlyResourceInner> listByRule(String resourceGroupName,
         String dataCollectionRuleName) {
@@ -951,20 +705,7 @@ public final class DataCollectionRuleAssociationsClientImpl
         return new PagedIterable<>(listByRuleAsync(resourceGroupName, dataCollectionRuleName, skipToken, top));
     }
 
-    /**
-     * Lists associations for the specified data collection rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dataCollectionRuleName The name of the data collection rule. The name is case insensitive.
-     * @param skipToken (Optional) The continuation token for paginated responses.
-     * @param top (Optional) The max number of items to return per page.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataCollectionRuleAssociationProxyOnlyResource list operation as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DataCollectionRuleAssociationProxyOnlyResourceInner> listByRule(String resourceGroupName,
         String dataCollectionRuleName, String skipToken, Integer top, Context context) {
@@ -986,20 +727,18 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>
         listByDataCollectionEndpointNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listByDataCollectionEndpointNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByDataCollectionEndpointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1018,18 +757,16 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>
         listByDataCollectionEndpointNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByDataCollectionEndpointNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByDataCollectionEndpointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1047,20 +784,17 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>
         listByResourceNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1079,18 +813,16 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>
         listByResourceNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1108,20 +840,17 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>
         listByRuleNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByRuleNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByRuleNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1140,17 +869,15 @@ public final class DataCollectionRuleAssociationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataCollectionRuleAssociationProxyOnlyResourceInner>>
         listByRuleNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByRuleNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByRuleNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

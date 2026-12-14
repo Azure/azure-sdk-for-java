@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,22 +65,15 @@ public final class ReplicationApplianceProperties implements JsonSerializable<Re
      * @throws IOException If an error occurs while reading the ReplicationApplianceProperties.
      */
     public static ReplicationApplianceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicationApplianceProperties deserializedReplicationApplianceProperties
-                = new ReplicationApplianceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ReplicationApplianceProperties::new,
+            (deserializedReplicationApplianceProperties, fieldName, reader) -> {
                 if ("providerSpecificDetails".equals(fieldName)) {
                     deserializedReplicationApplianceProperties.providerSpecificDetails
                         = ApplianceSpecificDetails.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicationApplianceProperties;
-        });
+            });
     }
 }

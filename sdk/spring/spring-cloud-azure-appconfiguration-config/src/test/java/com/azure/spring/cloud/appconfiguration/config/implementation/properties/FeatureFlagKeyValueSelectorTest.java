@@ -58,13 +58,17 @@ public class FeatureFlagKeyValueSelectorTest {
         assertEquals(1, labels.length);
         assertEquals("test", labels[0]);
 
-        // Labels are returned in load order so the last configured label has priority.
+        // Multiple labels are returned in load order, with the highest priority last.
         selector.setLabelFilter("test1, test2");
         labels = selector.getLabelFilter(profiles);
 
         assertEquals(2, labels.length);
         assertEquals("test1", labels[0]);
         assertEquals("test2", labels[1]);
+
+        selector.setLabelFilter("test1,test1,test2");
+        labels = selector.getLabelFilter(profiles);
+        assertArrayEquals(new String[] { "test1", "test1", "test2" }, labels);
 
         // Multiple Labels, Ending with a comma results in a null label
         selector.setLabelFilter("test1,");

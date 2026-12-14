@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ActiveConnectivityConfiguration;
 import java.io.IOException;
@@ -87,13 +86,9 @@ public final class ActiveConnectivityConfigurationsListResultInner
      * @throws IOException If an error occurs while reading the ActiveConnectivityConfigurationsListResultInner.
      */
     public static ActiveConnectivityConfigurationsListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ActiveConnectivityConfigurationsListResultInner deserializedActiveConnectivityConfigurationsListResultInner
-                = new ActiveConnectivityConfigurationsListResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ActiveConnectivityConfigurationsListResultInner::new,
+            (deserializedActiveConnectivityConfigurationsListResultInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ActiveConnectivityConfiguration> value
                         = reader.readArray(reader1 -> ActiveConnectivityConfiguration.fromJson(reader1));
@@ -103,9 +98,6 @@ public final class ActiveConnectivityConfigurationsListResultInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedActiveConnectivityConfigurationsListResultInner;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.powerbidedicated.implementation;
 
+import static com.azure.resourcemanager.powerbidedicated.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.powerbidedicated.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.powerbidedicated.fluent.CapacitiesClient;
@@ -313,6 +314,8 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets details about the specified dedicated capacity.
      * 
@@ -328,11 +331,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DedicatedCapacityInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -353,37 +355,15 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets details about the specified dedicated capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details about the specified dedicated capacity along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DedicatedCapacityInner> getByResourceGroupWithResponse(String resourceGroupName,
         String dedicatedCapacityName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets details about the specified dedicated capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details about the specified dedicated capacity.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DedicatedCapacityInner getByResourceGroup(String resourceGroupName, String dedicatedCapacityName) {
         return getByResourceGroupWithResponse(resourceGroupName, dedicatedCapacityName, Context.NONE).getValue();
@@ -405,13 +385,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName, DedicatedCapacityInner capacityParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, contentType, accept,
-                capacityParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON,
+            APPLICATION_JSON, capacityParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -429,11 +405,7 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String dedicatedCapacityName,
         DedicatedCapacityInner capacityParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, contentType, accept,
-            capacityParameters, Context.NONE);
+        return createWithResponse(resourceGroupName, dedicatedCapacityName, capacityParameters, Context.NONE);
     }
 
     /**
@@ -452,11 +424,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String dedicatedCapacityName,
         DedicatedCapacityInner capacityParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, contentType, accept,
-            capacityParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON,
+            APPLICATION_JSON, capacityParameters, context);
     }
 
     /**
@@ -481,40 +451,14 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             this.client.getContext());
     }
 
-    /**
-     * Provisions the specified Dedicated capacity based on the configuration specified in the request.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param capacityParameters Contains the information used to provision the Dedicated capacity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents an instance of a Dedicated Capacity resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DedicatedCapacityInner>, DedicatedCapacityInner> beginCreate(String resourceGroupName,
         String dedicatedCapacityName, DedicatedCapacityInner capacityParameters) {
-        Response<BinaryData> response
-            = createWithResponse(resourceGroupName, dedicatedCapacityName, capacityParameters);
-        return this.client.<DedicatedCapacityInner, DedicatedCapacityInner>getLroResult(response,
-            DedicatedCapacityInner.class, DedicatedCapacityInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, dedicatedCapacityName, capacityParameters, Context.NONE);
     }
 
-    /**
-     * Provisions the specified Dedicated capacity based on the configuration specified in the request.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param capacityParameters Contains the information used to provision the Dedicated capacity.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents an instance of a Dedicated Capacity resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DedicatedCapacityInner>, DedicatedCapacityInner> beginCreate(String resourceGroupName,
         String dedicatedCapacityName, DedicatedCapacityInner capacityParameters, Context context) {
@@ -543,41 +487,19 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Provisions the specified Dedicated capacity based on the configuration specified in the request.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param capacityParameters Contains the information used to provision the Dedicated capacity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an instance of a Dedicated Capacity resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DedicatedCapacityInner create(String resourceGroupName, String dedicatedCapacityName,
         DedicatedCapacityInner capacityParameters) {
-        return beginCreate(resourceGroupName, dedicatedCapacityName, capacityParameters).getFinalResult();
+        return create(resourceGroupName, dedicatedCapacityName, capacityParameters, Context.NONE);
     }
 
-    /**
-     * Provisions the specified Dedicated capacity based on the configuration specified in the request.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param capacityParameters Contains the information used to provision the Dedicated capacity.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an instance of a Dedicated Capacity resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DedicatedCapacityInner create(String resourceGroupName, String dedicatedCapacityName,
         DedicatedCapacityInner capacityParameters, Context context) {
-        return beginCreate(resourceGroupName, dedicatedCapacityName, capacityParameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreate(resourceGroupName, dedicatedCapacityName, capacityParameters, context));
     }
 
     /**
@@ -596,13 +518,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName, DedicatedCapacityUpdateParameters capacityUpdateParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, contentType, accept,
-                capacityUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON,
+            APPLICATION_JSON, capacityUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -620,11 +538,7 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String dedicatedCapacityName,
         DedicatedCapacityUpdateParameters capacityUpdateParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, contentType, accept,
-            capacityUpdateParameters, Context.NONE);
+        return updateWithResponse(resourceGroupName, dedicatedCapacityName, capacityUpdateParameters, Context.NONE);
     }
 
     /**
@@ -643,11 +557,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String dedicatedCapacityName,
         DedicatedCapacityUpdateParameters capacityUpdateParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, contentType, accept,
-            capacityUpdateParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON,
+            APPLICATION_JSON, capacityUpdateParameters, context);
     }
 
     /**
@@ -673,40 +585,14 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             this.client.getContext());
     }
 
-    /**
-     * Updates the current state of the specified Dedicated capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param capacityUpdateParameters Request object that contains the updated information for the capacity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents an instance of a Dedicated Capacity resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DedicatedCapacityInner>, DedicatedCapacityInner> beginUpdate(String resourceGroupName,
         String dedicatedCapacityName, DedicatedCapacityUpdateParameters capacityUpdateParameters) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, dedicatedCapacityName, capacityUpdateParameters);
-        return this.client.<DedicatedCapacityInner, DedicatedCapacityInner>getLroResult(response,
-            DedicatedCapacityInner.class, DedicatedCapacityInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, dedicatedCapacityName, capacityUpdateParameters, Context.NONE);
     }
 
-    /**
-     * Updates the current state of the specified Dedicated capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param capacityUpdateParameters Request object that contains the updated information for the capacity.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of represents an instance of a Dedicated Capacity resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DedicatedCapacityInner>, DedicatedCapacityInner> beginUpdate(String resourceGroupName,
         String dedicatedCapacityName, DedicatedCapacityUpdateParameters capacityUpdateParameters, Context context) {
@@ -735,42 +621,19 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates the current state of the specified Dedicated capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param capacityUpdateParameters Request object that contains the updated information for the capacity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an instance of a Dedicated Capacity resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DedicatedCapacityInner update(String resourceGroupName, String dedicatedCapacityName,
         DedicatedCapacityUpdateParameters capacityUpdateParameters) {
-        return beginUpdate(resourceGroupName, dedicatedCapacityName, capacityUpdateParameters).getFinalResult();
+        return update(resourceGroupName, dedicatedCapacityName, capacityUpdateParameters, Context.NONE);
     }
 
-    /**
-     * Updates the current state of the specified Dedicated capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param capacityUpdateParameters Request object that contains the updated information for the capacity.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an instance of a Dedicated Capacity resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DedicatedCapacityInner update(String resourceGroupName, String dedicatedCapacityName,
         DedicatedCapacityUpdateParameters capacityUpdateParameters, Context context) {
-        return beginUpdate(resourceGroupName, dedicatedCapacityName, capacityUpdateParameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, dedicatedCapacityName, capacityUpdateParameters, context));
     }
 
     /**
@@ -787,10 +650,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -806,8 +669,7 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String dedicatedCapacityName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, dedicatedCapacityName, Context.NONE);
     }
 
     /**
@@ -848,35 +710,13 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified Dedicated capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String dedicatedCapacityName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, dedicatedCapacityName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, dedicatedCapacityName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Dedicated capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String dedicatedCapacityName,
         Context context) {
@@ -901,35 +741,16 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified Dedicated capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String dedicatedCapacityName) {
-        beginDelete(resourceGroupName, dedicatedCapacityName).getFinalResult();
+        delete(resourceGroupName, dedicatedCapacityName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Dedicated capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String dedicatedCapacityName, Context context) {
-        beginDelete(resourceGroupName, dedicatedCapacityName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, dedicatedCapacityName, context));
     }
 
     /**
@@ -944,13 +765,12 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedCapacityInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<DedicatedCapacityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -972,24 +792,6 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      * Gets all the Dedicated capacities for the given resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Dedicated capacities for the given resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DedicatedCapacityInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<DedicatedCapacities> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all the Dedicated capacities for the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -999,40 +801,18 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DedicatedCapacityInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<DedicatedCapacities> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all the Dedicated capacities for the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Dedicated capacities for the given resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DedicatedCapacityInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Gets all the Dedicated capacities for the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Dedicated capacities for the given resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DedicatedCapacityInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -1049,13 +829,12 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedCapacityInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<DedicatedCapacityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1073,22 +852,6 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     /**
      * Lists all the Dedicated capacities for the given subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an array of Dedicated capacities resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DedicatedCapacityInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<DedicatedCapacities> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all the Dedicated capacities for the given subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1097,34 +860,18 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DedicatedCapacityInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<DedicatedCapacities> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all the Dedicated capacities for the given subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an array of Dedicated capacities resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DedicatedCapacityInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Lists all the Dedicated capacities for the given subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an array of Dedicated capacities resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DedicatedCapacityInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context), nextLink -> listNextSinglePage(nextLink, context));
@@ -1144,10 +891,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> suspendWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName) {
-        return FluxUtil
-            .withContext(context -> service.suspend(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.suspend(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1163,8 +910,7 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> suspendWithResponse(String resourceGroupName, String dedicatedCapacityName) {
-        return service.suspendSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, Context.NONE);
+        return suspendWithResponse(resourceGroupName, dedicatedCapacityName, Context.NONE);
     }
 
     /**
@@ -1205,35 +951,13 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             this.client.getContext());
     }
 
-    /**
-     * Suspends operation of the specified dedicated capacity instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginSuspend(String resourceGroupName, String dedicatedCapacityName) {
-        Response<BinaryData> response = suspendWithResponse(resourceGroupName, dedicatedCapacityName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginSuspend(resourceGroupName, dedicatedCapacityName, Context.NONE);
     }
 
-    /**
-     * Suspends operation of the specified dedicated capacity instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginSuspend(String resourceGroupName, String dedicatedCapacityName,
         Context context) {
@@ -1258,35 +982,16 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Suspends operation of the specified dedicated capacity instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void suspend(String resourceGroupName, String dedicatedCapacityName) {
-        beginSuspend(resourceGroupName, dedicatedCapacityName).getFinalResult();
+        suspend(resourceGroupName, dedicatedCapacityName, Context.NONE);
     }
 
-    /**
-     * Suspends operation of the specified dedicated capacity instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void suspend(String resourceGroupName, String dedicatedCapacityName, Context context) {
-        beginSuspend(resourceGroupName, dedicatedCapacityName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginSuspend(resourceGroupName, dedicatedCapacityName, context));
     }
 
     /**
@@ -1303,10 +1008,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resumeWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName) {
-        return FluxUtil
-            .withContext(context -> service.resume(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.resume(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1322,8 +1027,7 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resumeWithResponse(String resourceGroupName, String dedicatedCapacityName) {
-        return service.resumeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, Context.NONE);
+        return resumeWithResponse(resourceGroupName, dedicatedCapacityName, Context.NONE);
     }
 
     /**
@@ -1364,35 +1068,13 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             this.client.getContext());
     }
 
-    /**
-     * Resumes operation of the specified Dedicated capacity instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginResume(String resourceGroupName, String dedicatedCapacityName) {
-        Response<BinaryData> response = resumeWithResponse(resourceGroupName, dedicatedCapacityName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginResume(resourceGroupName, dedicatedCapacityName, Context.NONE);
     }
 
-    /**
-     * Resumes operation of the specified Dedicated capacity instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginResume(String resourceGroupName, String dedicatedCapacityName,
         Context context) {
@@ -1417,35 +1099,16 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Resumes operation of the specified Dedicated capacity instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void resume(String resourceGroupName, String dedicatedCapacityName) {
-        beginResume(resourceGroupName, dedicatedCapacityName).getFinalResult();
+        resume(resourceGroupName, dedicatedCapacityName, Context.NONE);
     }
 
-    /**
-     * Resumes operation of the specified Dedicated capacity instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void resume(String resourceGroupName, String dedicatedCapacityName, Context context) {
-        beginResume(resourceGroupName, dedicatedCapacityName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginResume(resourceGroupName, dedicatedCapacityName, context));
     }
 
     /**
@@ -1463,11 +1126,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuEnumerationForExistingResourceResultInner>>
         listSkusForCapacityWithResponseAsync(String resourceGroupName, String dedicatedCapacityName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSkusForCapacity(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listSkusForCapacity(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1489,37 +1151,15 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists eligible SKUs for a PowerBI Dedicated resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an object that represents enumerating SKUs for existing resources along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuEnumerationForExistingResourceResultInner>
         listSkusForCapacityWithResponse(String resourceGroupName, String dedicatedCapacityName, Context context) {
-        final String accept = "application/json";
         return service.listSkusForCapacitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Lists eligible SKUs for a PowerBI Dedicated resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dedicatedCapacityName The name of the dedicated capacity. It must be a minimum of 3 characters, and a
-     * maximum of 63.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an object that represents enumerating SKUs for existing resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuEnumerationForExistingResourceResultInner listSkusForCapacity(String resourceGroupName,
         String dedicatedCapacityName) {
@@ -1536,11 +1176,8 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuEnumerationForNewResourceResultInner>> listSkusWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSkus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSkus(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1555,29 +1192,14 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
         return listSkusWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists eligible SKUs for PowerBI Dedicated resource provider.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an object that represents enumerating SKUs for new resources along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuEnumerationForNewResourceResultInner> listSkusWithResponse(Context context) {
-        final String accept = "application/json";
         return service.listSkusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
-    /**
-     * Lists eligible SKUs for PowerBI Dedicated resource provider.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an object that represents enumerating SKUs for new resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuEnumerationForNewResourceResultInner listSkus() {
         return listSkusWithResponse(Context.NONE).getValue();
@@ -1597,13 +1219,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckCapacityNameAvailabilityResultInner>> checkNameAvailabilityWithResponseAsync(
         String location, CheckCapacityNameAvailabilityParameters capacityParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.checkNameAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), location, contentType, accept, capacityParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON,
+            capacityParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1623,36 +1241,15 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check the name availability in the target location.
-     * 
-     * @param location The location name.
-     * @param capacityParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the checking result of capacity name availability along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckCapacityNameAvailabilityResultInner> checkNameAvailabilityWithResponse(String location,
         CheckCapacityNameAvailabilityParameters capacityParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, capacityParameters, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, capacityParameters, context);
     }
 
-    /**
-     * Check the name availability in the target location.
-     * 
-     * @param location The location name.
-     * @param capacityParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the checking result of capacity name availability.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CheckCapacityNameAvailabilityResultInner checkNameAvailability(String location,
         CheckCapacityNameAvailabilityParameters capacityParameters) {
@@ -1671,13 +1268,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedCapacityInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DedicatedCapacityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1691,11 +1285,7 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DedicatedCapacityInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DedicatedCapacities> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1710,11 +1300,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DedicatedCapacityInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DedicatedCapacities> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1729,11 +1317,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedCapacityInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DedicatedCapacityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1747,11 +1334,7 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DedicatedCapacityInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DedicatedCapacities> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1766,9 +1349,8 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DedicatedCapacityInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<DedicatedCapacities> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DedicatedCapacities> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

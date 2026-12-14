@@ -18,7 +18,8 @@ import java.util.function.Function;
 
 /**
  * Async poller class used by {@code beginRebootNode} to implement polling logic for rebooting a {@link BatchNode}.
- * Returns {@link BatchNode} values during polling and the final {@link BatchNode} upon successful completion.
+ * Returns {@link BatchNode} values during polling and completes successfully once the node is idle or running.
+ * Reports failure if the node becomes unusable or its start task fails.
  */
 public final class NodeRebootPollerAsync {
 
@@ -57,7 +58,8 @@ public final class NodeRebootPollerAsync {
     }
 
     /**
-     * Poll operation – watches the node until it leaves {@code rebooting} and reaches {@code idle} or {@code running}.
+     * Poll operation – watches the node until it reaches {@code idle} or {@code running}, or fails with
+     * {@code unusable} or {@code starttaskfailed}. All other states remain in progress.
      *
      * @return A function that polls the node and returns a {@link PollResponse}
      *         reflecting the current long-running operation status.
@@ -67,9 +69,17 @@ public final class NodeRebootPollerAsync {
             RequestOptions pollOpts = new RequestOptions().setContext(requestContext);
             return batchAsyncClient.getNodeWithResponse(poolId, nodeId, pollOpts).map(resp -> {
                 BatchNode node = resp.getValue().toObject(BatchNode.class);
-                LongRunningOperationStatus status = node.getState() == BatchNodeState.REBOOTING
-                    ? LongRunningOperationStatus.IN_PROGRESS
-                    : LongRunningOperationStatus.SUCCESSFULLY_COMPLETED;
+                BatchNodeState state = node.getState();
+
+                LongRunningOperationStatus status;
+                if (BatchNodeState.IDLE.equals(state) || BatchNodeState.RUNNING.equals(state)) {
+                    status = LongRunningOperationStatus.SUCCESSFULLY_COMPLETED;
+                } else if (BatchNodeState.UNUSABLE.equals(state) || BatchNodeState.START_TASK_FAILED.equals(state)) {
+                    status = LongRunningOperationStatus.FAILED;
+                } else {
+                    status = LongRunningOperationStatus.IN_PROGRESS;
+                }
+
                 return new PollResponse<>(status, node);
             });
         };

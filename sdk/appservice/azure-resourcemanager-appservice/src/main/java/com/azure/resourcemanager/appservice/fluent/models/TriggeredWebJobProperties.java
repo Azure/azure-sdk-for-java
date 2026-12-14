@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.TriggeredJobRun;
 import com.azure.resourcemanager.appservice.models.WebJobType;
@@ -235,12 +234,8 @@ public final class TriggeredWebJobProperties implements JsonSerializable<Trigger
      * @throws IOException If an error occurs while reading the TriggeredWebJobProperties.
      */
     public static TriggeredWebJobProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TriggeredWebJobProperties deserializedTriggeredWebJobProperties = new TriggeredWebJobProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TriggeredWebJobProperties::new, (deserializedTriggeredWebJobProperties, fieldName, reader) -> {
                 if ("latest_run".equals(fieldName)) {
                     deserializedTriggeredWebJobProperties.latestRun = TriggeredJobRun.fromJson(reader);
                 } else if ("history_url".equals(fieldName)) {
@@ -270,9 +265,6 @@ public final class TriggeredWebJobProperties implements JsonSerializable<Trigger
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTriggeredWebJobProperties;
-        });
+            });
     }
 }

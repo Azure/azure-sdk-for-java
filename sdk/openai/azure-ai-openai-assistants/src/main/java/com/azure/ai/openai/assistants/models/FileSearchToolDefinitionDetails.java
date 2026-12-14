@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,19 +84,13 @@ public final class FileSearchToolDefinitionDetails implements JsonSerializable<F
      */
     @Generated
     public static FileSearchToolDefinitionDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileSearchToolDefinitionDetails deserializedFileSearchToolDefinitionDetails
-                = new FileSearchToolDefinitionDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.assistants.implementation.ClientUtils.readObject(jsonReader,
+            FileSearchToolDefinitionDetails::new, (deserializedFileSearchToolDefinitionDetails, fieldName, reader) -> {
                 if ("max_num_results".equals(fieldName)) {
                     deserializedFileSearchToolDefinitionDetails.maxNumResults = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedFileSearchToolDefinitionDetails;
-        });
+            });
     }
 }

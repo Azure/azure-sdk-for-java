@@ -7,7 +7,6 @@ package com.azure.resourcemanager.platformvalidation.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,13 @@ public final class CloudValidationUpdateProperties implements JsonSerializable<C
      * @throws IOException If an error occurs while reading the CloudValidationUpdateProperties.
      */
     public static CloudValidationUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudValidationUpdateProperties deserializedCloudValidationUpdateProperties
-                = new CloudValidationUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.platformvalidation.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudValidationUpdateProperties::new, (deserializedCloudValidationUpdateProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedCloudValidationUpdateProperties.description = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudValidationUpdateProperties;
-        });
+            });
     }
 }

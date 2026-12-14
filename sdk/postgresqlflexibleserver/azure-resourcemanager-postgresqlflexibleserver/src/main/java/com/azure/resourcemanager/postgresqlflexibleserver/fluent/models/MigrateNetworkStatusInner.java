@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.NetworkMigrationState;
 import java.io.IOException;
@@ -100,12 +99,8 @@ public final class MigrateNetworkStatusInner implements JsonSerializable<Migrate
      * @throws IOException If an error occurs while reading the MigrateNetworkStatusInner.
      */
     public static MigrateNetworkStatusInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MigrateNetworkStatusInner deserializedMigrateNetworkStatusInner = new MigrateNetworkStatusInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MigrateNetworkStatusInner::new, (deserializedMigrateNetworkStatusInner, fieldName, reader) -> {
                 if ("subscriptionId".equals(fieldName)) {
                     deserializedMigrateNetworkStatusInner.subscriptionId = reader.getString();
                 } else if ("resourceGroupName".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class MigrateNetworkStatusInner implements JsonSerializable<Migrate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMigrateNetworkStatusInner;
-        });
+            });
     }
 }

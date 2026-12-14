@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datatransfer.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,21 +66,14 @@ public final class ConnectionIdList implements JsonSerializable<ConnectionIdList
      * @throws IOException If an error occurs while reading the ConnectionIdList.
      */
     public static ConnectionIdList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectionIdList deserializedConnectionIdList = new ConnectionIdList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectionIdList::new, (deserializedConnectionIdList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<String> value = reader.readArray(reader1 -> reader1.getString());
                     deserializedConnectionIdList.value = value;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectionIdList;
-        });
+            });
     }
 }

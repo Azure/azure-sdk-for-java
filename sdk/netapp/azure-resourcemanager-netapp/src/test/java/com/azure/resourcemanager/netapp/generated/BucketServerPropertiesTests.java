@@ -13,21 +13,21 @@ public final class BucketServerPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BucketServerProperties model = BinaryData.fromString(
-            "{\"fqdn\":\"jchrdgoihxumw\",\"certificateCommonName\":\"ond\",\"certificateExpiryDate\":\"2021-03-20T06:57:53Z\",\"ipAddress\":\"udfdlwgg\",\"certificateObject\":\"sb\",\"onCertificateConflictAction\":\"Fail\"}")
+            "{\"fqdn\":\"jxakv\",\"certificateCommonName\":\"gslordilmyww\",\"certificateExpiryDate\":\"2021-05-30T05:31:16Z\",\"ipAddress\":\"xnyed\",\"certificateObject\":\"gyvudtjuewbc\",\"onCertificateConflictAction\":\"Update\"}")
             .toObject(BucketServerProperties.class);
-        Assertions.assertEquals("jchrdgoihxumw", model.fqdn());
-        Assertions.assertEquals("sb", model.certificateObject());
-        Assertions.assertEquals(OnCertificateConflictAction.FAIL, model.onCertificateConflictAction());
+        Assertions.assertEquals("jxakv", model.fqdn());
+        Assertions.assertEquals("gyvudtjuewbc", model.certificateObject());
+        Assertions.assertEquals(OnCertificateConflictAction.UPDATE, model.onCertificateConflictAction());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BucketServerProperties model = new BucketServerProperties().withFqdn("jchrdgoihxumw")
-            .withCertificateObject("sb")
-            .withOnCertificateConflictAction(OnCertificateConflictAction.FAIL);
+        BucketServerProperties model = new BucketServerProperties().withFqdn("jxakv")
+            .withCertificateObject("gyvudtjuewbc")
+            .withOnCertificateConflictAction(OnCertificateConflictAction.UPDATE);
         model = BinaryData.fromObject(model).toObject(BucketServerProperties.class);
-        Assertions.assertEquals("jchrdgoihxumw", model.fqdn());
-        Assertions.assertEquals("sb", model.certificateObject());
-        Assertions.assertEquals(OnCertificateConflictAction.FAIL, model.onCertificateConflictAction());
+        Assertions.assertEquals("jxakv", model.fqdn());
+        Assertions.assertEquals("gyvudtjuewbc", model.certificateObject());
+        Assertions.assertEquals(OnCertificateConflictAction.UPDATE, model.onCertificateConflictAction());
     }
 }

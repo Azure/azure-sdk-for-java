@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDiskConfiguration;
 import java.io.IOException;
@@ -60,13 +59,9 @@ public final class SapDiskConfigurationsResultInner implements JsonSerializable<
      * @throws IOException If an error occurs while reading the SapDiskConfigurationsResultInner.
      */
     public static SapDiskConfigurationsResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SapDiskConfigurationsResultInner deserializedSapDiskConfigurationsResultInner
-                = new SapDiskConfigurationsResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
+            jsonReader, SapDiskConfigurationsResultInner::new,
+            (deserializedSapDiskConfigurationsResultInner, fieldName, reader) -> {
                 if ("volumeConfigurations".equals(fieldName)) {
                     Map<String, SapDiskConfiguration> volumeConfigurations
                         = reader.readMap(reader1 -> SapDiskConfiguration.fromJson(reader1));
@@ -74,9 +69,6 @@ public final class SapDiskConfigurationsResultInner implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSapDiskConfigurationsResultInner;
-        });
+            });
     }
 }

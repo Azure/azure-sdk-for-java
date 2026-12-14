@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.FleetspacePropertiesFleetspaceApiKind;
 import com.azure.resourcemanager.cosmos.models.FleetspacePropertiesServiceTier;
@@ -179,12 +178,8 @@ public final class FleetspaceProperties implements JsonSerializable<FleetspacePr
      * @throws IOException If an error occurs while reading the FleetspaceProperties.
      */
     public static FleetspaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FleetspaceProperties deserializedFleetspaceProperties = new FleetspaceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FleetspaceProperties::new, (deserializedFleetspaceProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedFleetspaceProperties.provisioningState = Status.fromString(reader.getString());
                 } else if ("fleetspaceApiKind".equals(fieldName)) {
@@ -202,9 +197,6 @@ public final class FleetspaceProperties implements JsonSerializable<FleetspacePr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFleetspaceProperties;
-        });
+            });
     }
 }

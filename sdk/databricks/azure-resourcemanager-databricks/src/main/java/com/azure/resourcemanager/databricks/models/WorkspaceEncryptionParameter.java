@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databricks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class WorkspaceEncryptionParameter implements JsonSerializable<Work
      * @throws IOException If an error occurs while reading the WorkspaceEncryptionParameter.
      */
     public static WorkspaceEncryptionParameter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceEncryptionParameter deserializedWorkspaceEncryptionParameter = new WorkspaceEncryptionParameter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkspaceEncryptionParameter::new, (deserializedWorkspaceEncryptionParameter, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedWorkspaceEncryptionParameter.type = CustomParameterType.fromString(reader.getString());
                 } else if ("value".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class WorkspaceEncryptionParameter implements JsonSerializable<Work
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkspaceEncryptionParameter;
-        });
+            });
     }
 }

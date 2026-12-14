@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.DateTimeRfc1123;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.iothub.models.JobStatus;
 import com.azure.resourcemanager.iothub.models.JobType;
@@ -162,12 +161,8 @@ public final class JobResponseInner implements JsonSerializable<JobResponseInner
      * @throws IOException If an error occurs while reading the JobResponseInner.
      */
     public static JobResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JobResponseInner deserializedJobResponseInner = new JobResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            JobResponseInner::new, (deserializedJobResponseInner, fieldName, reader) -> {
                 if ("jobId".equals(fieldName)) {
                     deserializedJobResponseInner.jobId = reader.getString();
                 } else if ("startTimeUtc".equals(fieldName)) {
@@ -189,9 +184,6 @@ public final class JobResponseInner implements JsonSerializable<JobResponseInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJobResponseInner;
-        });
+            });
     }
 }

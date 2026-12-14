@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabricmanagedclusters.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.servicefabricmanagedclusters.models.VMSize;
 import java.io.IOException;
@@ -97,12 +96,8 @@ public final class ManagedVMSizeInner implements JsonSerializable<ManagedVMSizeI
      * @throws IOException If an error occurs while reading the ManagedVMSizeInner.
      */
     public static ManagedVMSizeInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedVMSizeInner deserializedManagedVMSizeInner = new ManagedVMSizeInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ManagedVMSizeInner::new, (deserializedManagedVMSizeInner, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedManagedVMSizeInner.properties = VMSize.fromJson(reader);
                 } else if ("id".equals(fieldName)) {
@@ -114,9 +109,6 @@ public final class ManagedVMSizeInner implements JsonSerializable<ManagedVMSizeI
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedVMSizeInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.tasks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class AuthInfoUpdateParameters implements JsonSerializable<AuthInfo
      * @throws IOException If an error occurs while reading the AuthInfoUpdateParameters.
      */
     public static AuthInfoUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AuthInfoUpdateParameters deserializedAuthInfoUpdateParameters = new AuthInfoUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AuthInfoUpdateParameters::new, (deserializedAuthInfoUpdateParameters, fieldName, reader) -> {
                 if ("tokenType".equals(fieldName)) {
                     deserializedAuthInfoUpdateParameters.tokenType = TokenType.fromString(reader.getString());
                 } else if ("token".equals(fieldName)) {
@@ -189,9 +184,6 @@ public final class AuthInfoUpdateParameters implements JsonSerializable<AuthInfo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAuthInfoUpdateParameters;
-        });
+            });
     }
 }

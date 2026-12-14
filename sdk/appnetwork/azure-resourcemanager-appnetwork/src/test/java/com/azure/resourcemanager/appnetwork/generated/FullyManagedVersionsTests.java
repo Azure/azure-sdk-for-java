@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Assertions;
 public final class FullyManagedVersionsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        FullyManagedVersions model = BinaryData
-            .fromString("{\"releaseChannels\":[{\"releaseChannel\":\"rywn\",\"version\":\"zoqftiyqzrnkcqvy\"}]}")
+        FullyManagedVersions model = BinaryData.fromString(
+            "{\"releaseChannels\":[{\"releaseChannel\":\"mjmwvvjektcx\",\"version\":\"enhwlrs\"},{\"releaseChannel\":\"frzpwvlqdqgb\",\"version\":\"qylihkaetckt\"},{\"releaseChannel\":\"fcivfsnkym\",\"version\":\"ctq\"}]}")
             .toObject(FullyManagedVersions.class);
-        Assertions.assertEquals("rywn", model.releaseChannels().get(0).releaseChannel());
-        Assertions.assertEquals("zoqftiyqzrnkcqvy", model.releaseChannels().get(0).version());
+        Assertions.assertEquals("mjmwvvjektcx", model.releaseChannels().get(0).releaseChannel());
+        Assertions.assertEquals("enhwlrs", model.releaseChannels().get(0).version());
     }
 }

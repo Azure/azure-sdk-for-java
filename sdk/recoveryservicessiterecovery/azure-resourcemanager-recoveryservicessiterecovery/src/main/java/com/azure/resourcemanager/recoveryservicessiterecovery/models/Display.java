@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -135,12 +134,8 @@ public final class Display implements JsonSerializable<Display> {
      * @throws IOException If an error occurs while reading the Display.
      */
     public static Display fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Display deserializedDisplay = new Display();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, Display::new, (deserializedDisplay, fieldName, reader) -> {
                 if ("provider".equals(fieldName)) {
                     deserializedDisplay.provider = reader.getString();
                 } else if ("resource".equals(fieldName)) {
@@ -152,9 +147,6 @@ public final class Display implements JsonSerializable<Display> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDisplay;
-        });
+            });
     }
 }

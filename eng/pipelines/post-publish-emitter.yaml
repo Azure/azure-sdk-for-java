@@ -73,6 +73,13 @@ jobs:
     inputs:
       versionSpec: '$(NodeVersion)'
 
+  - task: JavaToolInstaller@0
+    displayName: Use Java 17
+    inputs:
+      versionSpec: '17'
+      jdkArchitectureOption: x64
+      jdkSourceOption: PreInstalled
+
   - template: /eng/pipelines/templates/steps/maven-authenticate.yml
     parameters:
       SourceDirectory: $(Build.SourcesDirectory)
@@ -114,7 +121,7 @@ jobs:
   # Build the emitter dev package (.tgz) from the typespec-azure PR.
   # The run-all filter builds typespec-java and its workspace dependencies. The typespec-java
   # package build invokes its TypeScript build scripts, including build-generator.ts, which needs
-  # JDK 11+ and Maven. Pack separately so the .tgz is next to package.json for sync_emitter.py.
+  # JDK 17 and Maven. Pack separately so the .tgz is next to package.json for sync_emitter.py.
   - task: PowerShell@2
     retryCountOnTaskFailure: 1
     condition: and(succeeded(), eq('${{ parameters.EmitterVersion }}', 'none'))

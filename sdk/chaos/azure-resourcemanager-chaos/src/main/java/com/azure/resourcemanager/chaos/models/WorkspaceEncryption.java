@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -119,12 +118,8 @@ public final class WorkspaceEncryption implements JsonSerializable<WorkspaceEncr
      * @throws IOException If an error occurs while reading the WorkspaceEncryption.
      */
     public static WorkspaceEncryption fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceEncryption deserializedWorkspaceEncryption = new WorkspaceEncryption();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkspaceEncryption::new, (deserializedWorkspaceEncryption, fieldName, reader) -> {
                 if ("customerManagedKeyEncryption".equals(fieldName)) {
                     deserializedWorkspaceEncryption.customerManagedKeyEncryption
                         = WorkspaceCustomerManagedKeyEncryption.fromJson(reader);
@@ -136,9 +131,6 @@ public final class WorkspaceEncryption implements JsonSerializable<WorkspaceEncr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkspaceEncryption;
-        });
+            });
     }
 }

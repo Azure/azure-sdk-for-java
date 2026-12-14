@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class NSPConfigPerimeter implements JsonSerializable<NSPConfigPerim
      * @throws IOException If an error occurs while reading the NSPConfigPerimeter.
      */
     public static NSPConfigPerimeter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NSPConfigPerimeter deserializedNSPConfigPerimeter = new NSPConfigPerimeter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NSPConfigPerimeter::new, (deserializedNSPConfigPerimeter, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedNSPConfigPerimeter.id = reader.getString();
                 } else if ("perimeterGuid".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class NSPConfigPerimeter implements JsonSerializable<NSPConfigPerim
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNSPConfigPerimeter;
-        });
+            });
     }
 }

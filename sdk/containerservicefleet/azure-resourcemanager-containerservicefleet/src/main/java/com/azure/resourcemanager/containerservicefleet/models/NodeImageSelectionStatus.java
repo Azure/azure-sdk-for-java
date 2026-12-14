@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -55,12 +54,8 @@ public final class NodeImageSelectionStatus implements JsonSerializable<NodeImag
      * @throws IOException If an error occurs while reading the NodeImageSelectionStatus.
      */
     public static NodeImageSelectionStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NodeImageSelectionStatus deserializedNodeImageSelectionStatus = new NodeImageSelectionStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.readObject(
+            jsonReader, NodeImageSelectionStatus::new, (deserializedNodeImageSelectionStatus, fieldName, reader) -> {
                 if ("selectedNodeImageVersions".equals(fieldName)) {
                     List<NodeImageVersion> selectedNodeImageVersions
                         = reader.readArray(reader1 -> NodeImageVersion.fromJson(reader1));
@@ -68,9 +63,6 @@ public final class NodeImageSelectionStatus implements JsonSerializable<NodeImag
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNodeImageSelectionStatus;
-        });
+            });
     }
 }

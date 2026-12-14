@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AddressSpace;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -593,13 +592,9 @@ public final class VirtualNetworkPeeringPropertiesFormat
      * @throws IOException If an error occurs while reading the VirtualNetworkPeeringPropertiesFormat.
      */
     public static VirtualNetworkPeeringPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkPeeringPropertiesFormat deserializedVirtualNetworkPeeringPropertiesFormat
-                = new VirtualNetworkPeeringPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualNetworkPeeringPropertiesFormat::new,
+            (deserializedVirtualNetworkPeeringPropertiesFormat, fieldName, reader) -> {
                 if ("allowVirtualNetworkAccess".equals(fieldName)) {
                     deserializedVirtualNetworkPeeringPropertiesFormat.allowVirtualNetworkAccess
                         = reader.getNullable(JsonReader::getBoolean);
@@ -661,9 +656,6 @@ public final class VirtualNetworkPeeringPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkPeeringPropertiesFormat;
-        });
+            });
     }
 }

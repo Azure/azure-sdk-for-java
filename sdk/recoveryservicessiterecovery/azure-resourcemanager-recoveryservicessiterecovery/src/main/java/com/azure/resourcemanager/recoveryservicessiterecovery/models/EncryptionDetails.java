@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -99,12 +98,8 @@ public final class EncryptionDetails implements JsonSerializable<EncryptionDetai
      * @throws IOException If an error occurs while reading the EncryptionDetails.
      */
     public static EncryptionDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EncryptionDetails deserializedEncryptionDetails = new EncryptionDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, EncryptionDetails::new, (deserializedEncryptionDetails, fieldName, reader) -> {
                 if ("kekState".equals(fieldName)) {
                     deserializedEncryptionDetails.kekState = reader.getString();
                 } else if ("kekCertThumbprint".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class EncryptionDetails implements JsonSerializable<EncryptionDetai
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEncryptionDetails;
-        });
+            });
     }
 }

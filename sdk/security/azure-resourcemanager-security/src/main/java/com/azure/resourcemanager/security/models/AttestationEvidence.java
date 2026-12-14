@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class AttestationEvidence implements JsonSerializable<AttestationEv
      * @throws IOException If an error occurs while reading the AttestationEvidence.
      */
     public static AttestationEvidence fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AttestationEvidence deserializedAttestationEvidence = new AttestationEvidence();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AttestationEvidence::new, (deserializedAttestationEvidence, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedAttestationEvidence.description = reader.getString();
                 } else if ("sourceUrl".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class AttestationEvidence implements JsonSerializable<AttestationEv
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAttestationEvidence;
-        });
+            });
     }
 }

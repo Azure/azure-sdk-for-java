@@ -23,7 +23,7 @@ public final class NetAppResourcesUpdateNetworkSiblingSetMockTests {
     @Test
     public void testUpdateNetworkSiblingSet() throws Exception {
         String responseStr
-            = "{\"networkSiblingSetId\":\"pweryekzk\",\"subnetId\":\"meottawj\",\"networkSiblingSetStateId\":\"sxwwhnhjtf\",\"networkFeatures\":\"Basic\",\"provisioningState\":\"Succeeded\",\"nicInfoList\":[{\"ipAddress\":\"jpnwynudql\",\"volumeResourceIds\":[\"auzpjlx\",\"ehuxiqhzlraym\"]}]}";
+            = "{\"networkSiblingSetId\":\"cvjdrqcrjidhft\",\"subnetId\":\"vhdxlwyo\",\"networkSiblingSetStateId\":\"fqz\",\"networkFeatures\":\"Standard\",\"provisioningState\":\"Failed\",\"nicInfoList\":[{\"ipAddress\":\"hafratqxm\",\"volumeResourceIds\":[\"oum\",\"znv\",\"l\"]}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,17 +33,17 @@ public final class NetAppResourcesUpdateNetworkSiblingSetMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         NetworkSiblingSet response = manager.netAppResources()
-            .updateNetworkSiblingSet("kn",
-                new UpdateNetworkSiblingSetRequest().withNetworkSiblingSetId("rwzawnvs")
-                    .withSubnetId("cfhzagxnvhycv")
-                    .withNetworkSiblingSetStateId("imwrzregzgyufu")
+            .updateNetworkSiblingSet("uyem",
+                new UpdateNetworkSiblingSetRequest().withNetworkSiblingSetId("owuowh")
+                    .withSubnetId("xlnwyrmouvblgmo")
+                    .withNetworkSiblingSetStateId("zkltrfowtdvrfmv")
                     .withNetworkFeatures(NetworkFeatures.BASIC),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("pweryekzk", response.networkSiblingSetId());
-        Assertions.assertEquals("meottawj", response.subnetId());
-        Assertions.assertEquals("sxwwhnhjtf", response.networkSiblingSetStateId());
-        Assertions.assertEquals(NetworkFeatures.BASIC, response.networkFeatures());
-        Assertions.assertEquals("auzpjlx", response.nicInfoList().get(0).volumeResourceIds().get(0));
+        Assertions.assertEquals("cvjdrqcrjidhft", response.networkSiblingSetId());
+        Assertions.assertEquals("vhdxlwyo", response.subnetId());
+        Assertions.assertEquals("fqz", response.networkSiblingSetStateId());
+        Assertions.assertEquals(NetworkFeatures.STANDARD, response.networkFeatures());
+        Assertions.assertEquals("oum", response.nicInfoList().get(0).volumeResourceIds().get(0));
     }
 }

@@ -264,20 +264,24 @@ public final class BatchJobScheduleStatistics implements JsonSerializable<BatchJ
                 } else if ("wallClockTime".equals(fieldName)) {
                     wallClockTime = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
                 } else if ("readIOps".equals(fieldName)) {
-                    readIops = reader.getNullable(nonNullReader -> Long.parseLong(nonNullReader.getString()));
+                    readIops
+                        = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("writeIOps".equals(fieldName)) {
-                    writeIops = reader.getNullable(nonNullReader -> Long.parseLong(nonNullReader.getString()));
+                    writeIops
+                        = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("readIOGiB".equals(fieldName)) {
                     readIoGiB = reader.getDouble();
                 } else if ("writeIOGiB".equals(fieldName)) {
                     writeIoGiB = reader.getDouble();
                 } else if ("numSucceededTasks".equals(fieldName)) {
                     succeededTasksCount
-                        = reader.getNullable(nonNullReader -> Long.parseLong(nonNullReader.getString()));
+                        = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("numFailedTasks".equals(fieldName)) {
-                    failedTasksCount = reader.getNullable(nonNullReader -> Long.parseLong(nonNullReader.getString()));
+                    failedTasksCount
+                        = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("numTaskRetries".equals(fieldName)) {
-                    taskRetriesCount = reader.getNullable(nonNullReader -> Long.parseLong(nonNullReader.getString()));
+                    taskRetriesCount
+                        = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("waitTime".equals(fieldName)) {
                     waitTime = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
                 } else {

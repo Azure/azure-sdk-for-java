@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -457,12 +456,8 @@ public final class ExportPolicyRule implements JsonSerializable<ExportPolicyRule
      * @throws IOException If an error occurs while reading the ExportPolicyRule.
      */
     public static ExportPolicyRule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExportPolicyRule deserializedExportPolicyRule = new ExportPolicyRule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExportPolicyRule::new, (deserializedExportPolicyRule, fieldName, reader) -> {
                 if ("ruleIndex".equals(fieldName)) {
                     deserializedExportPolicyRule.ruleIndex = reader.getNullable(JsonReader::getInt);
                 } else if ("unixReadOnly".equals(fieldName)) {
@@ -496,9 +491,6 @@ public final class ExportPolicyRule implements JsonSerializable<ExportPolicyRule
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExportPolicyRule;
-        });
+            });
     }
 }

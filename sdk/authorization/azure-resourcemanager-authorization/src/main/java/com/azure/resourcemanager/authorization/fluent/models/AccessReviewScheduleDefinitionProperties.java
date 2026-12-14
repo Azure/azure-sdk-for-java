@@ -7,7 +7,6 @@ package com.azure.resourcemanager.authorization.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.authorization.models.AccessReviewActorIdentityType;
 import com.azure.resourcemanager.authorization.models.AccessReviewRecurrencePatternType;
@@ -825,13 +824,9 @@ public final class AccessReviewScheduleDefinitionProperties
      * @throws IOException If an error occurs while reading the AccessReviewScheduleDefinitionProperties.
      */
     public static AccessReviewScheduleDefinitionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessReviewScheduleDefinitionProperties deserializedAccessReviewScheduleDefinitionProperties
-                = new AccessReviewScheduleDefinitionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessReviewScheduleDefinitionProperties::new,
+            (deserializedAccessReviewScheduleDefinitionProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedAccessReviewScheduleDefinitionProperties.displayName = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -868,9 +863,6 @@ public final class AccessReviewScheduleDefinitionProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessReviewScheduleDefinitionProperties;
-        });
+            });
     }
 }

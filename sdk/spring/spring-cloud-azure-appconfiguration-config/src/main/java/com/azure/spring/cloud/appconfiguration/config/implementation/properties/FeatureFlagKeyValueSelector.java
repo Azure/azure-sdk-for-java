@@ -2,12 +2,7 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.appconfiguration.config.implementation.properties;
 
-import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.EMPTY_LABEL;
-import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.LABEL_SEPARATOR;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
@@ -23,11 +18,6 @@ import jakarta.annotation.PostConstruct;
 public final class FeatureFlagKeyValueSelector {
 
     /**
-     * Sentinel array representing the empty (no label) value.
-     */
-    private static final String[] EMPTY_LABEL_ARRAY = { EMPTY_LABEL };
-
-    /**
      * Filters feature flags by key suffix, appended after the
      * {@code .appconfig.featureflag/} prefix. When empty, all feature flags
      * are loaded.
@@ -40,9 +30,9 @@ public final class FeatureFlagKeyValueSelector {
     private String nameFilter;
 
     /**
-     * Filters feature flags by label. When unset, only feature flags with no
-     * label are loaded. Multiple labels can be specified as a comma-separated
-     * string. Must not contain asterisks ({@code *}).
+     * Filters feature flags by label. When unset, defaults to the active Spring
+     * profiles, or no label if no profiles are active. Multiple labels can be
+     * specified as a comma-separated string. Must not contain asterisks ({@code *}).
      */
     private String labelFilter;
 
@@ -107,27 +97,15 @@ public final class FeatureFlagKeyValueSelector {
      * set, falls back to the active Spring profiles in their configured order.
      * If neither is available, returns the empty-label sentinel.
      *
+     * Later configured labels or profiles have higher priority. An explicit empty
+     * filter selects only the empty label, even when profiles are active.
+     * Repeated labels are preserved and loaded in their configured order.
+     *
      * @param profiles the active Spring profiles to use as a fallback
-     * @return an array of resolved labels, ordered from lowest to highest priority
+     * @return an array of resolved labels in load order, from lowest to highest priority
      */
     public String[] getLabelFilter(List<String> profiles) {
-        if (labelFilter == null && !profiles.isEmpty()) {
-            return profiles.toArray(String[]::new);
-        } else if (!StringUtils.hasText(labelFilter)) {
-            return EMPTY_LABEL_ARRAY;
-        }
-
-        // The use of trim makes label= dev,prod and label= dev, prod equal.
-        List<String> labels = Arrays.stream(labelFilter.split(LABEL_SEPARATOR))
-            .map(this::mapLabel)
-            .distinct()
-            .collect(Collectors.toList());
-
-        if (labelFilter.endsWith(",")) {
-            labels.add(EMPTY_LABEL);
-        }
-
-        return labels.toArray(String[]::new);
+        return LabelFilterResolver.resolve(labelFilter, profiles);
     }
 
     /**
@@ -183,12 +161,5 @@ public final class FeatureFlagKeyValueSelector {
             Assert.isTrue(!labelFilter.contains("*"), "LabelFilter must not contain asterisk(*)");
         }
         ValidationUtil.validateTagsFilter(tagsFilter);
-    }
-
-    private String mapLabel(String label) {
-        if (label == null || "".equals(label) || EMPTY_LABEL.equals(label)) {
-            return EMPTY_LABEL;
-        }
-        return label.trim();
     }
 }

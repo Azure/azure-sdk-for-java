@@ -216,7 +216,7 @@ class FeatureFlagClientTest {
             .setLabelFilter("production")
             .setTagsFilter(Arrays.asList("team=platform", "stage=preview"))
             .setFields(FeatureFlagFields.NAME, FeatureFlagFields.ENABLED)
-            .setAcceptDatetime(OffsetDateTime.parse("2026-10-01T10:00:00Z"))
+            .setAcceptDateTime(OffsetDateTime.parse("2026-10-01T10:00:00Z"))
             .setMatchConditions(Arrays.asList(new MatchConditions().setIfNoneMatch("page0"),
                 new MatchConditions().setIfNoneMatch("page1")));
         List<PagedResponse<FeatureFlag>> pages = new ArrayList<>();

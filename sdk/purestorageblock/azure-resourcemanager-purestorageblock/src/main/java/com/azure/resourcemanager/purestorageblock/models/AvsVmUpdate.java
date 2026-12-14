@@ -7,7 +7,6 @@ package com.azure.resourcemanager.purestorageblock.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class AvsVmUpdate implements JsonSerializable<AvsVmUpdate> {
      * @throws IOException If an error occurs while reading the AvsVmUpdate.
      */
     public static AvsVmUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AvsVmUpdate deserializedAvsVmUpdate = new AvsVmUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AvsVmUpdate::new, (deserializedAvsVmUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedAvsVmUpdate.properties = AvsVmUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAvsVmUpdate;
-        });
+            });
     }
 }

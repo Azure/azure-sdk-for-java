@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -84,13 +83,9 @@ public final class SoftDeletedSqlDatabaseProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the SoftDeletedSqlDatabaseProperties.
      */
     public static SoftDeletedSqlDatabaseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SoftDeletedSqlDatabaseProperties deserializedSoftDeletedSqlDatabaseProperties
-                = new SoftDeletedSqlDatabaseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SoftDeletedSqlDatabaseProperties::new,
+            (deserializedSoftDeletedSqlDatabaseProperties, fieldName, reader) -> {
                 if ("softDeletionMetadata".equals(fieldName)) {
                     deserializedSoftDeletedSqlDatabaseProperties.softDeletionMetadata
                         = SoftDeletionMetadata.fromJson(reader);
@@ -100,9 +95,6 @@ public final class SoftDeletedSqlDatabaseProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSoftDeletedSqlDatabaseProperties;
-        });
+            });
     }
 }

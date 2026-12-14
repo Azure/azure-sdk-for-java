@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networkcloud.implementation;
 
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networkcloud.fluent.BareMetalMachinesClient;
@@ -473,6 +474,8 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get properties of the provided bare metal machine.
      * 
@@ -487,11 +490,10 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BareMetalMachineInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -510,35 +512,15 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get properties of the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of the provided bare metal machine along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BareMetalMachineInner> getByResourceGroupWithResponse(String resourceGroupName,
         String bareMetalMachineName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get properties of the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of the provided bare metal machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BareMetalMachineInner getByResourceGroup(String resourceGroupName, String bareMetalMachineName) {
         return getByResourceGroupWithResponse(resourceGroupName, bareMetalMachineName, Context.NONE).getValue();
@@ -565,13 +547,11 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName, BareMetalMachineInner bareMetalMachineParameters, String ifMatch,
         String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch,
-                contentType, accept, bareMetalMachineParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, bareMetalMachineParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -593,11 +573,8 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineInner bareMetalMachineParameters, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, contentType,
-            accept, bareMetalMachineParameters, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachineParameters, ifMatch,
+            ifNoneMatch, Context.NONE);
     }
 
     /**
@@ -620,11 +597,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineInner bareMetalMachineParameters, String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, contentType,
-            accept, bareMetalMachineParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, APPLICATION_JSON, bareMetalMachineParameters, context);
     }
 
     /**
@@ -678,72 +653,17 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Create a new bare metal machine or update the properties of the existing one. All customer initiated requests
-     * will be rejected as the life cycle of this resource is managed by the system.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bareMetalMachine represents the physical machine in the rack.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<BareMetalMachineInner>, BareMetalMachineInner> beginCreateOrUpdate(
-        String resourceGroupName, String bareMetalMachineName, BareMetalMachineInner bareMetalMachineParameters,
-        String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, bareMetalMachineName,
-            bareMetalMachineParameters, ifMatch, ifNoneMatch);
-        return this.client.<BareMetalMachineInner, BareMetalMachineInner>getLroResult(response,
-            BareMetalMachineInner.class, BareMetalMachineInner.class, Context.NONE);
-    }
-
-    /**
-     * Create a new bare metal machine or update the properties of the existing one. All customer initiated requests
-     * will be rejected as the life cycle of this resource is managed by the system.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bareMetalMachine represents the physical machine in the rack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BareMetalMachineInner>, BareMetalMachineInner> beginCreateOrUpdate(
         String resourceGroupName, String bareMetalMachineName, BareMetalMachineInner bareMetalMachineParameters) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, bareMetalMachineName,
-            bareMetalMachineParameters, ifMatch, ifNoneMatch);
-        return this.client.<BareMetalMachineInner, BareMetalMachineInner>getLroResult(response,
-            BareMetalMachineInner.class, BareMetalMachineInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, bareMetalMachineName, bareMetalMachineParameters, ifMatch,
+            ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Create a new bare metal machine or update the properties of the existing one. All customer initiated requests
-     * will be rejected as the life cycle of this resource is managed by the system.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bareMetalMachine represents the physical machine in the rack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BareMetalMachineInner>, BareMetalMachineInner> beginCreateOrUpdate(
         String resourceGroupName, String bareMetalMachineName, BareMetalMachineInner bareMetalMachineParameters,
@@ -798,49 +718,22 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             ifNoneMatch).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a new bare metal machine or update the properties of the existing one. All customer initiated requests
-     * will be rejected as the life cycle of this resource is managed by the system.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return bareMetalMachine represents the physical machine in the rack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BareMetalMachineInner createOrUpdate(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineInner bareMetalMachineParameters) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        return beginCreateOrUpdate(resourceGroupName, bareMetalMachineName, bareMetalMachineParameters, ifMatch,
-            ifNoneMatch).getFinalResult();
+        return createOrUpdate(resourceGroupName, bareMetalMachineName, bareMetalMachineParameters, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Create a new bare metal machine or update the properties of the existing one. All customer initiated requests
-     * will be rejected as the life cycle of this resource is managed by the system.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return bareMetalMachine represents the physical machine in the rack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BareMetalMachineInner createOrUpdate(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineInner bareMetalMachineParameters, String ifMatch, String ifNoneMatch, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, bareMetalMachineName, bareMetalMachineParameters, ifMatch,
-            ifNoneMatch, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, bareMetalMachineName,
+            bareMetalMachineParameters, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -864,12 +757,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName, String ifMatch, String ifNoneMatch,
         BareMetalMachinePatchParameters bareMetalMachineUpdateParameters) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, accept,
-                bareMetalMachineUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, bareMetalMachineUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -891,9 +781,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String bareMetalMachineName,
         String ifMatch, String ifNoneMatch, BareMetalMachinePatchParameters bareMetalMachineUpdateParameters) {
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, accept,
+        return updateWithResponse(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch,
             bareMetalMachineUpdateParameters, Context.NONE);
     }
 
@@ -918,10 +806,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String bareMetalMachineName,
         String ifMatch, String ifNoneMatch, BareMetalMachinePatchParameters bareMetalMachineUpdateParameters,
         Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, accept,
-            bareMetalMachineUpdateParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, bareMetalMachineUpdateParameters, context);
     }
 
     /**
@@ -975,72 +862,18 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Patch properties of the provided bare metal machine, or update tags associated with the bare metal machine.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param bareMetalMachineUpdateParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bareMetalMachine represents the physical machine in the rack.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<BareMetalMachineInner>, BareMetalMachineInner> beginUpdate(String resourceGroupName,
-        String bareMetalMachineName, String ifMatch, String ifNoneMatch,
-        BareMetalMachinePatchParameters bareMetalMachineUpdateParameters) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, bareMetalMachineName, ifMatch,
-            ifNoneMatch, bareMetalMachineUpdateParameters);
-        return this.client.<BareMetalMachineInner, BareMetalMachineInner>getLroResult(response,
-            BareMetalMachineInner.class, BareMetalMachineInner.class, Context.NONE);
-    }
-
-    /**
-     * Patch properties of the provided bare metal machine, or update tags associated with the bare metal machine.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bareMetalMachine represents the physical machine in the rack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BareMetalMachineInner>, BareMetalMachineInner> beginUpdate(String resourceGroupName,
         String bareMetalMachineName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
         final BareMetalMachinePatchParameters bareMetalMachineUpdateParameters = null;
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, bareMetalMachineName, ifMatch,
-            ifNoneMatch, bareMetalMachineUpdateParameters);
-        return this.client.<BareMetalMachineInner, BareMetalMachineInner>getLroResult(response,
-            BareMetalMachineInner.class, BareMetalMachineInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch,
+            bareMetalMachineUpdateParameters, Context.NONE);
     }
 
-    /**
-     * Patch properties of the provided bare metal machine, or update tags associated with the bare metal machine.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param bareMetalMachineUpdateParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bareMetalMachine represents the physical machine in the rack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BareMetalMachineInner>, BareMetalMachineInner> beginUpdate(String resourceGroupName,
         String bareMetalMachineName, String ifMatch, String ifNoneMatch,
@@ -1094,48 +927,22 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             bareMetalMachineUpdateParameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Patch properties of the provided bare metal machine, or update tags associated with the bare metal machine.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return bareMetalMachine represents the physical machine in the rack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BareMetalMachineInner update(String resourceGroupName, String bareMetalMachineName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
         final BareMetalMachinePatchParameters bareMetalMachineUpdateParameters = null;
-        return beginUpdate(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch,
-            bareMetalMachineUpdateParameters).getFinalResult();
+        return update(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, bareMetalMachineUpdateParameters,
+            Context.NONE);
     }
 
-    /**
-     * Patch properties of the provided bare metal machine, or update tags associated with the bare metal machine.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param bareMetalMachineUpdateParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return bareMetalMachine represents the physical machine in the rack.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BareMetalMachineInner update(String resourceGroupName, String bareMetalMachineName, String ifMatch,
         String ifNoneMatch, BareMetalMachinePatchParameters bareMetalMachineUpdateParameters, Context context) {
-        return beginUpdate(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch,
-            bareMetalMachineUpdateParameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, bareMetalMachineName, ifMatch,
+            ifNoneMatch, bareMetalMachineUpdateParameters, context));
     }
 
     /**
@@ -1156,9 +963,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName, String ifMatch, String ifNoneMatch) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1179,9 +986,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String bareMetalMachineName,
         String ifMatch, String ifNoneMatch) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, Context.NONE);
     }
 
     /**
@@ -1252,65 +1057,15 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Delete the provided bare metal machine. All customer initiated requests will be rejected as the life cycle of
-     * this resource is managed by the system.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String bareMetalMachineName,
-        String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Delete the provided bare metal machine. All customer initiated requests will be rejected as the life cycle of
-     * this resource is managed by the system.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String bareMetalMachineName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Delete the provided bare metal machine. All customer initiated requests will be rejected as the life cycle of
-     * this resource is managed by the system.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String bareMetalMachineName,
         String ifMatch, String ifNoneMatch, Context context) {
@@ -1360,42 +1115,20 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the provided bare metal machine. All customer initiated requests will be rejected as the life cycle of
-     * this resource is managed by the system.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String bareMetalMachineName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        beginDelete(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch).getFinalResult();
+        delete(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Delete the provided bare metal machine. All customer initiated requests will be rejected as the life cycle of
-     * this resource is managed by the system.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String bareMetalMachineName, String ifMatch, String ifNoneMatch,
         Context context) {
-        beginDelete(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, bareMetalMachineName, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -1414,13 +1147,12 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BareMetalMachineInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, top, skipToken, accept, context))
-            .<PagedResponse<BareMetalMachineInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1468,29 +1200,6 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
      * This is used for paging through large result sets.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of bare metal machines in the provided resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BareMetalMachineInner> listByResourceGroupSinglePage(String resourceGroupName, Integer top,
-        String skipToken) {
-        final String accept = "application/json";
-        Response<BareMetalMachineList> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, top, skipToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get a list of bare metal machines in the provided resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1500,46 +1209,21 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BareMetalMachineInner> listByResourceGroupSinglePage(String resourceGroupName, Integer top,
         String skipToken, Context context) {
-        final String accept = "application/json";
         Response<BareMetalMachineList> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get a list of bare metal machines in the provided resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of bare metal machines in the provided resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<BareMetalMachineInner> listByResourceGroup(String resourceGroupName) {
         final Integer top = null;
         final String skipToken = null;
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, top, skipToken),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, top, skipToken, Context.NONE);
     }
 
-    /**
-     * Get a list of bare metal machines in the provided resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of bare metal machines in the provided resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<BareMetalMachineInner> listByResourceGroup(String resourceGroupName, Integer top,
         String skipToken, Context context) {
@@ -1561,13 +1245,12 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BareMetalMachineInner>> listSinglePageAsync(Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), top, skipToken, accept, context))
-            .<PagedResponse<BareMetalMachineInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), top,
+                    skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1608,26 +1291,6 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
      * This is used for paging through large result sets.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of bare metal machines in the provided subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BareMetalMachineInner> listSinglePage(Integer top, String skipToken) {
-        final String accept = "application/json";
-        Response<BareMetalMachineList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), top, skipToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get a list of bare metal machines in the provided subscription.
-     * 
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1636,42 +1299,20 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BareMetalMachineInner> listSinglePage(Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<BareMetalMachineList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get a list of bare metal machines in the provided subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of bare metal machines in the provided subscription as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<BareMetalMachineInner> list() {
         final Integer top = null;
         final String skipToken = null;
-        return new PagedIterable<>(() -> listSinglePage(top, skipToken),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(top, skipToken, Context.NONE);
     }
 
-    /**
-     * Get a list of bare metal machines in the provided subscription.
-     * 
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of bare metal machines in the provided subscription as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<BareMetalMachineInner> list(Integer top, String skipToken, Context context) {
         return new PagedIterable<>(() -> listSinglePage(top, skipToken, context),
@@ -1692,11 +1333,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> cordonWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName, BareMetalMachineCordonParameters bareMetalMachineCordonParameters) {
-        return FluxUtil
-            .withContext(context -> service.cordon(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName,
-                bareMetalMachineCordonParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.cordon(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, bareMetalMachineCordonParameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1713,8 +1352,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> cordonWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineCordonParameters bareMetalMachineCordonParameters) {
-        return service.cordonSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, bareMetalMachineCordonParameters,
+        return cordonWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachineCordonParameters,
             Context.NONE);
     }
 
@@ -1781,58 +1419,15 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Cordon the provided bare metal machine's Kubernetes node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineCordonParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginCordon(String resourceGroupName,
-        String bareMetalMachineName, BareMetalMachineCordonParameters bareMetalMachineCordonParameters) {
-        Response<BinaryData> response
-            = cordonWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachineCordonParameters);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
-    }
-
-    /**
-     * Cordon the provided bare metal machine's Kubernetes node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginCordon(String resourceGroupName,
         String bareMetalMachineName) {
         final BareMetalMachineCordonParameters bareMetalMachineCordonParameters = null;
-        Response<BinaryData> response
-            = cordonWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachineCordonParameters);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginCordon(resourceGroupName, bareMetalMachineName, bareMetalMachineCordonParameters, Context.NONE);
     }
 
-    /**
-     * Cordon the provided bare metal machine's Kubernetes node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineCordonParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginCordon(String resourceGroupName,
         String bareMetalMachineName, BareMetalMachineCordonParameters bareMetalMachineCordonParameters,
@@ -1878,39 +1473,19 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Cordon the provided bare metal machine's Kubernetes node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult cordon(String resourceGroupName, String bareMetalMachineName) {
         final BareMetalMachineCordonParameters bareMetalMachineCordonParameters = null;
-        return beginCordon(resourceGroupName, bareMetalMachineName, bareMetalMachineCordonParameters).getFinalResult();
+        return cordon(resourceGroupName, bareMetalMachineName, bareMetalMachineCordonParameters, Context.NONE);
     }
 
-    /**
-     * Cordon the provided bare metal machine's Kubernetes node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineCordonParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult cordon(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineCordonParameters bareMetalMachineCordonParameters, Context context) {
-        return beginCordon(resourceGroupName, bareMetalMachineName, bareMetalMachineCordonParameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCordon(resourceGroupName, bareMetalMachineName, bareMetalMachineCordonParameters, context));
     }
 
     /**
@@ -1927,11 +1502,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> powerOffWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName, BareMetalMachinePowerOffParameters bareMetalMachinePowerOffParameters) {
-        return FluxUtil
-            .withContext(context -> service.powerOff(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName,
-                bareMetalMachinePowerOffParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.powerOff(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName,
+            bareMetalMachinePowerOffParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1948,9 +1521,8 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> powerOffWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachinePowerOffParameters bareMetalMachinePowerOffParameters) {
-        return service.powerOffSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName,
-            bareMetalMachinePowerOffParameters, Context.NONE);
+        return powerOffWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachinePowerOffParameters,
+            Context.NONE);
     }
 
     /**
@@ -2016,58 +1588,15 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Power off the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachinePowerOffParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginPowerOff(String resourceGroupName,
-        String bareMetalMachineName, BareMetalMachinePowerOffParameters bareMetalMachinePowerOffParameters) {
-        Response<BinaryData> response
-            = powerOffWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachinePowerOffParameters);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
-    }
-
-    /**
-     * Power off the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginPowerOff(String resourceGroupName,
         String bareMetalMachineName) {
         final BareMetalMachinePowerOffParameters bareMetalMachinePowerOffParameters = null;
-        Response<BinaryData> response
-            = powerOffWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachinePowerOffParameters);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginPowerOff(resourceGroupName, bareMetalMachineName, bareMetalMachinePowerOffParameters, Context.NONE);
     }
 
-    /**
-     * Power off the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachinePowerOffParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginPowerOff(String resourceGroupName,
         String bareMetalMachineName, BareMetalMachinePowerOffParameters bareMetalMachinePowerOffParameters,
@@ -2113,40 +1642,19 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Power off the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult powerOff(String resourceGroupName, String bareMetalMachineName) {
         final BareMetalMachinePowerOffParameters bareMetalMachinePowerOffParameters = null;
-        return beginPowerOff(resourceGroupName, bareMetalMachineName, bareMetalMachinePowerOffParameters)
-            .getFinalResult();
+        return powerOff(resourceGroupName, bareMetalMachineName, bareMetalMachinePowerOffParameters, Context.NONE);
     }
 
-    /**
-     * Power off the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachinePowerOffParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult powerOff(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachinePowerOffParameters bareMetalMachinePowerOffParameters, Context context) {
-        return beginPowerOff(resourceGroupName, bareMetalMachineName, bareMetalMachinePowerOffParameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginPowerOff(resourceGroupName, bareMetalMachineName, bareMetalMachinePowerOffParameters, context));
     }
 
     /**
@@ -2163,10 +1671,10 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> reimageWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName, BareMetalMachineReimageParameters body) {
-        return FluxUtil
-            .withContext(context -> service.reimage(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.reimage(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2183,8 +1691,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> reimageWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineReimageParameters body) {
-        return service.reimageSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, body, Context.NONE);
+        return reimageWithResponse(resourceGroupName, bareMetalMachineName, body, Context.NONE);
     }
 
     /**
@@ -2246,56 +1753,15 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Reimage the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginReimage(String resourceGroupName,
-        String bareMetalMachineName, BareMetalMachineReimageParameters body) {
-        Response<BinaryData> response = reimageWithResponse(resourceGroupName, bareMetalMachineName, body);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
-    }
-
-    /**
-     * Reimage the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginReimage(String resourceGroupName,
         String bareMetalMachineName) {
         final BareMetalMachineReimageParameters body = null;
-        Response<BinaryData> response = reimageWithResponse(resourceGroupName, bareMetalMachineName, body);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginReimage(resourceGroupName, bareMetalMachineName, body, Context.NONE);
     }
 
-    /**
-     * Reimage the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginReimage(String resourceGroupName,
         String bareMetalMachineName, BareMetalMachineReimageParameters body, Context context) {
@@ -2339,38 +1805,19 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Reimage the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult reimage(String resourceGroupName, String bareMetalMachineName) {
         final BareMetalMachineReimageParameters body = null;
-        return beginReimage(resourceGroupName, bareMetalMachineName, body).getFinalResult();
+        return reimage(resourceGroupName, bareMetalMachineName, body, Context.NONE);
     }
 
-    /**
-     * Reimage the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult reimage(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineReimageParameters body, Context context) {
-        return beginReimage(resourceGroupName, bareMetalMachineName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginReimage(resourceGroupName, bareMetalMachineName, body, context));
     }
 
     /**
@@ -2387,11 +1834,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> replaceWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName, BareMetalMachineReplaceParameters bareMetalMachineReplaceParameters) {
-        return FluxUtil
-            .withContext(context -> service.replace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName,
-                bareMetalMachineReplaceParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.replace(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, bareMetalMachineReplaceParameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -2408,8 +1853,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> replaceWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineReplaceParameters bareMetalMachineReplaceParameters) {
-        return service.replaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, bareMetalMachineReplaceParameters,
+        return replaceWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachineReplaceParameters,
             Context.NONE);
     }
 
@@ -2476,58 +1920,15 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Replace the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineReplaceParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginReplace(String resourceGroupName,
-        String bareMetalMachineName, BareMetalMachineReplaceParameters bareMetalMachineReplaceParameters) {
-        Response<BinaryData> response
-            = replaceWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachineReplaceParameters);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
-    }
-
-    /**
-     * Replace the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginReplace(String resourceGroupName,
         String bareMetalMachineName) {
         final BareMetalMachineReplaceParameters bareMetalMachineReplaceParameters = null;
-        Response<BinaryData> response
-            = replaceWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachineReplaceParameters);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginReplace(resourceGroupName, bareMetalMachineName, bareMetalMachineReplaceParameters, Context.NONE);
     }
 
-    /**
-     * Replace the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineReplaceParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginReplace(String resourceGroupName,
         String bareMetalMachineName, BareMetalMachineReplaceParameters bareMetalMachineReplaceParameters,
@@ -2573,40 +1974,19 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Replace the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult replace(String resourceGroupName, String bareMetalMachineName) {
         final BareMetalMachineReplaceParameters bareMetalMachineReplaceParameters = null;
-        return beginReplace(resourceGroupName, bareMetalMachineName, bareMetalMachineReplaceParameters)
-            .getFinalResult();
+        return replace(resourceGroupName, bareMetalMachineName, bareMetalMachineReplaceParameters, Context.NONE);
     }
 
-    /**
-     * Replace the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineReplaceParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult replace(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineReplaceParameters bareMetalMachineReplaceParameters, Context context) {
-        return beginReplace(resourceGroupName, bareMetalMachineName, bareMetalMachineReplaceParameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginReplace(resourceGroupName, bareMetalMachineName, bareMetalMachineReplaceParameters, context));
     }
 
     /**
@@ -2622,10 +2002,10 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName) {
-        return FluxUtil
-            .withContext(context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2640,8 +2020,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restartWithResponse(String resourceGroupName, String bareMetalMachineName) {
-        return service.restartSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, Context.NONE);
+        return restartWithResponse(resourceGroupName, bareMetalMachineName, Context.NONE);
     }
 
     /**
@@ -2681,35 +2060,14 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Restart the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginRestart(String resourceGroupName,
         String bareMetalMachineName) {
-        Response<BinaryData> response = restartWithResponse(resourceGroupName, bareMetalMachineName);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginRestart(resourceGroupName, bareMetalMachineName, Context.NONE);
     }
 
-    /**
-     * Restart the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginRestart(String resourceGroupName,
         String bareMetalMachineName, Context context) {
@@ -2734,35 +2092,16 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restart the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult restart(String resourceGroupName, String bareMetalMachineName) {
-        return beginRestart(resourceGroupName, bareMetalMachineName).getFinalResult();
+        return restart(resourceGroupName, bareMetalMachineName, Context.NONE);
     }
 
-    /**
-     * Restart the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult restart(String resourceGroupName, String bareMetalMachineName, Context context) {
-        return beginRestart(resourceGroupName, bareMetalMachineName, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginRestart(resourceGroupName, bareMetalMachineName, context));
     }
 
     /**
@@ -2780,12 +2119,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> runCommandWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName, BareMetalMachineRunCommandParameters bareMetalMachineRunCommandParameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.runCommand(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
-                bareMetalMachineRunCommandParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.runCommand(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, APPLICATION_JSON,
+            bareMetalMachineRunCommandParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -2803,10 +2139,8 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> runCommandWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunCommandParameters bareMetalMachineRunCommandParameters) {
-        final String contentType = "application/json";
-        return service.runCommandSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
-            bareMetalMachineRunCommandParameters, Context.NONE);
+        return runCommandWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachineRunCommandParameters,
+            Context.NONE);
     }
 
     /**
@@ -2825,9 +2159,8 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> runCommandWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunCommandParameters bareMetalMachineRunCommandParameters, Context context) {
-        final String contentType = "application/json";
         return service.runCommandSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, APPLICATION_JSON,
             bareMetalMachineRunCommandParameters, context);
     }
 
@@ -2854,41 +2187,16 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Run the command or the script on the provided bare metal machine. The URL to storage account with the command
-     * execution results and the command exit code can be retrieved from the operation status API once available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunCommandParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginRunCommand(
         String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunCommandParameters bareMetalMachineRunCommandParameters) {
-        Response<BinaryData> response
-            = runCommandWithResponse(resourceGroupName, bareMetalMachineName, bareMetalMachineRunCommandParameters);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginRunCommand(resourceGroupName, bareMetalMachineName, bareMetalMachineRunCommandParameters,
+            Context.NONE);
     }
 
-    /**
-     * Run the command or the script on the provided bare metal machine. The URL to storage account with the command
-     * execution results and the command exit code can be retrieved from the operation status API once available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunCommandParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginRunCommand(
         String resourceGroupName, String bareMetalMachineName,
@@ -2919,43 +2227,19 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Run the command or the script on the provided bare metal machine. The URL to storage account with the command
-     * execution results and the command exit code can be retrieved from the operation status API once available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunCommandParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult runCommand(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunCommandParameters bareMetalMachineRunCommandParameters) {
-        return beginRunCommand(resourceGroupName, bareMetalMachineName, bareMetalMachineRunCommandParameters)
-            .getFinalResult();
+        return runCommand(resourceGroupName, bareMetalMachineName, bareMetalMachineRunCommandParameters, Context.NONE);
     }
 
-    /**
-     * Run the command or the script on the provided bare metal machine. The URL to storage account with the command
-     * execution results and the command exit code can be retrieved from the operation status API once available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunCommandParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult runCommand(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunCommandParameters bareMetalMachineRunCommandParameters, Context context) {
-        return beginRunCommand(resourceGroupName, bareMetalMachineName, bareMetalMachineRunCommandParameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginRunCommand(resourceGroupName, bareMetalMachineName, bareMetalMachineRunCommandParameters, context));
     }
 
     /**
@@ -2974,12 +2258,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     private Mono<Response<Flux<ByteBuffer>>> runDataExtractsWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsParameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.runDataExtracts(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
-                bareMetalMachineRunDataExtractsParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.runDataExtracts(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, APPLICATION_JSON,
+            bareMetalMachineRunDataExtractsParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -2997,9 +2278,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> runDataExtractsWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsParameters) {
-        final String contentType = "application/json";
-        return service.runDataExtractsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
+        return runDataExtractsWithResponse(resourceGroupName, bareMetalMachineName,
             bareMetalMachineRunDataExtractsParameters, Context.NONE);
     }
 
@@ -3019,9 +2298,8 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> runDataExtractsWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsParameters, Context context) {
-        final String contentType = "application/json";
         return service.runDataExtractsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, APPLICATION_JSON,
             bareMetalMachineRunDataExtractsParameters, context);
     }
 
@@ -3048,41 +2326,16 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Run one or more data extractions on the provided bare metal machine. The URL to storage account with the command
-     * execution results and the command exit code can be retrieved from the operation status API once available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunDataExtractsParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginRunDataExtracts(
         String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsParameters) {
-        Response<BinaryData> response = runDataExtractsWithResponse(resourceGroupName, bareMetalMachineName,
-            bareMetalMachineRunDataExtractsParameters);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginRunDataExtracts(resourceGroupName, bareMetalMachineName, bareMetalMachineRunDataExtractsParameters,
+            Context.NONE);
     }
 
-    /**
-     * Run one or more data extractions on the provided bare metal machine. The URL to storage account with the command
-     * execution results and the command exit code can be retrieved from the operation status API once available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunDataExtractsParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginRunDataExtracts(
         String resourceGroupName, String bareMetalMachineName,
@@ -3112,43 +2365,20 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             bareMetalMachineRunDataExtractsParameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Run one or more data extractions on the provided bare metal machine. The URL to storage account with the command
-     * execution results and the command exit code can be retrieved from the operation status API once available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunDataExtractsParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult runDataExtracts(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsParameters) {
-        return beginRunDataExtracts(resourceGroupName, bareMetalMachineName, bareMetalMachineRunDataExtractsParameters)
-            .getFinalResult();
+        return runDataExtracts(resourceGroupName, bareMetalMachineName, bareMetalMachineRunDataExtractsParameters,
+            Context.NONE);
     }
 
-    /**
-     * Run one or more data extractions on the provided bare metal machine. The URL to storage account with the command
-     * execution results and the command exit code can be retrieved from the operation status API once available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunDataExtractsParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult runDataExtracts(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsParameters, Context context) {
-        return beginRunDataExtracts(resourceGroupName, bareMetalMachineName, bareMetalMachineRunDataExtractsParameters,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginRunDataExtracts(resourceGroupName, bareMetalMachineName,
+            bareMetalMachineRunDataExtractsParameters, context));
     }
 
     /**
@@ -3168,12 +2398,10 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     private Mono<Response<Flux<ByteBuffer>>> runDataExtractsRestrictedWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsRestrictedParameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.runDataExtractsRestricted(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName,
-                contentType, bareMetalMachineRunDataExtractsRestrictedParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.runDataExtractsRestricted(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName,
+            APPLICATION_JSON, bareMetalMachineRunDataExtractsRestrictedParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3193,9 +2421,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     private Response<BinaryData> runDataExtractsRestrictedWithResponse(String resourceGroupName,
         String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsRestrictedParameters) {
-        final String contentType = "application/json";
-        return service.runDataExtractsRestrictedSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
+        return runDataExtractsRestrictedWithResponse(resourceGroupName, bareMetalMachineName,
             bareMetalMachineRunDataExtractsRestrictedParameters, Context.NONE);
     }
 
@@ -3218,9 +2444,8 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
         String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsRestrictedParameters,
         Context context) {
-        final String contentType = "application/json";
         return service.runDataExtractsRestrictedSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, APPLICATION_JSON,
             bareMetalMachineRunDataExtractsRestrictedParameters, context);
     }
 
@@ -3248,43 +2473,16 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Run one or more restricted data extractions on the provided bare metal machine. The URL to storage account with
-     * the command execution results and the command exit code can be retrieved from the operation status API once
-     * available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunDataExtractsRestrictedParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginRunDataExtractsRestricted(
         String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsRestrictedParameters) {
-        Response<BinaryData> response = runDataExtractsRestrictedWithResponse(resourceGroupName, bareMetalMachineName,
-            bareMetalMachineRunDataExtractsRestrictedParameters);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginRunDataExtractsRestricted(resourceGroupName, bareMetalMachineName,
+            bareMetalMachineRunDataExtractsRestrictedParameters, Context.NONE);
     }
 
-    /**
-     * Run one or more restricted data extractions on the provided bare metal machine. The URL to storage account with
-     * the command execution results and the command exit code can be retrieved from the operation status API once
-     * available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunDataExtractsRestrictedParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginRunDataExtractsRestricted(
         String resourceGroupName, String bareMetalMachineName,
@@ -3317,46 +2515,21 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             bareMetalMachineRunDataExtractsRestrictedParameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Run one or more restricted data extractions on the provided bare metal machine. The URL to storage account with
-     * the command execution results and the command exit code can be retrieved from the operation status API once
-     * available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunDataExtractsRestrictedParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult runDataExtractsRestricted(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsRestrictedParameters) {
-        return beginRunDataExtractsRestricted(resourceGroupName, bareMetalMachineName,
-            bareMetalMachineRunDataExtractsRestrictedParameters).getFinalResult();
+        return runDataExtractsRestricted(resourceGroupName, bareMetalMachineName,
+            bareMetalMachineRunDataExtractsRestrictedParameters, Context.NONE);
     }
 
-    /**
-     * Run one or more restricted data extractions on the provided bare metal machine. The URL to storage account with
-     * the command execution results and the command exit code can be retrieved from the operation status API once
-     * available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunDataExtractsRestrictedParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult runDataExtractsRestricted(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunDataExtractsParameters bareMetalMachineRunDataExtractsRestrictedParameters,
         Context context) {
-        return beginRunDataExtractsRestricted(resourceGroupName, bareMetalMachineName,
-            bareMetalMachineRunDataExtractsRestrictedParameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginRunDataExtractsRestricted(resourceGroupName,
+            bareMetalMachineName, bareMetalMachineRunDataExtractsRestrictedParameters, context));
     }
 
     /**
@@ -3376,12 +2549,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     private Mono<Response<Flux<ByteBuffer>>> runReadCommandsWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName,
         BareMetalMachineRunReadCommandsParameters bareMetalMachineRunReadCommandsParameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.runReadCommands(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
-                bareMetalMachineRunReadCommandsParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.runReadCommands(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, APPLICATION_JSON,
+            bareMetalMachineRunReadCommandsParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -3400,9 +2570,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> runReadCommandsWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunReadCommandsParameters bareMetalMachineRunReadCommandsParameters) {
-        final String contentType = "application/json";
-        return service.runReadCommandsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
+        return runReadCommandsWithResponse(resourceGroupName, bareMetalMachineName,
             bareMetalMachineRunReadCommandsParameters, Context.NONE);
     }
 
@@ -3423,9 +2591,8 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> runReadCommandsWithResponse(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunReadCommandsParameters bareMetalMachineRunReadCommandsParameters, Context context) {
-        final String contentType = "application/json";
         return service.runReadCommandsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, APPLICATION_JSON,
             bareMetalMachineRunReadCommandsParameters, context);
     }
 
@@ -3453,43 +2620,16 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Run one or more read-only commands on the provided bare metal machine. The URL to storage account with the
-     * command execution results and the command exit code can be retrieved from the operation status API once
-     * available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunReadCommandsParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginRunReadCommands(
         String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunReadCommandsParameters bareMetalMachineRunReadCommandsParameters) {
-        Response<BinaryData> response = runReadCommandsWithResponse(resourceGroupName, bareMetalMachineName,
-            bareMetalMachineRunReadCommandsParameters);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginRunReadCommands(resourceGroupName, bareMetalMachineName, bareMetalMachineRunReadCommandsParameters,
+            Context.NONE);
     }
 
-    /**
-     * Run one or more read-only commands on the provided bare metal machine. The URL to storage account with the
-     * command execution results and the command exit code can be retrieved from the operation status API once
-     * available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunReadCommandsParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginRunReadCommands(
         String resourceGroupName, String bareMetalMachineName,
@@ -3520,45 +2660,20 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             bareMetalMachineRunReadCommandsParameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Run one or more read-only commands on the provided bare metal machine. The URL to storage account with the
-     * command execution results and the command exit code can be retrieved from the operation status API once
-     * available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunReadCommandsParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult runReadCommands(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunReadCommandsParameters bareMetalMachineRunReadCommandsParameters) {
-        return beginRunReadCommands(resourceGroupName, bareMetalMachineName, bareMetalMachineRunReadCommandsParameters)
-            .getFinalResult();
+        return runReadCommands(resourceGroupName, bareMetalMachineName, bareMetalMachineRunReadCommandsParameters,
+            Context.NONE);
     }
 
-    /**
-     * Run one or more read-only commands on the provided bare metal machine. The URL to storage account with the
-     * command execution results and the command exit code can be retrieved from the operation status API once
-     * available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param bareMetalMachineRunReadCommandsParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult runReadCommands(String resourceGroupName, String bareMetalMachineName,
         BareMetalMachineRunReadCommandsParameters bareMetalMachineRunReadCommandsParameters, Context context) {
-        return beginRunReadCommands(resourceGroupName, bareMetalMachineName, bareMetalMachineRunReadCommandsParameters,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginRunReadCommands(resourceGroupName, bareMetalMachineName,
+            bareMetalMachineRunReadCommandsParameters, context));
     }
 
     /**
@@ -3574,10 +2689,10 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName) {
-        return FluxUtil
-            .withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3592,8 +2707,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startWithResponse(String resourceGroupName, String bareMetalMachineName) {
-        return service.startSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, Context.NONE);
+        return startWithResponse(resourceGroupName, bareMetalMachineName, Context.NONE);
     }
 
     /**
@@ -3633,35 +2747,14 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Start the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginStart(String resourceGroupName,
         String bareMetalMachineName) {
-        Response<BinaryData> response = startWithResponse(resourceGroupName, bareMetalMachineName);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginStart(resourceGroupName, bareMetalMachineName, Context.NONE);
     }
 
-    /**
-     * Start the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginStart(String resourceGroupName,
         String bareMetalMachineName, Context context) {
@@ -3686,35 +2779,16 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Start the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult start(String resourceGroupName, String bareMetalMachineName) {
-        return beginStart(resourceGroupName, bareMetalMachineName).getFinalResult();
+        return start(resourceGroupName, bareMetalMachineName, Context.NONE);
     }
 
-    /**
-     * Start the provided bare metal machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult start(String resourceGroupName, String bareMetalMachineName, Context context) {
-        return beginStart(resourceGroupName, bareMetalMachineName, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginStart(resourceGroupName, bareMetalMachineName, context));
     }
 
     /**
@@ -3730,10 +2804,10 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> uncordonWithResponseAsync(String resourceGroupName,
         String bareMetalMachineName) {
-        return FluxUtil
-            .withContext(context -> service.uncordon(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.uncordon(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3748,8 +2822,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> uncordonWithResponse(String resourceGroupName, String bareMetalMachineName) {
-        return service.uncordonSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, bareMetalMachineName, Context.NONE);
+        return uncordonWithResponse(resourceGroupName, bareMetalMachineName, Context.NONE);
     }
 
     /**
@@ -3789,35 +2862,14 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             this.client.getContext());
     }
 
-    /**
-     * Uncordon the provided bare metal machine's Kubernetes node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginUncordon(String resourceGroupName,
         String bareMetalMachineName) {
-        Response<BinaryData> response = uncordonWithResponse(resourceGroupName, bareMetalMachineName);
-        return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(response,
-            OperationStatusResult.class, OperationStatusResult.class, Context.NONE);
+        return beginUncordon(resourceGroupName, bareMetalMachineName, Context.NONE);
     }
 
-    /**
-     * Uncordon the provided bare metal machine's Kubernetes node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult> beginUncordon(String resourceGroupName,
         String bareMetalMachineName, Context context) {
@@ -3842,35 +2894,16 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Uncordon the provided bare metal machine's Kubernetes node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult uncordon(String resourceGroupName, String bareMetalMachineName) {
-        return beginUncordon(resourceGroupName, bareMetalMachineName).getFinalResult();
+        return uncordon(resourceGroupName, bareMetalMachineName, Context.NONE);
     }
 
-    /**
-     * Uncordon the provided bare metal machine's Kubernetes node.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param bareMetalMachineName The name of the bare metal machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResult uncordon(String resourceGroupName, String bareMetalMachineName, Context context) {
-        return beginUncordon(resourceGroupName, bareMetalMachineName, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUncordon(resourceGroupName, bareMetalMachineName, context));
     }
 
     /**
@@ -3885,13 +2918,10 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BareMetalMachineInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BareMetalMachineInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3905,11 +2935,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BareMetalMachineInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<BareMetalMachineList> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -3924,11 +2950,9 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BareMetalMachineInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<BareMetalMachineList> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -3943,13 +2967,10 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BareMetalMachineInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BareMetalMachineInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3963,11 +2984,7 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BareMetalMachineInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<BareMetalMachineList> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -3982,10 +2999,8 @@ public final class BareMetalMachinesClientImpl implements BareMetalMachinesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BareMetalMachineInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<BareMetalMachineList> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

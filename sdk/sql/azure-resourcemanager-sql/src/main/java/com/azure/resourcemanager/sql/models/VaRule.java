@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -181,12 +180,8 @@ public final class VaRule implements JsonSerializable<VaRule> {
      * @throws IOException If an error occurs while reading the VaRule.
      */
     public static VaRule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VaRule deserializedVaRule = new VaRule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader, VaRule::new,
+            (deserializedVaRule, fieldName, reader) -> {
                 if ("ruleId".equals(fieldName)) {
                     deserializedVaRule.ruleId = reader.getString();
                 } else if ("severity".equals(fieldName)) {
@@ -210,9 +205,6 @@ public final class VaRule implements JsonSerializable<VaRule> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVaRule;
-        });
+            });
     }
 }

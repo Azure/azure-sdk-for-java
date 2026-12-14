@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -327,13 +326,9 @@ public final class RegisteredServerCreateParametersProperties
      * @throws IOException If an error occurs while reading the RegisteredServerCreateParametersProperties.
      */
     public static RegisteredServerCreateParametersProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegisteredServerCreateParametersProperties deserializedRegisteredServerCreateParametersProperties
-                = new RegisteredServerCreateParametersProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegisteredServerCreateParametersProperties::new,
+            (deserializedRegisteredServerCreateParametersProperties, fieldName, reader) -> {
                 if ("serverCertificate".equals(fieldName)) {
                     deserializedRegisteredServerCreateParametersProperties.serverCertificate = reader.getString();
                 } else if ("agentVersion".equals(fieldName)) {
@@ -360,9 +355,6 @@ public final class RegisteredServerCreateParametersProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegisteredServerCreateParametersProperties;
-        });
+            });
     }
 }

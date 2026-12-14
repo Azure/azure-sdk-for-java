@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -189,12 +188,8 @@ public final class PolicySettings implements JsonSerializable<PolicySettings> {
      * @throws IOException If an error occurs while reading the PolicySettings.
      */
     public static PolicySettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolicySettings deserializedPolicySettings = new PolicySettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PolicySettings::new, (deserializedPolicySettings, fieldName, reader) -> {
                 if ("enabledState".equals(fieldName)) {
                     deserializedPolicySettings.enabledState = PolicyEnabledState.fromString(reader.getString());
                 } else if ("mode".equals(fieldName)) {
@@ -209,9 +204,6 @@ public final class PolicySettings implements JsonSerializable<PolicySettings> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicySettings;
-        });
+            });
     }
 }

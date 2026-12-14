@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.recoveryservicessiterecovery.implementation;
 
+import static com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +28,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
@@ -397,6 +399,20 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Gets the details of a migration item.
      * 
@@ -413,38 +429,28 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MigrationItemInner>> getWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (migrationItemName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                migrationItemName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -467,71 +473,35 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             migrationItemName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the details of a migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of a migration item along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MigrationItemInner> getWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName, accept, context);
+            resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Gets the details of a migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of a migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner get(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName) {
@@ -558,44 +528,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName, EnableMigrationInput input) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (migrationItemName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            return Mono.error(new IllegalArgumentException("Parameter input is required and cannot be null."));
+        if ((validationError = validateNotNull(input, "input")) != null) {
+            return Mono.error(validationError);
         } else {
             input.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                migrationItemName, contentType, accept, input, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, input, context), () -> this.client.getContext());
     }
 
     /**
@@ -617,46 +576,8 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, EnableMigrationInput input) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
-        }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter input is required and cannot be null."));
-        } else {
-            input.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, input, Context.NONE);
+        return createWithResponse(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, input, Context.NONE);
     }
 
     /**
@@ -679,46 +600,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, EnableMigrationInput input, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter input is required and cannot be null."));
+        if ((validationError = validateNotNull(input, "input")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             input.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, input, context);
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, input, context);
     }
 
     /**
@@ -747,49 +655,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             MigrationItemInner.class, MigrationItemInner.class, this.client.getContext());
     }
 
-    /**
-     * Enables migration.
-     * 
-     * The operation to create an ASR migration item (enable migration).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Enable migration input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginCreate(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
         EnableMigrationInput input) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, migrationItemName, input);
-        return this.client.<MigrationItemInner, MigrationItemInner>getLroResult(response, MigrationItemInner.class,
-            MigrationItemInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
+            input, Context.NONE);
     }
 
-    /**
-     * Enables migration.
-     * 
-     * The operation to create an ASR migration item (enable migration).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Enable migration input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginCreate(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
@@ -823,51 +698,20 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             input).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Enables migration.
-     * 
-     * The operation to create an ASR migration item (enable migration).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Enable migration input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner create(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, EnableMigrationInput input) {
-        return beginCreate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            input).getFinalResult();
+        return create(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName, input,
+            Context.NONE);
     }
 
-    /**
-     * Enables migration.
-     * 
-     * The operation to create an ASR migration item (enable migration).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Enable migration input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner create(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, EnableMigrationInput input, Context context) {
-        return beginCreate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            input, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreate(resourceGroupName, resourceName, fabricName,
+            protectionContainerName, migrationItemName, input, context));
     }
 
     /**
@@ -889,44 +733,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName, UpdateMigrationItemInput input) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (migrationItemName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            return Mono.error(new IllegalArgumentException("Parameter input is required and cannot be null."));
+        if ((validationError = validateNotNull(input, "input")) != null) {
+            return Mono.error(validationError);
         } else {
             input.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                migrationItemName, contentType, accept, input, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, input, context), () -> this.client.getContext());
     }
 
     /**
@@ -948,46 +781,8 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, UpdateMigrationItemInput input) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
-        }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter input is required and cannot be null."));
-        } else {
-            input.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, input, Context.NONE);
+        return updateWithResponse(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, input, Context.NONE);
     }
 
     /**
@@ -1010,46 +805,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, UpdateMigrationItemInput input, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter input is required and cannot be null."));
+        if ((validationError = validateNotNull(input, "input")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             input.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, input, context);
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, input, context);
     }
 
     /**
@@ -1078,49 +860,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             MigrationItemInner.class, MigrationItemInner.class, this.client.getContext());
     }
 
-    /**
-     * Updates migration item.
-     * 
-     * The operation to update the recovery settings of an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Update migration item input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginUpdate(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
         UpdateMigrationItemInput input) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, migrationItemName, input);
-        return this.client.<MigrationItemInner, MigrationItemInner>getLroResult(response, MigrationItemInner.class,
-            MigrationItemInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
+            input, Context.NONE);
     }
 
-    /**
-     * Updates migration item.
-     * 
-     * The operation to update the recovery settings of an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Update migration item input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginUpdate(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
@@ -1154,51 +903,20 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             input).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates migration item.
-     * 
-     * The operation to update the recovery settings of an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Update migration item input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner update(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, UpdateMigrationItemInput input) {
-        return beginUpdate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            input).getFinalResult();
+        return update(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName, input,
+            Context.NONE);
     }
 
-    /**
-     * Updates migration item.
-     * 
-     * The operation to update the recovery settings of an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Update migration item input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner update(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, UpdateMigrationItemInput input, Context context) {
-        return beginUpdate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            input, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, resourceName, fabricName,
+            protectionContainerName, migrationItemName, input, context));
     }
 
     /**
@@ -1220,37 +938,28 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName, String deleteOption) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (migrationItemName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                migrationItemName, deleteOption, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, deleteOption, context), () -> this.client.getContext());
     }
 
     /**
@@ -1272,38 +981,7 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, String deleteOption) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
-        }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+        return deleteWithResponse(resourceGroupName, resourceName, fabricName, protectionContainerName,
             migrationItemName, deleteOption, Context.NONE);
     }
 
@@ -1327,35 +1005,24 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, String deleteOption, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
@@ -1412,71 +1079,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             this.client.getContext());
     }
 
-    /**
-     * Delete the migration item.
-     * 
-     * The operation to delete an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param deleteOption The delete option.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String resourceName,
-        String fabricName, String protectionContainerName, String migrationItemName, String deleteOption) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, migrationItemName, deleteOption);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Delete the migration item.
-     * 
-     * The operation to delete an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName) {
         final String deleteOption = null;
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, migrationItemName, deleteOption);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
+            deleteOption, Context.NONE);
     }
 
-    /**
-     * Delete the migration item.
-     * 
-     * The operation to delete an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param deleteOption The delete option.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName, String deleteOption,
@@ -1532,49 +1144,21 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             deleteOption).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the migration item.
-     * 
-     * The operation to delete an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceName, String fabricName, String protectionContainerName,
         String migrationItemName) {
         final String deleteOption = null;
-        beginDelete(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            deleteOption).getFinalResult();
+        delete(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName, deleteOption,
+            Context.NONE);
     }
 
-    /**
-     * Delete the migration item.
-     * 
-     * The operation to delete an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param deleteOption The delete option.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceName, String fabricName, String protectionContainerName,
         String migrationItemName, String deleteOption, Context context) {
-        beginDelete(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            deleteOption, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, resourceName, fabricName,
+            protectionContainerName, migrationItemName, deleteOption, context));
     }
 
     /**
@@ -1601,36 +1185,29 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Mono<PagedResponse<MigrationItemInner>> listByReplicationProtectionContainersSinglePageAsync(
         String resourceGroupName, String resourceName, String fabricName, String protectionContainerName,
         String skipToken, String takeToken, String filter) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReplicationProtectionContainers(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
-                fabricName, protectionContainerName, skipToken, takeToken, filter, accept, context))
-            .<PagedResponse<MigrationItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReplicationProtectionContainers(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName,
+                    protectionContainerName, skipToken, takeToken, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1688,63 +1265,6 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             () -> listByReplicationProtectionContainersSinglePageAsync(resourceGroupName, resourceName, fabricName,
                 protectionContainerName, skipToken, takeToken, filter),
             nextLink -> listByReplicationProtectionContainersNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Gets the list of migration items in the protection container.
-     * 
-     * Gets the list of ASR migration items in the protection container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param skipToken The pagination token.
-     * @param takeToken The page size.
-     * @param filter OData filter options.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of migration items in the protection container.
-     * 
-     * Gets the list of ASR migration items in the protection container along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MigrationItemInner> listByReplicationProtectionContainersSinglePage(String resourceGroupName,
-        String resourceName, String fabricName, String protectionContainerName, String skipToken, String takeToken,
-        String filter) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
-        }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<MigrationItemCollection> res = service.listByReplicationProtectionContainersSync(
-            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            resourceName, fabricName, protectionContainerName, skipToken, takeToken, filter, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -1771,90 +1291,40 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private PagedResponse<MigrationItemInner> listByReplicationProtectionContainersSinglePage(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String skipToken, String takeToken,
         String filter, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<MigrationItemCollection> res = service.listByReplicationProtectionContainersSync(
             this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            resourceName, fabricName, protectionContainerName, skipToken, takeToken, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            resourceName, fabricName, protectionContainerName, skipToken, takeToken, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the list of migration items in the protection container.
-     * 
-     * Gets the list of ASR migration items in the protection container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of migration items in the protection container.
-     * 
-     * Gets the list of ASR migration items in the protection container as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MigrationItemInner> listByReplicationProtectionContainers(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName) {
         final String skipToken = null;
         final String takeToken = null;
         final String filter = null;
-        return new PagedIterable<>(
-            () -> listByReplicationProtectionContainersSinglePage(resourceGroupName, resourceName, fabricName,
-                protectionContainerName, skipToken, takeToken, filter),
-            nextLink -> listByReplicationProtectionContainersNextSinglePage(nextLink));
+        return listByReplicationProtectionContainers(resourceGroupName, resourceName, fabricName,
+            protectionContainerName, skipToken, takeToken, filter, Context.NONE);
     }
 
-    /**
-     * Gets the list of migration items in the protection container.
-     * 
-     * Gets the list of ASR migration items in the protection container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param skipToken The pagination token.
-     * @param takeToken The page size.
-     * @param filter OData filter options.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of migration items in the protection container.
-     * 
-     * Gets the list of ASR migration items in the protection container as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MigrationItemInner> listByReplicationProtectionContainers(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String skipToken, String takeToken,
@@ -1884,44 +1354,35 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> migrateWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName, MigrateInput migrateInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (migrationItemName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (migrateInput == null) {
-            return Mono.error(new IllegalArgumentException("Parameter migrateInput is required and cannot be null."));
+        if ((validationError = validateNotNull(migrateInput, "migrateInput")) != null) {
+            return Mono.error(validationError);
         } else {
             migrateInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.migrate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.migrate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                migrationItemName, contentType, accept, migrateInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                migrationItemName, APPLICATION_JSON, APPLICATION_JSON, migrateInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1943,47 +1404,8 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> migrateWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, MigrateInput migrateInput) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
-        }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (migrateInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrateInput is required and cannot be null."));
-        } else {
-            migrateInput.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.migrateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, migrateInput, Context.NONE);
+        return migrateWithResponse(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, migrateInput, Context.NONE);
     }
 
     /**
@@ -2006,47 +1428,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> migrateWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, MigrateInput migrateInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (migrateInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrateInput is required and cannot be null."));
+        if ((validationError = validateNotNull(migrateInput, "migrateInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             migrateInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.migrateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, migrateInput, context);
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, migrateInput, context);
     }
 
     /**
@@ -2075,49 +1483,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             MigrationItemInner.class, MigrationItemInner.class, this.client.getContext());
     }
 
-    /**
-     * Migrate item.
-     * 
-     * The operation to initiate migration of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param migrateInput Migrate input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginMigrate(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
         MigrateInput migrateInput) {
-        Response<BinaryData> response = migrateWithResponse(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, migrationItemName, migrateInput);
-        return this.client.<MigrationItemInner, MigrationItemInner>getLroResult(response, MigrationItemInner.class,
-            MigrationItemInner.class, Context.NONE);
+        return beginMigrate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
+            migrateInput, Context.NONE);
     }
 
-    /**
-     * Migrate item.
-     * 
-     * The operation to initiate migration of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param migrateInput Migrate input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginMigrate(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
@@ -2151,51 +1526,20 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             migrationItemName, migrateInput).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Migrate item.
-     * 
-     * The operation to initiate migration of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param migrateInput Migrate input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner migrate(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, MigrateInput migrateInput) {
-        return beginMigrate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            migrateInput).getFinalResult();
+        return migrate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
+            migrateInput, Context.NONE);
     }
 
-    /**
-     * Migrate item.
-     * 
-     * The operation to initiate migration of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param migrateInput Migrate input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner migrate(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, MigrateInput migrateInput, Context context) {
-        return beginMigrate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            migrateInput, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginMigrate(resourceGroupName, resourceName, fabricName,
+            protectionContainerName, migrationItemName, migrateInput, context));
     }
 
     /**
@@ -2218,45 +1562,35 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Mono<Response<Flux<ByteBuffer>>> pauseReplicationWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
         PauseReplicationInput pauseReplicationInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (migrationItemName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (pauseReplicationInput == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter pauseReplicationInput is required and cannot be null."));
+        if ((validationError = validateNotNull(pauseReplicationInput, "pauseReplicationInput")) != null) {
+            return Mono.error(validationError);
         } else {
             pauseReplicationInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.pauseReplication(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.pauseReplication(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                migrationItemName, contentType, accept, pauseReplicationInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                migrationItemName, APPLICATION_JSON, APPLICATION_JSON, pauseReplicationInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2279,47 +1613,8 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Response<BinaryData> pauseReplicationWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName,
         PauseReplicationInput pauseReplicationInput) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
-        }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (pauseReplicationInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter pauseReplicationInput is required and cannot be null."));
-        } else {
-            pauseReplicationInput.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.pauseReplicationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, pauseReplicationInput, Context.NONE);
+        return pauseReplicationWithResponse(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, pauseReplicationInput, Context.NONE);
     }
 
     /**
@@ -2343,47 +1638,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Response<BinaryData> pauseReplicationWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName,
         PauseReplicationInput pauseReplicationInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (pauseReplicationInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter pauseReplicationInput is required and cannot be null."));
+        if ((validationError = validateNotNull(pauseReplicationInput, "pauseReplicationInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             pauseReplicationInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.pauseReplicationSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, pauseReplicationInput, context);
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, pauseReplicationInput, context);
     }
 
     /**
@@ -2412,49 +1693,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             MigrationItemInner.class, MigrationItemInner.class, this.client.getContext());
     }
 
-    /**
-     * Pause replication.
-     * 
-     * The operation to initiate pause replication of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param pauseReplicationInput Pause replication input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginPauseReplication(
         String resourceGroupName, String resourceName, String fabricName, String protectionContainerName,
         String migrationItemName, PauseReplicationInput pauseReplicationInput) {
-        Response<BinaryData> response = pauseReplicationWithResponse(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, migrationItemName, pauseReplicationInput);
-        return this.client.<MigrationItemInner, MigrationItemInner>getLroResult(response, MigrationItemInner.class,
-            MigrationItemInner.class, Context.NONE);
+        return beginPauseReplication(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, pauseReplicationInput, Context.NONE);
     }
 
-    /**
-     * Pause replication.
-     * 
-     * The operation to initiate pause replication of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param pauseReplicationInput Pause replication input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginPauseReplication(
         String resourceGroupName, String resourceName, String fabricName, String protectionContainerName,
@@ -2489,52 +1737,21 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             migrationItemName, pauseReplicationInput).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Pause replication.
-     * 
-     * The operation to initiate pause replication of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param pauseReplicationInput Pause replication input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner pauseReplication(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, PauseReplicationInput pauseReplicationInput) {
-        return beginPauseReplication(resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, pauseReplicationInput).getFinalResult();
+        return pauseReplication(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
+            pauseReplicationInput, Context.NONE);
     }
 
-    /**
-     * Pause replication.
-     * 
-     * The operation to initiate pause replication of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param pauseReplicationInput Pause replication input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner pauseReplication(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, PauseReplicationInput pauseReplicationInput,
         Context context) {
-        return beginPauseReplication(resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, pauseReplicationInput, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginPauseReplication(resourceGroupName, resourceName, fabricName,
+            protectionContainerName, migrationItemName, pauseReplicationInput, context));
     }
 
     /**
@@ -2557,45 +1774,35 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Mono<Response<Flux<ByteBuffer>>> resumeReplicationWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
         ResumeReplicationInput resumeReplicationInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (migrationItemName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (resumeReplicationInput == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resumeReplicationInput is required and cannot be null."));
+        if ((validationError = validateNotNull(resumeReplicationInput, "resumeReplicationInput")) != null) {
+            return Mono.error(validationError);
         } else {
             resumeReplicationInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.resumeReplication(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.resumeReplication(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                migrationItemName, contentType, accept, resumeReplicationInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                migrationItemName, APPLICATION_JSON, APPLICATION_JSON, resumeReplicationInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2618,47 +1825,8 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Response<BinaryData> resumeReplicationWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName,
         ResumeReplicationInput resumeReplicationInput) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
-        }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (resumeReplicationInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resumeReplicationInput is required and cannot be null."));
-        } else {
-            resumeReplicationInput.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.resumeReplicationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, resumeReplicationInput, Context.NONE);
+        return resumeReplicationWithResponse(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, resumeReplicationInput, Context.NONE);
     }
 
     /**
@@ -2682,47 +1850,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Response<BinaryData> resumeReplicationWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName,
         ResumeReplicationInput resumeReplicationInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (resumeReplicationInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resumeReplicationInput is required and cannot be null."));
+        if ((validationError = validateNotNull(resumeReplicationInput, "resumeReplicationInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             resumeReplicationInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.resumeReplicationSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, resumeReplicationInput, context);
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, resumeReplicationInput, context);
     }
 
     /**
@@ -2751,49 +1905,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             MigrationItemInner.class, MigrationItemInner.class, this.client.getContext());
     }
 
-    /**
-     * Resume replication.
-     * 
-     * The operation to initiate resume replication of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param resumeReplicationInput Resume replication input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginResumeReplication(
         String resourceGroupName, String resourceName, String fabricName, String protectionContainerName,
         String migrationItemName, ResumeReplicationInput resumeReplicationInput) {
-        Response<BinaryData> response = resumeReplicationWithResponse(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, migrationItemName, resumeReplicationInput);
-        return this.client.<MigrationItemInner, MigrationItemInner>getLroResult(response, MigrationItemInner.class,
-            MigrationItemInner.class, Context.NONE);
+        return beginResumeReplication(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, resumeReplicationInput, Context.NONE);
     }
 
-    /**
-     * Resume replication.
-     * 
-     * The operation to initiate resume replication of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param resumeReplicationInput Resume replication input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginResumeReplication(
         String resourceGroupName, String resourceName, String fabricName, String protectionContainerName,
@@ -2828,52 +1949,21 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             migrationItemName, resumeReplicationInput).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Resume replication.
-     * 
-     * The operation to initiate resume replication of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param resumeReplicationInput Resume replication input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner resumeReplication(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, ResumeReplicationInput resumeReplicationInput) {
-        return beginResumeReplication(resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, resumeReplicationInput).getFinalResult();
+        return resumeReplication(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, resumeReplicationInput, Context.NONE);
     }
 
-    /**
-     * Resume replication.
-     * 
-     * The operation to initiate resume replication of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param resumeReplicationInput Resume replication input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner resumeReplication(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, ResumeReplicationInput resumeReplicationInput,
         Context context) {
-        return beginResumeReplication(resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, resumeReplicationInput, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginResumeReplication(resourceGroupName, resourceName, fabricName,
+            protectionContainerName, migrationItemName, resumeReplicationInput, context));
     }
 
     /**
@@ -2895,44 +1985,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resyncWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName, ResyncInput input) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (migrationItemName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            return Mono.error(new IllegalArgumentException("Parameter input is required and cannot be null."));
+        if ((validationError = validateNotNull(input, "input")) != null) {
+            return Mono.error(validationError);
         } else {
             input.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.resync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                migrationItemName, contentType, accept, input, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.resync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, input, context), () -> this.client.getContext());
     }
 
     /**
@@ -2954,46 +2033,8 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resyncWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, ResyncInput input) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
-        }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter input is required and cannot be null."));
-        } else {
-            input.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.resyncSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, input, Context.NONE);
+        return resyncWithResponse(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, input, Context.NONE);
     }
 
     /**
@@ -3016,46 +2057,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resyncWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, ResyncInput input, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter input is required and cannot be null."));
+        if ((validationError = validateNotNull(input, "input")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             input.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.resyncSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, input, context);
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, input, context);
     }
 
     /**
@@ -3084,49 +2112,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             MigrationItemInner.class, MigrationItemInner.class, this.client.getContext());
     }
 
-    /**
-     * Resynchronizes replication.
-     * 
-     * The operation to resynchronize replication of an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Resync input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginResync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
         ResyncInput input) {
-        Response<BinaryData> response = resyncWithResponse(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, migrationItemName, input);
-        return this.client.<MigrationItemInner, MigrationItemInner>getLroResult(response, MigrationItemInner.class,
-            MigrationItemInner.class, Context.NONE);
+        return beginResync(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
+            input, Context.NONE);
     }
 
-    /**
-     * Resynchronizes replication.
-     * 
-     * The operation to resynchronize replication of an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Resync input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginResync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
@@ -3160,51 +2155,20 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             input).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Resynchronizes replication.
-     * 
-     * The operation to resynchronize replication of an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Resync input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner resync(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, ResyncInput input) {
-        return beginResync(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            input).getFinalResult();
+        return resync(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName, input,
+            Context.NONE);
     }
 
-    /**
-     * Resynchronizes replication.
-     * 
-     * The operation to resynchronize replication of an ASR migration item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param input Resync input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner resync(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, ResyncInput input, Context context) {
-        return beginResync(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            input, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginResync(resourceGroupName, resourceName, fabricName,
+            protectionContainerName, migrationItemName, input, context));
     }
 
     /**
@@ -3227,45 +2191,35 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Mono<Response<Flux<ByteBuffer>>> testMigrateWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName,
         TestMigrateInput testMigrateInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (migrationItemName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (testMigrateInput == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter testMigrateInput is required and cannot be null."));
+        if ((validationError = validateNotNull(testMigrateInput, "testMigrateInput")) != null) {
+            return Mono.error(validationError);
         } else {
             testMigrateInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.testMigrate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.testMigrate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                migrationItemName, contentType, accept, testMigrateInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                migrationItemName, APPLICATION_JSON, APPLICATION_JSON, testMigrateInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3288,47 +2242,8 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Response<BinaryData> testMigrateWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName,
         TestMigrateInput testMigrateInput) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
-        }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (testMigrateInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter testMigrateInput is required and cannot be null."));
-        } else {
-            testMigrateInput.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.testMigrateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, testMigrateInput, Context.NONE);
+        return testMigrateWithResponse(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, testMigrateInput, Context.NONE);
     }
 
     /**
@@ -3352,47 +2267,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Response<BinaryData> testMigrateWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName, TestMigrateInput testMigrateInput,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (testMigrateInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter testMigrateInput is required and cannot be null."));
+        if ((validationError = validateNotNull(testMigrateInput, "testMigrateInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             testMigrateInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.testMigrateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, testMigrateInput, context);
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, testMigrateInput, context);
     }
 
     /**
@@ -3421,49 +2322,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             MigrationItemInner.class, MigrationItemInner.class, this.client.getContext());
     }
 
-    /**
-     * Test migrate item.
-     * 
-     * The operation to initiate test migration of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param testMigrateInput Test migrate input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginTestMigrate(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
         TestMigrateInput testMigrateInput) {
-        Response<BinaryData> response = testMigrateWithResponse(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, migrationItemName, testMigrateInput);
-        return this.client.<MigrationItemInner, MigrationItemInner>getLroResult(response, MigrationItemInner.class,
-            MigrationItemInner.class, Context.NONE);
+        return beginTestMigrate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
+            testMigrateInput, Context.NONE);
     }
 
-    /**
-     * Test migrate item.
-     * 
-     * The operation to initiate test migration of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param testMigrateInput Test migrate input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginTestMigrate(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
@@ -3497,51 +2365,20 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             migrationItemName, testMigrateInput).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Test migrate item.
-     * 
-     * The operation to initiate test migration of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param testMigrateInput Test migrate input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner testMigrate(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, TestMigrateInput testMigrateInput) {
-        return beginTestMigrate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            testMigrateInput).getFinalResult();
+        return testMigrate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
+            testMigrateInput, Context.NONE);
     }
 
-    /**
-     * Test migrate item.
-     * 
-     * The operation to initiate test migration of the item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param testMigrateInput Test migrate input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner testMigrate(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, TestMigrateInput testMigrateInput, Context context) {
-        return beginTestMigrate(resourceGroupName, resourceName, fabricName, protectionContainerName, migrationItemName,
-            testMigrateInput, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginTestMigrate(resourceGroupName, resourceName, fabricName,
+            protectionContainerName, migrationItemName, testMigrateInput, context));
     }
 
     /**
@@ -3564,45 +2401,35 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Mono<Response<Flux<ByteBuffer>>> testMigrateCleanupWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String migrationItemName,
         TestMigrateCleanupInput testMigrateCleanupInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (migrationItemName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (testMigrateCleanupInput == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter testMigrateCleanupInput is required and cannot be null."));
+        if ((validationError = validateNotNull(testMigrateCleanupInput, "testMigrateCleanupInput")) != null) {
+            return Mono.error(validationError);
         } else {
             testMigrateCleanupInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.testMigrateCleanup(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.testMigrateCleanup(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                migrationItemName, contentType, accept, testMigrateCleanupInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                migrationItemName, APPLICATION_JSON, APPLICATION_JSON, testMigrateCleanupInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3625,47 +2452,8 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Response<BinaryData> testMigrateCleanupWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName,
         TestMigrateCleanupInput testMigrateCleanupInput) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
-        }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (testMigrateCleanupInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter testMigrateCleanupInput is required and cannot be null."));
-        } else {
-            testMigrateCleanupInput.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.testMigrateCleanupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, testMigrateCleanupInput, Context.NONE);
+        return testMigrateCleanupWithResponse(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, testMigrateCleanupInput, Context.NONE);
     }
 
     /**
@@ -3689,47 +2477,33 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     private Response<BinaryData> testMigrateCleanupWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String migrationItemName,
         TestMigrateCleanupInput testMigrateCleanupInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(migrationItemName, "migrationItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (migrationItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter migrationItemName is required and cannot be null."));
-        }
-        if (testMigrateCleanupInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter testMigrateCleanupInput is required and cannot be null."));
+        if ((validationError = validateNotNull(testMigrateCleanupInput, "testMigrateCleanupInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             testMigrateCleanupInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.testMigrateCleanupSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, contentType, accept, testMigrateCleanupInput, context);
+            migrationItemName, APPLICATION_JSON, APPLICATION_JSON, testMigrateCleanupInput, context);
     }
 
     /**
@@ -3758,49 +2532,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             MigrationItemInner.class, MigrationItemInner.class, this.client.getContext());
     }
 
-    /**
-     * Test migrate cleanup.
-     * 
-     * The operation to initiate test migrate cleanup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param testMigrateCleanupInput Test migrate cleanup input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginTestMigrateCleanup(
         String resourceGroupName, String resourceName, String fabricName, String protectionContainerName,
         String migrationItemName, TestMigrateCleanupInput testMigrateCleanupInput) {
-        Response<BinaryData> response = testMigrateCleanupWithResponse(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, migrationItemName, testMigrateCleanupInput);
-        return this.client.<MigrationItemInner, MigrationItemInner>getLroResult(response, MigrationItemInner.class,
-            MigrationItemInner.class, Context.NONE);
+        return beginTestMigrateCleanup(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, testMigrateCleanupInput, Context.NONE);
     }
 
-    /**
-     * Test migrate cleanup.
-     * 
-     * The operation to initiate test migrate cleanup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param testMigrateCleanupInput Test migrate cleanup input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MigrationItemInner>, MigrationItemInner> beginTestMigrateCleanup(
         String resourceGroupName, String resourceName, String fabricName, String protectionContainerName,
@@ -3835,52 +2576,21 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
             migrationItemName, testMigrateCleanupInput).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Test migrate cleanup.
-     * 
-     * The operation to initiate test migrate cleanup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param testMigrateCleanupInput Test migrate cleanup input.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner testMigrateCleanup(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, TestMigrateCleanupInput testMigrateCleanupInput) {
-        return beginTestMigrateCleanup(resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, testMigrateCleanupInput).getFinalResult();
+        return testMigrateCleanup(resourceGroupName, resourceName, fabricName, protectionContainerName,
+            migrationItemName, testMigrateCleanupInput, Context.NONE);
     }
 
-    /**
-     * Test migrate cleanup.
-     * 
-     * The operation to initiate test migrate cleanup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
-     * @param migrationItemName Migration item name.
-     * @param testMigrateCleanupInput Test migrate cleanup input.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return migration item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationItemInner testMigrateCleanup(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String migrationItemName, TestMigrateCleanupInput testMigrateCleanupInput,
         Context context) {
-        return beginTestMigrateCleanup(resourceGroupName, resourceName, fabricName, protectionContainerName,
-            migrationItemName, testMigrateCleanupInput, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginTestMigrateCleanup(resourceGroupName, resourceName, fabricName,
+            protectionContainerName, migrationItemName, testMigrateCleanupInput, context));
     }
 
     /**
@@ -3900,29 +2610,22 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MigrationItemInner>> listSinglePageAsync(String resourceGroupName, String resourceName,
         String skipToken, String takeToken, String filter) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, skipToken, takeToken, filter, accept,
-                context))
-            .<PagedResponse<MigrationItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, resourceName, skipToken, takeToken, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3972,48 +2675,6 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
      * @param skipToken The pagination token.
      * @param takeToken The page size.
      * @param filter OData filter options.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of migration items in the vault along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MigrationItemInner> listSinglePage(String resourceGroupName, String resourceName,
-        String skipToken, String takeToken, String filter) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<MigrationItemCollection> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, skipToken, takeToken, filter, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the list of migration items in the vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the recovery services vault.
-     * @param skipToken The pagination token.
-     * @param takeToken The page size.
-     * @param filter OData filter options.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -4023,65 +2684,32 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MigrationItemInner> listSinglePage(String resourceGroupName, String resourceName,
         String skipToken, String takeToken, String filter, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<MigrationItemCollection> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, skipToken, takeToken, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, resourceName, skipToken, takeToken, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the list of migration items in the vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the recovery services vault.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of migration items in the vault as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MigrationItemInner> list(String resourceGroupName, String resourceName) {
         final String skipToken = null;
         final String takeToken = null;
         final String filter = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, resourceName, skipToken, takeToken, filter),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, resourceName, skipToken, takeToken, filter, Context.NONE);
     }
 
-    /**
-     * Gets the list of migration items in the vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the recovery services vault.
-     * @param skipToken The pagination token.
-     * @param takeToken The page size.
-     * @param filter OData filter options.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of migration items in the vault as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MigrationItemInner> list(String resourceGroupName, String resourceName, String skipToken,
         String takeToken, String filter, Context context) {
@@ -4107,20 +2735,19 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MigrationItemInner>>
         listByReplicationProtectionContainersNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReplicationProtectionContainersNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MigrationItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReplicationProtectionContainersNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4138,20 +2765,7 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MigrationItemInner> listByReplicationProtectionContainersNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<MigrationItemCollection> res = service.listByReplicationProtectionContainersNextSync(nextLink,
-            this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByReplicationProtectionContainersNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -4171,20 +2785,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MigrationItemInner> listByReplicationProtectionContainersNextSinglePage(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<MigrationItemCollection> res = service.listByReplicationProtectionContainersNextSync(nextLink,
-            this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -4201,18 +2811,17 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MigrationItemInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MigrationItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4228,20 +2837,7 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MigrationItemInner> listNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<MigrationItemCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -4258,20 +2854,16 @@ public final class ReplicationMigrationItemsClientImpl implements ReplicationMig
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MigrationItemInner> listNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<MigrationItemCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(ReplicationMigrationItemsClientImpl.class);

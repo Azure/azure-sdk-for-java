@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.storagesync.implementation;
 
+import static com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storagesync.fluent.ServerEndpointsClient;
@@ -232,6 +233,8 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a ServerEndpoint.
      * 
@@ -247,12 +250,9 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ServerEndpointsGetResponse> getWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String serverEndpointName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                serverEndpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
+            serverEndpointName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -274,39 +274,15 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ServerEndpoint.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerEndpointsGetResponse getWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, accept, context);
+            resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ServerEndpoint.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerEndpointInner get(String resourceGroupName, String storageSyncServiceName, String syncGroupName,
         String serverEndpointName) {
@@ -331,13 +307,11 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String serverEndpointName,
         ServerEndpointCreateParameters parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                serverEndpointName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                serverEndpointName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -356,11 +330,8 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName, ServerEndpointCreateParameters parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            serverEndpointName, contentType, accept, parameters, Context.NONE);
+        return createWithResponse(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName,
+            parameters, Context.NONE);
     }
 
     /**
@@ -380,11 +351,9 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName, ServerEndpointCreateParameters parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            serverEndpointName, contentType, accept, parameters, context);
+            serverEndpointName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -410,43 +379,16 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
             ServerEndpointInner.class, ServerEndpointInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a new ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Body of Server Endpoint object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of server Endpoint object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServerEndpointInner>, ServerEndpointInner> beginCreate(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String serverEndpointName,
         ServerEndpointCreateParameters parameters) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, storageSyncServiceName, syncGroupName,
-            serverEndpointName, parameters);
-        return this.client.<ServerEndpointInner, ServerEndpointInner>getLroResult(response, ServerEndpointInner.class,
-            ServerEndpointInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters,
+            Context.NONE);
     }
 
-    /**
-     * Create a new ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Body of Server Endpoint object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of server Endpoint object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServerEndpointInner>, ServerEndpointInner> beginCreate(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String serverEndpointName,
@@ -477,45 +419,20 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
             parameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a new ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Body of Server Endpoint object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return server Endpoint object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerEndpointInner create(String resourceGroupName, String storageSyncServiceName, String syncGroupName,
         String serverEndpointName, ServerEndpointCreateParameters parameters) {
-        return beginCreate(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters)
-            .getFinalResult();
+        return create(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters,
+            Context.NONE);
     }
 
-    /**
-     * Create a new ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Body of Server Endpoint object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return server Endpoint object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerEndpointInner create(String resourceGroupName, String storageSyncServiceName, String syncGroupName,
         String serverEndpointName, ServerEndpointCreateParameters parameters, Context context) {
-        return beginCreate(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreate(resourceGroupName, storageSyncServiceName,
+            syncGroupName, serverEndpointName, parameters, context));
     }
 
     /**
@@ -535,12 +452,9 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String serverEndpointName,
         ServerEndpointUpdateParameters parameters) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                serverEndpointName, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
+            serverEndpointName, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -559,10 +473,8 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName, ServerEndpointUpdateParameters parameters) {
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            serverEndpointName, accept, parameters, Context.NONE);
+        return updateWithResponse(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName,
+            parameters, Context.NONE);
     }
 
     /**
@@ -582,10 +494,9 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName, ServerEndpointUpdateParameters parameters, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            serverEndpointName, accept, parameters, context);
+            serverEndpointName, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -633,65 +544,16 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
             ServerEndpointInner.class, ServerEndpointInner.class, this.client.getContext());
     }
 
-    /**
-     * Patch a given ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Any of the properties applicable in PUT request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of server Endpoint object.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<ServerEndpointInner>, ServerEndpointInner> beginUpdate(String resourceGroupName,
-        String storageSyncServiceName, String syncGroupName, String serverEndpointName,
-        ServerEndpointUpdateParameters parameters) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, storageSyncServiceName, syncGroupName,
-            serverEndpointName, parameters);
-        return this.client.<ServerEndpointInner, ServerEndpointInner>getLroResult(response, ServerEndpointInner.class,
-            ServerEndpointInner.class, Context.NONE);
-    }
-
-    /**
-     * Patch a given ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of server Endpoint object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServerEndpointInner>, ServerEndpointInner> beginUpdate(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String serverEndpointName) {
         final ServerEndpointUpdateParameters parameters = null;
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, storageSyncServiceName, syncGroupName,
-            serverEndpointName, parameters);
-        return this.client.<ServerEndpointInner, ServerEndpointInner>getLroResult(response, ServerEndpointInner.class,
-            ServerEndpointInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters,
+            Context.NONE);
     }
 
-    /**
-     * Patch a given ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Any of the properties applicable in PUT request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of server Endpoint object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServerEndpointInner>, ServerEndpointInner> beginUpdate(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String serverEndpointName,
@@ -742,45 +604,21 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
             parameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Patch a given ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return server Endpoint object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerEndpointInner update(String resourceGroupName, String storageSyncServiceName, String syncGroupName,
         String serverEndpointName) {
         final ServerEndpointUpdateParameters parameters = null;
-        return beginUpdate(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters)
-            .getFinalResult();
+        return update(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters,
+            Context.NONE);
     }
 
-    /**
-     * Patch a given ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Any of the properties applicable in PUT request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return server Endpoint object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServerEndpointInner update(String resourceGroupName, String storageSyncServiceName, String syncGroupName,
         String serverEndpointName, ServerEndpointUpdateParameters parameters, Context context) {
-        return beginUpdate(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, storageSyncServiceName,
+            syncGroupName, serverEndpointName, parameters, context));
     }
 
     /**
@@ -798,11 +636,9 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String serverEndpointName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                serverEndpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
+            serverEndpointName, context), () -> this.client.getContext());
     }
 
     /**
@@ -820,9 +656,8 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            serverEndpointName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName,
+            Context.NONE);
     }
 
     /**
@@ -867,39 +702,14 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a given ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, Context.NONE);
     }
 
-    /**
-     * Delete a given ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName, Context context) {
@@ -927,40 +737,19 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a given ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String storageSyncServiceName, String syncGroupName,
         String serverEndpointName) {
-        beginDelete(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName).getFinalResult();
+        delete(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, Context.NONE);
     }
 
-    /**
-     * Delete a given ServerEndpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String storageSyncServiceName, String syncGroupName,
         String serverEndpointName, Context context) {
-        beginDelete(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, context));
     }
 
     /**
@@ -977,14 +766,11 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerEndpointInner>> listBySyncGroupSinglePageAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySyncGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName, accept,
-                context))
-            .<PagedResponse<ServerEndpointInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listBySyncGroup(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, storageSyncServiceName, syncGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1012,28 +798,6 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param storageSyncServiceName Name of Storage Sync Service resource.
      * @param syncGroupName Name of Sync Group resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ServerEndpoint list along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ServerEndpointInner> listBySyncGroupSinglePage(String resourceGroupName,
-        String storageSyncServiceName, String syncGroupName) {
-        final String accept = "application/json";
-        Response<ServerEndpointArray> res = service.listBySyncGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName,
-            syncGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get a ServerEndpoint list.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
@@ -1043,45 +807,20 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ServerEndpointInner> listBySyncGroupSinglePage(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, Context context) {
-        final String accept = "application/json";
         Response<ServerEndpointArray> res = service.listBySyncGroupSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName,
-            syncGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            syncGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get a ServerEndpoint list.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ServerEndpoint list as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ServerEndpointInner> listBySyncGroup(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName) {
-        return new PagedIterable<>(
-            () -> listBySyncGroupSinglePage(resourceGroupName, storageSyncServiceName, syncGroupName),
-            nextLink -> listBySyncGroupNextSinglePage(nextLink));
+        return listBySyncGroup(resourceGroupName, storageSyncServiceName, syncGroupName, Context.NONE);
     }
 
-    /**
-     * Get a ServerEndpoint list.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ServerEndpoint list as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ServerEndpointInner> listBySyncGroup(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, Context context) {
@@ -1107,12 +846,9 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     private Mono<Response<Flux<ByteBuffer>>> recallActionWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String serverEndpointName,
         RecallActionParameters parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.recallAction(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                serverEndpointName, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.recallAction(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
+            serverEndpointName, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1131,10 +867,8 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> recallActionWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName, RecallActionParameters parameters) {
-        final String contentType = "application/json";
-        return service.recallActionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            serverEndpointName, contentType, parameters, Context.NONE);
+        return recallActionWithResponse(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName,
+            parameters, Context.NONE);
     }
 
     /**
@@ -1154,10 +888,9 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> recallActionWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName, RecallActionParameters parameters, Context context) {
-        final String contentType = "application/json";
         return service.recallActionSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            serverEndpointName, contentType, parameters, context);
+            serverEndpointName, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -1183,41 +916,15 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
             this.client.getContext());
     }
 
-    /**
-     * Recall a server endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Body of Recall Action object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRecallAction(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName, RecallActionParameters parameters) {
-        Response<BinaryData> response = recallActionWithResponse(resourceGroupName, storageSyncServiceName,
-            syncGroupName, serverEndpointName, parameters);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRecallAction(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName,
+            parameters, Context.NONE);
     }
 
-    /**
-     * Recall a server endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Body of Recall Action object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRecallAction(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String serverEndpointName, RecallActionParameters parameters, Context context) {
@@ -1246,43 +953,20 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
             parameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Recall a server endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Body of Recall Action object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void recallAction(String resourceGroupName, String storageSyncServiceName, String syncGroupName,
         String serverEndpointName, RecallActionParameters parameters) {
-        beginRecallAction(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters)
-            .getFinalResult();
+        recallAction(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters,
+            Context.NONE);
     }
 
-    /**
-     * Recall a server endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
-     * @param serverEndpointName Name of Server Endpoint object.
-     * @param parameters Body of Recall Action object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void recallAction(String resourceGroupName, String storageSyncServiceName, String syncGroupName,
         String serverEndpointName, RecallActionParameters parameters, Context context) {
-        beginRecallAction(resourceGroupName, storageSyncServiceName, syncGroupName, serverEndpointName, parameters,
-            context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginRecallAction(resourceGroupName, storageSyncServiceName, syncGroupName,
+            serverEndpointName, parameters, context));
     }
 
     /**
@@ -1296,12 +980,10 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServerEndpointInner>> listBySyncGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySyncGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ServerEndpointInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySyncGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1315,11 +997,7 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ServerEndpointInner> listBySyncGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ServerEndpointArray> res
-            = service.listBySyncGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySyncGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1334,10 +1012,8 @@ public final class ServerEndpointsClientImpl implements ServerEndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ServerEndpointInner> listBySyncGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ServerEndpointArray> res
-            = service.listBySyncGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySyncGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

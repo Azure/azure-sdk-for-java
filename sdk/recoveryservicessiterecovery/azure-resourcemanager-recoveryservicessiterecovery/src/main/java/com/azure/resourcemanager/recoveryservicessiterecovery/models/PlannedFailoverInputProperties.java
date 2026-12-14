@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,13 +103,9 @@ public final class PlannedFailoverInputProperties implements JsonSerializable<Pl
      * @throws IOException If an error occurs while reading the PlannedFailoverInputProperties.
      */
     public static PlannedFailoverInputProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PlannedFailoverInputProperties deserializedPlannedFailoverInputProperties
-                = new PlannedFailoverInputProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, PlannedFailoverInputProperties::new,
+            (deserializedPlannedFailoverInputProperties, fieldName, reader) -> {
                 if ("failoverDirection".equals(fieldName)) {
                     deserializedPlannedFailoverInputProperties.failoverDirection = reader.getString();
                 } else if ("providerSpecificDetails".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class PlannedFailoverInputProperties implements JsonSerializable<Pl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlannedFailoverInputProperties;
-        });
+            });
     }
 }

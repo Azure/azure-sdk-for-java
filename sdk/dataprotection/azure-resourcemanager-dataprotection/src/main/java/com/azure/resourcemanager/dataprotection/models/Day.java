@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class Day implements JsonSerializable<Day> {
      * @throws IOException If an error occurs while reading the Day.
      */
     public static Day fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Day deserializedDay = new Day();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Day::new, (deserializedDay, fieldName, reader) -> {
                 if ("date".equals(fieldName)) {
                     deserializedDay.date = reader.getNullable(JsonReader::getInt);
                 } else if ("isLast".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class Day implements JsonSerializable<Day> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDay;
-        });
+            });
     }
 }

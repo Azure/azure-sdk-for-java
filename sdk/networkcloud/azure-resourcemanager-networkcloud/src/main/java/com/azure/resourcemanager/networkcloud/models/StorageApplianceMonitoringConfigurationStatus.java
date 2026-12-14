@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -72,13 +71,9 @@ public final class StorageApplianceMonitoringConfigurationStatus
      * @throws IOException If an error occurs while reading the StorageApplianceMonitoringConfigurationStatus.
      */
     public static StorageApplianceMonitoringConfigurationStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageApplianceMonitoringConfigurationStatus deserializedStorageApplianceMonitoringConfigurationStatus
-                = new StorageApplianceMonitoringConfigurationStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageApplianceMonitoringConfigurationStatus::new,
+            (deserializedStorageApplianceMonitoringConfigurationStatus, fieldName, reader) -> {
                 if ("logLevel".equals(fieldName)) {
                     deserializedStorageApplianceMonitoringConfigurationStatus.logLevel
                         = StorageApplianceMonitoringConfigurationStatusLogLevel.fromString(reader.getString());
@@ -88,9 +83,6 @@ public final class StorageApplianceMonitoringConfigurationStatus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageApplianceMonitoringConfigurationStatus;
-        });
+            });
     }
 }

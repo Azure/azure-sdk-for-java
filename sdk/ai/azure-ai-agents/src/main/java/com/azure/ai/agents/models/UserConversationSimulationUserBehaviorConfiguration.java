@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,20 +77,15 @@ public final class UserConversationSimulationUserBehaviorConfiguration
     @Generated
     public static UserConversationSimulationUserBehaviorConfiguration fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserConversationSimulationUserBehaviorConfiguration deserializedUserConversationSimulationUserBehaviorConfiguration
-                = new UserConversationSimulationUserBehaviorConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.agents.implementation.ClientUtils.readObject(jsonReader,
+            UserConversationSimulationUserBehaviorConfiguration::new,
+            (deserializedUserConversationSimulationUserBehaviorConfiguration, fieldName, reader) -> {
                 if ("interruption".equals(fieldName)) {
                     deserializedUserConversationSimulationUserBehaviorConfiguration.interruption
                         = UserConversationSimulationInterruptionConfiguration.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedUserConversationSimulationUserBehaviorConfiguration;
-        });
+            });
     }
 }

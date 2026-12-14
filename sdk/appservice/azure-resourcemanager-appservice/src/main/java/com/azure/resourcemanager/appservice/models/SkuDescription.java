@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.fluent.models.CapabilityInner;
 import java.io.IOException;
@@ -264,12 +263,8 @@ public final class SkuDescription implements JsonSerializable<SkuDescription> {
      * @throws IOException If an error occurs while reading the SkuDescription.
      */
     public static SkuDescription fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SkuDescription deserializedSkuDescription = new SkuDescription();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SkuDescription::new, (deserializedSkuDescription, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedSkuDescription.name = reader.getString();
                 } else if ("tier".equals(fieldName)) {
@@ -291,9 +286,6 @@ public final class SkuDescription implements JsonSerializable<SkuDescription> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSkuDescription;
-        });
+            });
     }
 }

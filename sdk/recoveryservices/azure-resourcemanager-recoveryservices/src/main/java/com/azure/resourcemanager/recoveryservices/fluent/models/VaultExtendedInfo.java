@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,12 +143,8 @@ public final class VaultExtendedInfo implements JsonSerializable<VaultExtendedIn
      * @throws IOException If an error occurs while reading the VaultExtendedInfo.
      */
     public static VaultExtendedInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VaultExtendedInfo deserializedVaultExtendedInfo = new VaultExtendedInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VaultExtendedInfo::new, (deserializedVaultExtendedInfo, fieldName, reader) -> {
                 if ("integrityKey".equals(fieldName)) {
                     deserializedVaultExtendedInfo.integrityKey = reader.getString();
                 } else if ("encryptionKey".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class VaultExtendedInfo implements JsonSerializable<VaultExtendedIn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVaultExtendedInfo;
-        });
+            });
     }
 }

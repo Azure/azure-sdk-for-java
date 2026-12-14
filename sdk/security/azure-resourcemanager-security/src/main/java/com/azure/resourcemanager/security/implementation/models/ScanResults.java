@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.fluent.models.ScanResultInner;
 import java.io.IOException;
@@ -83,12 +82,8 @@ public final class ScanResults implements JsonSerializable<ScanResults> {
      * @throws IOException If an error occurs while reading the ScanResults.
      */
     public static ScanResults fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScanResults deserializedScanResults = new ScanResults();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScanResults::new, (deserializedScanResults, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ScanResultInner> value = reader.readArray(reader1 -> ScanResultInner.fromJson(reader1));
                     deserializedScanResults.value = value;
@@ -97,9 +92,6 @@ public final class ScanResults implements JsonSerializable<ScanResults> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScanResults;
-        });
+            });
     }
 }

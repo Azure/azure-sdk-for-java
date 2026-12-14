@@ -8,9 +8,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.containerregistry.models.AdditionalAuthenticationProperties;
 import com.azure.resourcemanager.containerregistry.models.ProvisioningState;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -24,11 +22,6 @@ public final class CacheRuleProperties implements JsonSerializable<CacheRuleProp
      * The ARM resource ID of the credential store which is associated with the cache rule.
      */
     private String credentialSetResourceId;
-
-    /*
-     * Authentication configuration used by the cache rule to access the upstream source repository.
-     */
-    private AdditionalAuthenticationProperties additionalAuthenticationProperties;
 
     /*
      * Source repository pulled from upstream.
@@ -76,29 +69,6 @@ public final class CacheRuleProperties implements JsonSerializable<CacheRuleProp
      */
     public CacheRuleProperties withCredentialSetResourceId(String credentialSetResourceId) {
         this.credentialSetResourceId = credentialSetResourceId;
-        return this;
-    }
-
-    /**
-     * Get the additionalAuthenticationProperties property: Authentication configuration used by the cache rule to
-     * access the upstream source repository.
-     * 
-     * @return the additionalAuthenticationProperties value.
-     */
-    public AdditionalAuthenticationProperties additionalAuthenticationProperties() {
-        return this.additionalAuthenticationProperties;
-    }
-
-    /**
-     * Set the additionalAuthenticationProperties property: Authentication configuration used by the cache rule to
-     * access the upstream source repository.
-     * 
-     * @param additionalAuthenticationProperties the additionalAuthenticationProperties value to set.
-     * @return the CacheRuleProperties object itself.
-     */
-    public CacheRuleProperties
-        withAdditionalAuthenticationProperties(AdditionalAuthenticationProperties additionalAuthenticationProperties) {
-        this.additionalAuthenticationProperties = additionalAuthenticationProperties;
         return this;
     }
 
@@ -168,9 +138,6 @@ public final class CacheRuleProperties implements JsonSerializable<CacheRuleProp
      * @throws IllegalArgumentException thrown if the instance is not valid.
      */
     public void validate() {
-        if (additionalAuthenticationProperties() != null) {
-            additionalAuthenticationProperties().validate();
-        }
     }
 
     /**
@@ -180,7 +147,6 @@ public final class CacheRuleProperties implements JsonSerializable<CacheRuleProp
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("credentialSetResourceId", this.credentialSetResourceId);
-        jsonWriter.writeJsonField("additionalAuthenticationProperties", this.additionalAuthenticationProperties);
         jsonWriter.writeStringField("sourceRepository", this.sourceRepository);
         jsonWriter.writeStringField("targetRepository", this.targetRepository);
         return jsonWriter.writeEndObject();
@@ -195,17 +161,10 @@ public final class CacheRuleProperties implements JsonSerializable<CacheRuleProp
      * @throws IOException If an error occurs while reading the CacheRuleProperties.
      */
     public static CacheRuleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CacheRuleProperties deserializedCacheRuleProperties = new CacheRuleProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CacheRuleProperties::new, (deserializedCacheRuleProperties, fieldName, reader) -> {
                 if ("credentialSetResourceId".equals(fieldName)) {
                     deserializedCacheRuleProperties.credentialSetResourceId = reader.getString();
-                } else if ("additionalAuthenticationProperties".equals(fieldName)) {
-                    deserializedCacheRuleProperties.additionalAuthenticationProperties
-                        = AdditionalAuthenticationProperties.fromJson(reader);
                 } else if ("sourceRepository".equals(fieldName)) {
                     deserializedCacheRuleProperties.sourceRepository = reader.getString();
                 } else if ("targetRepository".equals(fieldName)) {
@@ -219,9 +178,6 @@ public final class CacheRuleProperties implements JsonSerializable<CacheRuleProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCacheRuleProperties;
-        });
+            });
     }
 }

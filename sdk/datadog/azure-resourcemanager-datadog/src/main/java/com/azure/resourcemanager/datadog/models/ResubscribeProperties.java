@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datadog.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -122,12 +121,8 @@ public final class ResubscribeProperties implements JsonSerializable<Resubscribe
      * @throws IOException If an error occurs while reading the ResubscribeProperties.
      */
     public static ResubscribeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResubscribeProperties deserializedResubscribeProperties = new ResubscribeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datadog.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResubscribeProperties::new, (deserializedResubscribeProperties, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedResubscribeProperties.sku = ResourceSku.fromJson(reader);
                 } else if ("azureSubscriptionId".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class ResubscribeProperties implements JsonSerializable<Resubscribe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResubscribeProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -151,12 +150,9 @@ public final class ApplianceMonitoringDetails implements JsonSerializable<Applia
      * @throws IOException If an error occurs while reading the ApplianceMonitoringDetails.
      */
     public static ApplianceMonitoringDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplianceMonitoringDetails deserializedApplianceMonitoringDetails = new ApplianceMonitoringDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ApplianceMonitoringDetails::new,
+            (deserializedApplianceMonitoringDetails, fieldName, reader) -> {
                 if ("cpuDetails".equals(fieldName)) {
                     deserializedApplianceMonitoringDetails.cpuDetails = ApplianceResourceDetails.fromJson(reader);
                 } else if ("ramDetails".equals(fieldName)) {
@@ -175,9 +171,6 @@ public final class ApplianceMonitoringDetails implements JsonSerializable<Applia
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplianceMonitoringDetails;
-        });
+            });
     }
 }

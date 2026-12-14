@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -122,12 +121,8 @@ public final class LifecycleConfiguration implements JsonSerializable<LifecycleC
      * @throws IOException If an error occurs while reading the LifecycleConfiguration.
      */
     public static LifecycleConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LifecycleConfiguration deserializedLifecycleConfiguration = new LifecycleConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LifecycleConfiguration::new, (deserializedLifecycleConfiguration, fieldName, reader) -> {
                 if ("lifecycleType".equals(fieldName)) {
                     deserializedLifecycleConfiguration.lifecycleType = LifecycleType.fromString(reader.getString());
                 } else if ("cooldownPeriodInSeconds".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class LifecycleConfiguration implements JsonSerializable<LifecycleC
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLifecycleConfiguration;
-        });
+            });
     }
 }

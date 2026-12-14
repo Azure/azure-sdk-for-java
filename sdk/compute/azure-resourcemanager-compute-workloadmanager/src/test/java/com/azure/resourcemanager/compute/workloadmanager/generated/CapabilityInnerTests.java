@@ -8,46 +8,33 @@ import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.models.CapabilityInner;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityKind;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityProperties;
+import com.azure.resourcemanager.compute.workloadmanager.models.CapabilitySetting;
 import com.azure.resourcemanager.compute.workloadmanager.models.VersionPolicy;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Arrays;
 import org.junit.jupiter.api.Assertions;
 
 public final class CapabilityInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapabilityInner model = BinaryData.fromString(
-            "{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"effectiveVersion\":\"vdfgiotk\",\"provisioningState\":\"Succeeded\"},\"kind\":\"AgentSandbox\",\"location\":\"ln\",\"tags\":{\"xdqmidtthzrvqdra\":\"efgugnxk\",\"skanyk\":\"hjybigehoqfbo\",\"nhzgpphrcgyn\":\"zlcuiywgqywgndrv\"},\"id\":\"ocpecfvmmco\",\"name\":\"fsxlzevgbmqjqa\",\"type\":\"c\"}")
+            "{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"settings\":[{\"name\":\"k\",\"value\":\"feiithlvmez\"}],\"provisioningState\":\"Provisioning\",\"state\":\"Pending\",\"message\":\"zsbbzoggigrxwb\"},\"kind\":\"AgentSandbox\",\"id\":\"jx\",\"name\":\"jnspydp\",\"type\":\"koen\"}")
             .toObject(CapabilityInner.class);
-        Assertions.assertEquals("ln", model.location());
-        Assertions.assertEquals("efgugnxk", model.tags().get("xdqmidtthzrvqdra"));
         Assertions.assertEquals(VersionPolicy.SERVICE_MANAGED, model.properties().versionPolicy());
+        Assertions.assertEquals("k", model.properties().settings().get(0).name());
+        Assertions.assertEquals("feiithlvmez", model.properties().settings().get(0).value());
         Assertions.assertEquals(CapabilityKind.AGENT_SANDBOX, model.kind());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CapabilityInner model = new CapabilityInner().withLocation("ln")
-            .withTags(
-                mapOf("xdqmidtthzrvqdra", "efgugnxk", "skanyk", "hjybigehoqfbo", "nhzgpphrcgyn", "zlcuiywgqywgndrv"))
-            .withProperties(new CapabilityProperties().withVersionPolicy(VersionPolicy.SERVICE_MANAGED))
+        CapabilityInner model = new CapabilityInner()
+            .withProperties(new CapabilityProperties().withVersionPolicy(VersionPolicy.SERVICE_MANAGED)
+                .withSettings(Arrays.asList(new CapabilitySetting().withName("k").withValue("feiithlvmez"))))
             .withKind(CapabilityKind.AGENT_SANDBOX);
         model = BinaryData.fromObject(model).toObject(CapabilityInner.class);
-        Assertions.assertEquals("ln", model.location());
-        Assertions.assertEquals("efgugnxk", model.tags().get("xdqmidtthzrvqdra"));
         Assertions.assertEquals(VersionPolicy.SERVICE_MANAGED, model.properties().versionPolicy());
+        Assertions.assertEquals("k", model.properties().settings().get(0).name());
+        Assertions.assertEquals("feiithlvmez", model.properties().settings().get(0).value());
         Assertions.assertEquals(CapabilityKind.AGENT_SANDBOX, model.kind());
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
     }
 }

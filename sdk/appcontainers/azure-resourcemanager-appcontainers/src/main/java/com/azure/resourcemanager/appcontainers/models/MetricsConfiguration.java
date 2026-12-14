@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -93,12 +92,8 @@ public final class MetricsConfiguration implements JsonSerializable<MetricsConfi
      * @throws IOException If an error occurs while reading the MetricsConfiguration.
      */
     public static MetricsConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetricsConfiguration deserializedMetricsConfiguration = new MetricsConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MetricsConfiguration::new, (deserializedMetricsConfiguration, fieldName, reader) -> {
                 if ("includeKeda".equals(fieldName)) {
                     deserializedMetricsConfiguration.includeKeda = reader.getNullable(JsonReader::getBoolean);
                 } else if ("destinations".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class MetricsConfiguration implements JsonSerializable<MetricsConfi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetricsConfiguration;
-        });
+            });
     }
 }

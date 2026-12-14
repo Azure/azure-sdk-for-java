@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class DotNetComponentServiceBind implements JsonSerializable<DotNet
      * @throws IOException If an error occurs while reading the DotNetComponentServiceBind.
      */
     public static DotNetComponentServiceBind fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DotNetComponentServiceBind deserializedDotNetComponentServiceBind = new DotNetComponentServiceBind();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DotNetComponentServiceBind::new, (deserializedDotNetComponentServiceBind, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedDotNetComponentServiceBind.name = reader.getString();
                 } else if ("serviceId".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class DotNetComponentServiceBind implements JsonSerializable<DotNet
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDotNetComponentServiceBind;
-        });
+            });
     }
 }

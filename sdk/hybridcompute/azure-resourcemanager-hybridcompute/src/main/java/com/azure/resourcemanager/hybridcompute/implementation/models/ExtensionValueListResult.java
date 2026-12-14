@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.hybridcompute.fluent.models.ExtensionValueInner;
 import java.io.IOException;
@@ -70,12 +69,8 @@ public final class ExtensionValueListResult implements JsonSerializable<Extensio
      * @throws IOException If an error occurs while reading the ExtensionValueListResult.
      */
     public static ExtensionValueListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExtensionValueListResult deserializedExtensionValueListResult = new ExtensionValueListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExtensionValueListResult::new, (deserializedExtensionValueListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ExtensionValueInner> value
                         = reader.readArray(reader1 -> ExtensionValueInner.fromJson(reader1));
@@ -85,9 +80,6 @@ public final class ExtensionValueListResult implements JsonSerializable<Extensio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExtensionValueListResult;
-        });
+            });
     }
 }

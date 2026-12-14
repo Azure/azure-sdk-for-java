@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ServiceTagInformationPropertiesFormat;
 import java.io.IOException;
@@ -108,12 +107,8 @@ public final class ServiceTagInformationInner implements JsonSerializable<Servic
      * @throws IOException If an error occurs while reading the ServiceTagInformationInner.
      */
     public static ServiceTagInformationInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceTagInformationInner deserializedServiceTagInformationInner = new ServiceTagInformationInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServiceTagInformationInner::new, (deserializedServiceTagInformationInner, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedServiceTagInformationInner.properties
                         = ServiceTagInformationPropertiesFormat.fromJson(reader);
@@ -126,9 +121,6 @@ public final class ServiceTagInformationInner implements JsonSerializable<Servic
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceTagInformationInner;
-        });
+            });
     }
 }

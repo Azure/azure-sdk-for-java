@@ -1,6 +1,18 @@
 # Release History
 
-## 1.13.0-beta.1 (Unreleased)
+## 1.13.0-beta.2 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+- Renamed `FeatureFlagSelector.setAcceptDatetime` to `setAcceptDateTime` to match the property and getter casing.
+
+### Bugs Fixed
+
+### Other Changes
+
+## 1.13.0-beta.1 (2026-11-25)
 
 ### Features Added
 
@@ -11,6 +23,12 @@
 ### Other Changes
 
 - Updated to support `2026-05-01-preview`
+- Improved Microsoft Entra ID authentication audience inference for additional App Configuration endpoint formats.
+
+## 1.12.1 (2026-11-19)
+
+### Other Changes
+
 - Improved Microsoft Entra ID authentication audience inference for additional App Configuration endpoint formats.
 
 ## 1.12.0 (2026-11-09)
