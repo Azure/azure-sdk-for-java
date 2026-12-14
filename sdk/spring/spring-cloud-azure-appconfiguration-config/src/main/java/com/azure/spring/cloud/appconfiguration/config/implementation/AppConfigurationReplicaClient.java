@@ -16,6 +16,7 @@ import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.util.Context;
 import com.azure.data.appconfiguration.ConfigurationClient;
+import com.azure.data.appconfiguration.FeatureFlagClient;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
 import com.azure.data.appconfiguration.models.FeatureFlag;
 import com.azure.data.appconfiguration.models.FeatureFlagSelector;
@@ -45,7 +46,7 @@ class AppConfigurationReplicaClient {
 
     private final ConfigurationClient client;
 
-    private final com.azure.data.appconfiguration.FeatureFlagClient featureFlagClient;
+    private final FeatureFlagClient featureFlagClient;
 
     private final TracingInfo tracingInfo;
 
@@ -74,7 +75,7 @@ class AppConfigurationReplicaClient {
      * @param tracingInfo tracing info for this client
      */
     AppConfigurationReplicaClient(String endpoint, String originClient, ConfigurationClient client,
-        com.azure.data.appconfiguration.FeatureFlagClient featureFlagClient, TracingInfo tracingInfo) {
+        FeatureFlagClient featureFlagClient, TracingInfo tracingInfo) {
         this.endpoint = endpoint;
         this.originClient = originClient;
         this.client = client;
