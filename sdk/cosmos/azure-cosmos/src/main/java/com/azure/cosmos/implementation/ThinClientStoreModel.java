@@ -263,14 +263,9 @@ public class ThinClientStoreModel extends RxGatewayStoreModel {
         RntbdRequestArgs rntbdRequestArgs = new RntbdRequestArgs(request);
         RntbdRequest rntbdRequest;
         if (this.shouldScopeCompoundSessionToken(request)) {
-            ISessionToken token = request.requestContext.sessionToken;
-            PartitionKeyRange resolvedRange = request.requestContext.resolvedPartitionKeyRange;
             rntbdRequest = RntbdRequest.from(
                 rntbdRequestArgs,
-                token != null && resolvedRange != null
-                    ? SessionTokenHelper.concatPartitionKeyRangeIdWithSessionToken(
-                        resolvedRange.getId(), token.convertToString())
-                    : null);
+                this.resolveWireSessionTokenForCompoundRequest(request));
         } else {
             rntbdRequest = RntbdRequest.from(rntbdRequestArgs);
         }

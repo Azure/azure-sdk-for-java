@@ -286,17 +286,13 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
         HttpMethod method = getHttpMethod(request);
         HttpHeaders httpHeaders = this.getHttpRequestHeaders(request.getHeaders());
         if (this.shouldScopeCompoundSessionToken(request)) {
-            ISessionToken token = request.requestContext.sessionToken;
-            PartitionKeyRange resolvedRange = request.requestContext.resolvedPartitionKeyRange;
-            if (token != null && resolvedRange != null) {
-                httpHeaders.set(
-                    HttpConstants.HttpHeaders.SESSION_TOKEN,
-                    SessionTokenHelper.concatPartitionKeyRangeIdWithSessionToken(
-                        resolvedRange.getId(),
-                        token.convertToString()));
-            } else {
-                httpHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, null);
-            }
+            // prepareCompoundSessionToken leaves the caller's original compound token untouched on
+            // request.getHeaders() for retries and availability hedges. Override only this attempt's
+            // wire HttpHeaders with the single-partition token, or remove it (set to null) to fall
+            // back to eventual consistency when the compound token could not be scoped.
+            httpHeaders.set(
+                HttpConstants.HttpHeaders.SESSION_TOKEN,
+                this.resolveWireSessionTokenForCompoundRequest(request));
         }
 
         Flux<byte[]> contentAsByteArray = request.getContentAsByteArrayFlux();
@@ -451,6 +447,24 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
             && this.partitionKeyRangeCache != null
             && SessionTokenHelper.isCompoundSessionToken(
                 request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN));
+    }
+
+    /**
+     * Returns the per-attempt single-partition wire session token prepared by
+     * {@link #prepareCompoundSessionToken(RxDocumentServiceRequest)}, or {@code null} when the
+     * compound token could not be scoped (signaling eventual-consistency omission on the wire).
+     * The caller's original compound token remains untouched on {@code request.getHeaders()} for
+     * retries and availability hedges.
+     */
+    protected String resolveWireSessionTokenForCompoundRequest(RxDocumentServiceRequest request) {
+        ISessionToken token = request.requestContext.sessionToken;
+        PartitionKeyRange resolvedRange = request.requestContext.resolvedPartitionKeyRange;
+        if (token != null && resolvedRange != null) {
+            return SessionTokenHelper.concatPartitionKeyRangeIdWithSessionToken(
+                resolvedRange.getId(),
+                token.convertToString());
+        }
+        return null;
     }
 
     private Mono<Void> prepareCompoundSessionToken(RxDocumentServiceRequest request) {
