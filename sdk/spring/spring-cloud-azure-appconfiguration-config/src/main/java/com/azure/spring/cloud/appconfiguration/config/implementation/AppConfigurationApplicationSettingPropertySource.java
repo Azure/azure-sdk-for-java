@@ -98,6 +98,15 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
         featureFlagClient.processFeatureFlags(featureFlagsList, replicaClient.getOriginClient());
     }
 
+    /**
+     * Resolves snapshot references, transforms settings in order, and updates AI configuration tracing.
+     *
+     * @param settings settings loaded for the current selector
+     * @param keyFilter selector key filter, including its trailing wildcard, used as the default trim prefix
+     * @param keyPrefixTrimValues ordered key prefixes to trim, or null to derive the prefix from the key filter
+     * @param context context propagated when resolving snapshot references
+     * @throws InvalidConfigurationPropertyValueException if a snapshot reference, JSON value, or secret URI is invalid
+     */
     protected void processConfigurationSettings(List<ConfigurationSetting> settings, String keyFilter,
         List<String> keyPrefixTrimValues, Context context)
         throws InvalidConfigurationPropertyValueException {
@@ -110,19 +119,32 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
                 keyPrefixTrimValues = new ArrayList<>();
                 keyPrefixTrimValues.add(keyFilter.substring(0, keyFilter.length() - 1));
             }
-            String key = trimKey(setting.getKey(), keyPrefixTrimValues);
+            processConfigurationSetting(setting, keyPrefixTrimValues);
+        }
+    }
 
-            if (setting instanceof SecretReferenceConfigurationSetting) {
-                handleKeyVaultReference(key, (SecretReferenceConfigurationSetting) setting);
-            } else if (setting instanceof FeatureFlagConfigurationSetting
-                && FEATURE_FLAG_CONTENT_TYPE.equals(setting.getContentType())) {
-                handleFeatureFlag(key, (FeatureFlagConfigurationSetting) setting, keyPrefixTrimValues);
-            } else if (StringUtils.hasText(setting.getContentType())
-                && JsonConfigurationParser.isJsonContentType(setting.getContentType())) {
-                handleJson(setting, keyPrefixTrimValues);
-            } else {
-                properties.put(key, setting.getValue());
-            }
+    /**
+     * Trims a setting's key and stores its ordinary, flattened JSON, or resolved Key Vault value, or collects
+     * a snapshot feature flag for later processing. Existing properties with matching keys are overwritten.
+     * Retrieval, snapshot-reference resolution, and tracing remain the caller's responsibility.
+     *
+     * @param setting setting to transform
+     * @param keyPrefixTrimValues ordered key prefixes to trim, or null to leave prefixes intact
+     * @throws InvalidConfigurationPropertyValueException if a JSON value or secret URI is invalid
+     */
+    void processConfigurationSetting(ConfigurationSetting setting, List<String> keyPrefixTrimValues)
+        throws InvalidConfigurationPropertyValueException {
+        String key = trimKey(setting.getKey(), keyPrefixTrimValues);
+        if (setting instanceof SecretReferenceConfigurationSetting) {
+            handleKeyVaultReference(key, (SecretReferenceConfigurationSetting) setting);
+        } else if (setting instanceof FeatureFlagConfigurationSetting
+            && FEATURE_FLAG_CONTENT_TYPE.equals(setting.getContentType())) {
+            handleFeatureFlag(key, (FeatureFlagConfigurationSetting) setting, keyPrefixTrimValues);
+        } else if (StringUtils.hasText(setting.getContentType())
+            && JsonConfigurationParser.isJsonContentType(setting.getContentType())) {
+            handleJson(setting, keyPrefixTrimValues);
+        } else {
+            properties.put(key, setting.getValue());
         }
     }
 
