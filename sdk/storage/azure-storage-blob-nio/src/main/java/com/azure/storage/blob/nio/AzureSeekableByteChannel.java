@@ -69,6 +69,7 @@ public final class AzureSeekableByteChannel implements SeekableByteChannel {
         }
 
         // If the buffer is backed by an array, we can write directly to that instead of allocating new memory.
+        final int start;
         int pos;
         final int limit;
         final byte[] buf;
@@ -76,10 +77,12 @@ public final class AzureSeekableByteChannel implements SeekableByteChannel {
             // ByteBuffer has a position and limit that define the bounds of the writeable area, and that
             // area can be both smaller than the backing array and might not begin at array index 0. The buffer's
             // index 0 is at arrayOffset() in the backing array, which is not 0 for a buffer created by slice().
-            pos = dst.arrayOffset() + dst.position();
+            start = dst.arrayOffset() + dst.position();
+            pos = start;
             limit = pos + dst.remaining();
             buf = dst.array();
         } else {
+            start = 0;
             pos = 0;
             limit = dst.remaining();
             buf = new byte[limit];
@@ -97,12 +100,10 @@ public final class AzureSeekableByteChannel implements SeekableByteChannel {
         Either write to the destination if we had to buffer separately or just set the position correctly if we wrote
         underneath the buffer
          */
-        int count;
+        final int count = pos - start;
         if (dst.hasArray()) {
-            count = pos - (dst.arrayOffset() + dst.position());
             dst.position(dst.position() + count);
         } else {
-            count = pos; // original position was 0
             dst.put(buf, 0, count);
         }
 
