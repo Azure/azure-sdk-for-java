@@ -4,6 +4,10 @@
 
 ### Features Added
 
+- Added `UrlEscapers` and `PercentEscaper` to `com.azure.core.util`, making public the percent-encoders azure-core
+  uses for `@PathParam`, `@QueryParam` and `@FormParam` values, so clients that build URLs themselves encode them the
+  same way.
+
 ### Breaking Changes
 
 ### Bugs Fixed
